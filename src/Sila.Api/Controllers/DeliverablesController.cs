@@ -1,0 +1,68 @@
+using MediatR;
+using Microsoft.AspNetCore.Mvc;
+using Sila.Application.Features.Projects.Deliverables.Commands.EvaluateDeliverable;
+using Sila.Application.Features.Projects.Deliverables.Commands.SubmitDeliverable;
+using Sila.Application.Features.Projects.Deliverables.Commands.UpdateDeliverable;
+using Sila.Application.Features.Projects.Deliverables.Dtos;
+using Sila.Application.Features.Projects.Deliverables.Queries.GetDeliverableById;
+using Sila.Application.Features.Projects.Deliverables.Queries.GetProjectDeliverables;
+
+namespace Sila.Api.Controllers;
+
+[ApiController]
+[Route("api/[controller]")]
+public class DeliverablesController : ControllerBase
+{
+    private readonly IMediator _mediator;
+
+    public DeliverablesController(IMediator mediator)
+    {
+        _mediator = mediator;
+    }
+
+    [HttpGet("project/{projectId}")]
+    public async Task<ActionResult<List<DeliverableDto>>> GetByProject(Guid projectId)
+    {
+        var deliverables = await _mediator.Send(new GetProjectDeliverablesQuery { ProjectId = projectId });
+        return Ok(deliverables);
+    }
+
+    [HttpGet("{id}")]
+    public async Task<ActionResult<DeliverableDto>> GetById(Guid id)
+    {
+        var deliverable = await _mediator.Send(new GetDeliverableByIdQuery { Id = id });
+        return Ok(deliverable);
+    }
+
+    [HttpPost]
+    public async Task<ActionResult<Guid>> Submit([FromBody] SubmitDeliverableCommand command)
+    {
+        var id = await _mediator.Send(command);
+        return CreatedAtAction(nameof(GetById), new { id }, id);
+    }
+
+    [HttpPut("{id}")]
+    public async Task<IActionResult> Update(Guid id, [FromBody] UpdateDeliverableCommand command)
+    {
+        if (id != command.Id)
+        {
+            return BadRequest(new { message = "ID mismatch" });
+        }
+
+        await _mediator.Send(command);
+        return NoContent();
+    }
+
+    [HttpPut("{id}/evaluate")]
+    public async Task<ActionResult<Guid>> Evaluate(Guid id, [FromBody] EvaluateDeliverableCommand command)
+    {
+        if (id != command.DeliverableId)
+        {
+            return BadRequest(new { message = "ID mismatch" });
+        }
+
+        var evaluationId = await _mediator.Send(command);
+        return Ok(evaluationId);
+    }
+}
+

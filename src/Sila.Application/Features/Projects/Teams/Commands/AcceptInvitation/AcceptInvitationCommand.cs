@@ -1,0 +1,10 @@
+using MediatR;
+
+namespace Sila.Application.Features.Projects.Teams.Commands.AcceptInvitation;
+
+public class AcceptInvitationCommand : IRequest<Unit>
+{
+    public Guid InvitationId { get; set; }
+    public Guid StudentId { get; set; }
+}
+

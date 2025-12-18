@@ -1,0 +1,115 @@
+using System.Collections.Generic;
+using Sila.Domain.SharedKernel;
+
+namespace Sila.Domain.Academic.Entities;
+
+/// <summary>
+/// Represents a department within a college
+/// Aggregate Root
+/// </summary>
+public class Department : AggregateRoot
+{
+    private readonly List<Student> _students = new();
+
+    public string Name { get; private set; }
+    public string Code { get; private set; }
+    public Guid CollegeId { get; private set; }
+    public Guid? HeadId { get; private set; }
+
+    public IReadOnlyCollection<Student> Students => _students.AsReadOnly();
+
+    private Department()
+    {
+        Name = string.Empty;
+        Code = string.Empty;
+    } // For EF Core
+
+    public Department(string name, string code, Guid collegeId)
+    {
+        if (string.IsNullOrWhiteSpace(name))
+            throw new ArgumentException("Department name cannot be null or empty", nameof(name));
+
+        if (string.IsNullOrWhiteSpace(code))
+            throw new ArgumentException("Department code cannot be null or empty", nameof(code));
+
+        if (collegeId == Guid.Empty)
+            throw new ArgumentException("College ID cannot be empty", nameof(collegeId));
+
+        Name = name;
+        Code = code;
+        CollegeId = collegeId;
+    }
+
+    public Department(Guid id, string name, string code, Guid collegeId) : base(id)
+    {
+        if (string.IsNullOrWhiteSpace(name))
+            throw new ArgumentException("Department name cannot be null or empty", nameof(name));
+
+        if (string.IsNullOrWhiteSpace(code))
+            throw new ArgumentException("Department code cannot be null or empty", nameof(code));
+
+        if (collegeId == Guid.Empty)
+            throw new ArgumentException("College ID cannot be empty", nameof(collegeId));
+
+        Name = name;
+        Code = code;
+        CollegeId = collegeId;
+    }
+
+    public void UpdateName(string name)
+    {
+        if (string.IsNullOrWhiteSpace(name))
+            throw new ArgumentException("Department name cannot be null or empty", nameof(name));
+
+        Name = name;
+        MarkAsUpdated();
+    }
+
+    public void UpdateCode(string code)
+    {
+        if (string.IsNullOrWhiteSpace(code))
+            throw new ArgumentException("Department code cannot be null or empty", nameof(code));
+
+        Code = code;
+        MarkAsUpdated();
+    }
+
+    public void AssignHead(Guid headId)
+    {
+        if (headId == Guid.Empty)
+            throw new ArgumentException("Head ID cannot be empty", nameof(headId));
+
+        HeadId = headId;
+        MarkAsUpdated();
+    }
+
+    public void RemoveHead()
+    {
+        HeadId = null;
+        MarkAsUpdated();
+    }
+
+    public void AddStudent(Student student)
+    {
+        if (student == null)
+            throw new ArgumentNullException(nameof(student));
+
+        if (_students.Any(s => s.Id == student.Id))
+            throw new InvalidOperationException("Student already exists in this department");
+
+        _students.Add(student);
+        MarkAsUpdated();
+    }
+
+    public void RemoveStudent(Student student)
+    {
+        if (student == null)
+            throw new ArgumentNullException(nameof(student));
+
+        if (!_students.Remove(student))
+            throw new InvalidOperationException("Student not found in this department");
+
+        MarkAsUpdated();
+    }
+}
+

@@ -1,0 +1,34 @@
+using MediatR;
+using Microsoft.AspNetCore.Mvc;
+using Sila.Application.Features.Notifications.Commands.MarkNotificationAsRead;
+using Sila.Application.Features.Notifications.Dtos;
+using Sila.Application.Features.Notifications.Queries.GetUserNotifications;
+
+namespace Sila.Api.Controllers;
+
+[ApiController]
+[Route("api/[controller]")]
+public class NotificationsController : ControllerBase
+{
+    private readonly IMediator _mediator;
+
+    public NotificationsController(IMediator mediator)
+    {
+        _mediator = mediator;
+    }
+
+    [HttpGet("user/{userId}")]
+    public async Task<ActionResult<List<NotificationDto>>> GetUserNotifications(Guid userId)
+    {
+        var notifications = await _mediator.Send(new GetUserNotificationsQuery { UserId = userId });
+        return Ok(notifications);
+    }
+
+    [HttpPut("{id}/read")]
+    public async Task<IActionResult> MarkAsRead(Guid id)
+    {
+        await _mediator.Send(new MarkNotificationAsReadCommand { Id = id });
+        return NoContent();
+    }
+}
+

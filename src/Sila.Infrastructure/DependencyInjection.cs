@@ -1,0 +1,56 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Sila.Domain.Academic.Repositories;
+using Sila.Domain.Common;
+using Sila.Domain.Common.Repositories;
+using Sila.Domain.Identity.Repositories;
+using Sila.Domain.Projects.Repositories;
+using Sila.Infrastructure.Identity.Services;
+using Sila.Infrastructure.Persistence;
+using Sila.Infrastructure.Persistence.Repositories;
+
+namespace Sila.Infrastructure;
+
+public static class DependencyInjection
+{
+    public static IServiceCollection AddInfrastructure(
+        this IServiceCollection services,
+        IConfiguration configuration)
+    {
+        // Add DbContext
+        services.AddDbContext<ApplicationDbContext>(options =>
+            options.UseSqlServer(
+                configuration.GetConnectionString("DefaultConnection"),
+                b => b.MigrationsAssembly(typeof(ApplicationDbContext).Assembly.FullName)));
+
+        // Add UnitOfWork
+        services.AddScoped<IUnitOfWork, UnitOfWork>();
+
+        // Add Repositories
+        services.AddScoped<ICollegeRepository, CollegeRepository>();
+        services.AddScoped<IDepartmentRepository, DepartmentRepository>();
+        services.AddScoped<IStudentRepository, StudentRepository>();
+        services.AddScoped<IUniversityStaffRepository, UniversityStaffRepository>();
+        services.AddScoped<IGraduationProjectRepository, GraduationProjectRepository>();
+        services.AddScoped<ITeamRepository, TeamRepository>();
+        services.AddScoped<IProjectProposalRepository, ProjectProposalRepository>();
+        services.AddScoped<IDeliverableRepository, DeliverableRepository>();
+        services.AddScoped<INotificationRepository, NotificationRepository>();
+
+        // Identity Repositories
+        services.AddScoped<IUserRepository, UserRepository>();
+        services.AddScoped<IRoleRepository, RoleRepository>();
+        services.AddScoped<IPermissionRepository, PermissionRepository>();
+        services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
+
+        // Identity Services
+        services.AddScoped<Application.Common.Interfaces.IPasswordHasher, PasswordHasher>();
+        services.AddScoped<Application.Common.Interfaces.IJwtService, JwtService>();
+        services.AddScoped<Application.Common.Interfaces.IVerificationService, VerificationService>();
+        services.AddScoped<Application.Common.Interfaces.IPermissionService, PermissionService>();
+
+        return services;
+    }
+}
+

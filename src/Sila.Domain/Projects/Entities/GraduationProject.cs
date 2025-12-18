@@ -1,0 +1,193 @@
+using System.Collections.Generic;
+using Sila.Domain.Projects.DomainEvents;
+using Sila.Domain.Projects.ValueObjects;
+using Sila.Domain.SharedKernel;
+
+namespace Sila.Domain.Projects.Entities;
+
+/// <summary>
+/// Represents a graduation project
+/// Aggregate Root
+/// </summary>
+public class GraduationProject : AggregateRoot
+{
+    private readonly List<Supervisor> _supervisors = new();
+    private readonly List<DiscussionCommittee> _discussionCommittees = new();
+
+    public ProjectTitle Title { get; private set; }
+    public string Description { get; private set; }
+    public ProjectStatus Status { get; private set; }
+    public Guid? StudentId { get; private set; } // Deprecated - use TeamId instead
+    public Guid? TeamId { get; private set; }
+    public Guid? ProjectProposalId { get; private set; }
+    public DateTime CreatedDate { get; private set; }
+    public DateTime? SubmissionDate { get; private set; }
+
+    public IReadOnlyCollection<Supervisor> Supervisors => _supervisors.AsReadOnly();
+    public IReadOnlyCollection<DiscussionCommittee> DiscussionCommittees => _discussionCommittees.AsReadOnly();
+
+    private GraduationProject()
+    {
+        Title = ValueObjects.ProjectTitle.Create("Dummy");
+        Description = string.Empty;
+        Status = ValueObjects.ProjectStatus.Draft;
+    } // For EF Core
+
+    public GraduationProject(ProjectTitle title, string description, Guid? teamId = null, Guid? studentId = null)
+    {
+        if (title == null)
+            throw new ArgumentNullException(nameof(title));
+
+        if (string.IsNullOrWhiteSpace(description))
+            throw new ArgumentException("Description cannot be null or empty", nameof(description));
+
+        if (!teamId.HasValue && !studentId.HasValue)
+            throw new ArgumentException("Either TeamId or StudentId must be provided");
+
+        if (teamId.HasValue && teamId.Value == Guid.Empty)
+            throw new ArgumentException("Team ID cannot be empty", nameof(teamId));
+
+        if (studentId.HasValue && studentId.Value == Guid.Empty)
+            throw new ArgumentException("Student ID cannot be empty", nameof(studentId));
+
+        Title = title;
+        Description = description;
+        Status = ProjectStatus.Draft;
+        TeamId = teamId;
+        StudentId = studentId;
+        CreatedDate = DateTime.UtcNow;
+
+        var eventStudentId = teamId.HasValue ? Guid.Empty : (studentId ?? Guid.Empty);
+        AddDomainEvent(new ProjectCreatedEvent(Id, Title.Value, eventStudentId, CreatedDate));
+    }
+
+    public GraduationProject(Guid id, ProjectTitle title, string description, ProjectStatus status, Guid? teamId, Guid? studentId, DateTime createdDate, Guid? projectProposalId = null) : base(id)
+    {
+        if (title == null)
+            throw new ArgumentNullException(nameof(title));
+
+        if (string.IsNullOrWhiteSpace(description))
+            throw new ArgumentException("Description cannot be null or empty", nameof(description));
+
+        if (status == null)
+            throw new ArgumentNullException(nameof(status));
+
+        if (!teamId.HasValue && !studentId.HasValue)
+            throw new ArgumentException("Either TeamId or StudentId must be provided");
+
+        Title = title;
+        Description = description;
+        Status = status;
+        TeamId = teamId;
+        StudentId = studentId;
+        ProjectProposalId = projectProposalId;
+        CreatedDate = createdDate;
+    }
+
+    public void AssignTeam(Guid teamId)
+    {
+        if (teamId == Guid.Empty)
+            throw new ArgumentException("Team ID cannot be empty", nameof(teamId));
+
+        if (TeamId.HasValue)
+            throw new InvalidOperationException("Project is already assigned to a team");
+
+        TeamId = teamId;
+        MarkAsUpdated();
+    }
+
+    public void AssignProposal(Guid proposalId)
+    {
+        if (proposalId == Guid.Empty)
+            throw new ArgumentException("Proposal ID cannot be empty", nameof(proposalId));
+
+        ProjectProposalId = proposalId;
+        MarkAsUpdated();
+    }
+
+    public void UpdateTitle(ProjectTitle title)
+    {
+        if (title == null)
+            throw new ArgumentNullException(nameof(title));
+
+        Title = title;
+        MarkAsUpdated();
+    }
+
+    public void UpdateDescription(string description)
+    {
+        if (string.IsNullOrWhiteSpace(description))
+            throw new ArgumentException("Description cannot be null or empty", nameof(description));
+
+        Description = description;
+        MarkAsUpdated();
+    }
+
+    public void ChangeStatus(ProjectStatus newStatus)
+    {
+        if (newStatus == null)
+            throw new ArgumentNullException(nameof(newStatus));
+
+        if (!Status.CanTransitionTo(newStatus))
+            throw new InvalidOperationException($"Cannot transition from {Status.Value} to {newStatus.Value}");
+
+        var oldStatus = Status;
+        Status = newStatus;
+
+        if (newStatus == ProjectStatus.Submitted && SubmissionDate == null)
+        {
+            SubmissionDate = DateTime.UtcNow;
+        }
+
+        MarkAsUpdated();
+        AddDomainEvent(new ProjectStatusChangedEvent(Id, oldStatus.Value, newStatus.Value, DateTime.UtcNow));
+    }
+
+    public void AddSupervisor(Supervisor supervisor)
+    {
+        if (supervisor == null)
+            throw new ArgumentNullException(nameof(supervisor));
+
+        if (_supervisors.Any(s => s.Id == supervisor.Id))
+            throw new InvalidOperationException("Supervisor already assigned to this project");
+
+        _supervisors.Add(supervisor);
+        MarkAsUpdated();
+    }
+
+    public void RemoveSupervisor(Supervisor supervisor)
+    {
+        if (supervisor == null)
+            throw new ArgumentNullException(nameof(supervisor));
+
+        if (!_supervisors.Remove(supervisor))
+            throw new InvalidOperationException("Supervisor not found in this project");
+
+        MarkAsUpdated();
+    }
+
+    public void AssignDiscussionCommittee(DiscussionCommittee committee)
+    {
+        if (committee == null)
+            throw new ArgumentNullException(nameof(committee));
+
+        if (_discussionCommittees.Any(c => c.Id == committee.Id))
+            throw new InvalidOperationException("Discussion committee already assigned to this project");
+
+        _discussionCommittees.Add(committee);
+        MarkAsUpdated();
+        AddDomainEvent(new CommitteeAssignedEvent(Id, committee.Id, committee.ChairpersonId, DateTime.UtcNow));
+    }
+
+    public void RemoveDiscussionCommittee(DiscussionCommittee committee)
+    {
+        if (committee == null)
+            throw new ArgumentNullException(nameof(committee));
+
+        if (!_discussionCommittees.Remove(committee))
+            throw new InvalidOperationException("Discussion committee not found in this project");
+
+        MarkAsUpdated();
+    }
+}
+

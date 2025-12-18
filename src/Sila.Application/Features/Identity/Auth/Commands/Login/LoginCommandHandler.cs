@@ -1,0 +1,100 @@
+using MediatR;
+using Sila.Application.Common.Interfaces;
+using Sila.Domain.Common;
+using Sila.Domain.Identity.Entities;
+using Sila.Domain.Identity.Repositories;
+
+namespace Sila.Application.Features.Identity.Auth.Commands.Login;
+
+public class LoginCommandHandler : IRequestHandler<LoginCommand, LoginResponse>
+{
+    private readonly IUserRepository _userRepository;
+    private readonly IPasswordHasher _passwordHasher;
+    private readonly IJwtService _jwtService;
+    private readonly IPermissionService _permissionService;
+    private readonly IRefreshTokenRepository _refreshTokenRepository;
+    private readonly IUnitOfWork _unitOfWork;
+
+    public LoginCommandHandler(
+        IUserRepository userRepository,
+        IPasswordHasher passwordHasher,
+        IJwtService jwtService,
+        IPermissionService permissionService,
+        IRefreshTokenRepository refreshTokenRepository,
+        IUnitOfWork unitOfWork)
+    {
+        _userRepository = userRepository;
+        _passwordHasher = passwordHasher;
+        _jwtService = jwtService;
+        _permissionService = permissionService;
+        _refreshTokenRepository = refreshTokenRepository;
+        _unitOfWork = unitOfWork;
+    }
+
+    public async Task<LoginResponse> Handle(LoginCommand request, CancellationToken cancellationToken)
+    {
+        // Find user by username or email
+        var user = await _userRepository.GetByUsernameAsync(request.UsernameOrEmail, cancellationToken)
+            ?? await _userRepository.GetByEmailAsync(request.UsernameOrEmail, cancellationToken);
+
+        if (user == null)
+        {
+            throw new UnauthorizedAccessException("Invalid username or password");
+        }
+
+        // Check if user is active
+        if (!user.IsActive)
+        {
+            throw new UnauthorizedAccessException("User account is inactive");
+        }
+
+        // Check if user is locked
+        if (user.IsLockedOut)
+        {
+            throw new UnauthorizedAccessException($"Account is locked until {user.LockedUntil:yyyy-MM-dd HH:mm:ss}");
+        }
+
+        // Verify password
+        if (!_passwordHasher.VerifyPassword(request.Password, user.PasswordHash))
+        {
+            user.RecordFailedLogin();
+            _userRepository.Update(user);
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
+            throw new UnauthorizedAccessException("Invalid username or password");
+        }
+
+        // Get user roles and permissions
+        var roles = await _permissionService.GetUserRolesAsync(user.Id);
+        var permissions = await _permissionService.GetUserPermissionsAsync(user.Id);
+
+        // Generate tokens
+        var accessToken = _jwtService.GenerateAccessToken(user, roles, permissions);
+        var refreshToken = _jwtService.GenerateRefreshToken(user.Id);
+
+        // Save refresh token
+        user.AddRefreshToken(refreshToken);
+        user.RecordSuccessfulLogin();
+        _userRepository.Update(user);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+        return new LoginResponse
+        {
+            AccessToken = accessToken,
+            RefreshToken = refreshToken.Token,
+            AccessTokenExpiry = DateTime.UtcNow.AddMinutes(15), // Should match JWT config
+            RefreshTokenExpiry = refreshToken.ExpiryDate,
+            User = new UserDto
+            {
+                Id = user.Id,
+                Username = user.Username,
+                Email = user.Email,
+                UserType = user.UserType.Value,
+                IsEmailVerified = user.IsEmailVerified,
+                IsWhatsAppVerified = user.IsWhatsAppVerified,
+                Roles = roles,
+                Permissions = permissions
+            }
+        };
+    }
+}
+
