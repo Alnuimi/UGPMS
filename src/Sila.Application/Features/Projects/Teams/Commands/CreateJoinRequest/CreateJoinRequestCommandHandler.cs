@@ -64,13 +64,13 @@ public class CreateJoinRequestCommandHandler : IRequestHandler<CreateJoinRequest
         }
 
         // Create join request
-        var joinRequest = new TeamJoinRequest(team.Id, request.StudentId, JoinRequestType.ByLink);
+        var joinRequest = TeamJoinRequest.Create(team.Id, request.StudentId, JoinRequestType.ByLink);
         team.AddJoinRequest(joinRequest);
 
         _teamRepository.Update(team);
 
         // Create notification for team leader
-        var notification = new Notification(
+        var notification = Notification.Create(
             team.LeaderId,
             UserType.Student,
             "طلب انضمام جديد",

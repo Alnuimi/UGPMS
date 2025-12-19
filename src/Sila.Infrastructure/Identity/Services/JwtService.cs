@@ -81,7 +81,7 @@ public class JwtService : Application.Common.Interfaces.IJwtService
         rng.GetBytes(randomBytes);
         var token = Convert.ToBase64String(randomBytes);
 
-        return new RefreshToken(
+        return RefreshToken.Create(
             userId,
             token,
             DateTime.UtcNow.AddDays(_refreshTokenExpiryDays)

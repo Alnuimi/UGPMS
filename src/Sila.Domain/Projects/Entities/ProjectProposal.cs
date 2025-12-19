@@ -18,15 +18,17 @@ public class ProjectProposal : AggregateRoot
     public Guid? AssignedTeamId { get; private set; }
     public DateTime CreatedDate { get; private set; }
 
+    // Private constructor for EF Core
     private ProjectProposal()
     {
         Title = string.Empty;
         Description = string.Empty;
         ProposalType = ValueObjects.ProposalType.General;
         Status = ValueObjects.ProposalStatus.Active;
-    } // For EF Core
+    }
 
-    public ProjectProposal(string title, string description, ProposalType proposalType, Guid? proposedBy = null, Guid? proposedByStaff = null)
+    // Private constructor - only accessible through factory methods
+    private ProjectProposal(string title, string description, ProposalType proposalType, Guid? proposedBy = null, Guid? proposedByStaff = null)
     {
         if (string.IsNullOrWhiteSpace(title))
             throw new ArgumentException("Title cannot be null or empty", nameof(title));
@@ -52,7 +54,8 @@ public class ProjectProposal : AggregateRoot
         CreatedDate = DateTime.UtcNow;
     }
 
-    public ProjectProposal(Guid id, string title, string description, ProposalType proposalType, ProposalStatus status, Guid? proposedBy = null, Guid? proposedByStaff = null, Guid? assignedTeamId = null, DateTime? createdDate = null) : base(id)
+    // Private constructor for EF Core reconstruction
+    private ProjectProposal(Guid id, string title, string description, ProposalType proposalType, ProposalStatus status, Guid? proposedBy = null, Guid? proposedByStaff = null, Guid? assignedTeamId = null, DateTime? createdDate = null) : base(id)
     {
         if (string.IsNullOrWhiteSpace(title))
             throw new ArgumentException("Title cannot be null or empty", nameof(title));
@@ -68,6 +71,36 @@ public class ProjectProposal : AggregateRoot
         ProposedByStaff = proposedByStaff;
         AssignedTeamId = assignedTeamId;
         CreatedDate = createdDate ?? DateTime.UtcNow;
+    }
+
+    /// <summary>
+    /// Factory method to create a General Proposal (by Staff)
+    /// </summary>
+    public static ProjectProposal CreateGeneral(string title, string description, Guid staffId)
+    {
+        if (staffId == Guid.Empty)
+            throw new ArgumentException("Staff ID cannot be empty", nameof(staffId));
+
+        return new ProjectProposal(title, description, ProposalType.General, proposedByStaff: staffId);
+    }
+
+    /// <summary>
+    /// Factory method to create a Team-Specific Proposal (by Student)
+    /// </summary>
+    public static ProjectProposal CreateTeamSpecific(string title, string description, Guid studentId)
+    {
+        if (studentId == Guid.Empty)
+            throw new ArgumentException("Student ID cannot be empty", nameof(studentId));
+
+        return new ProjectProposal(title, description, ProposalType.TeamSpecific, proposedBy: studentId);
+    }
+
+    /// <summary>
+    /// Factory method for EF Core reconstruction (internal use only)
+    /// </summary>
+    internal static ProjectProposal Reconstruct(Guid id, string title, string description, ProposalType proposalType, ProposalStatus status, Guid? proposedBy = null, Guid? proposedByStaff = null, Guid? assignedTeamId = null, DateTime? createdDate = null)
+    {
+        return new ProjectProposal(id, title, description, proposalType, status, proposedBy, proposedByStaff, assignedTeamId, createdDate);
     }
 
     public void UpdateTitle(string title)

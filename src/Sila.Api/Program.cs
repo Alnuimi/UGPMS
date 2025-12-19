@@ -8,7 +8,11 @@ using Sila.Infrastructure.Persistence.Seeding;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container
-builder.Services.AddControllers();
+builder.Services.AddControllers(options =>
+{
+    // Add custom model binder for Guid
+    options.ModelBinderProviders.Insert(0, new Sila.Api.ModelBinders.ModelBinderProvider());
+});
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 

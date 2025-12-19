@@ -49,7 +49,7 @@ public class ApproveJoinRequestCommandHandler : IRequestHandler<ApproveJoinReque
         var student = await _studentRepository.GetByIdAsync(joinRequest.StudentId, cancellationToken);
         var leader = await _studentRepository.GetByIdAsync(team.LeaderId, cancellationToken);
         
-        var notification = new Notification(
+        var notification = Notification.Create(
             joinRequest.StudentId,
             UserType.Student,
             "تم قبول طلب الانضمام",

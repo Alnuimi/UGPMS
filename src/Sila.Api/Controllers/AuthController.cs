@@ -10,6 +10,7 @@ using Sila.Application.Features.Identity.Auth.Commands.ResendVerification;
 using Sila.Application.Features.Identity.Auth.Commands.ResetPassword;
 using Sila.Application.Features.Identity.Auth.Commands.VerifyEmail;
 using Sila.Application.Features.Identity.Auth.Commands.VerifyWhatsApp;
+using Sila.Application.Features.Identity.Auth.Dtos;
 using Sila.Application.Features.Identity.Auth.Queries.GetCurrentUser;
 using System.Security.Claims;
 
@@ -118,7 +119,7 @@ public class AuthController : ControllerBase
     }
 
     [HttpGet("me")]
-    public async Task<ActionResult<UserDto>> GetCurrentUser()
+    public async Task<ActionResult<AuthUserDto>> GetCurrentUser()
     {
         var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
         if (string.IsNullOrWhiteSpace(userIdClaim) || !Guid.TryParse(userIdClaim, out var userId))

@@ -17,15 +17,17 @@ public class Notification : BaseEntity
     public Guid? RelatedEntityId { get; private set; }
     public string? RelatedEntityType { get; private set; }
 
+    // Private constructor for EF Core
     private Notification()
     {
         Title = string.Empty;
         Message = string.Empty;
         UserType = ValueObjects.UserType.Student;
         Type = ValueObjects.NotificationType.General;
-    } // For EF Core
+    }
 
-    public Notification(Guid userId, UserType userType, string title, string message, NotificationType type, Guid? relatedEntityId = null, string? relatedEntityType = null)
+    // Private constructor - only accessible through factory methods
+    private Notification(Guid userId, UserType userType, string title, string message, NotificationType type, Guid? relatedEntityId = null, string? relatedEntityType = null)
     {
         if (userId == Guid.Empty)
             throw new ArgumentException("User ID cannot be empty", nameof(userId));
@@ -52,7 +54,8 @@ public class Notification : BaseEntity
         RelatedEntityType = relatedEntityType;
     }
 
-    public Notification(Guid id, Guid userId, UserType userType, string title, string message, NotificationType type, bool isRead, Guid? relatedEntityId = null, string? relatedEntityType = null) : base(id)
+    // Private constructor for EF Core reconstruction
+    private Notification(Guid id, Guid userId, UserType userType, string title, string message, NotificationType type, bool isRead, Guid? relatedEntityId = null, string? relatedEntityType = null) : base(id)
     {
         if (userId == Guid.Empty)
             throw new ArgumentException("User ID cannot be empty", nameof(userId));
@@ -77,6 +80,22 @@ public class Notification : BaseEntity
         IsRead = isRead;
         RelatedEntityId = relatedEntityId;
         RelatedEntityType = relatedEntityType;
+    }
+
+    /// <summary>
+    /// Factory method to create a new Notification
+    /// </summary>
+    public static Notification Create(Guid userId, UserType userType, string title, string message, NotificationType type, Guid? relatedEntityId = null, string? relatedEntityType = null)
+    {
+        return new Notification(userId, userType, title, message, type, relatedEntityId, relatedEntityType);
+    }
+
+    /// <summary>
+    /// Factory method for EF Core reconstruction (internal use only)
+    /// </summary>
+    internal static Notification Reconstruct(Guid id, Guid userId, UserType userType, string title, string message, NotificationType type, bool isRead, Guid? relatedEntityId = null, string? relatedEntityType = null)
+    {
+        return new Notification(id, userId, userType, title, message, type, isRead, relatedEntityId, relatedEntityType);
     }
 
     public void MarkAsRead()

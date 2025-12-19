@@ -30,7 +30,8 @@ public class CreateRoleCommandHandler : IRequestHandler<CreateRoleCommand, Guid>
         }
 
         // Create role
-        var role = new Role(request.Name, request.Description, request.IsSystemRole);
+        // Use factory method instead of constructor
+        var role = Role.Create(request.Name, request.Description, request.IsSystemRole);
 
         // Assign permissions
         foreach (var permissionId in request.PermissionIds)
@@ -38,7 +39,7 @@ public class CreateRoleCommandHandler : IRequestHandler<CreateRoleCommand, Guid>
             var permission = await _permissionRepository.GetByIdAsync(permissionId, cancellationToken);
             if (permission != null)
             {
-                var rolePermission = new RolePermission(role.Id, permission.Id);
+                var rolePermission = RolePermission.Create(role.Id, permission.Id);
                 role.AddPermission(rolePermission);
             }
         }

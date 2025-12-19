@@ -35,7 +35,7 @@ public class AssignRoleCommandHandler : IRequestHandler<AssignRoleCommand, Unit>
             throw new KeyNotFoundException($"Role with ID {request.RoleId} not found.");
         }
 
-        var userRole = new UserRole(user.Id, role.Id);
+        var userRole = UserRole.Create(user.Id, role.Id);
         user.AddRole(userRole);
 
         _userRepository.Update(user);

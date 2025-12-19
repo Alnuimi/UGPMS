@@ -26,69 +26,69 @@ public static class DbSeeder
         var permissions = new List<Permission>
         {
             // Academic Permissions
-            new Permission("Colleges.Create", "إنشاء كلية", "Academic"),
-            new Permission("Colleges.Read", "قراءة الكليات", "Academic"),
-            new Permission("Colleges.Update", "تحديث كلية", "Academic"),
-            new Permission("Colleges.Delete", "حذف كلية", "Academic"),
+            Permission.Create("Colleges.Create", "إنشاء كلية", "Academic"),
+            Permission.Create("Colleges.Read", "قراءة الكليات", "Academic"),
+            Permission.Create("Colleges.Update", "تحديث كلية", "Academic"),
+            Permission.Create("Colleges.Delete", "حذف كلية", "Academic"),
             
-            new Permission("Departments.Create", "إنشاء قسم", "Academic"),
-            new Permission("Departments.Read", "قراءة الأقسام", "Academic"),
-            new Permission("Departments.Update", "تحديث قسم", "Academic"),
-            new Permission("Departments.Delete", "حذف قسم", "Academic"),
+            Permission.Create("Departments.Create", "إنشاء قسم", "Academic"),
+            Permission.Create("Departments.Read", "قراءة الأقسام", "Academic"),
+            Permission.Create("Departments.Update", "تحديث قسم", "Academic"),
+            Permission.Create("Departments.Delete", "حذف قسم", "Academic"),
             
-            new Permission("Students.Create", "إنشاء طالب", "Academic"),
-            new Permission("Students.Read", "قراءة الطلاب", "Academic"),
-            new Permission("Students.Update", "تحديث طالب", "Academic"),
-            new Permission("Students.Delete", "حذف طالب", "Academic"),
+            Permission.Create("Students.Create", "إنشاء طالب", "Academic"),
+            Permission.Create("Students.Read", "قراءة الطلاب", "Academic"),
+            Permission.Create("Students.Update", "تحديث طالب", "Academic"),
+            Permission.Create("Students.Delete", "حذف طالب", "Academic"),
             
-            new Permission("UniversityStaff.Create", "إنشاء عضو هيئة تدريس", "Academic"),
-            new Permission("UniversityStaff.Read", "قراءة أعضاء هيئة التدريس", "Academic"),
-            new Permission("UniversityStaff.Update", "تحديث عضو هيئة تدريس", "Academic"),
-            new Permission("UniversityStaff.Delete", "حذف عضو هيئة تدريس", "Academic"),
+            Permission.Create("UniversityStaff.Create", "إنشاء عضو هيئة تدريس", "Academic"),
+            Permission.Create("UniversityStaff.Read", "قراءة أعضاء هيئة التدريس", "Academic"),
+            Permission.Create("UniversityStaff.Update", "تحديث عضو هيئة تدريس", "Academic"),
+            Permission.Create("UniversityStaff.Delete", "حذف عضو هيئة تدريس", "Academic"),
 
             // Projects Permissions
-            new Permission("Projects.Create", "إنشاء مشروع تخرج", "Projects"),
-            new Permission("Projects.Read", "قراءة مشاريع التخرج", "Projects"),
-            new Permission("Projects.Update", "تحديث مشروع تخرج", "Projects"),
-            new Permission("Projects.Delete", "حذف مشروع تخرج", "Projects"),
-            new Permission("Projects.AssignSupervisor", "تعيين مشرف", "Projects"),
-            new Permission("Projects.AssignCommittee", "تعيين لجنة مناقشة", "Projects"),
+            Permission.Create("Projects.Create", "إنشاء مشروع تخرج", "Projects"),
+            Permission.Create("Projects.Read", "قراءة مشاريع التخرج", "Projects"),
+            Permission.Create("Projects.Update", "تحديث مشروع تخرج", "Projects"),
+            Permission.Create("Projects.Delete", "حذف مشروع تخرج", "Projects"),
+            Permission.Create("Projects.AssignSupervisor", "تعيين مشرف", "Projects"),
+            Permission.Create("Projects.AssignCommittee", "تعيين لجنة مناقشة", "Projects"),
             
-            new Permission("Teams.Create", "إنشاء فريق", "Projects"),
-            new Permission("Teams.Read", "قراءة الفرق", "Projects"),
-            new Permission("Teams.Update", "تحديث فريق", "Projects"),
-            new Permission("Teams.Delete", "حذف فريق", "Projects"),
-            new Permission("Teams.ManageMembers", "إدارة أعضاء الفريق", "Projects"),
+            Permission.Create("Teams.Create", "إنشاء فريق", "Projects"),
+            Permission.Create("Teams.Read", "قراءة الفرق", "Projects"),
+            Permission.Create("Teams.Update", "تحديث فريق", "Projects"),
+            Permission.Create("Teams.Delete", "حذف فريق", "Projects"),
+            Permission.Create("Teams.ManageMembers", "إدارة أعضاء الفريق", "Projects"),
             
-            new Permission("Proposals.Create", "إنشاء مقترح مشروع", "Projects"),
-            new Permission("Proposals.Read", "قراءة المقترحات", "Projects"),
-            new Permission("Proposals.Update", "تحديث مقترح", "Projects"),
-            new Permission("Proposals.Delete", "حذف مقترح", "Projects"),
-            new Permission("Proposals.Assign", "تعيين مقترح لفريق", "Projects"),
+            Permission.Create("Proposals.Create", "إنشاء مقترح مشروع", "Projects"),
+            Permission.Create("Proposals.Read", "قراءة المقترحات", "Projects"),
+            Permission.Create("Proposals.Update", "تحديث مقترح", "Projects"),
+            Permission.Create("Proposals.Delete", "حذف مقترح", "Projects"),
+            Permission.Create("Proposals.Assign", "تعيين مقترح لفريق", "Projects"),
             
-            new Permission("Deliverables.Submit", "تقديم تسليم", "Projects"),
-            new Permission("Deliverables.Read", "قراءة التسليمات", "Projects"),
-            new Permission("Deliverables.Update", "تحديث تسليم", "Projects"),
-            new Permission("Deliverables.Evaluate", "تقييم تسليم", "Projects"),
+            Permission.Create("Deliverables.Submit", "تقديم تسليم", "Projects"),
+            Permission.Create("Deliverables.Read", "قراءة التسليمات", "Projects"),
+            Permission.Create("Deliverables.Update", "تحديث تسليم", "Projects"),
+            Permission.Create("Deliverables.Evaluate", "تقييم تسليم", "Projects"),
 
             // Identity Permissions
-            new Permission("Users.Create", "إنشاء مستخدم", "Identity"),
-            new Permission("Users.Read", "قراءة المستخدمين", "Identity"),
-            new Permission("Users.Update", "تحديث مستخدم", "Identity"),
-            new Permission("Users.Delete", "حذف مستخدم", "Identity"),
-            new Permission("Users.Lock", "قفل مستخدم", "Identity"),
-            new Permission("Users.Unlock", "إلغاء قفل مستخدم", "Identity"),
-            new Permission("Users.AssignRole", "تعيين دور لمستخدم", "Identity"),
+            Permission.Create("Users.Create", "إنشاء مستخدم", "Identity"),
+            Permission.Create("Users.Read", "قراءة المستخدمين", "Identity"),
+            Permission.Create("Users.Update", "تحديث مستخدم", "Identity"),
+            Permission.Create("Users.Delete", "حذف مستخدم", "Identity"),
+            Permission.Create("Users.Lock", "قفل مستخدم", "Identity"),
+            Permission.Create("Users.Unlock", "إلغاء قفل مستخدم", "Identity"),
+            Permission.Create("Users.AssignRole", "تعيين دور لمستخدم", "Identity"),
             
-            new Permission("Roles.Create", "إنشاء دور", "Identity"),
-            new Permission("Roles.Read", "قراءة الأدوار", "Identity"),
-            new Permission("Roles.Update", "تحديث دور", "Identity"),
-            new Permission("Roles.Delete", "حذف دور", "Identity"),
-            new Permission("Roles.AssignPermission", "تعيين صلاحية لدور", "Identity"),
+            Permission.Create("Roles.Create", "إنشاء دور", "Identity"),
+            Permission.Create("Roles.Read", "قراءة الأدوار", "Identity"),
+            Permission.Create("Roles.Update", "تحديث دور", "Identity"),
+            Permission.Create("Roles.Delete", "حذف دور", "Identity"),
+            Permission.Create("Roles.AssignPermission", "تعيين صلاحية لدور", "Identity"),
 
             // Notifications
-            new Permission("Notifications.Read", "قراءة الإشعارات", "Notifications"),
-            new Permission("Notifications.Send", "إرسال إشعار", "Notifications"),
+            Permission.Create("Notifications.Read", "قراءة الإشعارات", "Notifications"),
+            Permission.Create("Notifications.Send", "إرسال إشعار", "Notifications"),
         };
 
         await context.Permissions.AddRangeAsync(permissions);
@@ -102,11 +102,11 @@ public static class DbSeeder
 
         var roles = new List<Role>
         {
-            new Role("Admin", "مدير النظام - يمتلك جميع الصلاحيات", true),
-            new Role("DepartmentHead", "رئيس قسم - إدارة القسم والمشاريع", true),
-            new Role("Supervisor", "مشرف - إدارة المشاريع المكلف بها", true),
-            new Role("CommitteeMember", "عضو لجنة مناقشة - تقييم المشاريع", true),
-            new Role("Student", "طالب - إدارة مشاريعه وفرقه", true),
+            Role.Create("Admin", "مدير النظام - يمتلك جميع الصلاحيات", true),
+            Role.Create("DepartmentHead", "رئيس قسم - إدارة القسم والمشاريع", true),
+            Role.Create("Supervisor", "مشرف - إدارة المشاريع المكلف بها", true),
+            Role.Create("CommitteeMember", "عضو لجنة مناقشة - تقييم المشاريع", true),
+            Role.Create("Student", "طالب - إدارة مشاريعه وفرقه", true),
         };
 
         await context.Roles.AddRangeAsync(roles);
@@ -124,7 +124,7 @@ public static class DbSeeder
 
         // Admin gets all permissions
         var allPermissions = await context.Permissions.ToListAsync();
-        var rolePermissions = allPermissions.Select(p => new RolePermission(adminRole.Id, p.Id)).ToList();
+        var rolePermissions = allPermissions.Select(p => RolePermission.Create(adminRole.Id, p.Id)).ToList();
 
         await context.RolePermissions.AddRangeAsync(rolePermissions);
         await context.SaveChangesAsync();
@@ -149,7 +149,7 @@ public static class DbSeeder
                 .Where(p => deptHeadPermissions.Contains(p.Name))
                 .ToListAsync();
 
-            var deptHeadRolePerms = deptHeadPerms.Select(p => new RolePermission(deptHeadRole.Id, p.Id)).ToList();
+            var deptHeadRolePerms = deptHeadPerms.Select(p => RolePermission.Create(deptHeadRole.Id, p.Id)).ToList();
             await context.RolePermissions.AddRangeAsync(deptHeadRolePerms);
         }
 
@@ -169,7 +169,7 @@ public static class DbSeeder
                 .Where(p => supervisorPermissions.Contains(p.Name))
                 .ToListAsync();
 
-            var supervisorRolePerms = supervisorPerms.Select(p => new RolePermission(supervisorRole.Id, p.Id)).ToList();
+            var supervisorRolePerms = supervisorPerms.Select(p => RolePermission.Create(supervisorRole.Id, p.Id)).ToList();
             await context.RolePermissions.AddRangeAsync(supervisorRolePerms);
         }
 
@@ -188,7 +188,7 @@ public static class DbSeeder
                 .Where(p => committeePermissions.Contains(p.Name))
                 .ToListAsync();
 
-            var committeeRolePerms = committeePerms.Select(p => new RolePermission(committeeRole.Id, p.Id)).ToList();
+            var committeeRolePerms = committeePerms.Select(p => RolePermission.Create(committeeRole.Id, p.Id)).ToList();
             await context.RolePermissions.AddRangeAsync(committeeRolePerms);
         }
 
@@ -209,7 +209,7 @@ public static class DbSeeder
                 .Where(p => studentPermissions.Contains(p.Name))
                 .ToListAsync();
 
-            var studentRolePerms = studentPerms.Select(p => new RolePermission(studentRole.Id, p.Id)).ToList();
+            var studentRolePerms = studentPerms.Select(p => RolePermission.Create(studentRole.Id, p.Id)).ToList();
             await context.RolePermissions.AddRangeAsync(studentRolePerms);
         }
 

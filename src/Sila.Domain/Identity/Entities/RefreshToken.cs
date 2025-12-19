@@ -14,12 +14,14 @@ public class RefreshToken : BaseEntity
     public DateTime? RevokedDate { get; private set; }
     public string? ReplacedByToken { get; private set; }
 
+    // Private constructor for EF Core
     private RefreshToken()
     {
         Token = string.Empty;
-    } // For EF Core
+    }
 
-    public RefreshToken(Guid userId, string token, DateTime expiryDate)
+    // Private constructor - only accessible through factory methods
+    private RefreshToken(Guid userId, string token, DateTime expiryDate)
     {
         if (userId == Guid.Empty)
             throw new ArgumentException("User ID cannot be empty", nameof(userId));
@@ -33,7 +35,8 @@ public class RefreshToken : BaseEntity
         IsRevoked = false;
     }
 
-    public RefreshToken(Guid id, Guid userId, string token, DateTime expiryDate, bool isRevoked, DateTime? revokedDate, string? replacedByToken) : base(id)
+    // Private constructor for EF Core reconstruction
+    private RefreshToken(Guid id, Guid userId, string token, DateTime expiryDate, bool isRevoked, DateTime? revokedDate, string? replacedByToken) : base(id)
     {
         if (userId == Guid.Empty)
             throw new ArgumentException("User ID cannot be empty", nameof(userId));
@@ -47,6 +50,22 @@ public class RefreshToken : BaseEntity
         IsRevoked = isRevoked;
         RevokedDate = revokedDate;
         ReplacedByToken = replacedByToken;
+    }
+
+    /// <summary>
+    /// Factory method to create a new RefreshToken
+    /// </summary>
+    public static RefreshToken Create(Guid userId, string token, DateTime expiryDate)
+    {
+        return new RefreshToken(userId, token, expiryDate);
+    }
+
+    /// <summary>
+    /// Factory method for EF Core reconstruction (internal use only)
+    /// </summary>
+    internal static RefreshToken Reconstruct(Guid id, Guid userId, string token, DateTime expiryDate, bool isRevoked, DateTime? revokedDate, string? replacedByToken)
+    {
+        return new RefreshToken(id, userId, token, expiryDate, isRevoked, revokedDate, replacedByToken);
     }
 
     public void Revoke(string? replacedByToken = null)

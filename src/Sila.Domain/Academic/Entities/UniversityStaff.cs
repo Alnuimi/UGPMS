@@ -14,15 +14,17 @@ public class UniversityStaff : BaseEntity
     public AcademicRank AcademicRank { get; private set; }
     public Guid DepartmentId { get; private set; }
 
+    // Private constructor for EF Core
     private UniversityStaff()
     {
         StaffNumber = string.Empty;
         Name = string.Empty;
         Email = string.Empty;
         AcademicRank = ValueObjects.AcademicRank.TeachingAssistant;
-    } // For EF Core
+    }
 
-    public UniversityStaff(string staffNumber, string name, string email, AcademicRank academicRank, Guid departmentId)
+    // Private constructor - only accessible through factory methods
+    private UniversityStaff(string staffNumber, string name, string email, AcademicRank academicRank, Guid departmentId)
     {
         if (string.IsNullOrWhiteSpace(staffNumber))
             throw new ArgumentException("Staff number cannot be null or empty", nameof(staffNumber));
@@ -49,7 +51,8 @@ public class UniversityStaff : BaseEntity
         DepartmentId = departmentId;
     }
 
-    public UniversityStaff(Guid id, string staffNumber, string name, string email, AcademicRank academicRank, Guid departmentId) : base(id)
+    // Private constructor for EF Core reconstruction
+    private UniversityStaff(Guid id, string staffNumber, string name, string email, AcademicRank academicRank, Guid departmentId) : base(id)
     {
         if (string.IsNullOrWhiteSpace(staffNumber))
             throw new ArgumentException("Staff number cannot be null or empty", nameof(staffNumber));
@@ -74,6 +77,22 @@ public class UniversityStaff : BaseEntity
         Email = email;
         AcademicRank = academicRank;
         DepartmentId = departmentId;
+    }
+
+    /// <summary>
+    /// Factory method to create a new UniversityStaff
+    /// </summary>
+    public static UniversityStaff Create(string staffNumber, string name, string email, AcademicRank academicRank, Guid departmentId)
+    {
+        return new UniversityStaff(staffNumber, name, email, academicRank, departmentId);
+    }
+
+    /// <summary>
+    /// Factory method for EF Core reconstruction (internal use only)
+    /// </summary>
+    internal static UniversityStaff Reconstruct(Guid id, string staffNumber, string name, string email, AcademicRank academicRank, Guid departmentId)
+    {
+        return new UniversityStaff(id, staffNumber, name, email, academicRank, departmentId);
     }
 
     public void UpdateName(string name)

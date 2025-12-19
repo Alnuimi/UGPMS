@@ -44,7 +44,8 @@ public class CreateUniversityStaffCommandHandler : IRequestHandler<CreateUnivers
             throw new ArgumentException($"Invalid academic rank: {request.AcademicRank}");
         }
 
-        var staff = new UniversityStaffEntity(
+        // Use factory method instead of constructor
+        var staff = UniversityStaffEntity.Create(
             request.StaffNumber,
             request.Name,
             request.Email,

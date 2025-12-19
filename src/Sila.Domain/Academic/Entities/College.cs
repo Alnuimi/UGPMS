@@ -16,13 +16,15 @@ public class College : AggregateRoot
 
     public IReadOnlyCollection<Department> Departments => _departments.AsReadOnly();
 
+    // Private constructor for EF Core
     private College()
     {
         Name = string.Empty;
         Code = string.Empty;
-    } // For EF Core
+    }
 
-    public College(string name, string code)
+    // Private constructor - only accessible through factory methods
+    private College(string name, string code)
     {
         if (string.IsNullOrWhiteSpace(name))
             throw new ArgumentException("College name cannot be null or empty", nameof(name));
@@ -34,7 +36,8 @@ public class College : AggregateRoot
         Code = code;
     }
 
-    public College(Guid id, string name, string code) : base(id)
+    // Private constructor for EF Core reconstruction
+    private College(Guid id, string name, string code) : base(id)
     {
         if (string.IsNullOrWhiteSpace(name))
             throw new ArgumentException("College name cannot be null or empty", nameof(name));
@@ -44,6 +47,22 @@ public class College : AggregateRoot
 
         Name = name;
         Code = code;
+    }
+
+    /// <summary>
+    /// Factory method to create a new College
+    /// </summary>
+    public static College Create(string name, string code)
+    {
+        return new College(name, code);
+    }
+
+    /// <summary>
+    /// Factory method for EF Core reconstruction (internal use only)
+    /// </summary>
+    internal static College Reconstruct(Guid id, string name, string code)
+    {
+        return new College(id, name, code);
     }
 
     public void UpdateName(string name)

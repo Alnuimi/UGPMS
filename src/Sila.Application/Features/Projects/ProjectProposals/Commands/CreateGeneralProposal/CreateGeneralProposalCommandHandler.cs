@@ -21,13 +21,11 @@ public class CreateGeneralProposalCommandHandler : IRequestHandler<CreateGeneral
 
     public async Task<Guid> Handle(CreateGeneralProposalCommand request, CancellationToken cancellationToken)
     {
-        var proposalType = ProposalType.General;
-        var proposal = new ProjectProposal(
+        // Use factory method instead of constructor
+        var proposal = ProjectProposal.CreateGeneral(
             request.Title,
             request.Description,
-            proposalType,
-            proposedBy: null,
-            proposedByStaff: request.ProposedByStaffId);
+            request.ProposedByStaffId);
 
         await _proposalRepository.AddAsync(proposal, cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);

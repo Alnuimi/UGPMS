@@ -35,7 +35,7 @@ public class AssignPermissionCommandHandler : IRequestHandler<AssignPermissionCo
             throw new KeyNotFoundException($"Permission with ID {request.PermissionId} not found.");
         }
 
-        var rolePermission = new RolePermission(role.Id, permission.Id);
+        var rolePermission = RolePermission.Create(role.Id, permission.Id);
         role.AddPermission(rolePermission);
 
         _roleRepository.Update(role);

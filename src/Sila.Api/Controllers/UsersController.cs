@@ -6,6 +6,7 @@ using Sila.Application.Features.Identity.Users.Commands.LockUser;
 using Sila.Application.Features.Identity.Users.Commands.RemoveRole;
 using Sila.Application.Features.Identity.Users.Commands.UnlockUser;
 using Sila.Application.Features.Identity.Users.Commands.UpdateUser;
+using Sila.Application.Features.Identity.Users.Dtos;
 using GetAllUsers = Sila.Application.Features.Identity.Users.Queries.GetAllUsers;
 using GetUserById = Sila.Application.Features.Identity.Users.Queries.GetUserById;
 
@@ -23,7 +24,7 @@ public class UsersController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<ActionResult<List<GetAllUsers.UserDto>>> GetAll()
+    public async Task<ActionResult<List<UserDto>>> GetAll()
     {
         var query = new GetAllUsers.GetAllUsersQuery();
         var users = await _mediator.Send(query);
@@ -31,7 +32,7 @@ public class UsersController : ControllerBase
     }
 
     [HttpGet("{id}")]
-    public async Task<ActionResult<GetUserById.UserDto>> GetById(Guid id)
+    public async Task<ActionResult<UserDetailDto>> GetById(Guid id)
     {
         var query = new GetUserById.GetUserByIdQuery { Id = id };
         var user = await _mediator.Send(query);

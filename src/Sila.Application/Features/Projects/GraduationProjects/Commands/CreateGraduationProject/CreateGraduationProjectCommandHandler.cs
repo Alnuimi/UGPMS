@@ -33,7 +33,8 @@ public class CreateGraduationProjectCommandHandler : IRequestHandler<CreateGradu
         }
 
         var title = ProjectTitle.Create(request.Title);
-        var project = new GraduationProject(title, request.Description, request.StudentId);
+        // Use factory method instead of constructor (deprecated - use CreateForTeam instead)
+        var project = GraduationProject.CreateForStudent(title, request.Description, request.StudentId);
 
         await _projectRepository.AddAsync(project, cancellationToken);
 

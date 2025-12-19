@@ -18,13 +18,15 @@ public class Department : AggregateRoot
 
     public IReadOnlyCollection<Student> Students => _students.AsReadOnly();
 
+    // Private constructor for EF Core
     private Department()
     {
         Name = string.Empty;
         Code = string.Empty;
-    } // For EF Core
+    }
 
-    public Department(string name, string code, Guid collegeId)
+    // Private constructor - only accessible through factory methods
+    private Department(string name, string code, Guid collegeId)
     {
         if (string.IsNullOrWhiteSpace(name))
             throw new ArgumentException("Department name cannot be null or empty", nameof(name));
@@ -40,7 +42,8 @@ public class Department : AggregateRoot
         CollegeId = collegeId;
     }
 
-    public Department(Guid id, string name, string code, Guid collegeId) : base(id)
+    // Private constructor for EF Core reconstruction
+    private Department(Guid id, string name, string code, Guid collegeId, Guid? headId) : base(id)
     {
         if (string.IsNullOrWhiteSpace(name))
             throw new ArgumentException("Department name cannot be null or empty", nameof(name));
@@ -54,6 +57,36 @@ public class Department : AggregateRoot
         Name = name;
         Code = code;
         CollegeId = collegeId;
+        HeadId = headId;
+    }
+
+    /// <summary>
+    /// Factory method to create a new Department
+    /// </summary>
+    public static Department Create(string name, string code, Guid collegeId)
+    {
+        return new Department(name, code, collegeId);
+    }
+
+    /// <summary>
+    /// Factory method to create a Department with a head assigned
+    /// </summary>
+    public static Department CreateWithHead(string name, string code, Guid collegeId, Guid headId)
+    {
+        if (headId == Guid.Empty)
+            throw new ArgumentException("Head ID cannot be empty", nameof(headId));
+
+        var department = new Department(name, code, collegeId);
+        department.HeadId = headId;
+        return department;
+    }
+
+    /// <summary>
+    /// Factory method for EF Core reconstruction (internal use only)
+    /// </summary>
+    internal static Department Reconstruct(Guid id, string name, string code, Guid collegeId, Guid? headId)
+    {
+        return new Department(id, name, code, collegeId, headId);
     }
 
     public void UpdateName(string name)

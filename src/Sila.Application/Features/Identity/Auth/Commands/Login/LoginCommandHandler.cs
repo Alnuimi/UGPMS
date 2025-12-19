@@ -1,5 +1,6 @@
 using MediatR;
 using Sila.Application.Common.Interfaces;
+using Sila.Application.Features.Identity.Auth.Dtos;
 using Sila.Domain.Common;
 using Sila.Domain.Identity.Entities;
 using Sila.Domain.Identity.Repositories;
@@ -71,8 +72,10 @@ public class LoginCommandHandler : IRequestHandler<LoginCommand, LoginResponse>
         var accessToken = _jwtService.GenerateAccessToken(user, roles, permissions);
         var refreshToken = _jwtService.GenerateRefreshToken(user.Id);
 
-        // Save refresh token
-        user.AddRefreshToken(refreshToken);
+        // Save refresh token directly to repository
+        await _refreshTokenRepository.AddAsync(refreshToken, cancellationToken);
+        
+        // Update user login info
         user.RecordSuccessfulLogin();
         _userRepository.Update(user);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
@@ -83,7 +86,7 @@ public class LoginCommandHandler : IRequestHandler<LoginCommand, LoginResponse>
             RefreshToken = refreshToken.Token,
             AccessTokenExpiry = DateTime.UtcNow.AddMinutes(15), // Should match JWT config
             RefreshTokenExpiry = refreshToken.ExpiryDate,
-            User = new UserDto
+            User = new AuthUserDto
             {
                 Id = user.Id,
                 Username = user.Username,

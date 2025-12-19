@@ -21,13 +21,11 @@ public class CreateTeamProposalCommandHandler : IRequestHandler<CreateTeamPropos
 
     public async Task<Guid> Handle(CreateTeamProposalCommand request, CancellationToken cancellationToken)
     {
-        var proposalType = ProposalType.TeamSpecific;
-        var proposal = new ProjectProposal(
+        // Use factory method instead of constructor
+        var proposal = ProjectProposal.CreateTeamSpecific(
             request.Title,
             request.Description,
-            proposalType,
-            proposedBy: request.ProposedByStudentId,
-            proposedByStaff: null);
+            request.ProposedByStudentId);
 
         await _proposalRepository.AddAsync(proposal, cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);

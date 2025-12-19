@@ -55,6 +55,13 @@ public class RegisterCommandHandler : IRequestHandler<RegisterCommand, RegisterR
 
         // Validate user type and IDs
         var userType = UserType.FromString(request.UserType);
+        
+        // Normalize IDs - if empty string was sent, convert to null
+        if (request.StudentId == Guid.Empty)
+            request.StudentId = null;
+        if (request.StaffId == Guid.Empty)
+            request.StaffId = null;
+        
         if (userType == UserType.Student && !request.StudentId.HasValue)
         {
             throw new ArgumentException("Student ID is required for Student user type");
@@ -90,8 +97,8 @@ public class RegisterCommandHandler : IRequestHandler<RegisterCommand, RegisterR
         // Parse verification method
         var verificationMethod = VerificationMethod.FromString(request.VerificationMethod);
 
-        // Create user
-        var user = new User(
+        // Use factory method instead of constructor
+        var user = User.Create(
             request.Username,
             request.Email,
             passwordHash,

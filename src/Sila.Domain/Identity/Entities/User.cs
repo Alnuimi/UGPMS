@@ -41,6 +41,7 @@ public class User : AggregateRoot
     public IReadOnlyCollection<UserPermission> UserPermissions => _userPermissions.AsReadOnly();
     public IReadOnlyCollection<RefreshToken> RefreshTokens => _refreshTokens.AsReadOnly();
 
+    // Private constructor for EF Core
     private User()
     {
         Username = string.Empty;
@@ -48,9 +49,10 @@ public class User : AggregateRoot
         PasswordHash = string.Empty;
         UserType = UserType.Student;
         PreferredVerificationMethod = VerificationMethod.Email;
-    } // For EF Core
+    }
 
-    public User(
+    // Private constructor - only accessible through factory methods
+    private User(
         string username,
         string email,
         string passwordHash,
@@ -97,6 +99,22 @@ public class User : AggregateRoot
         IsActive = true;
         IsLocked = false;
         FailedLoginAttempts = 0;
+    }
+
+    /// <summary>
+    /// Factory method to create a new User
+    /// </summary>
+    public static User Create(
+        string username,
+        string email,
+        string passwordHash,
+        UserType userType,
+        VerificationMethod preferredVerificationMethod,
+        Guid? studentId = null,
+        Guid? staffId = null,
+        string? phoneNumber = null)
+    {
+        return new User(username, email, passwordHash, userType, preferredVerificationMethod, studentId, staffId, phoneNumber);
     }
 
     public void UpdateEmail(string email)

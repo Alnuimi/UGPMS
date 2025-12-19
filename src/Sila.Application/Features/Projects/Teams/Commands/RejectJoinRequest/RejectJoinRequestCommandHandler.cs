@@ -48,7 +48,7 @@ public class RejectJoinRequestCommandHandler : IRequestHandler<RejectJoinRequest
         // Create notification for the rejected student
         var leader = await _studentRepository.GetByIdAsync(team.LeaderId, cancellationToken);
         
-        var notification = new Notification(
+        var notification = Notification.Create(
             joinRequest.StudentId,
             UserType.Student,
             "تم رفض طلب الانضمام",

@@ -1,10 +1,11 @@
 using MediatR;
 using Sila.Application.Common.Interfaces;
+using Sila.Application.Features.Identity.Users.Dtos;
 using Sila.Domain.Identity.Repositories;
 
 namespace Sila.Application.Features.Identity.Users.Queries.GetUserById;
 
-public class GetUserByIdQueryHandler : IRequestHandler<GetUserByIdQuery, UserDto?>
+public class GetUserByIdQueryHandler : IRequestHandler<GetUserByIdQuery, UserDetailDto?>
 {
     private readonly IUserRepository _userRepository;
     private readonly IPermissionService _permissionService;
@@ -17,7 +18,7 @@ public class GetUserByIdQueryHandler : IRequestHandler<GetUserByIdQuery, UserDto
         _permissionService = permissionService;
     }
 
-    public async Task<UserDto?> Handle(GetUserByIdQuery request, CancellationToken cancellationToken)
+    public async Task<UserDetailDto?> Handle(GetUserByIdQuery request, CancellationToken cancellationToken)
     {
         var user = await _userRepository.GetByIdAsync(request.Id, cancellationToken);
         if (user == null)
@@ -28,7 +29,7 @@ public class GetUserByIdQueryHandler : IRequestHandler<GetUserByIdQuery, UserDto
         var roles = await _permissionService.GetUserRolesAsync(user.Id, cancellationToken);
         var permissions = await _permissionService.GetUserPermissionsAsync(user.Id, cancellationToken);
 
-        return new UserDto
+        return new UserDetailDto
         {
             Id = user.Id,
             Username = user.Username,

@@ -26,7 +26,7 @@ public class EvaluateDeliverableCommandHandler : IRequestHandler<EvaluateDeliver
             throw new KeyNotFoundException($"Deliverable with ID {request.DeliverableId} not found.");
         }
 
-        var evaluation = new DeliverableEvaluation(
+        var evaluation = DeliverableEvaluation.Create(
             request.DeliverableId,
             request.EvaluatedByStaffId,
             request.Score,

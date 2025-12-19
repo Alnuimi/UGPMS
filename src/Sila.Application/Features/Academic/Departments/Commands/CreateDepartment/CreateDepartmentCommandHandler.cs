@@ -35,12 +35,10 @@ public class CreateDepartmentCommandHandler : IRequestHandler<CreateDepartmentCo
             throw new InvalidOperationException($"Department with code '{request.Code}' already exists.");
         }
 
-        var department = new Department(request.Name, request.Code, request.CollegeId);
-        
-        if (request.HeadId.HasValue)
-        {
-            department.AssignHead(request.HeadId.Value);
-        }
+        // Use factory method - if headId is provided, use CreateWithHead, otherwise use Create
+        var department = request.HeadId.HasValue
+            ? Department.CreateWithHead(request.Name, request.Code, request.CollegeId, request.HeadId.Value)
+            : Department.Create(request.Name, request.Code, request.CollegeId);
 
         await _departmentRepository.AddAsync(department, cancellationToken);
         

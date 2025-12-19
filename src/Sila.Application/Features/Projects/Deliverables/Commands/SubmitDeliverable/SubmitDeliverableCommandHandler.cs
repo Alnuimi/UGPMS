@@ -31,7 +31,7 @@ public class SubmitDeliverableCommandHandler : IRequestHandler<SubmitDeliverable
         }
 
         var deliverableType = DeliverableType.FromString(request.Type);
-        var deliverable = new Deliverable(
+        var deliverable = Deliverable.Create(
             request.ProjectId,
             request.Title,
             request.Description,

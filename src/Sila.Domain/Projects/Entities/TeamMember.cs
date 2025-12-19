@@ -13,9 +13,11 @@ public class TeamMember : BaseEntity
     public DateTime JoinedDate { get; private set; }
     public TeamMemberRole Role { get; private set; }
 
-    private TeamMember() { } // For EF Core
+    // Private constructor for EF Core
+    private TeamMember() { }
 
-    public TeamMember(Guid teamId, Guid studentId, TeamMemberRole role, Guid? joinRequestId = null)
+    // Private constructor - only accessible through factory methods
+    private TeamMember(Guid teamId, Guid studentId, TeamMemberRole role, Guid? joinRequestId = null)
     {
         if (teamId == Guid.Empty)
             throw new ArgumentException("Team ID cannot be empty", nameof(teamId));
@@ -30,7 +32,8 @@ public class TeamMember : BaseEntity
         JoinedDate = DateTime.UtcNow;
     }
 
-    public TeamMember(Guid id, Guid teamId, Guid studentId, TeamMemberRole role, DateTime joinedDate, Guid? joinRequestId = null) : base(id)
+    // Private constructor for EF Core reconstruction
+    private TeamMember(Guid id, Guid teamId, Guid studentId, TeamMemberRole role, DateTime joinedDate, Guid? joinRequestId = null) : base(id)
     {
         if (teamId == Guid.Empty)
             throw new ArgumentException("Team ID cannot be empty", nameof(teamId));
@@ -43,6 +46,22 @@ public class TeamMember : BaseEntity
         Role = role;
         JoinedDate = joinedDate;
         JoinRequestId = joinRequestId;
+    }
+
+    /// <summary>
+    /// Factory method to create a new TeamMember
+    /// </summary>
+    public static TeamMember Create(Guid teamId, Guid studentId, TeamMemberRole role, Guid? joinRequestId = null)
+    {
+        return new TeamMember(teamId, studentId, role, joinRequestId);
+    }
+
+    /// <summary>
+    /// Factory method for EF Core reconstruction (internal use only)
+    /// </summary>
+    internal static TeamMember Reconstruct(Guid id, Guid teamId, Guid studentId, TeamMemberRole role, DateTime joinedDate, Guid? joinRequestId = null)
+    {
+        return new TeamMember(id, teamId, studentId, role, joinedDate, joinRequestId);
     }
 }
 

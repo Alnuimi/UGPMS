@@ -26,14 +26,16 @@ public class GraduationProject : AggregateRoot
     public IReadOnlyCollection<Supervisor> Supervisors => _supervisors.AsReadOnly();
     public IReadOnlyCollection<DiscussionCommittee> DiscussionCommittees => _discussionCommittees.AsReadOnly();
 
+    // Private constructor for EF Core
     private GraduationProject()
     {
         Title = ValueObjects.ProjectTitle.Create("Dummy");
         Description = string.Empty;
         Status = ValueObjects.ProjectStatus.Draft;
-    } // For EF Core
+    }
 
-    public GraduationProject(ProjectTitle title, string description, Guid? teamId = null, Guid? studentId = null)
+    // Private constructor - only accessible through factory methods
+    private GraduationProject(ProjectTitle title, string description, Guid? teamId = null, Guid? studentId = null)
     {
         if (title == null)
             throw new ArgumentNullException(nameof(title));
@@ -61,7 +63,8 @@ public class GraduationProject : AggregateRoot
         AddDomainEvent(new ProjectCreatedEvent(Id, Title.Value, eventStudentId, CreatedDate));
     }
 
-    public GraduationProject(Guid id, ProjectTitle title, string description, ProjectStatus status, Guid? teamId, Guid? studentId, DateTime createdDate, Guid? projectProposalId = null) : base(id)
+    // Private constructor for EF Core reconstruction
+    private GraduationProject(Guid id, ProjectTitle title, string description, ProjectStatus status, Guid? teamId, Guid? studentId, DateTime createdDate, Guid? projectProposalId = null) : base(id)
     {
         if (title == null)
             throw new ArgumentNullException(nameof(title));
@@ -82,6 +85,61 @@ public class GraduationProject : AggregateRoot
         StudentId = studentId;
         ProjectProposalId = projectProposalId;
         CreatedDate = createdDate;
+    }
+
+    /// <summary>
+    /// Factory method to create a new GraduationProject for a Team
+    /// </summary>
+    public static GraduationProject CreateForTeam(ProjectTitle title, string description, Guid teamId)
+    {
+        if (teamId == Guid.Empty)
+            throw new ArgumentException("Team ID cannot be empty", nameof(teamId));
+
+        return new GraduationProject(title, description, teamId: teamId);
+    }
+
+    /// <summary>
+    /// Factory method to create a new GraduationProject for a Student (deprecated)
+    /// </summary>
+    [Obsolete("Use CreateForTeam instead. This method is kept for backward compatibility.")]
+    public static GraduationProject CreateForStudent(ProjectTitle title, string description, Guid studentId)
+    {
+        if (studentId == Guid.Empty)
+            throw new ArgumentException("Student ID cannot be empty", nameof(studentId));
+
+        return new GraduationProject(title, description, studentId: studentId);
+    }
+
+    /// <summary>
+    /// Factory method to create a GraduationProject from a Proposal
+    /// </summary>
+    public static GraduationProject CreateFromProposal(ProjectTitle title, string description, Guid proposalId, Guid teamId)
+    {
+        if (proposalId == Guid.Empty)
+            throw new ArgumentException("Proposal ID cannot be empty", nameof(proposalId));
+
+        if (teamId == Guid.Empty)
+            throw new ArgumentException("Team ID cannot be empty", nameof(teamId));
+
+        var project = new GraduationProject(title, description, teamId: teamId);
+        project.ProjectProposalId = proposalId;
+        return project;
+    }
+
+    /// <summary>
+    /// Factory method for EF Core reconstruction (internal use only)
+    /// </summary>
+    internal static GraduationProject Reconstruct(
+        Guid id,
+        ProjectTitle title,
+        string description,
+        ProjectStatus status,
+        Guid? teamId,
+        Guid? studentId,
+        DateTime createdDate,
+        Guid? projectProposalId = null)
+    {
+        return new GraduationProject(id, title, description, status, teamId, studentId, createdDate, projectProposalId);
     }
 
     public void AssignTeam(Guid teamId)

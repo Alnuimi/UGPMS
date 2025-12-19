@@ -16,13 +16,15 @@ public class Role : BaseEntity
 
     public IReadOnlyCollection<RolePermission> RolePermissions => _rolePermissions.AsReadOnly();
 
+    // Private constructor for EF Core
     private Role()
     {
         Name = string.Empty;
         Description = string.Empty;
-    } // For EF Core
+    }
 
-    public Role(string name, string description, bool isSystemRole = false)
+    // Private constructor - only accessible through factory methods
+    private Role(string name, string description, bool isSystemRole = false)
     {
         if (string.IsNullOrWhiteSpace(name))
             throw new ArgumentException("Role name cannot be null or empty", nameof(name));
@@ -35,7 +37,8 @@ public class Role : BaseEntity
         IsSystemRole = isSystemRole;
     }
 
-    public Role(Guid id, string name, string description, bool isSystemRole = false) : base(id)
+    // Private constructor for EF Core reconstruction
+    private Role(Guid id, string name, string description, bool isSystemRole = false) : base(id)
     {
         if (string.IsNullOrWhiteSpace(name))
             throw new ArgumentException("Role name cannot be null or empty", nameof(name));
@@ -46,6 +49,22 @@ public class Role : BaseEntity
         Name = name;
         Description = description;
         IsSystemRole = isSystemRole;
+    }
+
+    /// <summary>
+    /// Factory method to create a new Role
+    /// </summary>
+    public static Role Create(string name, string description, bool isSystemRole = false)
+    {
+        return new Role(name, description, isSystemRole);
+    }
+
+    /// <summary>
+    /// Factory method for EF Core reconstruction (internal use only)
+    /// </summary>
+    internal static Role Reconstruct(Guid id, string name, string description, bool isSystemRole = false)
+    {
+        return new Role(id, name, description, isSystemRole);
     }
 
     public void UpdateDescription(string description)
