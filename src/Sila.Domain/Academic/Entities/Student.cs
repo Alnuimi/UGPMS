@@ -14,14 +14,16 @@ public class Student : BaseEntity
     public Guid DepartmentId { get; private set; }
     public DateTime EnrollmentDate { get; private set; }
 
+    // Private constructor for EF Core
     private Student()
     {
         StudentNumber = string.Empty;
         Name = string.Empty;
         Email = string.Empty;
-    } // For EF Core
+    }
 
-    public Student(string studentNumber, string name, string email, Guid departmentId)
+    // Private constructor - only accessible through factory methods
+    private Student(string studentNumber, string name, string email, Guid departmentId)
     {
         if (string.IsNullOrWhiteSpace(studentNumber))
             throw new ArgumentException("Student number cannot be null or empty", nameof(studentNumber));
@@ -45,7 +47,8 @@ public class Student : BaseEntity
         EnrollmentDate = DateTime.UtcNow;
     }
 
-    public Student(Guid id, string studentNumber, string name, string email, Guid departmentId, DateTime enrollmentDate) : base(id)
+    // Private constructor for EF Core reconstruction
+    private Student(Guid id, string studentNumber, string name, string email, Guid departmentId, DateTime enrollmentDate, string? phoneNumber) : base(id)
     {
         if (string.IsNullOrWhiteSpace(studentNumber))
             throw new ArgumentException("Student number cannot be null or empty", nameof(studentNumber));
@@ -67,6 +70,33 @@ public class Student : BaseEntity
         Email = email;
         DepartmentId = departmentId;
         EnrollmentDate = enrollmentDate;
+        PhoneNumber = phoneNumber;
+    }
+
+    /// <summary>
+    /// Factory method to create a new Student
+    /// </summary>
+    public static Student Create(string studentNumber, string name, string email, Guid departmentId)
+    {
+        return new Student(studentNumber, name, email, departmentId);
+    }
+
+    /// <summary>
+    /// Factory method to create a Student with phone number
+    /// </summary>
+    public static Student CreateWithPhone(string studentNumber, string name, string email, Guid departmentId, string phoneNumber)
+    {
+        var student = new Student(studentNumber, name, email, departmentId);
+        student.PhoneNumber = phoneNumber;
+        return student;
+    }
+
+    /// <summary>
+    /// Factory method for EF Core reconstruction (internal use only)
+    /// </summary>
+    internal static Student Reconstruct(Guid id, string studentNumber, string name, string email, Guid departmentId, DateTime enrollmentDate, string? phoneNumber)
+    {
+        return new Student(id, studentNumber, name, email, departmentId, enrollmentDate, phoneNumber);
     }
 
     public void UpdateName(string name)

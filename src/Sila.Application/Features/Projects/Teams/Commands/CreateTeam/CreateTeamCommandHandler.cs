@@ -37,7 +37,8 @@ public class CreateTeamCommandHandler : IRequestHandler<CreateTeamCommand, Guid>
             throw new InvalidOperationException($"Student with ID {request.LeaderId} already belongs to a team.");
         }
 
-        var team = new Team(request.LeaderId);
+        // Use factory method instead of constructor
+        var team = Team.Create(request.LeaderId);
 
         await _teamRepository.AddAsync(team, cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);

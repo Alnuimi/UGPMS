@@ -57,14 +57,14 @@ public class InviteMemberCommandHandler : IRequestHandler<InviteMemberCommand, G
         }
 
         // Create join request with invitation type
-        var joinRequest = new TeamJoinRequest(team.Id, student.Id, JoinRequestType.ByInvitation);
+        var joinRequest = TeamJoinRequest.Create(team.Id, student.Id, JoinRequestType.ByInvitation);
         team.AddJoinRequest(joinRequest);
 
         _teamRepository.Update(team);
 
         // Create notification for the invited student
         var leader = await _studentRepository.GetByIdAsync(team.LeaderId, cancellationToken);
-        var notification = new Notification(
+        var notification = Notification.Create(
             student.Id,
             UserType.Student,
             "دعوة للانضمام إلى فريق",

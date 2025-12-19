@@ -57,7 +57,7 @@ public class AcceptInvitationCommandHandler : IRequestHandler<AcceptInvitationCo
         var leader = await _studentRepository.GetByIdAsync(team.LeaderId, cancellationToken);
         var student = await _studentRepository.GetByIdAsync(request.StudentId, cancellationToken);
         
-        var notification = new Notification(
+        var notification = Notification.Create(
             team.LeaderId,
             UserType.Student,
             "قبول دعوة",

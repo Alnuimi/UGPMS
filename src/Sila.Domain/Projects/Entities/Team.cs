@@ -22,12 +22,14 @@ public class Team : AggregateRoot
     public IReadOnlyCollection<TeamMember> Members => _members.AsReadOnly();
     public IReadOnlyCollection<TeamJoinRequest> JoinRequests => _joinRequests.AsReadOnly();
 
+    // Private constructor for EF Core
     private Team()
     {
         JoinLink = string.Empty;
-    } // For EF Core
+    }
 
-    public Team(Guid leaderId)
+    // Private constructor - only accessible through factory methods
+    private Team(Guid leaderId)
     {
         if (leaderId == Guid.Empty)
             throw new ArgumentException("Leader ID cannot be empty", nameof(leaderId));
@@ -37,13 +39,14 @@ public class Team : AggregateRoot
         MaxMembers = 4;
 
         // Add leader as first member
-        var leaderMember = new TeamMember(Id, leaderId, TeamMemberRole.Leader);
+        var leaderMember = TeamMember.Create(Id, leaderId, TeamMemberRole.Leader);
         _members.Add(leaderMember);
 
         AddDomainEvent(new TeamCreatedEvent(Id, leaderId, JoinLink, DateTime.UtcNow));
     }
 
-    public Team(Guid id, Guid leaderId, string joinLink, Guid? projectId = null, string? whatsAppGroupLink = null) : base(id)
+    // Private constructor for EF Core reconstruction
+    private Team(Guid id, Guid leaderId, string joinLink, Guid? projectId = null, string? whatsAppGroupLink = null) : base(id)
     {
         if (leaderId == Guid.Empty)
             throw new ArgumentException("Leader ID cannot be empty", nameof(leaderId));
@@ -56,6 +59,22 @@ public class Team : AggregateRoot
         ProjectId = projectId;
         WhatsAppGroupLink = whatsAppGroupLink;
         MaxMembers = 4;
+    }
+
+    /// <summary>
+    /// Factory method to create a new Team
+    /// </summary>
+    public static Team Create(Guid leaderId)
+    {
+        return new Team(leaderId);
+    }
+
+    /// <summary>
+    /// Factory method for EF Core reconstruction (internal use only)
+    /// </summary>
+    internal static Team Reconstruct(Guid id, Guid leaderId, string joinLink, Guid? projectId = null, string? whatsAppGroupLink = null)
+    {
+        return new Team(id, leaderId, joinLink, projectId, whatsAppGroupLink);
     }
 
     public void GenerateNewJoinLink()
@@ -151,7 +170,7 @@ public class Team : AggregateRoot
         request.Approve(message);
 
         // Add member to team
-        var member = new TeamMember(Id, request.StudentId, TeamMemberRole.Member, requestId);
+        var member = TeamMember.Create(Id, request.StudentId, TeamMemberRole.Member, requestId);
         AddMember(member);
 
         MarkAsUpdated();

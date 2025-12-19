@@ -46,6 +46,13 @@ public class CreateUserCommandHandler : IRequestHandler<CreateUserCommand, Guid>
 
         // Validate user type
         var userType = UserType.FromString(request.UserType);
+        
+        // Normalize IDs - if empty string was sent, convert to null
+        if (request.StudentId == Guid.Empty)
+            request.StudentId = null;
+        if (request.StaffId == Guid.Empty)
+            request.StaffId = null;
+        
         if (userType == UserType.Student && !request.StudentId.HasValue)
         {
             throw new ArgumentException("Student ID is required for Student user type");
@@ -62,8 +69,8 @@ public class CreateUserCommandHandler : IRequestHandler<CreateUserCommand, Guid>
         // Parse verification method
         var verificationMethod = VerificationMethod.FromString(request.VerificationMethod);
 
-        // Create user
-        var user = new User(
+        // Use factory method instead of constructor
+        var user = User.Create(
             request.Username,
             request.Email,
             passwordHash,
@@ -80,7 +87,7 @@ public class CreateUserCommandHandler : IRequestHandler<CreateUserCommand, Guid>
             var role = await _roleRepository.GetByIdAsync(roleId, cancellationToken);
             if (role != null)
             {
-                var userRole = new UserRole(user.Id, roleId);
+                var userRole = UserRole.Create(user.Id, roleId);
                 user.AddRole(userRole);
             }
         }

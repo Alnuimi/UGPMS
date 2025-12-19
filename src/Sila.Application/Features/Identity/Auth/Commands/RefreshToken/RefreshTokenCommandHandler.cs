@@ -44,8 +44,11 @@ public class RefreshTokenCommandHandler : IRequestHandler<RefreshTokenCommand, R
 
         // Revoke old token
         var newRefreshToken = _jwtService.GenerateRefreshToken(user.Id);
-        user.RevokeRefreshToken(refreshToken.Token, newRefreshToken.Token);
-        user.AddRefreshToken(newRefreshToken);
+        refreshToken.Revoke(newRefreshToken.Token);
+        _refreshTokenRepository.Update(refreshToken);
+        
+        // Add new refresh token directly to repository
+        await _refreshTokenRepository.AddAsync(newRefreshToken, cancellationToken);
 
         // Get user roles and permissions
         var roles = await _permissionService.GetUserRolesAsync(user.Id);
@@ -54,7 +57,6 @@ public class RefreshTokenCommandHandler : IRequestHandler<RefreshTokenCommand, R
         // Generate new access token
         var accessToken = _jwtService.GenerateAccessToken(user, roles, permissions);
 
-        _userRepository.Update(user);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         return new RefreshTokenResponse

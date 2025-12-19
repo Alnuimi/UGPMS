@@ -1,4 +1,5 @@
 using MediatR;
+using Sila.Application.Features.Identity.Users.Dtos;
 using Sila.Domain.Identity.Repositories;
 
 namespace Sila.Application.Features.Identity.Users.Queries.GetAllUsers;

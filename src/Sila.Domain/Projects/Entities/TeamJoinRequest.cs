@@ -16,13 +16,15 @@ public class TeamJoinRequest : BaseEntity
     public DateTime? RespondedDate { get; private set; }
     public string? ResponseMessage { get; private set; }
 
+    // Private constructor for EF Core
     private TeamJoinRequest()
     {
         RequestType = ValueObjects.JoinRequestType.ByLink;
         Status = ValueObjects.RequestStatus.Pending;
-    } // For EF Core
+    }
 
-    public TeamJoinRequest(Guid teamId, Guid studentId, JoinRequestType requestType)
+    // Private constructor - only accessible through factory methods
+    private TeamJoinRequest(Guid teamId, Guid studentId, JoinRequestType requestType)
     {
         if (teamId == Guid.Empty)
             throw new ArgumentException("Team ID cannot be empty", nameof(teamId));
@@ -40,7 +42,8 @@ public class TeamJoinRequest : BaseEntity
         RequestedDate = DateTime.UtcNow;
     }
 
-    public TeamJoinRequest(Guid id, Guid teamId, Guid studentId, JoinRequestType requestType, RequestStatus status, DateTime requestedDate) : base(id)
+    // Private constructor for EF Core reconstruction
+    private TeamJoinRequest(Guid id, Guid teamId, Guid studentId, JoinRequestType requestType, RequestStatus status, DateTime requestedDate) : base(id)
     {
         if (teamId == Guid.Empty)
             throw new ArgumentException("Team ID cannot be empty", nameof(teamId));
@@ -53,6 +56,22 @@ public class TeamJoinRequest : BaseEntity
         RequestType = requestType;
         Status = status;
         RequestedDate = requestedDate;
+    }
+
+    /// <summary>
+    /// Factory method to create a new TeamJoinRequest
+    /// </summary>
+    public static TeamJoinRequest Create(Guid teamId, Guid studentId, JoinRequestType requestType)
+    {
+        return new TeamJoinRequest(teamId, studentId, requestType);
+    }
+
+    /// <summary>
+    /// Factory method for EF Core reconstruction (internal use only)
+    /// </summary>
+    internal static TeamJoinRequest Reconstruct(Guid id, Guid teamId, Guid studentId, JoinRequestType requestType, RequestStatus status, DateTime requestedDate)
+    {
+        return new TeamJoinRequest(id, teamId, studentId, requestType, status, requestedDate);
     }
 
     public void Approve(string? message = null)

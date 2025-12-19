@@ -1,9 +1,10 @@
 using MediatR;
+using Sila.Application.Features.Identity.Roles.Dtos;
 using Sila.Domain.Identity.Repositories;
 
 namespace Sila.Application.Features.Identity.Roles.Queries.GetRoleById;
 
-public class GetRoleByIdQueryHandler : IRequestHandler<GetRoleByIdQuery, RoleDto?>
+public class GetRoleByIdQueryHandler : IRequestHandler<GetRoleByIdQuery, RoleDetailDto?>
 {
     private readonly IRoleRepository _roleRepository;
     private readonly IPermissionRepository _permissionRepository;
@@ -16,7 +17,7 @@ public class GetRoleByIdQueryHandler : IRequestHandler<GetRoleByIdQuery, RoleDto
         _permissionRepository = permissionRepository;
     }
 
-    public async Task<RoleDto?> Handle(GetRoleByIdQuery request, CancellationToken cancellationToken)
+    public async Task<RoleDetailDto?> Handle(GetRoleByIdQuery request, CancellationToken cancellationToken)
     {
         var role = await _roleRepository.GetByIdWithPermissionsAsync(request.Id, cancellationToken);
         if (role == null)
@@ -40,7 +41,7 @@ public class GetRoleByIdQueryHandler : IRequestHandler<GetRoleByIdQuery, RoleDto
             }
         }
 
-        return new RoleDto
+        return new RoleDetailDto
         {
             Id = role.Id,
             Name = role.Name,

@@ -36,11 +36,8 @@ public class CreateStudentCommandHandler : IRequestHandler<CreateStudentCommand,
             throw new KeyNotFoundException($"Department with ID {request.DepartmentId} not found.");
         }
 
-        var student = new Student(
-            request.StudentNumber,
-            request.Name,
-            request.Email,
-            request.DepartmentId);
+        // Use factory method instead of constructor
+        var student = Student.Create(request.StudentNumber, request.Name, request.Email, request.DepartmentId);
 
         await _studentRepository.AddAsync(student, cancellationToken);
         

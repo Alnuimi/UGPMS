@@ -26,7 +26,8 @@ public class CreateCollegeCommandHandler : IRequestHandler<CreateCollegeCommand,
             throw new InvalidOperationException($"College with code '{request.Code}' already exists.");
         }
 
-        var college = new College(request.Name, request.Code);
+        // Use factory method instead of constructor
+        var college = College.Create(request.Name, request.Code);
         await _collegeRepository.AddAsync(college, cancellationToken);
         
         await _unitOfWork.SaveChangesAsync(cancellationToken);

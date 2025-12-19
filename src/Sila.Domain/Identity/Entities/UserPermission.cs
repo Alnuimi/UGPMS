@@ -11,9 +11,11 @@ public class UserPermission : BaseEntity
     public Guid PermissionId { get; private set; }
     public DateTime AssignedDate { get; private set; }
 
-    private UserPermission() { } // For EF Core
+    // Private constructor for EF Core
+    private UserPermission() { }
 
-    public UserPermission(Guid userId, Guid permissionId)
+    // Private constructor - only accessible through factory methods
+    private UserPermission(Guid userId, Guid permissionId)
     {
         if (userId == Guid.Empty)
             throw new ArgumentException("User ID cannot be empty", nameof(userId));
@@ -26,7 +28,8 @@ public class UserPermission : BaseEntity
         AssignedDate = DateTime.UtcNow;
     }
 
-    public UserPermission(Guid id, Guid userId, Guid permissionId, DateTime assignedDate) : base(id)
+    // Private constructor for EF Core reconstruction
+    private UserPermission(Guid id, Guid userId, Guid permissionId, DateTime assignedDate) : base(id)
     {
         if (userId == Guid.Empty)
             throw new ArgumentException("User ID cannot be empty", nameof(userId));
@@ -37,6 +40,22 @@ public class UserPermission : BaseEntity
         UserId = userId;
         PermissionId = permissionId;
         AssignedDate = assignedDate;
+    }
+
+    /// <summary>
+    /// Factory method to create a new UserPermission
+    /// </summary>
+    public static UserPermission Create(Guid userId, Guid permissionId)
+    {
+        return new UserPermission(userId, permissionId);
+    }
+
+    /// <summary>
+    /// Factory method for EF Core reconstruction (internal use only)
+    /// </summary>
+    internal static UserPermission Reconstruct(Guid id, Guid userId, Guid permissionId, DateTime assignedDate)
+    {
+        return new UserPermission(id, userId, permissionId, assignedDate);
     }
 }
 

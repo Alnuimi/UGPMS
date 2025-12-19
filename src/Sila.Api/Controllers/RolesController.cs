@@ -4,6 +4,7 @@ using Sila.Application.Features.Identity.Roles.Commands.AssignPermission;
 using Sila.Application.Features.Identity.Roles.Commands.CreateRole;
 using Sila.Application.Features.Identity.Roles.Commands.RemovePermission;
 using Sila.Application.Features.Identity.Roles.Commands.UpdateRole;
+using Sila.Application.Features.Identity.Roles.Dtos;
 using GetAllRoles = Sila.Application.Features.Identity.Roles.Queries.GetAllRoles;
 using GetRoleById = Sila.Application.Features.Identity.Roles.Queries.GetRoleById;
 
@@ -21,7 +22,7 @@ public class RolesController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<ActionResult<List<GetAllRoles.RoleDto>>> GetAll()
+    public async Task<ActionResult<List<RoleDto>>> GetAll()
     {
         var query = new GetAllRoles.GetAllRolesQuery();
         var roles = await _mediator.Send(query);
@@ -29,7 +30,7 @@ public class RolesController : ControllerBase
     }
 
     [HttpGet("{id}")]
-    public async Task<ActionResult<GetRoleById.RoleDto>> GetById(Guid id)
+    public async Task<ActionResult<RoleDetailDto>> GetById(Guid id)
     {
         var query = new GetRoleById.GetRoleByIdQuery { Id = id };
         var role = await _mediator.Send(query);

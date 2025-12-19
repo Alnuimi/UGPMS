@@ -18,9 +18,11 @@ public class DiscussionCommittee : BaseEntity
     private const int MinMembers = 2;
     private const int MaxMembers = 5;
 
-    private DiscussionCommittee() { } // For EF Core
+    // Private constructor for EF Core
+    private DiscussionCommittee() { }
 
-    public DiscussionCommittee(Guid projectId, Guid chairpersonId, IEnumerable<Guid> memberIds, DateTime? scheduledDate = null)
+    // Private constructor - only accessible through factory methods
+    private DiscussionCommittee(Guid projectId, Guid chairpersonId, IEnumerable<Guid> memberIds, DateTime? scheduledDate = null)
     {
         if (projectId == Guid.Empty)
             throw new ArgumentException("Project ID cannot be empty", nameof(projectId));
@@ -51,7 +53,8 @@ public class DiscussionCommittee : BaseEntity
         ScheduledDate = scheduledDate;
     }
 
-    public DiscussionCommittee(Guid id, Guid projectId, Guid chairpersonId, IEnumerable<Guid> memberIds, DateTime? scheduledDate) : base(id)
+    // Private constructor for EF Core reconstruction
+    private DiscussionCommittee(Guid id, Guid projectId, Guid chairpersonId, IEnumerable<Guid> memberIds, DateTime? scheduledDate) : base(id)
     {
         if (projectId == Guid.Empty)
             throw new ArgumentException("Project ID cannot be empty", nameof(projectId));
@@ -80,6 +83,22 @@ public class DiscussionCommittee : BaseEntity
         ChairpersonId = chairpersonId;
         _memberIds.AddRange(membersList);
         ScheduledDate = scheduledDate;
+    }
+
+    /// <summary>
+    /// Factory method to create a new DiscussionCommittee
+    /// </summary>
+    public static DiscussionCommittee Create(Guid projectId, Guid chairpersonId, IEnumerable<Guid> memberIds, DateTime? scheduledDate = null)
+    {
+        return new DiscussionCommittee(projectId, chairpersonId, memberIds, scheduledDate);
+    }
+
+    /// <summary>
+    /// Factory method for EF Core reconstruction (internal use only)
+    /// </summary>
+    internal static DiscussionCommittee Reconstruct(Guid id, Guid projectId, Guid chairpersonId, IEnumerable<Guid> memberIds, DateTime? scheduledDate)
+    {
+        return new DiscussionCommittee(id, projectId, chairpersonId, memberIds, scheduledDate);
     }
 
     public void UpdateScheduledDate(DateTime scheduledDate)

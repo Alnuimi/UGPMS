@@ -1,12 +1,12 @@
 using AutoMapper;
 using MediatR;
 using Sila.Application.Common.Interfaces;
-using Sila.Application.Features.Identity.Auth.Commands.Login;
+using Sila.Application.Features.Identity.Auth.Dtos;
 using Sila.Domain.Identity.Repositories;
 
 namespace Sila.Application.Features.Identity.Auth.Queries.GetCurrentUser;
 
-public class GetCurrentUserQueryHandler : IRequestHandler<GetCurrentUserQuery, UserDto>
+public class GetCurrentUserQueryHandler : IRequestHandler<GetCurrentUserQuery, AuthUserDto>
 {
     private readonly IUserRepository _userRepository;
     private readonly IPermissionService _permissionService;
@@ -19,7 +19,7 @@ public class GetCurrentUserQueryHandler : IRequestHandler<GetCurrentUserQuery, U
         _permissionService = permissionService;
     }
 
-    public async Task<UserDto> Handle(GetCurrentUserQuery request, CancellationToken cancellationToken)
+    public async Task<AuthUserDto> Handle(GetCurrentUserQuery request, CancellationToken cancellationToken)
     {
         var user = await _userRepository.GetByIdWithRolesAndPermissionsAsync(request.UserId, cancellationToken);
         if (user == null)
@@ -30,7 +30,7 @@ public class GetCurrentUserQueryHandler : IRequestHandler<GetCurrentUserQuery, U
         var roles = await _permissionService.GetUserRolesAsync(user.Id);
         var permissions = await _permissionService.GetUserPermissionsAsync(user.Id);
 
-        return new UserDto
+        return new AuthUserDto
         {
             Id = user.Id,
             Username = user.Username,

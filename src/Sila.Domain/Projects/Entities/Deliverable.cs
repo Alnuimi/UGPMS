@@ -20,15 +20,17 @@ public class Deliverable : BaseEntity
 
     public IReadOnlyCollection<DeliverableEvaluation> Evaluations => _evaluations.AsReadOnly();
 
+    // Private constructor for EF Core
     private Deliverable()
     {
         Title = string.Empty;
         Description = string.Empty;
         FileLink = string.Empty;
         Type = ValueObjects.DeliverableType.Other;
-    } // For EF Core
+    }
 
-    public Deliverable(Guid projectId, string title, string description, DeliverableType type, string fileLink)
+    // Private constructor - only accessible through factory methods
+    private Deliverable(Guid projectId, string title, string description, DeliverableType type, string fileLink)
     {
         if (projectId == Guid.Empty)
             throw new ArgumentException("Project ID cannot be empty", nameof(projectId));
@@ -53,7 +55,8 @@ public class Deliverable : BaseEntity
         SubmittedDate = DateTime.UtcNow;
     }
 
-    public Deliverable(Guid id, Guid projectId, string title, string description, DeliverableType type, string fileLink, DateTime submittedDate) : base(id)
+    // Private constructor for EF Core reconstruction
+    private Deliverable(Guid id, Guid projectId, string title, string description, DeliverableType type, string fileLink, DateTime submittedDate) : base(id)
     {
         if (projectId == Guid.Empty)
             throw new ArgumentException("Project ID cannot be empty", nameof(projectId));
@@ -76,6 +79,22 @@ public class Deliverable : BaseEntity
         Type = type;
         FileLink = fileLink;
         SubmittedDate = submittedDate;
+    }
+
+    /// <summary>
+    /// Factory method to create a new Deliverable
+    /// </summary>
+    public static Deliverable Create(Guid projectId, string title, string description, DeliverableType type, string fileLink)
+    {
+        return new Deliverable(projectId, title, description, type, fileLink);
+    }
+
+    /// <summary>
+    /// Factory method for EF Core reconstruction (internal use only)
+    /// </summary>
+    internal static Deliverable Reconstruct(Guid id, Guid projectId, string title, string description, DeliverableType type, string fileLink, DateTime submittedDate)
+    {
+        return new Deliverable(id, projectId, title, description, type, fileLink, submittedDate);
     }
 
     public void UpdateTitle(string title)
