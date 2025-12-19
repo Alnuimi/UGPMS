@@ -1,10 +1,11 @@
 using MediatR;
 using Sila.Application.Features.Academic.UniversityStaff.Dtos;
 using Sila.Domain.Academic.Repositories;
+using Sila.Domain.SharedKernel;
 
 namespace Sila.Application.Features.Academic.UniversityStaff.Queries.GetUniversityStaffById;
 
-public class GetUniversityStaffByIdQueryHandler : IRequestHandler<GetUniversityStaffByIdQuery, UniversityStaffDto>
+public class GetUniversityStaffByIdQueryHandler : IRequestHandler<GetUniversityStaffByIdQuery, Result<UniversityStaffDto>>
 {
     private readonly IUniversityStaffRepository _staffRepository;
     private readonly IDepartmentRepository _departmentRepository;
@@ -17,18 +18,22 @@ public class GetUniversityStaffByIdQueryHandler : IRequestHandler<GetUniversityS
         _departmentRepository = departmentRepository;
     }
 
-    public async Task<UniversityStaffDto> Handle(GetUniversityStaffByIdQuery request, CancellationToken cancellationToken)
+    public async Task<Result<UniversityStaffDto>> Handle(GetUniversityStaffByIdQuery request, CancellationToken cancellationToken)
     {
         var staff = await _staffRepository.GetByIdAsync(request.Id, cancellationToken);
         
         if (staff == null)
         {
-            throw new KeyNotFoundException($"University staff with ID {request.Id} not found.");
+            return Result.Failure<UniversityStaffDto>(Error.NotFound(
+                "UniversityStaff.NotFound",
+                $"University staff with ID {request.Id} not found.",
+                $"The specified staff member does not exist in the system."
+            ));
         }
 
         var department = await _departmentRepository.GetByIdAsync(staff.DepartmentId, cancellationToken);
 
-        return new UniversityStaffDto
+        var dto = new UniversityStaffDto
         {
             Id = staff.Id,
             StaffNumber = staff.StaffNumber,
@@ -40,6 +45,8 @@ public class GetUniversityStaffByIdQueryHandler : IRequestHandler<GetUniversityS
             CreatedAt = staff.CreatedAt,
             UpdatedAt = staff.UpdatedAt
         };
+
+        return Result.Success(dto);
     }
 }
 

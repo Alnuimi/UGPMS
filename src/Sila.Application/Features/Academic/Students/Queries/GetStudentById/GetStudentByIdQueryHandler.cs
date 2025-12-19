@@ -1,10 +1,11 @@
 using MediatR;
 using Sila.Application.Features.Academic.Students.Dtos;
 using Sila.Domain.Academic.Repositories;
+using Sila.Domain.SharedKernel;
 
 namespace Sila.Application.Features.Academic.Students.Queries.GetStudentById;
 
-public class GetStudentByIdQueryHandler : IRequestHandler<GetStudentByIdQuery, StudentDto>
+public class GetStudentByIdQueryHandler : IRequestHandler<GetStudentByIdQuery, Result<StudentDto>>
 {
     private readonly IStudentRepository _studentRepository;
     private readonly IDepartmentRepository _departmentRepository;
@@ -17,18 +18,22 @@ public class GetStudentByIdQueryHandler : IRequestHandler<GetStudentByIdQuery, S
         _departmentRepository = departmentRepository;
     }
 
-    public async Task<StudentDto> Handle(GetStudentByIdQuery request, CancellationToken cancellationToken)
+    public async Task<Result<StudentDto>> Handle(GetStudentByIdQuery request, CancellationToken cancellationToken)
     {
         var student = await _studentRepository.GetByIdAsync(request.Id, cancellationToken);
         
         if (student == null)
         {
-            throw new KeyNotFoundException($"Student with ID {request.Id} not found.");
+            return Result.Failure<StudentDto>(Error.NotFound(
+                "Student.NotFound",
+                $"Student with ID {request.Id} not found.",
+                $"The specified student does not exist in the system."
+            ));
         }
 
         var department = await _departmentRepository.GetByIdAsync(student.DepartmentId, cancellationToken);
 
-        return new StudentDto
+        var dto = new StudentDto
         {
             Id = student.Id,
             StudentNumber = student.StudentNumber,
@@ -40,6 +45,8 @@ public class GetStudentByIdQueryHandler : IRequestHandler<GetStudentByIdQuery, S
             CreatedAt = student.CreatedAt,
             UpdatedAt = student.UpdatedAt
         };
+
+        return Result.Success(dto);
     }
 }
 

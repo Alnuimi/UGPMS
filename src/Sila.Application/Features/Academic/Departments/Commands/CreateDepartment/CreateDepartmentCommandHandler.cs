@@ -2,10 +2,11 @@ using MediatR;
 using Sila.Domain.Academic.Entities;
 using Sila.Domain.Academic.Repositories;
 using Sila.Domain.Common;
+using Sila.Domain.SharedKernel;
 
 namespace Sila.Application.Features.Academic.Departments.Commands.CreateDepartment;
 
-public class CreateDepartmentCommandHandler : IRequestHandler<CreateDepartmentCommand, Guid>
+public class CreateDepartmentCommandHandler : IRequestHandler<CreateDepartmentCommand, Result<Guid>>
 {
     private readonly IDepartmentRepository _departmentRepository;
     private readonly ICollegeRepository _collegeRepository;
@@ -21,18 +22,26 @@ public class CreateDepartmentCommandHandler : IRequestHandler<CreateDepartmentCo
         _unitOfWork = unitOfWork;
     }
 
-    public async Task<Guid> Handle(CreateDepartmentCommand request, CancellationToken cancellationToken)
+    public async Task<Result<Guid>> Handle(CreateDepartmentCommand request, CancellationToken cancellationToken)
     {
-        // Verify college exists (without loading departments to avoid tracking issues)
+        // Verify college exists (Business Logic validation)
         if (!await _collegeRepository.ExistsAsync(request.CollegeId, cancellationToken))
         {
-            throw new KeyNotFoundException($"College with ID {request.CollegeId} not found.");
+            return Result.Failure<Guid>(Error.NotFound(
+                "Department.College.NotFound",
+                $"College with ID {request.CollegeId} not found.",
+                $"The specified college does not exist in the system."
+            ));
         }
 
-        // Check if code already exists
+        // Check if code already exists (Business Logic validation)
         if (await _departmentRepository.CodeExistsAsync(request.Code, cancellationToken))
         {
-            throw new InvalidOperationException($"Department with code '{request.Code}' already exists.");
+            return Result.Failure<Guid>(Error.Conflict(
+                "Department.Code.Exists",
+                $"Department with code '{request.Code}' already exists.",
+                $"A department with the code '{request.Code}' is already registered in the system."
+            ));
         }
 
         // Use factory method - if headId is provided, use CreateWithHead, otherwise use Create
@@ -47,7 +56,7 @@ public class CreateDepartmentCommandHandler : IRequestHandler<CreateDepartmentCo
         
         await _unitOfWork.SaveChangesAsync(cancellationToken);
         
-        return department.Id;
+        return Result.Success(department.Id);
     }
 }
 

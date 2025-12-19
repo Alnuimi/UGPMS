@@ -3,10 +3,11 @@ using Sila.Domain.Academic.Repositories;
 using Sila.Domain.Common;
 using Sila.Domain.Projects.Entities;
 using Sila.Domain.Projects.Repositories;
+using Sila.Domain.SharedKernel;
 
 namespace Sila.Application.Features.Projects.Teams.Commands.CreateTeam;
 
-public class CreateTeamCommandHandler : IRequestHandler<CreateTeamCommand, Guid>
+public class CreateTeamCommandHandler : IRequestHandler<CreateTeamCommand, Result<Guid>>
 {
     private readonly ITeamRepository _teamRepository;
     private readonly IStudentRepository _studentRepository;
@@ -22,19 +23,27 @@ public class CreateTeamCommandHandler : IRequestHandler<CreateTeamCommand, Guid>
         _unitOfWork = unitOfWork;
     }
 
-    public async Task<Guid> Handle(CreateTeamCommand request, CancellationToken cancellationToken)
+    public async Task<Result<Guid>> Handle(CreateTeamCommand request, CancellationToken cancellationToken)
     {
-        // Verify student exists
+        // Verify student exists (Business Logic validation)
         var student = await _studentRepository.GetByIdAsync(request.LeaderId, cancellationToken);
         if (student == null)
         {
-            throw new KeyNotFoundException($"Student with ID {request.LeaderId} not found.");
+            return Result.Failure<Guid>(Error.NotFound(
+                "Team.Leader.NotFound",
+                $"Student with ID {request.LeaderId} not found.",
+                $"The specified student does not exist in the system."
+            ));
         }
 
-        // Check if student already has a team
+        // Check if student already has a team (Business Logic validation)
         if (await _teamRepository.StudentHasTeamAsync(request.LeaderId, cancellationToken))
         {
-            throw new InvalidOperationException($"Student with ID {request.LeaderId} already belongs to a team.");
+            return Result.Failure<Guid>(Error.Conflict(
+                "Team.Leader.AlreadyHasTeam",
+                $"Student with ID {request.LeaderId} already belongs to a team.",
+                $"The student is already a member of another team."
+            ));
         }
 
         // Use factory method instead of constructor
@@ -43,7 +52,7 @@ public class CreateTeamCommandHandler : IRequestHandler<CreateTeamCommand, Guid>
         await _teamRepository.AddAsync(team, cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return team.Id;
+        return Result.Success(team.Id);
     }
 }
 

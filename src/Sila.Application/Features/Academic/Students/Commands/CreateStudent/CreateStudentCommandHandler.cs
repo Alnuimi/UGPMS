@@ -2,10 +2,11 @@ using MediatR;
 using Sila.Domain.Academic.Entities;
 using Sila.Domain.Academic.Repositories;
 using Sila.Domain.Common;
+using Sila.Domain.SharedKernel;
 
 namespace Sila.Application.Features.Academic.Students.Commands.CreateStudent;
 
-public class CreateStudentCommandHandler : IRequestHandler<CreateStudentCommand, Guid>
+public class CreateStudentCommandHandler : IRequestHandler<CreateStudentCommand, Result<Guid>>
 {
     private readonly IStudentRepository _studentRepository;
     private readonly IDepartmentRepository _departmentRepository;
@@ -21,19 +22,27 @@ public class CreateStudentCommandHandler : IRequestHandler<CreateStudentCommand,
         _unitOfWork = unitOfWork;
     }
 
-    public async Task<Guid> Handle(CreateStudentCommand request, CancellationToken cancellationToken)
+    public async Task<Result<Guid>> Handle(CreateStudentCommand request, CancellationToken cancellationToken)
     {
-        // Check if student number already exists
+        // Check if student number already exists (Business Logic validation)
         if (await _studentRepository.StudentNumberExistsAsync(request.StudentNumber, cancellationToken))
         {
-            throw new InvalidOperationException($"Student with number '{request.StudentNumber}' already exists.");
+            return Result.Failure<Guid>(Error.Conflict(
+                "Student.Number.Exists",
+                $"Student with number '{request.StudentNumber}' already exists.",
+                $"A student with the number '{request.StudentNumber}' is already registered in the system."
+            ));
         }
 
-        // Verify department exists
+        // Verify department exists (Business Logic validation)
         var department = await _departmentRepository.GetByIdAsync(request.DepartmentId, cancellationToken);
         if (department == null)
         {
-            throw new KeyNotFoundException($"Department with ID {request.DepartmentId} not found.");
+            return Result.Failure<Guid>(Error.NotFound(
+                "Student.Department.NotFound",
+                $"Department with ID {request.DepartmentId} not found.",
+                $"The specified department does not exist in the system."
+            ));
         }
 
         // Use factory method instead of constructor
@@ -46,7 +55,7 @@ public class CreateStudentCommandHandler : IRequestHandler<CreateStudentCommand,
 
         await _unitOfWork.SaveChangesAsync(cancellationToken);
         
-        return student.Id;
+        return Result.Success(student.Id);
     }
 }
 

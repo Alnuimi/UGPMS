@@ -1,5 +1,6 @@
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
+using Sila.Api.Extensions;
 using Sila.Application.Features.Projects.Deliverables.Commands.EvaluateDeliverable;
 using Sila.Application.Features.Projects.Deliverables.Commands.SubmitDeliverable;
 using Sila.Application.Features.Projects.Deliverables.Commands.UpdateDeliverable;
@@ -37,8 +38,8 @@ public class DeliverablesController : ControllerBase
     [HttpPost]
     public async Task<ActionResult<Guid>> Submit([FromBody] SubmitDeliverableCommand command)
     {
-        var id = await _mediator.Send(command);
-        return CreatedAtAction(nameof(GetById), new { id }, id);
+        var result = await _mediator.Send(command);
+        return result.ToCreatedActionResult(nameof(GetById), id => new { id });
     }
 
     [HttpPut("{id}")]
