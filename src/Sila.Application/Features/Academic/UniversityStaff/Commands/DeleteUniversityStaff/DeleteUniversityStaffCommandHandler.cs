@@ -1,10 +1,11 @@
 using MediatR;
 using Sila.Domain.Academic.Repositories;
 using Sila.Domain.Common;
+using Sila.Domain.SharedKernel;
 
 namespace Sila.Application.Features.Academic.UniversityStaff.Commands.DeleteUniversityStaff;
 
-public class DeleteUniversityStaffCommandHandler : IRequestHandler<DeleteUniversityStaffCommand, Unit>
+public class DeleteUniversityStaffCommandHandler : IRequestHandler<DeleteUniversityStaffCommand, Result>
 {
     private readonly IUniversityStaffRepository _staffRepository;
     private readonly IUnitOfWork _unitOfWork;
@@ -17,22 +18,26 @@ public class DeleteUniversityStaffCommandHandler : IRequestHandler<DeleteUnivers
         _unitOfWork = unitOfWork;
     }
 
-    public async Task<Unit> Handle(DeleteUniversityStaffCommand request, CancellationToken cancellationToken)
+    public async Task<Result> Handle(DeleteUniversityStaffCommand request, CancellationToken cancellationToken)
     {
         var staff = await _staffRepository.GetByIdAsync(request.Id, cancellationToken);
         
         if (staff == null)
         {
-            throw new KeyNotFoundException($"University staff with ID {request.Id} not found.");
+            return Result.Failure(Error.NotFound(
+                "UniversityStaff.NotFound",
+                $"University staff with ID {request.Id} not found.",
+                $"The specified staff member does not exist in the system."
+            ));
         }
 
-        // TODO: Check if staff is assigned as department head or has projects before deletion
+        // TODO: Check if staff is assigned as department head or has projects before deletion - Business Logic validation
         // For now, we allow deletion
 
         _staffRepository.Delete(staff);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return Unit.Value;
+        return Result.Success();
     }
 }
 

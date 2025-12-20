@@ -1,8 +1,9 @@
 using MediatR;
+using Sila.Domain.SharedKernel;
 
 namespace Sila.Application.Features.Academic.UniversityStaff.Commands.CreateUniversityStaff;
 
-public class CreateUniversityStaffCommand : IRequest<Guid>
+public class CreateUniversityStaffCommand : IRequest<Result<Guid>>
 {
     public string StaffNumber { get; set; } = string.Empty;
     public string Name { get; set; } = string.Empty;

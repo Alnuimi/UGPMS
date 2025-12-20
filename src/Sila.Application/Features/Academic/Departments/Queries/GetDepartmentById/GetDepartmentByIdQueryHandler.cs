@@ -1,10 +1,11 @@
 using MediatR;
 using Sila.Application.Features.Academic.Departments.Dtos;
 using Sila.Domain.Academic.Repositories;
+using Sila.Domain.SharedKernel;
 
 namespace Sila.Application.Features.Academic.Departments.Queries.GetDepartmentById;
 
-public class GetDepartmentByIdQueryHandler : IRequestHandler<GetDepartmentByIdQuery, DepartmentDto>
+public class GetDepartmentByIdQueryHandler : IRequestHandler<GetDepartmentByIdQuery, Result<DepartmentDto>>
 {
     private readonly IDepartmentRepository _departmentRepository;
     private readonly ICollegeRepository _collegeRepository;
@@ -17,18 +18,22 @@ public class GetDepartmentByIdQueryHandler : IRequestHandler<GetDepartmentByIdQu
         _collegeRepository = collegeRepository;
     }
 
-    public async Task<DepartmentDto> Handle(GetDepartmentByIdQuery request, CancellationToken cancellationToken)
+    public async Task<Result<DepartmentDto>> Handle(GetDepartmentByIdQuery request, CancellationToken cancellationToken)
     {
         var department = await _departmentRepository.GetByIdAsync(request.Id, cancellationToken);
         
         if (department == null)
         {
-            throw new KeyNotFoundException($"Department with ID {request.Id} not found.");
+            return Result.Failure<DepartmentDto>(Error.NotFound(
+                "Department.NotFound",
+                $"Department with ID {request.Id} not found.",
+                $"The specified department does not exist in the system."
+            ));
         }
 
         var college = await _collegeRepository.GetByIdAsync(department.CollegeId, cancellationToken);
 
-        return new DepartmentDto
+        var dto = new DepartmentDto
         {
             Id = department.Id,
             Name = department.Name,
@@ -41,6 +46,8 @@ public class GetDepartmentByIdQueryHandler : IRequestHandler<GetDepartmentByIdQu
             UpdatedAt = department.UpdatedAt,
             StudentCount = department.Students?.Count ?? 0
         };
+
+        return Result.Success(dto);
     }
 }
 

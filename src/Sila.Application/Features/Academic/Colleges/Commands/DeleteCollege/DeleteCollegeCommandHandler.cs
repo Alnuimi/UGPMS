@@ -1,10 +1,11 @@
 using MediatR;
 using Sila.Domain.Academic.Repositories;
 using Sila.Domain.Common;
+using Sila.Domain.SharedKernel;
 
 namespace Sila.Application.Features.Academic.Colleges.Commands.DeleteCollege;
 
-public class DeleteCollegeCommandHandler : IRequestHandler<DeleteCollegeCommand, Unit>
+public class DeleteCollegeCommandHandler : IRequestHandler<DeleteCollegeCommand, Result>
 {
     private readonly ICollegeRepository _collegeRepository;
     private readonly IUnitOfWork _unitOfWork;
@@ -17,25 +18,33 @@ public class DeleteCollegeCommandHandler : IRequestHandler<DeleteCollegeCommand,
         _unitOfWork = unitOfWork;
     }
 
-    public async Task<Unit> Handle(DeleteCollegeCommand request, CancellationToken cancellationToken)
+    public async Task<Result> Handle(DeleteCollegeCommand request, CancellationToken cancellationToken)
     {
         var college = await _collegeRepository.GetByIdAsync(request.Id, cancellationToken);
         
         if (college == null)
         {
-            throw new KeyNotFoundException($"College with ID {request.Id} not found.");
+            return Result.Failure(Error.NotFound(
+                "College.NotFound",
+                $"College with ID {request.Id} not found.",
+                $"The specified college does not exist in the system."
+            ));
         }
 
-        // Check if college has departments
+        // Check if college has departments - Business Logic validation
         if (college.Departments.Any())
         {
-            throw new InvalidOperationException("Cannot delete college that has departments. Please remove all departments first.");
+            return Result.Failure(Error.BusinessRule(
+                "College.HasDepartments",
+                "Cannot delete college that has departments.",
+                "Please remove all departments first before deleting the college."
+            ));
         }
 
         _collegeRepository.Delete(college);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return Unit.Value;
+        return Result.Success();
     }
 }
 

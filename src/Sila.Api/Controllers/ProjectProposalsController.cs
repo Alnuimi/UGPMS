@@ -1,5 +1,6 @@
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
+using Sila.Api.Extensions;
 using Sila.Application.Features.Projects.ProjectProposals.Commands.AssignProposalToTeam;
 using Sila.Application.Features.Projects.ProjectProposals.Commands.CreateGeneralProposal;
 using Sila.Application.Features.Projects.ProjectProposals.Commands.CreateTeamProposal;
@@ -46,15 +47,15 @@ public class ProjectProposalsController : ControllerBase
     [HttpPost("general")]
     public async Task<ActionResult<Guid>> CreateGeneral([FromBody] CreateGeneralProposalCommand command)
     {
-        var id = await _mediator.Send(command);
-        return CreatedAtAction(nameof(GetById), new { id }, id);
+        var result = await _mediator.Send(command);
+        return result.ToCreatedActionResult(nameof(GetById), id => new { id });
     }
 
     [HttpPost("team")]
     public async Task<ActionResult<Guid>> CreateTeam([FromBody] CreateTeamProposalCommand command)
     {
-        var id = await _mediator.Send(command);
-        return CreatedAtAction(nameof(GetById), new { id }, id);
+        var result = await _mediator.Send(command);
+        return result.ToCreatedActionResult(nameof(GetById), id => new { id });
     }
 
     [HttpPut("{id}")]

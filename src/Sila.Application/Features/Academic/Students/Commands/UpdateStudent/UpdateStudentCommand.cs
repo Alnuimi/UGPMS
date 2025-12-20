@@ -1,8 +1,9 @@
 using MediatR;
+using Sila.Domain.SharedKernel;
 
 namespace Sila.Application.Features.Academic.Students.Commands.UpdateStudent;
 
-public class UpdateStudentCommand : IRequest<Unit>
+public class UpdateStudentCommand : IRequest<Result>
 {
     public Guid Id { get; set; }
     public string Name { get; set; } = string.Empty;

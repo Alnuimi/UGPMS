@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text.Json;
+using FluentValidation;
 
 namespace Sila.Api.Middleware;
 
@@ -35,6 +36,17 @@ public class ExceptionHandlingMiddleware
 
         switch (exception)
         {
+            case ValidationException validationException:
+                code = HttpStatusCode.BadRequest;
+                message = "Validation failed";
+                details = JsonSerializer.Serialize(validationException.Errors.Select(e => new
+                {
+                    propertyName = e.PropertyName,
+                    errorMessage = e.ErrorMessage,
+                    attemptedValue = e.AttemptedValue
+                }), new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase });
+                break;
+
             case KeyNotFoundException:
                 code = HttpStatusCode.NotFound;
                 message = exception.Message;

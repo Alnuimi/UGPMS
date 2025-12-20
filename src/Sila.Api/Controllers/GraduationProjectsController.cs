@@ -1,5 +1,6 @@
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
+using Sila.Api.Extensions;
 using Sila.Application.Features.Projects.GraduationProjects.Commands.ChangeProjectStatus;
 using Sila.Application.Features.Projects.GraduationProjects.Commands.CreateGraduationProject;
 using Sila.Application.Features.Projects.GraduationProjects.Commands.DeleteGraduationProject;
@@ -38,8 +39,8 @@ public class GraduationProjectsController : ControllerBase
     [HttpPost]
     public async Task<ActionResult<Guid>> Create([FromBody] CreateGraduationProjectCommand command)
     {
-        var id = await _mediator.Send(command);
-        return CreatedAtAction(nameof(GetById), new { id }, id);
+        var result = await _mediator.Send(command);
+        return result.ToCreatedActionResult(nameof(GetById), id => new { id });
     }
 
     [HttpPut("{id}")]

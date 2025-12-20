@@ -3,11 +3,12 @@ using Sila.Domain.Academic.Entities;
 using Sila.Domain.Academic.Repositories;
 using Sila.Domain.Academic.ValueObjects;
 using Sila.Domain.Common;
+using Sila.Domain.SharedKernel;
 using UniversityStaffEntity = Sila.Domain.Academic.Entities.UniversityStaff;
 
 namespace Sila.Application.Features.Academic.UniversityStaff.Commands.CreateUniversityStaff;
 
-public class CreateUniversityStaffCommandHandler : IRequestHandler<CreateUniversityStaffCommand, Guid>
+public class CreateUniversityStaffCommandHandler : IRequestHandler<CreateUniversityStaffCommand, Result<Guid>>
 {
     private readonly IUniversityStaffRepository _staffRepository;
     private readonly IDepartmentRepository _departmentRepository;
@@ -23,25 +24,37 @@ public class CreateUniversityStaffCommandHandler : IRequestHandler<CreateUnivers
         _unitOfWork = unitOfWork;
     }
 
-    public async Task<Guid> Handle(CreateUniversityStaffCommand request, CancellationToken cancellationToken)
+    public async Task<Result<Guid>> Handle(CreateUniversityStaffCommand request, CancellationToken cancellationToken)
     {
-        // Check if staff number already exists
+        // Check if staff number already exists (Business Logic validation)
         if (await _staffRepository.StaffNumberExistsAsync(request.StaffNumber, cancellationToken))
         {
-            throw new InvalidOperationException($"Staff with number '{request.StaffNumber}' already exists.");
+            return Result.Failure<Guid>(Error.Conflict(
+                "UniversityStaff.Number.Exists",
+                $"Staff with number '{request.StaffNumber}' already exists.",
+                $"A staff member with the number '{request.StaffNumber}' is already registered in the system."
+            ));
         }
 
-        // Verify department exists
+        // Verify department exists (Business Logic validation)
         if (!await _departmentRepository.ExistsAsync(request.DepartmentId, cancellationToken))
         {
-            throw new KeyNotFoundException($"Department with ID {request.DepartmentId} not found.");
+            return Result.Failure<Guid>(Error.NotFound(
+                "UniversityStaff.Department.NotFound",
+                $"Department with ID {request.DepartmentId} not found.",
+                $"The specified department does not exist in the system."
+            ));
         }
 
-        // Parse academic rank
+        // Parse academic rank (Business Logic validation - already validated by FluentValidation, but double-check)
         var academicRank = AcademicRank.FromString(request.AcademicRank);
         if (academicRank == null)
         {
-            throw new ArgumentException($"Invalid academic rank: {request.AcademicRank}");
+            return Result.Failure<Guid>(Error.Validation(
+                "UniversityStaff.AcademicRank.Invalid",
+                $"Invalid academic rank: {request.AcademicRank}",
+                $"The academic rank '{request.AcademicRank}' is not a valid value."
+            ));
         }
 
         // Use factory method instead of constructor
@@ -56,7 +69,7 @@ public class CreateUniversityStaffCommandHandler : IRequestHandler<CreateUnivers
         
         await _unitOfWork.SaveChangesAsync(cancellationToken);
         
-        return staff.Id;
+        return Result.Success(staff.Id);
     }
 }
 

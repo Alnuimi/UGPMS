@@ -1,10 +1,11 @@
 using MediatR;
 using Sila.Domain.Academic.Repositories;
 using Sila.Domain.Common;
+using Sila.Domain.SharedKernel;
 
 namespace Sila.Application.Features.Academic.Departments.Commands.UpdateDepartment;
 
-public class UpdateDepartmentCommandHandler : IRequestHandler<UpdateDepartmentCommand, Unit>
+public class UpdateDepartmentCommandHandler : IRequestHandler<UpdateDepartmentCommand, Result>
 {
     private readonly IDepartmentRepository _departmentRepository;
     private readonly IUnitOfWork _unitOfWork;
@@ -17,20 +18,28 @@ public class UpdateDepartmentCommandHandler : IRequestHandler<UpdateDepartmentCo
         _unitOfWork = unitOfWork;
     }
 
-    public async Task<Unit> Handle(UpdateDepartmentCommand request, CancellationToken cancellationToken)
+    public async Task<Result> Handle(UpdateDepartmentCommand request, CancellationToken cancellationToken)
     {
         var department = await _departmentRepository.GetByIdAsync(request.Id, cancellationToken);
         
         if (department == null)
         {
-            throw new KeyNotFoundException($"Department with ID {request.Id} not found.");
+            return Result.Failure(Error.NotFound(
+                "Department.NotFound",
+                $"Department with ID {request.Id} not found.",
+                $"The specified department does not exist in the system."
+            ));
         }
 
-        // Check if code already exists (excluding current department)
+        // Check if code already exists (excluding current department) - Business Logic validation
         if (request.Code != department.Code && 
             await _departmentRepository.CodeExistsAsync(request.Code, cancellationToken))
         {
-            throw new InvalidOperationException($"Department with code '{request.Code}' already exists.");
+            return Result.Failure(Error.Conflict(
+                "Department.Code.Exists",
+                $"Department with code '{request.Code}' already exists.",
+                $"A department with the code '{request.Code}' is already registered in the system."
+            ));
         }
 
         department.UpdateName(request.Name);
@@ -49,7 +58,7 @@ public class UpdateDepartmentCommandHandler : IRequestHandler<UpdateDepartmentCo
 
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return Unit.Value;
+        return Result.Success();
     }
 }
 

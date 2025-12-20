@@ -2,10 +2,11 @@ using MediatR;
 using Sila.Domain.Academic.Repositories;
 using Sila.Domain.Academic.ValueObjects;
 using Sila.Domain.Common;
+using Sila.Domain.SharedKernel;
 
 namespace Sila.Application.Features.Academic.UniversityStaff.Commands.UpdateUniversityStaff;
 
-public class UpdateUniversityStaffCommandHandler : IRequestHandler<UpdateUniversityStaffCommand, Unit>
+public class UpdateUniversityStaffCommandHandler : IRequestHandler<UpdateUniversityStaffCommand, Result>
 {
     private readonly IUniversityStaffRepository _staffRepository;
     private readonly IDepartmentRepository _departmentRepository;
@@ -21,26 +22,38 @@ public class UpdateUniversityStaffCommandHandler : IRequestHandler<UpdateUnivers
         _unitOfWork = unitOfWork;
     }
 
-    public async Task<Unit> Handle(UpdateUniversityStaffCommand request, CancellationToken cancellationToken)
+    public async Task<Result> Handle(UpdateUniversityStaffCommand request, CancellationToken cancellationToken)
     {
         var staff = await _staffRepository.GetByIdAsync(request.Id, cancellationToken);
         
         if (staff == null)
         {
-            throw new KeyNotFoundException($"University staff with ID {request.Id} not found.");
+            return Result.Failure(Error.NotFound(
+                "UniversityStaff.NotFound",
+                $"University staff with ID {request.Id} not found.",
+                $"The specified staff member does not exist in the system."
+            ));
         }
 
-        // Verify department exists
+        // Verify department exists - Business Logic validation
         if (!await _departmentRepository.ExistsAsync(request.DepartmentId, cancellationToken))
         {
-            throw new KeyNotFoundException($"Department with ID {request.DepartmentId} not found.");
+            return Result.Failure(Error.NotFound(
+                "UniversityStaff.Department.NotFound",
+                $"Department with ID {request.DepartmentId} not found.",
+                $"The specified department does not exist in the system."
+            ));
         }
 
-        // Parse academic rank
+        // Parse academic rank (Business Logic validation - already validated by FluentValidation, but double-check)
         var academicRank = AcademicRank.FromString(request.AcademicRank);
         if (academicRank == null)
         {
-            throw new ArgumentException($"Invalid academic rank: {request.AcademicRank}");
+            return Result.Failure(Error.Validation(
+                "UniversityStaff.AcademicRank.Invalid",
+                $"Invalid academic rank: {request.AcademicRank}",
+                $"The academic rank '{request.AcademicRank}' is not a valid value."
+            ));
         }
 
         staff.UpdateName(request.Name);
@@ -52,7 +65,7 @@ public class UpdateUniversityStaffCommandHandler : IRequestHandler<UpdateUnivers
 
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return Unit.Value;
+        return Result.Success();
     }
 }
 

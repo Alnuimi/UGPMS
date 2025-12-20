@@ -1,5 +1,6 @@
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
+using Sila.Api.Extensions;
 using Sila.Application.Features.Projects.Teams.Commands.AcceptInvitation;
 using Sila.Application.Features.Projects.Teams.Commands.ApproveJoinRequest;
 using Sila.Application.Features.Projects.Teams.Commands.AssignProjectToTeam;
@@ -59,8 +60,8 @@ public class TeamsController : ControllerBase
     [HttpPost]
     public async Task<ActionResult<Guid>> Create([FromBody] CreateTeamCommand command)
     {
-        var id = await _mediator.Send(command);
-        return CreatedAtAction(nameof(GetById), new { id }, id);
+        var result = await _mediator.Send(command);
+        return result.ToCreatedActionResult(nameof(GetById), id => new { id });
     }
 
     [HttpPost("{id}/invite")]

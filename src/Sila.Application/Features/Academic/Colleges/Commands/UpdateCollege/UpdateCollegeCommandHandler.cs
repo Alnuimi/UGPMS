@@ -1,10 +1,11 @@
 using MediatR;
 using Sila.Domain.Academic.Repositories;
 using Sila.Domain.Common;
+using Sila.Domain.SharedKernel;
 
 namespace Sila.Application.Features.Academic.Colleges.Commands.UpdateCollege;
 
-public class UpdateCollegeCommandHandler : IRequestHandler<UpdateCollegeCommand, Unit>
+public class UpdateCollegeCommandHandler : IRequestHandler<UpdateCollegeCommand, Result>
 {
     private readonly ICollegeRepository _collegeRepository;
     private readonly IUnitOfWork _unitOfWork;
@@ -17,20 +18,28 @@ public class UpdateCollegeCommandHandler : IRequestHandler<UpdateCollegeCommand,
         _unitOfWork = unitOfWork;
     }
 
-    public async Task<Unit> Handle(UpdateCollegeCommand request, CancellationToken cancellationToken)
+    public async Task<Result> Handle(UpdateCollegeCommand request, CancellationToken cancellationToken)
     {
         var college = await _collegeRepository.GetByIdAsync(request.Id, cancellationToken);
         
         if (college == null)
         {
-            throw new KeyNotFoundException($"College with ID {request.Id} not found.");
+            return Result.Failure(Error.NotFound(
+                "College.NotFound",
+                $"College with ID {request.Id} not found.",
+                $"The specified college does not exist in the system."
+            ));
         }
 
-        // Check if code already exists (excluding current college)
+        // Check if code already exists (excluding current college) - Business Logic validation
         if (request.Code != college.Code && 
             await _collegeRepository.CodeExistsAsync(request.Code, cancellationToken))
         {
-            throw new InvalidOperationException($"College with code '{request.Code}' already exists.");
+            return Result.Failure(Error.Conflict(
+                "College.Code.Exists",
+                $"College with code '{request.Code}' already exists.",
+                $"A college with the code '{request.Code}' is already registered in the system."
+            ));
         }
 
         college.UpdateName(request.Name);
@@ -39,7 +48,7 @@ public class UpdateCollegeCommandHandler : IRequestHandler<UpdateCollegeCommand,
 
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return Unit.Value;
+        return Result.Success();
     }
 }
 

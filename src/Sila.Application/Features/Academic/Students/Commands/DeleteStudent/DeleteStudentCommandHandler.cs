@@ -1,10 +1,11 @@
 using MediatR;
 using Sila.Domain.Academic.Repositories;
 using Sila.Domain.Common;
+using Sila.Domain.SharedKernel;
 
 namespace Sila.Application.Features.Academic.Students.Commands.DeleteStudent;
 
-public class DeleteStudentCommandHandler : IRequestHandler<DeleteStudentCommand, Unit>
+public class DeleteStudentCommandHandler : IRequestHandler<DeleteStudentCommand, Result>
 {
     private readonly IStudentRepository _studentRepository;
     private readonly IUnitOfWork _unitOfWork;
@@ -17,22 +18,26 @@ public class DeleteStudentCommandHandler : IRequestHandler<DeleteStudentCommand,
         _unitOfWork = unitOfWork;
     }
 
-    public async Task<Unit> Handle(DeleteStudentCommand request, CancellationToken cancellationToken)
+    public async Task<Result> Handle(DeleteStudentCommand request, CancellationToken cancellationToken)
     {
         var student = await _studentRepository.GetByIdAsync(request.Id, cancellationToken);
         
         if (student == null)
         {
-            throw new KeyNotFoundException($"Student with ID {request.Id} not found.");
+            return Result.Failure(Error.NotFound(
+                "Student.NotFound",
+                $"Student with ID {request.Id} not found.",
+                $"The specified student does not exist in the system."
+            ));
         }
 
-        // TODO: Check if student has graduation projects before deletion
+        // TODO: Check if student has graduation projects before deletion - Business Logic validation
         // For now, we allow deletion
 
         _studentRepository.Delete(student);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return Unit.Value;
+        return Result.Success();
     }
 }
 

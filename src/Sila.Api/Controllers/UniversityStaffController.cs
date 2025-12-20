@@ -1,5 +1,6 @@
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
+using Sila.Api.Extensions;
 using Sila.Application.Features.Academic.UniversityStaff.Commands.CreateUniversityStaff;
 using Sila.Application.Features.Academic.UniversityStaff.Commands.DeleteUniversityStaff;
 using Sila.Application.Features.Academic.UniversityStaff.Commands.UpdateUniversityStaff;
@@ -30,15 +31,15 @@ public class UniversityStaffController : ControllerBase
     [HttpGet("{id}")]
     public async Task<ActionResult<UniversityStaffDto>> GetById(Guid id)
     {
-        var staff = await _mediator.Send(new GetUniversityStaffByIdQuery { Id = id });
-        return Ok(staff);
+        var result = await _mediator.Send(new GetUniversityStaffByIdQuery { Id = id });
+        return result.ToActionResult();
     }
 
     [HttpPost]
     public async Task<ActionResult<Guid>> Create([FromBody] CreateUniversityStaffCommand command)
     {
-        var id = await _mediator.Send(command);
-        return CreatedAtAction(nameof(GetById), new { id }, id);
+        var result = await _mediator.Send(command);
+        return result.ToCreatedActionResult(nameof(GetById), id => new { id });
     }
 
     [HttpPut("{id}")]
@@ -49,15 +50,15 @@ public class UniversityStaffController : ControllerBase
             return BadRequest(new { message = "ID mismatch" });
         }
 
-        await _mediator.Send(command);
-        return NoContent();
+        var result = await _mediator.Send(command);
+        return result.ToNoContentActionResult();
     }
 
     [HttpDelete("{id}")]
     public async Task<IActionResult> Delete(Guid id)
     {
-        await _mediator.Send(new DeleteUniversityStaffCommand { Id = id });
-        return NoContent();
+        var result = await _mediator.Send(new DeleteUniversityStaffCommand { Id = id });
+        return result.ToNoContentActionResult();
     }
 }
 
