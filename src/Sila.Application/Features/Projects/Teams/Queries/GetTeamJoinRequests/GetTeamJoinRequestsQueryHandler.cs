@@ -5,7 +5,7 @@ using Sila.Domain.Projects.Repositories;
 
 namespace Sila.Application.Features.Projects.Teams.Queries.GetTeamJoinRequests;
 
-public class GetTeamJoinRequestsQueryHandler : IRequestHandler<GetTeamJoinRequestsQuery, List<TeamJoinRequestDto>>
+internal sealed class GetTeamJoinRequestsQueryHandler : IRequestHandler<GetTeamJoinRequestsQuery, List<TeamJoinRequestDto>>
 {
     private readonly ITeamRepository _teamRepository;
     private readonly IStudentRepository _studentRepository;

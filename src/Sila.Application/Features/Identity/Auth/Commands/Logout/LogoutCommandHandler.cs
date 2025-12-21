@@ -4,7 +4,7 @@ using Sila.Domain.Identity.Repositories;
 
 namespace Sila.Application.Features.Identity.Auth.Commands.Logout;
 
-public class LogoutCommandHandler : IRequestHandler<LogoutCommand, Unit>
+internal sealed class LogoutCommandHandler : IRequestHandler<LogoutCommand, Unit>
 {
     private readonly IUserRepository _userRepository;
     private readonly IUnitOfWork _unitOfWork;

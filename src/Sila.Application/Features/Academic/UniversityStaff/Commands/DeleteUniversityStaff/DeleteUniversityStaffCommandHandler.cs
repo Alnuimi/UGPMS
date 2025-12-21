@@ -5,7 +5,7 @@ using Sila.Domain.SharedKernel;
 
 namespace Sila.Application.Features.Academic.UniversityStaff.Commands.DeleteUniversityStaff;
 
-public class DeleteUniversityStaffCommandHandler : IRequestHandler<DeleteUniversityStaffCommand, Result>
+internal sealed class DeleteUniversityStaffCommandHandler : IRequestHandler<DeleteUniversityStaffCommand, Result>
 {
     private readonly IUniversityStaffRepository _staffRepository;
     private readonly IUnitOfWork _unitOfWork;

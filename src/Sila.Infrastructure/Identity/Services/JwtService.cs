@@ -9,7 +9,7 @@ using Sila.Domain.Identity.Entities;
 
 namespace Sila.Infrastructure.Identity.Services;
 
-public class JwtService : Application.Common.Interfaces.IJwtService
+internal sealed class JwtService : Application.Common.Interfaces.IJwtService
 {
     private readonly IConfiguration _configuration;
     private readonly string _secretKey;

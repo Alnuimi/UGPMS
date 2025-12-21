@@ -4,7 +4,7 @@ using Sila.Domain.Academic.Repositories;
 
 namespace Sila.Application.Features.Academic.Departments.Queries.GetAllDepartments;
 
-public class GetAllDepartmentsQueryHandler : IRequestHandler<GetAllDepartmentsQuery, List<DepartmentDto>>
+internal sealed class GetAllDepartmentsQueryHandler : IRequestHandler<GetAllDepartmentsQuery, List<DepartmentDto>>
 {
     private readonly IDepartmentRepository _departmentRepository;
     private readonly ICollegeRepository _collegeRepository;

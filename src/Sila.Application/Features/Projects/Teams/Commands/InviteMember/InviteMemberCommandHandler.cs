@@ -10,7 +10,7 @@ using Sila.Domain.Projects.ValueObjects;
 
 namespace Sila.Application.Features.Projects.Teams.Commands.InviteMember;
 
-public class InviteMemberCommandHandler : IRequestHandler<InviteMemberCommand, Guid>
+internal sealed class InviteMemberCommandHandler : IRequestHandler<InviteMemberCommand, Guid>
 {
     private readonly ITeamRepository _teamRepository;
     private readonly IStudentRepository _studentRepository;

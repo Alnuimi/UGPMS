@@ -5,7 +5,7 @@ using Sila.Infrastructure.Persistence;
 
 namespace Sila.Infrastructure.Persistence.Repositories;
 
-public class DeliverableRepository : IDeliverableRepository
+internal sealed class DeliverableRepository : IDeliverableRepository
 {
     private readonly ApplicationDbContext _context;
 

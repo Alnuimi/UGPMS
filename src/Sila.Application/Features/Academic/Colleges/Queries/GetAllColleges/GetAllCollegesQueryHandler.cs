@@ -4,7 +4,7 @@ using Sila.Domain.Academic.Repositories;
 
 namespace Sila.Application.Features.Academic.Colleges.Queries.GetAllColleges;
 
-public class GetAllCollegesQueryHandler : IRequestHandler<GetAllCollegesQuery, List<CollegeDto>>
+internal sealed class GetAllCollegesQueryHandler : IRequestHandler<GetAllCollegesQuery, List<CollegeDto>>
 {
     private readonly ICollegeRepository _collegeRepository;
 

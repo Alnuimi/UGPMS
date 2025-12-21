@@ -5,7 +5,7 @@ using Sila.Domain.Projects.Repositories;
 
 namespace Sila.Application.Features.Projects.Teams.Queries.GetTeamByJoinLink;
 
-public class GetTeamByJoinLinkQueryHandler : IRequestHandler<GetTeamByJoinLinkQuery, TeamDto>
+internal sealed class GetTeamByJoinLinkQueryHandler : IRequestHandler<GetTeamByJoinLinkQuery, TeamDto>
 {
     private readonly ITeamRepository _teamRepository;
     private readonly IStudentRepository _studentRepository;

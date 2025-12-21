@@ -5,7 +5,7 @@ using Sila.Infrastructure.Persistence;
 
 namespace Sila.Infrastructure.Persistence.Repositories;
 
-public class UniversityStaffRepository : IUniversityStaffRepository
+internal sealed class UniversityStaffRepository : IUniversityStaffRepository
 {
     private readonly ApplicationDbContext _context;
 

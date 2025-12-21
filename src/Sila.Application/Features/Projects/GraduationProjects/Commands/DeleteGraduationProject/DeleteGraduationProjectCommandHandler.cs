@@ -4,7 +4,7 @@ using Sila.Domain.Projects.Repositories;
 
 namespace Sila.Application.Features.Projects.GraduationProjects.Commands.DeleteGraduationProject;
 
-public class DeleteGraduationProjectCommandHandler : IRequestHandler<DeleteGraduationProjectCommand, Unit>
+internal sealed class DeleteGraduationProjectCommandHandler : IRequestHandler<DeleteGraduationProjectCommand, Unit>
 {
     private readonly IGraduationProjectRepository _projectRepository;
     private readonly IUnitOfWork _unitOfWork;

@@ -4,7 +4,7 @@ using Sila.Domain.Projects.Repositories;
 
 namespace Sila.Application.Features.Projects.Deliverables.Commands.UpdateDeliverable;
 
-public class UpdateDeliverableCommandHandler : IRequestHandler<UpdateDeliverableCommand, Unit>
+internal sealed class UpdateDeliverableCommandHandler : IRequestHandler<UpdateDeliverableCommand, Unit>
 {
     private readonly IDeliverableRepository _deliverableRepository;
     private readonly IUnitOfWork _unitOfWork;

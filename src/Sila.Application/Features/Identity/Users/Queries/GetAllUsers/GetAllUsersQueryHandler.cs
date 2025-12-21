@@ -4,7 +4,7 @@ using Sila.Domain.Identity.Repositories;
 
 namespace Sila.Application.Features.Identity.Users.Queries.GetAllUsers;
 
-public class GetAllUsersQueryHandler : IRequestHandler<GetAllUsersQuery, List<UserDto>>
+internal sealed class GetAllUsersQueryHandler : IRequestHandler<GetAllUsersQuery, List<UserDto>>
 {
     private readonly IUserRepository _userRepository;
 

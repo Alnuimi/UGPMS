@@ -5,7 +5,7 @@ using Sila.Infrastructure.Persistence;
 
 namespace Sila.Infrastructure.Persistence.Repositories;
 
-public class RefreshTokenRepository : IRefreshTokenRepository
+internal sealed class RefreshTokenRepository : IRefreshTokenRepository
 {
     private readonly ApplicationDbContext _context;
 

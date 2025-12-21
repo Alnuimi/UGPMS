@@ -8,7 +8,7 @@ using Sila.Domain.Projects.Repositories;
 
 namespace Sila.Application.Features.Projects.Teams.Commands.AcceptInvitation;
 
-public class AcceptInvitationCommandHandler : IRequestHandler<AcceptInvitationCommand, Unit>
+internal sealed class AcceptInvitationCommandHandler : IRequestHandler<AcceptInvitationCommand, Unit>
 {
     private readonly ITeamRepository _teamRepository;
     private readonly IStudentRepository _studentRepository;

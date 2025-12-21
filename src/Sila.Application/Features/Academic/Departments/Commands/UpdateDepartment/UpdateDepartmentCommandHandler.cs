@@ -5,7 +5,7 @@ using Sila.Domain.SharedKernel;
 
 namespace Sila.Application.Features.Academic.Departments.Commands.UpdateDepartment;
 
-public class UpdateDepartmentCommandHandler : IRequestHandler<UpdateDepartmentCommand, Result>
+internal sealed class UpdateDepartmentCommandHandler : IRequestHandler<UpdateDepartmentCommand, Result>
 {
     private readonly IDepartmentRepository _departmentRepository;
     private readonly IUnitOfWork _unitOfWork;

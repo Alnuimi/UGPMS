@@ -5,7 +5,7 @@ using Sila.Domain.SharedKernel;
 
 namespace Sila.Application.Features.Academic.Departments.Queries.GetDepartmentById;
 
-public class GetDepartmentByIdQueryHandler : IRequestHandler<GetDepartmentByIdQuery, Result<DepartmentDto>>
+internal sealed class GetDepartmentByIdQueryHandler : IRequestHandler<GetDepartmentByIdQuery, Result<DepartmentDto>>
 {
     private readonly IDepartmentRepository _departmentRepository;
     private readonly ICollegeRepository _collegeRepository;

@@ -6,7 +6,7 @@ using Sila.Domain.Projects.Repositories;
 
 namespace Sila.Application.Features.Projects.Deliverables.Queries.GetProjectDeliverables;
 
-public class GetProjectDeliverablesQueryHandler : IRequestHandler<GetProjectDeliverablesQuery, List<DeliverableDto>>
+internal sealed class GetProjectDeliverablesQueryHandler : IRequestHandler<GetProjectDeliverablesQuery, List<DeliverableDto>>
 {
     private readonly IDeliverableRepository _deliverableRepository;
     private readonly IUniversityStaffRepository _staffRepository;

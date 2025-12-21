@@ -7,7 +7,7 @@ using Sila.Domain.Identity.Repositories;
 
 namespace Sila.Application.Features.Identity.Auth.Commands.Login;
 
-public class LoginCommandHandler : IRequestHandler<LoginCommand, LoginResponse>
+internal sealed class LoginCommandHandler : IRequestHandler<LoginCommand, LoginResponse>
 {
     private readonly IUserRepository _userRepository;
     private readonly IPasswordHasher _passwordHasher;

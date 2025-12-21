@@ -5,7 +5,7 @@ using Sila.Domain.SharedKernel;
 
 namespace Sila.Application.Features.Academic.Colleges.Commands.UpdateCollege;
 
-public class UpdateCollegeCommandHandler : IRequestHandler<UpdateCollegeCommand, Result>
+internal sealed class UpdateCollegeCommandHandler : IRequestHandler<UpdateCollegeCommand, Result>
 {
     private readonly ICollegeRepository _collegeRepository;
     private readonly IUnitOfWork _unitOfWork;

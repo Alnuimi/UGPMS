@@ -5,7 +5,7 @@ using Sila.Domain.Identity.Repositories;
 
 namespace Sila.Application.Features.Identity.Auth.Commands.ResetPassword;
 
-public class ResetPasswordCommandHandler : IRequestHandler<ResetPasswordCommand, Unit>
+internal sealed class ResetPasswordCommandHandler : IRequestHandler<ResetPasswordCommand, Unit>
 {
     private readonly IUserRepository _userRepository;
     private readonly IPasswordHasher _passwordHasher;

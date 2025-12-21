@@ -7,7 +7,7 @@ using Sila.Domain.SharedKernel;
 
 namespace Sila.Application.Features.Projects.Deliverables.Commands.SubmitDeliverable;
 
-public class SubmitDeliverableCommandHandler : IRequestHandler<SubmitDeliverableCommand, Result<Guid>>
+internal sealed class SubmitDeliverableCommandHandler : IRequestHandler<SubmitDeliverableCommand, Result<Guid>>
 {
     private readonly IDeliverableRepository _deliverableRepository;
     private readonly IGraduationProjectRepository _projectRepository;

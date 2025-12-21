@@ -4,7 +4,7 @@ using Sila.Domain.Identity.Repositories;
 
 namespace Sila.Application.Features.Identity.Users.Commands.UnlockUser;
 
-public class UnlockUserCommandHandler : IRequestHandler<UnlockUserCommand, Unit>
+internal sealed class UnlockUserCommandHandler : IRequestHandler<UnlockUserCommand, Unit>
 {
     private readonly IUserRepository _userRepository;
     private readonly IUnitOfWork _unitOfWork;

@@ -4,7 +4,7 @@ using Sila.Domain.Identity.Repositories;
 
 namespace Sila.Application.Features.Identity.Auth.Commands.VerifyWhatsApp;
 
-public class VerifyWhatsAppCommandHandler : IRequestHandler<VerifyWhatsAppCommand, Unit>
+internal sealed class VerifyWhatsAppCommandHandler : IRequestHandler<VerifyWhatsAppCommand, Unit>
 {
     private readonly IUserRepository _userRepository;
     private readonly IUnitOfWork _unitOfWork;

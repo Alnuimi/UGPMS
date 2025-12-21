@@ -5,7 +5,7 @@ using Sila.Domain.Identity.Repositories;
 
 namespace Sila.Application.Features.Identity.Roles.Commands.CreateRole;
 
-public class CreateRoleCommandHandler : IRequestHandler<CreateRoleCommand, Guid>
+internal sealed class CreateRoleCommandHandler : IRequestHandler<CreateRoleCommand, Guid>
 {
     private readonly IRoleRepository _roleRepository;
     private readonly IPermissionRepository _permissionRepository;

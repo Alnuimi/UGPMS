@@ -8,7 +8,7 @@ using Sila.Domain.SharedKernel;
 
 namespace Sila.Application.Features.Projects.GraduationProjects.Commands.CreateGraduationProject;
 
-public class CreateGraduationProjectCommandHandler : IRequestHandler<CreateGraduationProjectCommand, Result<Guid>>
+internal sealed class CreateGraduationProjectCommandHandler : IRequestHandler<CreateGraduationProjectCommand, Result<Guid>>
 {
     private readonly IGraduationProjectRepository _projectRepository;
     private readonly IStudentRepository _studentRepository;

@@ -4,7 +4,7 @@ using Sila.Domain.Academic.Repositories;
 
 namespace Sila.Application.Features.Academic.UniversityStaff.Queries.GetAllUniversityStaff;
 
-public class GetAllUniversityStaffQueryHandler : IRequestHandler<GetAllUniversityStaffQuery, List<UniversityStaffDto>>
+internal sealed class GetAllUniversityStaffQueryHandler : IRequestHandler<GetAllUniversityStaffQuery, List<UniversityStaffDto>>
 {
     private readonly IUniversityStaffRepository _staffRepository;
     private readonly IDepartmentRepository _departmentRepository;

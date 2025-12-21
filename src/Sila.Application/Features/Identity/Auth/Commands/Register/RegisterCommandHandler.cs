@@ -8,7 +8,7 @@ using Sila.Domain.Identity.ValueObjects;
 
 namespace Sila.Application.Features.Identity.Auth.Commands.Register;
 
-public class RegisterCommandHandler : IRequestHandler<RegisterCommand, RegisterResponse>
+internal sealed class RegisterCommandHandler : IRequestHandler<RegisterCommand, RegisterResponse>
 {
     private readonly IUserRepository _userRepository;
     private readonly IPasswordHasher _passwordHasher;

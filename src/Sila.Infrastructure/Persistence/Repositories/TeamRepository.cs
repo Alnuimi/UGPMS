@@ -5,7 +5,7 @@ using Sila.Infrastructure.Persistence;
 
 namespace Sila.Infrastructure.Persistence.Repositories;
 
-public class TeamRepository : ITeamRepository
+internal sealed class TeamRepository : ITeamRepository
 {
     private readonly ApplicationDbContext _context;
 

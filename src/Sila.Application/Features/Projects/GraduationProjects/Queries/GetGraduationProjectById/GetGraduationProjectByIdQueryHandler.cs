@@ -5,7 +5,7 @@ using Sila.Domain.Projects.Repositories;
 
 namespace Sila.Application.Features.Projects.GraduationProjects.Queries.GetGraduationProjectById;
 
-public class GetGraduationProjectByIdQueryHandler : IRequestHandler<GetGraduationProjectByIdQuery, GraduationProjectDto>
+internal sealed class GetGraduationProjectByIdQueryHandler : IRequestHandler<GetGraduationProjectByIdQuery, GraduationProjectDto>
 {
     private readonly IGraduationProjectRepository _projectRepository;
     private readonly IStudentRepository _studentRepository;

@@ -4,7 +4,7 @@ using Sila.Domain.Projects.Repositories;
 
 namespace Sila.Application.Features.Projects.ProjectProposals.Commands.AssignProposalToTeam;
 
-public class AssignProposalToTeamCommandHandler : IRequestHandler<AssignProposalToTeamCommand, Unit>
+internal sealed class AssignProposalToTeamCommandHandler : IRequestHandler<AssignProposalToTeamCommand, Unit>
 {
     private readonly IProjectProposalRepository _proposalRepository;
     private readonly ITeamRepository _teamRepository;

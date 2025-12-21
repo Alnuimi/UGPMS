@@ -6,7 +6,7 @@ using Sila.Domain.SharedKernel;
 
 namespace Sila.Application.Features.Academic.Departments.Commands.CreateDepartment;
 
-public class CreateDepartmentCommandHandler : IRequestHandler<CreateDepartmentCommand, Result<Guid>>
+internal sealed class CreateDepartmentCommandHandler : IRequestHandler<CreateDepartmentCommand, Result<Guid>>
 {
     private readonly IDepartmentRepository _departmentRepository;
     private readonly ICollegeRepository _collegeRepository;

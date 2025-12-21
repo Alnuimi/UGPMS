@@ -6,7 +6,7 @@ using Sila.Domain.SharedKernel;
 
 namespace Sila.Application.Features.Academic.Colleges.Commands.CreateCollege;
 
-public class CreateCollegeCommandHandler : IRequestHandler<CreateCollegeCommand, Result<Guid>>
+internal sealed class CreateCollegeCommandHandler : IRequestHandler<CreateCollegeCommand, Result<Guid>>
 {
     private readonly ICollegeRepository _collegeRepository;
     private readonly IUnitOfWork _unitOfWork;

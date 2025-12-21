@@ -5,7 +5,7 @@ using Sila.Domain.Projects.Repositories;
 
 namespace Sila.Application.Features.Projects.Deliverables.Commands.EvaluateDeliverable;
 
-public class EvaluateDeliverableCommandHandler : IRequestHandler<EvaluateDeliverableCommand, Guid>
+internal sealed class EvaluateDeliverableCommandHandler : IRequestHandler<EvaluateDeliverableCommand, Guid>
 {
     private readonly IDeliverableRepository _deliverableRepository;
     private readonly IUnitOfWork _unitOfWork;

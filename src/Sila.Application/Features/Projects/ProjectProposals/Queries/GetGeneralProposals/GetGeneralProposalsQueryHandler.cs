@@ -6,7 +6,7 @@ using Sila.Domain.Projects.ValueObjects;
 
 namespace Sila.Application.Features.Projects.ProjectProposals.Queries.GetGeneralProposals;
 
-public class GetGeneralProposalsQueryHandler : IRequestHandler<GetGeneralProposalsQuery, List<ProjectProposalDto>>
+internal sealed class GetGeneralProposalsQueryHandler : IRequestHandler<GetGeneralProposalsQuery, List<ProjectProposalDto>>
 {
     private readonly IProjectProposalRepository _proposalRepository;
     private readonly IUniversityStaffRepository _staffRepository;

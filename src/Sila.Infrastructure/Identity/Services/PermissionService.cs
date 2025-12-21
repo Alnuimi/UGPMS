@@ -3,7 +3,7 @@ using Sila.Domain.Identity.Repositories;
 
 namespace Sila.Infrastructure.Identity.Services;
 
-public class PermissionService : Sila.Application.Common.Interfaces.IPermissionService
+internal sealed class PermissionService : Sila.Application.Common.Interfaces.IPermissionService
 {
     private readonly IUserRepository _userRepository;
 

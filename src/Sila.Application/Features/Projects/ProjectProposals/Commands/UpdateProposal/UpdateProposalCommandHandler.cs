@@ -4,7 +4,7 @@ using Sila.Domain.Projects.Repositories;
 
 namespace Sila.Application.Features.Projects.ProjectProposals.Commands.UpdateProposal;
 
-public class UpdateProposalCommandHandler : IRequestHandler<UpdateProposalCommand, Unit>
+internal sealed class UpdateProposalCommandHandler : IRequestHandler<UpdateProposalCommand, Unit>
 {
     private readonly IProjectProposalRepository _proposalRepository;
     private readonly IUnitOfWork _unitOfWork;

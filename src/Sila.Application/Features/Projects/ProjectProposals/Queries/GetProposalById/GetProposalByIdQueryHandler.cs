@@ -5,7 +5,7 @@ using Sila.Domain.Projects.Repositories;
 
 namespace Sila.Application.Features.Projects.ProjectProposals.Queries.GetProposalById;
 
-public class GetProposalByIdQueryHandler : IRequestHandler<GetProposalByIdQuery, ProjectProposalDto>
+internal sealed class GetProposalByIdQueryHandler : IRequestHandler<GetProposalByIdQuery, ProjectProposalDto>
 {
     private readonly IProjectProposalRepository _proposalRepository;
     private readonly IStudentRepository _studentRepository;

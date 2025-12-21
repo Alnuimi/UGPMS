@@ -5,7 +5,7 @@ using Sila.Domain.Projects.Repositories;
 
 namespace Sila.Application.Features.Projects.ProjectProposals.Queries.GetAllProposals;
 
-public class GetAllProposalsQueryHandler : IRequestHandler<GetAllProposalsQuery, List<ProjectProposalDto>>
+internal sealed class GetAllProposalsQueryHandler : IRequestHandler<GetAllProposalsQuery, List<ProjectProposalDto>>
 {
     private readonly IProjectProposalRepository _proposalRepository;
     private readonly IStudentRepository _studentRepository;

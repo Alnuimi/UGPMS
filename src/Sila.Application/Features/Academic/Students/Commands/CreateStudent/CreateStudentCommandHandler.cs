@@ -6,7 +6,7 @@ using Sila.Domain.SharedKernel;
 
 namespace Sila.Application.Features.Academic.Students.Commands.CreateStudent;
 
-public class CreateStudentCommandHandler : IRequestHandler<CreateStudentCommand, Result<Guid>>
+internal sealed class CreateStudentCommandHandler : IRequestHandler<CreateStudentCommand, Result<Guid>>
 {
     private readonly IStudentRepository _studentRepository;
     private readonly IDepartmentRepository _departmentRepository;

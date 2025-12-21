@@ -4,7 +4,7 @@ using Sila.Domain.Identity.Repositories;
 
 namespace Sila.Application.Features.Identity.Roles.Queries.GetAllRoles;
 
-public class GetAllRolesQueryHandler : IRequestHandler<GetAllRolesQuery, List<RoleDto>>
+internal sealed class GetAllRolesQueryHandler : IRequestHandler<GetAllRolesQuery, List<RoleDto>>
 {
     private readonly IRoleRepository _roleRepository;
     private readonly IPermissionRepository _permissionRepository;

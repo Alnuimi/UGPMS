@@ -4,7 +4,7 @@ using Sila.Domain.Common.Repositories;
 
 namespace Sila.Application.Features.Notifications.Commands.MarkNotificationAsRead;
 
-public class MarkNotificationAsReadCommandHandler : IRequestHandler<MarkNotificationAsReadCommand, Unit>
+internal sealed class MarkNotificationAsReadCommandHandler : IRequestHandler<MarkNotificationAsReadCommand, Unit>
 {
     private readonly INotificationRepository _notificationRepository;
     private readonly IUnitOfWork _unitOfWork;

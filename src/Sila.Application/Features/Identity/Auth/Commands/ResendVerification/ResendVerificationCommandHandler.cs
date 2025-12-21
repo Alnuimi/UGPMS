@@ -5,7 +5,7 @@ using Sila.Domain.Identity.Repositories;
 
 namespace Sila.Application.Features.Identity.Auth.Commands.ResendVerification;
 
-public class ResendVerificationCommandHandler : IRequestHandler<ResendVerificationCommand, Unit>
+internal sealed class ResendVerificationCommandHandler : IRequestHandler<ResendVerificationCommand, Unit>
 {
     private readonly IUserRepository _userRepository;
     private readonly IVerificationService _verificationService;

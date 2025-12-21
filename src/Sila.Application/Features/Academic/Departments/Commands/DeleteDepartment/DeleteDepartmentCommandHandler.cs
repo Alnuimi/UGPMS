@@ -5,7 +5,7 @@ using Sila.Domain.SharedKernel;
 
 namespace Sila.Application.Features.Academic.Departments.Commands.DeleteDepartment;
 
-public class DeleteDepartmentCommandHandler : IRequestHandler<DeleteDepartmentCommand, Result>
+internal sealed class DeleteDepartmentCommandHandler : IRequestHandler<DeleteDepartmentCommand, Result>
 {
     private readonly IDepartmentRepository _departmentRepository;
     private readonly IUnitOfWork _unitOfWork;

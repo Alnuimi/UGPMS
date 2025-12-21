@@ -8,7 +8,7 @@ using Sila.Domain.Identity.ValueObjects;
 
 namespace Sila.Application.Features.Identity.Users.Commands.CreateUser;
 
-public class CreateUserCommandHandler : IRequestHandler<CreateUserCommand, Guid>
+internal sealed class CreateUserCommandHandler : IRequestHandler<CreateUserCommand, Guid>
 {
     private readonly IUserRepository _userRepository;
     private readonly IRoleRepository _roleRepository;

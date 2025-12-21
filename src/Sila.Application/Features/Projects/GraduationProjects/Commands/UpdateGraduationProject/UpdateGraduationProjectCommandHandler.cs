@@ -5,7 +5,7 @@ using Sila.Domain.Projects.ValueObjects;
 
 namespace Sila.Application.Features.Projects.GraduationProjects.Commands.UpdateGraduationProject;
 
-public class UpdateGraduationProjectCommandHandler : IRequestHandler<UpdateGraduationProjectCommand, Unit>
+internal sealed class UpdateGraduationProjectCommandHandler : IRequestHandler<UpdateGraduationProjectCommand, Unit>
 {
     private readonly IGraduationProjectRepository _projectRepository;
     private readonly IUnitOfWork _unitOfWork;

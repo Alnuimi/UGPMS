@@ -4,7 +4,7 @@ using Sila.Domain.Identity.Repositories;
 
 namespace Sila.Application.Features.Identity.Roles.Commands.UpdateRole;
 
-public class UpdateRoleCommandHandler : IRequestHandler<UpdateRoleCommand, Unit>
+internal sealed class UpdateRoleCommandHandler : IRequestHandler<UpdateRoleCommand, Unit>
 {
     private readonly IRoleRepository _roleRepository;
     private readonly IUnitOfWork _unitOfWork;

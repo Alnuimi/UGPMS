@@ -5,7 +5,7 @@ using Sila.Infrastructure.Persistence;
 
 namespace Sila.Infrastructure.Persistence.Repositories;
 
-public class PermissionRepository : IPermissionRepository
+internal sealed class PermissionRepository : IPermissionRepository
 {
     private readonly ApplicationDbContext _context;
 

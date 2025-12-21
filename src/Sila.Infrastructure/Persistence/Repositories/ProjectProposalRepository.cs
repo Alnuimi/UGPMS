@@ -6,7 +6,7 @@ using Sila.Infrastructure.Persistence;
 
 namespace Sila.Infrastructure.Persistence.Repositories;
 
-public class ProjectProposalRepository : IProjectProposalRepository
+internal sealed class ProjectProposalRepository : IProjectProposalRepository
 {
     private readonly ApplicationDbContext _context;
 

@@ -10,7 +10,7 @@ using Sila.Domain.Projects.ValueObjects;
 
 namespace Sila.Application.Features.Projects.Teams.Commands.CreateJoinRequest;
 
-public class CreateJoinRequestCommandHandler : IRequestHandler<CreateJoinRequestCommand, Guid>
+internal sealed class CreateJoinRequestCommandHandler : IRequestHandler<CreateJoinRequestCommand, Guid>
 {
     private readonly ITeamRepository _teamRepository;
     private readonly IStudentRepository _studentRepository;

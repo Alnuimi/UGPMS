@@ -3,7 +3,7 @@ using Sila.Application.Common.Interfaces;
 
 namespace Sila.Infrastructure.Identity.Services;
 
-public class PasswordHasher : Application.Common.Interfaces.IPasswordHasher
+internal sealed class PasswordHasher : Application.Common.Interfaces.IPasswordHasher
 {
     public string HashPassword(string password)
     {

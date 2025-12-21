@@ -5,7 +5,7 @@ using Sila.Domain.Projects.ValueObjects;
 
 namespace Sila.Application.Features.Projects.GraduationProjects.Commands.ChangeProjectStatus;
 
-public class ChangeProjectStatusCommandHandler : IRequestHandler<ChangeProjectStatusCommand, Unit>
+internal sealed class ChangeProjectStatusCommandHandler : IRequestHandler<ChangeProjectStatusCommand, Unit>
 {
     private readonly IGraduationProjectRepository _projectRepository;
     private readonly IUnitOfWork _unitOfWork;

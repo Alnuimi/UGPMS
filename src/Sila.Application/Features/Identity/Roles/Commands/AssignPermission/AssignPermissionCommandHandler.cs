@@ -5,7 +5,7 @@ using Sila.Domain.Identity.Repositories;
 
 namespace Sila.Application.Features.Identity.Roles.Commands.AssignPermission;
 
-public class AssignPermissionCommandHandler : IRequestHandler<AssignPermissionCommand, Unit>
+internal sealed class AssignPermissionCommandHandler : IRequestHandler<AssignPermissionCommand, Unit>
 {
     private readonly IRoleRepository _roleRepository;
     private readonly IPermissionRepository _permissionRepository;

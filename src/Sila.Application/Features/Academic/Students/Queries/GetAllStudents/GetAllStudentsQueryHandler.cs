@@ -4,7 +4,7 @@ using Sila.Domain.Academic.Repositories;
 
 namespace Sila.Application.Features.Academic.Students.Queries.GetAllStudents;
 
-public class GetAllStudentsQueryHandler : IRequestHandler<GetAllStudentsQuery, List<StudentDto>>
+internal sealed class GetAllStudentsQueryHandler : IRequestHandler<GetAllStudentsQuery, List<StudentDto>>
 {
     private readonly IStudentRepository _studentRepository;
     private readonly IDepartmentRepository _departmentRepository;

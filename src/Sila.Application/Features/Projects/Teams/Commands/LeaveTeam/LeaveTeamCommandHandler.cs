@@ -4,7 +4,7 @@ using Sila.Domain.Projects.Repositories;
 
 namespace Sila.Application.Features.Projects.Teams.Commands.LeaveTeam;
 
-public class LeaveTeamCommandHandler : IRequestHandler<LeaveTeamCommand, Unit>
+internal sealed class LeaveTeamCommandHandler : IRequestHandler<LeaveTeamCommand, Unit>
 {
     private readonly ITeamRepository _teamRepository;
     private readonly IUnitOfWork _unitOfWork;

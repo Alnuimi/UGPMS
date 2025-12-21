@@ -5,7 +5,7 @@ using Sila.Domain.SharedKernel;
 
 namespace Sila.Application.Features.Academic.Colleges.Queries.GetCollegeById;
 
-public class GetCollegeByIdQueryHandler : IRequestHandler<GetCollegeByIdQuery, Result<CollegeDto>>
+internal sealed class GetCollegeByIdQueryHandler : IRequestHandler<GetCollegeByIdQuery, Result<CollegeDto>>
 {
     private readonly ICollegeRepository _collegeRepository;
 

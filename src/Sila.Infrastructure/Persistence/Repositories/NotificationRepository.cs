@@ -5,7 +5,7 @@ using Sila.Infrastructure.Persistence;
 
 namespace Sila.Infrastructure.Persistence.Repositories;
 
-public class NotificationRepository : INotificationRepository
+internal sealed class NotificationRepository : INotificationRepository
 {
     private readonly ApplicationDbContext _context;
 

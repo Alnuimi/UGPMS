@@ -4,7 +4,7 @@ using Sila.Domain.Identity.Repositories;
 
 namespace Sila.Application.Features.Identity.Roles.Commands.RemovePermission;
 
-public class RemovePermissionCommandHandler : IRequestHandler<RemovePermissionCommand, Unit>
+internal sealed class RemovePermissionCommandHandler : IRequestHandler<RemovePermissionCommand, Unit>
 {
     private readonly IRoleRepository _roleRepository;
     private readonly IUnitOfWork _unitOfWork;
