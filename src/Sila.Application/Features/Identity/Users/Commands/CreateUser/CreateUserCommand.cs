@@ -1,8 +1,9 @@
 using MediatR;
+using Sila.Domain.SharedKernel;
 
 namespace Sila.Application.Features.Identity.Users.Commands.CreateUser;
 
-public class CreateUserCommand : IRequest<Guid>
+public class CreateUserCommand : IRequest<Result<Guid>>
 {
     public string Username { get; set; } = string.Empty;
     public string Email { get; set; } = string.Empty;

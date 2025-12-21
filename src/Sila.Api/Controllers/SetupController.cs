@@ -1,5 +1,6 @@
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
+using Sila.Api.Extensions;
 using Sila.Application.Features.Identity.Auth.Commands.Register;
 using Sila.Domain.Identity.Repositories;
 
@@ -34,7 +35,12 @@ public class SetupController : ControllerBase
             return BadRequest(new { message = "Staff ID is required for admin user" });
         }
 
-        var response = await _mediator.Send(command);
+        var result = await _mediator.Send(command);
+
+        if (result.IsFailure)
+        {
+            return result.ToActionResult();
+        }
 
         // After registration, assign Admin role
         // TODO: This should be done through a command handler or service
@@ -43,7 +49,7 @@ public class SetupController : ControllerBase
         return Ok(new
         {
             message = "Admin user created successfully. Please assign Admin role manually.",
-            userId = response.UserId
+            userId = result.Value.UserId
         });
     }
 }

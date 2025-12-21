@@ -1,10 +1,11 @@
 using MediatR;
 using Sila.Application.Features.Identity.Roles.Dtos;
 using Sila.Domain.Identity.Repositories;
+using Sila.Domain.SharedKernel;
 
 namespace Sila.Application.Features.Identity.Roles.Queries.GetRoleById;
 
-internal sealed class GetRoleByIdQueryHandler : IRequestHandler<GetRoleByIdQuery, RoleDetailDto?>
+internal sealed class GetRoleByIdQueryHandler : IRequestHandler<GetRoleByIdQuery, Result<RoleDetailDto>>
 {
     private readonly IRoleRepository _roleRepository;
     private readonly IPermissionRepository _permissionRepository;
@@ -17,12 +18,16 @@ internal sealed class GetRoleByIdQueryHandler : IRequestHandler<GetRoleByIdQuery
         _permissionRepository = permissionRepository;
     }
 
-    public async Task<RoleDetailDto?> Handle(GetRoleByIdQuery request, CancellationToken cancellationToken)
+    public async Task<Result<RoleDetailDto>> Handle(GetRoleByIdQuery request, CancellationToken cancellationToken)
     {
         var role = await _roleRepository.GetByIdWithPermissionsAsync(request.Id, cancellationToken);
         if (role == null)
         {
-            return null;
+            return Result.Failure<RoleDetailDto>(Error.NotFound(
+                "Roles.GetById.NotFound",
+                $"Role with ID {request.Id} not found",
+                "The specified role does not exist in the system."
+            ));
         }
 
         var permissions = new List<PermissionDto>();
@@ -41,7 +46,7 @@ internal sealed class GetRoleByIdQueryHandler : IRequestHandler<GetRoleByIdQuery
             }
         }
 
-        return new RoleDetailDto
+        var dto = new RoleDetailDto
         {
             Id = role.Id,
             Name = role.Name,
@@ -49,6 +54,8 @@ internal sealed class GetRoleByIdQueryHandler : IRequestHandler<GetRoleByIdQuery
             IsSystemRole = role.IsSystemRole,
             Permissions = permissions
         };
+
+        return Result.Success(dto);
     }
 }
 

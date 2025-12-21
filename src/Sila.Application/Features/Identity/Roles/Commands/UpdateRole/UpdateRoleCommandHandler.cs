@@ -1,10 +1,11 @@
 using MediatR;
 using Sila.Domain.Common;
 using Sila.Domain.Identity.Repositories;
+using Sila.Domain.SharedKernel;
 
 namespace Sila.Application.Features.Identity.Roles.Commands.UpdateRole;
 
-internal sealed class UpdateRoleCommandHandler : IRequestHandler<UpdateRoleCommand, Unit>
+internal sealed class UpdateRoleCommandHandler : IRequestHandler<UpdateRoleCommand, Result>
 {
     private readonly IRoleRepository _roleRepository;
     private readonly IUnitOfWork _unitOfWork;
@@ -17,24 +18,32 @@ internal sealed class UpdateRoleCommandHandler : IRequestHandler<UpdateRoleComma
         _unitOfWork = unitOfWork;
     }
 
-    public async Task<Unit> Handle(UpdateRoleCommand request, CancellationToken cancellationToken)
+    public async Task<Result> Handle(UpdateRoleCommand request, CancellationToken cancellationToken)
     {
         var role = await _roleRepository.GetByIdAsync(request.Id, cancellationToken);
         if (role == null)
         {
-            throw new KeyNotFoundException($"Role with ID {request.Id} not found.");
+            return Result.Failure(Error.NotFound(
+                "Roles.Update.NotFound",
+                $"Role with ID {request.Id} not found",
+                "The specified role does not exist in the system."
+            ));
         }
 
         if (role.IsSystemRole)
         {
-            throw new InvalidOperationException("Cannot update system role");
+            return Result.Failure(Error.BusinessRule(
+                "Roles.Update.SystemRole",
+                "Cannot update system role",
+                "System roles cannot be modified."
+            ));
         }
 
         role.UpdateDescription(request.Description);
         _roleRepository.Update(role);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return Unit.Value;
+        return Result.Success();
     }
 }
 

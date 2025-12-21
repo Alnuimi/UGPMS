@@ -2,10 +2,11 @@ using MediatR;
 using Sila.Application.Features.Projects.Teams.Dtos;
 using Sila.Domain.Academic.Repositories;
 using Sila.Domain.Projects.Repositories;
+using Sila.Domain.SharedKernel;
 
 namespace Sila.Application.Features.Projects.Teams.Queries.GetTeamByJoinLink;
 
-internal sealed class GetTeamByJoinLinkQueryHandler : IRequestHandler<GetTeamByJoinLinkQuery, TeamDto>
+internal sealed class GetTeamByJoinLinkQueryHandler : IRequestHandler<GetTeamByJoinLinkQuery, Result<TeamDto>>
 {
     private readonly ITeamRepository _teamRepository;
     private readonly IStudentRepository _studentRepository;
@@ -21,55 +22,81 @@ internal sealed class GetTeamByJoinLinkQueryHandler : IRequestHandler<GetTeamByJ
         _projectRepository = projectRepository;
     }
 
-    public async Task<TeamDto> Handle(GetTeamByJoinLinkQuery request, CancellationToken cancellationToken)
+    public async Task<Result<TeamDto>> Handle(GetTeamByJoinLinkQuery request, CancellationToken cancellationToken)
     {
         var team = await _teamRepository.GetByJoinLinkAsync(request.JoinLink, cancellationToken);
         
         if (team == null)
         {
-            throw new KeyNotFoundException($"Team with join link '{request.JoinLink}' not found.");
+            return Result.Failure<TeamDto>(Error.NotFound(
+                "Team.NotFound",
+                $"Team with join link '{request.JoinLink}' not found.",
+                "The specified team does not exist in the system."
+            ));
         }
 
-        var students = await _studentRepository.GetAllAsync(cancellationToken);
-        var leader = students.FirstOrDefault(s => s.Id == team.LeaderId);
-        
-        var project = team.ProjectId.HasValue 
-            ? await _projectRepository.GetByIdAsync(team.ProjectId.Value, cancellationToken)
-            : null;
+        // Get all unique student IDs from team (leader, members, join requests)
+        var studentIds = new HashSet<Guid> { team.LeaderId };
+        foreach (var member in team.Members)
+        {
+            studentIds.Add(member.StudentId);
+        }
+        foreach (var joinRequest in team.JoinRequests)
+        {
+            studentIds.Add(joinRequest.StudentId);
+        }
 
-        return new TeamDto
+        // Get student names in a single query
+        var studentNames = await _studentRepository.GetStudentNamesByIdsAsync(studentIds, cancellationToken);
+
+        // Get student numbers in a single query
+        var studentNumbers = await _studentRepository.GetStudentNumbersByIdsAsync(studentIds, cancellationToken);
+
+        // Get project title if exists
+        string? projectTitle = null;
+        if (team.ProjectId.HasValue)
+        {
+            var projectTitles = await _projectRepository.GetProjectTitlesByIdsAsync(new[] { team.ProjectId.Value }, cancellationToken);
+            projectTitle = projectTitles.TryGetValue(team.ProjectId.Value, out var title) ? title : null;
+        }
+
+        var leaderName = studentNames.TryGetValue(team.LeaderId, out var leaderNameValue) ? leaderNameValue : null;
+
+        var dto = new TeamDto
         {
             Id = team.Id,
             LeaderId = team.LeaderId,
-            LeaderName = leader?.Name,
+            LeaderName = leaderName,
             ProjectId = team.ProjectId,
-            ProjectTitle = project?.Title.Value,
+            ProjectTitle = projectTitle,
             JoinLink = team.JoinLink,
             WhatsAppGroupLink = team.WhatsAppGroupLink,
             MaxMembers = team.MaxMembers,
             CurrentMemberCount = team.Members.Count,
             Members = team.Members.Select(m =>
             {
-                var student = students.FirstOrDefault(s => s.Id == m.StudentId);
+                var studentName = studentNames.TryGetValue(m.StudentId, out var sName) ? sName : null;
+                var studentNumber = studentNumbers.TryGetValue(m.StudentId, out var sNumber) ? sNumber : null;
                 return new TeamMemberDto
                 {
                     Id = m.Id,
                     StudentId = m.StudentId,
-                    StudentName = student?.Name,
-                    StudentNumber = student?.StudentNumber,
+                    StudentName = studentName,
+                    StudentNumber = studentNumber,
                     Role = m.Role.ToString(),
                     JoinedDate = m.JoinedDate
                 };
             }).ToList(),
             JoinRequests = team.JoinRequests.Select(r =>
             {
-                var student = students.FirstOrDefault(s => s.Id == r.StudentId);
+                var studentName = studentNames.TryGetValue(r.StudentId, out var sName) ? sName : null;
+                var studentNumber = studentNumbers.TryGetValue(r.StudentId, out var sNumber) ? sNumber : null;
                 return new TeamJoinRequestDto
                 {
                     Id = r.Id,
                     StudentId = r.StudentId,
-                    StudentName = student?.Name,
-                    StudentNumber = student?.StudentNumber,
+                    StudentName = studentName,
+                    StudentNumber = studentNumber,
                     RequestType = r.RequestType.Value,
                     Status = r.Status.Value,
                     RequestedDate = r.RequestedDate,
@@ -80,6 +107,8 @@ internal sealed class GetTeamByJoinLinkQueryHandler : IRequestHandler<GetTeamByJ
             CreatedAt = team.CreatedAt,
             UpdatedAt = team.UpdatedAt
         };
+
+        return Result.Success(dto);
     }
 }
 

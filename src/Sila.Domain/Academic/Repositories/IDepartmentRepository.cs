@@ -11,6 +11,7 @@ public interface IDepartmentRepository
     Task<Department?> GetByCodeAsync(string code, CancellationToken cancellationToken = default);
     Task<IEnumerable<Department>> GetByCollegeIdAsync(Guid collegeId, CancellationToken cancellationToken = default);
     Task<IEnumerable<Department>> GetAllAsync(CancellationToken cancellationToken = default);
+    Task<Dictionary<Guid, string>> GetDepartmentNamesByIdsAsync(IEnumerable<Guid> departmentIds, CancellationToken cancellationToken = default);
     Task<bool> ExistsAsync(Guid id, CancellationToken cancellationToken = default);
     Task<bool> CodeExistsAsync(string code, CancellationToken cancellationToken = default);
     Task AddAsync(Department department, CancellationToken cancellationToken = default);

@@ -1,10 +1,11 @@
 using MediatR;
 using Sila.Domain.Common;
 using Sila.Domain.Projects.Repositories;
+using Sila.Domain.SharedKernel;
 
 namespace Sila.Application.Features.Projects.Teams.Commands.AssignProjectToTeam;
 
-internal sealed class AssignProjectToTeamCommandHandler : IRequestHandler<AssignProjectToTeamCommand, Unit>
+internal sealed class AssignProjectToTeamCommandHandler : IRequestHandler<AssignProjectToTeamCommand, Result<Unit>>
 {
     private readonly ITeamRepository _teamRepository;
     private readonly IGraduationProjectRepository _projectRepository;
@@ -20,18 +21,46 @@ internal sealed class AssignProjectToTeamCommandHandler : IRequestHandler<Assign
         _unitOfWork = unitOfWork;
     }
 
-    public async Task<Unit> Handle(AssignProjectToTeamCommand request, CancellationToken cancellationToken)
+    public async Task<Result<Unit>> Handle(AssignProjectToTeamCommand request, CancellationToken cancellationToken)
     {
         var team = await _teamRepository.GetByIdAsync(request.TeamId, cancellationToken);
         if (team == null)
         {
-            throw new KeyNotFoundException($"Team with ID {request.TeamId} not found.");
+            return Result.Failure<Unit>(Error.NotFound(
+                "Team.NotFound",
+                $"Team with ID {request.TeamId} not found.",
+                "The specified team does not exist in the system."
+            ));
         }
 
         var project = await _projectRepository.GetByIdAsync(request.ProjectId, cancellationToken);
         if (project == null)
         {
-            throw new KeyNotFoundException($"Project with ID {request.ProjectId} not found.");
+            return Result.Failure<Unit>(Error.NotFound(
+                "GraduationProject.NotFound",
+                $"Project with ID {request.ProjectId} not found.",
+                "The specified graduation project does not exist in the system."
+            ));
+        }
+
+        // Check if team already has a project
+        if (team.ProjectId.HasValue)
+        {
+            return Result.Failure<Unit>(Error.Conflict(
+                "Team.AlreadyHasProject",
+                $"Team with ID {request.TeamId} already has a project assigned.",
+                "The team is already assigned to another graduation project."
+            ));
+        }
+
+        // Check if project already has a team
+        if (project.TeamId.HasValue)
+        {
+            return Result.Failure<Unit>(Error.Conflict(
+                "GraduationProject.AlreadyHasTeam",
+                $"Project with ID {request.ProjectId} already has a team assigned.",
+                "The project is already assigned to another team."
+            ));
         }
 
         team.AssignProject(request.ProjectId);
@@ -42,7 +71,7 @@ internal sealed class AssignProjectToTeamCommandHandler : IRequestHandler<Assign
 
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return Unit.Value;
+        return Result.Success(Unit.Value);
     }
 }
 

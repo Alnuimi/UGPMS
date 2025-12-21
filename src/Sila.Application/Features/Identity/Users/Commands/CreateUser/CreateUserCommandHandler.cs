@@ -5,10 +5,11 @@ using Sila.Domain.Common.ValueObjects;
 using Sila.Domain.Identity.Entities;
 using Sila.Domain.Identity.Repositories;
 using Sila.Domain.Identity.ValueObjects;
+using Sila.Domain.SharedKernel;
 
 namespace Sila.Application.Features.Identity.Users.Commands.CreateUser;
 
-internal sealed class CreateUserCommandHandler : IRequestHandler<CreateUserCommand, Guid>
+internal sealed class CreateUserCommandHandler : IRequestHandler<CreateUserCommand, Result<Guid>>
 {
     private readonly IUserRepository _userRepository;
     private readonly IRoleRepository _roleRepository;
@@ -30,21 +31,29 @@ internal sealed class CreateUserCommandHandler : IRequestHandler<CreateUserComma
         _unitOfWork = unitOfWork;
     }
 
-    public async Task<Guid> Handle(CreateUserCommand request, CancellationToken cancellationToken)
+    public async Task<Result<Guid>> Handle(CreateUserCommand request, CancellationToken cancellationToken)
     {
-        // Validate username exists
+        // Business Logic Validation: Check if username exists
         if (await _userRepository.UsernameExistsAsync(request.Username, cancellationToken))
         {
-            throw new InvalidOperationException("Username already exists");
+            return Result.Failure<Guid>(Error.Conflict(
+                "Users.Create.UsernameExists",
+                "Username already exists",
+                $"A user with the username '{request.Username}' is already registered."
+            ));
         }
 
-        // Validate email exists
+        // Business Logic Validation: Check if email exists
         if (await _userRepository.EmailExistsAsync(request.Email, cancellationToken))
         {
-            throw new InvalidOperationException("Email already exists");
+            return Result.Failure<Guid>(Error.Conflict(
+                "Users.Create.EmailExists",
+                "Email already exists",
+                $"A user with the email '{request.Email}' is already registered."
+            ));
         }
 
-        // Validate user type
+        // Parse user type (already validated by FluentValidation)
         var userType = UserType.FromString(request.UserType);
         
         // Normalize IDs - if empty string was sent, convert to null
@@ -52,21 +61,38 @@ internal sealed class CreateUserCommandHandler : IRequestHandler<CreateUserComma
             request.StudentId = null;
         if (request.StaffId == Guid.Empty)
             request.StaffId = null;
-        
-        if (userType == UserType.Student && !request.StudentId.HasValue)
+
+        // Business Logic Validation: Check if student/staff already has a user account
+        if (userType == UserType.Student && request.StudentId.HasValue)
         {
-            throw new ArgumentException("Student ID is required for Student user type");
+            var existingUser = await _userRepository.GetByStudentIdAsync(request.StudentId.Value, cancellationToken);
+            if (existingUser != null)
+            {
+                return Result.Failure<Guid>(Error.Conflict(
+                    "Users.Create.StudentHasAccount",
+                    "This student already has a user account",
+                    $"The student with ID {request.StudentId.Value} already has a registered user account."
+                ));
+            }
         }
 
-        if (userType == UserType.Staff && !request.StaffId.HasValue)
+        if (userType == UserType.Staff && request.StaffId.HasValue)
         {
-            throw new ArgumentException("Staff ID is required for Staff user type");
+            var existingUser = await _userRepository.GetByStaffIdAsync(request.StaffId.Value, cancellationToken);
+            if (existingUser != null)
+            {
+                return Result.Failure<Guid>(Error.Conflict(
+                    "Users.Create.StaffHasAccount",
+                    "This staff member already has a user account",
+                    $"The staff member with ID {request.StaffId.Value} already has a registered user account."
+                ));
+            }
         }
 
         // Hash password
         var passwordHash = _passwordHasher.HashPassword(request.Password);
 
-        // Parse verification method
+        // Parse verification method (already validated by FluentValidation)
         var verificationMethod = VerificationMethod.FromString(request.VerificationMethod);
 
         // Use factory method instead of constructor
@@ -109,7 +135,7 @@ internal sealed class CreateUserCommandHandler : IRequestHandler<CreateUserComma
         await _userRepository.AddAsync(user, cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return user.Id;
+        return Result.Success(user.Id);
     }
 }
 

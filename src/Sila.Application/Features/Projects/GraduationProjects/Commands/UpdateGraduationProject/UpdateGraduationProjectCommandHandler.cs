@@ -2,10 +2,11 @@ using MediatR;
 using Sila.Domain.Common;
 using Sila.Domain.Projects.Repositories;
 using Sila.Domain.Projects.ValueObjects;
+using Sila.Domain.SharedKernel;
 
 namespace Sila.Application.Features.Projects.GraduationProjects.Commands.UpdateGraduationProject;
 
-internal sealed class UpdateGraduationProjectCommandHandler : IRequestHandler<UpdateGraduationProjectCommand, Unit>
+internal sealed class UpdateGraduationProjectCommandHandler : IRequestHandler<UpdateGraduationProjectCommand, Result<Unit>>
 {
     private readonly IGraduationProjectRepository _projectRepository;
     private readonly IUnitOfWork _unitOfWork;
@@ -18,13 +19,17 @@ internal sealed class UpdateGraduationProjectCommandHandler : IRequestHandler<Up
         _unitOfWork = unitOfWork;
     }
 
-    public async Task<Unit> Handle(UpdateGraduationProjectCommand request, CancellationToken cancellationToken)
+    public async Task<Result<Unit>> Handle(UpdateGraduationProjectCommand request, CancellationToken cancellationToken)
     {
         var project = await _projectRepository.GetByIdAsync(request.Id, cancellationToken);
         
         if (project == null)
         {
-            throw new KeyNotFoundException($"Project with ID {request.Id} not found.");
+            return Result.Failure<Unit>(Error.NotFound(
+                "GraduationProject.NotFound",
+                $"Project with ID {request.Id} not found.",
+                "The specified graduation project does not exist in the system."
+            ));
         }
 
         var title = ProjectTitle.Create(request.Title);
@@ -35,7 +40,7 @@ internal sealed class UpdateGraduationProjectCommandHandler : IRequestHandler<Up
 
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return Unit.Value;
+        return Result.Success(Unit.Value);
     }
 }
 

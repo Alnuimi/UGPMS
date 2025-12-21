@@ -2,10 +2,11 @@ using MediatR;
 using Sila.Application.Features.Projects.Teams.Dtos;
 using Sila.Domain.Academic.Repositories;
 using Sila.Domain.Projects.Repositories;
+using Sila.Domain.SharedKernel;
 
 namespace Sila.Application.Features.Projects.Teams.Queries.GetTeamJoinRequests;
 
-internal sealed class GetTeamJoinRequestsQueryHandler : IRequestHandler<GetTeamJoinRequestsQuery, List<TeamJoinRequestDto>>
+internal sealed class GetTeamJoinRequestsQueryHandler : IRequestHandler<GetTeamJoinRequestsQuery, Result<List<TeamJoinRequestDto>>>
 {
     private readonly ITeamRepository _teamRepository;
     private readonly IStudentRepository _studentRepository;
@@ -18,28 +19,53 @@ internal sealed class GetTeamJoinRequestsQueryHandler : IRequestHandler<GetTeamJ
         _studentRepository = studentRepository;
     }
 
-    public async Task<List<TeamJoinRequestDto>> Handle(GetTeamJoinRequestsQuery request, CancellationToken cancellationToken)
+    public async Task<Result<List<TeamJoinRequestDto>>> Handle(GetTeamJoinRequestsQuery request, CancellationToken cancellationToken)
     {
         var team = await _teamRepository.GetByIdWithDetailsAsync(request.TeamId, cancellationToken);
         if (team == null)
         {
-            throw new KeyNotFoundException($"Team with ID {request.TeamId} not found.");
+            return Result.Failure<List<TeamJoinRequestDto>>(Error.NotFound(
+                "Team.NotFound",
+                $"Team with ID {request.TeamId} not found.",
+                "The specified team does not exist in the system."
+            ));
         }
 
-        var students = await _studentRepository.GetAllAsync(cancellationToken);
+        // Get all unique student IDs from join requests
+        var studentIds = team.JoinRequests
+            .Select(r => r.StudentId)
+            .Distinct()
+            .ToList();
 
-        return team.JoinRequests.Select(r => new TeamJoinRequestDto
+        // Get student names in a single query
+        var studentNames = studentIds.Any()
+            ? await _studentRepository.GetStudentNamesByIdsAsync(studentIds, cancellationToken)
+            : new Dictionary<Guid, string>();
+
+        // Get student numbers in a single query
+        var studentNumbers = studentIds.Any()
+            ? await _studentRepository.GetStudentNumbersByIdsAsync(studentIds, cancellationToken)
+            : new Dictionary<Guid, string>();
+
+        var result = team.JoinRequests.Select(r =>
         {
-            Id = r.Id,
-            StudentId = r.StudentId,
-            StudentName = students.FirstOrDefault(s => s.Id == r.StudentId)?.Name,
-            StudentNumber = students.FirstOrDefault(s => s.Id == r.StudentId)?.StudentNumber,
-            RequestType = r.RequestType.Value,
-            Status = r.Status.Value,
-            RequestedDate = r.RequestedDate,
-            RespondedDate = r.RespondedDate,
-            ResponseMessage = r.ResponseMessage
+            var studentName = studentNames.TryGetValue(r.StudentId, out var sName) ? sName : null;
+            var studentNumber = studentNumbers.TryGetValue(r.StudentId, out var sNumber) ? sNumber : null;
+            return new TeamJoinRequestDto
+            {
+                Id = r.Id,
+                StudentId = r.StudentId,
+                StudentName = studentName,
+                StudentNumber = studentNumber,
+                RequestType = r.RequestType.Value,
+                Status = r.Status.Value,
+                RequestedDate = r.RequestedDate,
+                RespondedDate = r.RespondedDate,
+                ResponseMessage = r.ResponseMessage
+            };
         }).ToList();
+
+        return Result.Success(result);
     }
 }
 

@@ -2,10 +2,11 @@ using MediatR;
 using Sila.Application.Features.Projects.GraduationProjects.Dtos;
 using Sila.Domain.Academic.Repositories;
 using Sila.Domain.Projects.Repositories;
+using Sila.Domain.SharedKernel;
 
 namespace Sila.Application.Features.Projects.GraduationProjects.Queries.GetGraduationProjectById;
 
-internal sealed class GetGraduationProjectByIdQueryHandler : IRequestHandler<GetGraduationProjectByIdQuery, GraduationProjectDto>
+internal sealed class GetGraduationProjectByIdQueryHandler : IRequestHandler<GetGraduationProjectByIdQuery, Result<GraduationProjectDto>>
 {
     private readonly IGraduationProjectRepository _projectRepository;
     private readonly IStudentRepository _studentRepository;
@@ -18,13 +19,17 @@ internal sealed class GetGraduationProjectByIdQueryHandler : IRequestHandler<Get
         _studentRepository = studentRepository;
     }
 
-    public async Task<GraduationProjectDto> Handle(GetGraduationProjectByIdQuery request, CancellationToken cancellationToken)
+    public async Task<Result<GraduationProjectDto>> Handle(GetGraduationProjectByIdQuery request, CancellationToken cancellationToken)
     {
         var project = await _projectRepository.GetByIdAsync(request.Id, cancellationToken);
         
         if (project == null)
         {
-            throw new KeyNotFoundException($"Project with ID {request.Id} not found.");
+            return Result.Failure<GraduationProjectDto>(Error.NotFound(
+                "GraduationProject.NotFound",
+                $"Project with ID {request.Id} not found.",
+                "The specified graduation project does not exist in the system."
+            ));
         }
 
         string? studentName = null;
@@ -37,7 +42,7 @@ internal sealed class GetGraduationProjectByIdQueryHandler : IRequestHandler<Get
             studentId = project.StudentId;
         }
 
-        return new GraduationProjectDto
+        var dto = new GraduationProjectDto
         {
             Id = project.Id,
             Title = project.Title.Value,
@@ -62,6 +67,8 @@ internal sealed class GetGraduationProjectByIdQueryHandler : IRequestHandler<Get
                 ScheduledDate = c.ScheduledDate
             }).ToList() ?? new List<DiscussionCommitteeDto>()
         };
+
+        return Result.Success(dto);
     }
 }
 

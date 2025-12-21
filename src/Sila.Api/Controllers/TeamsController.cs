@@ -32,29 +32,29 @@ public class TeamsController : ControllerBase
     [HttpGet("{id}")]
     public async Task<ActionResult<TeamDto>> GetById(Guid id)
     {
-        var team = await _mediator.Send(new GetTeamByIdQuery { Id = id });
-        return Ok(team);
+        var result = await _mediator.Send(new GetTeamByIdQuery { Id = id });
+        return result.ToActionResult();
     }
 
     [HttpGet("join/{joinLink}")]
     public async Task<ActionResult<TeamDto>> GetByJoinLink(string joinLink)
     {
-        var team = await _mediator.Send(new GetTeamByJoinLinkQuery { JoinLink = joinLink });
-        return Ok(team);
+        var result = await _mediator.Send(new GetTeamByJoinLinkQuery { JoinLink = joinLink });
+        return result.ToActionResult();
     }
 
     [HttpGet("my/{studentId}")]
     public async Task<ActionResult<List<TeamDto>>> GetMyTeams(Guid studentId)
     {
-        var teams = await _mediator.Send(new GetMyTeamsQuery { StudentId = studentId });
-        return Ok(teams);
+        var result = await _mediator.Send(new GetMyTeamsQuery { StudentId = studentId });
+        return result.ToActionResult();
     }
 
     [HttpGet("{id}/join-requests")]
     public async Task<ActionResult<List<TeamJoinRequestDto>>> GetJoinRequests(Guid id)
     {
-        var requests = await _mediator.Send(new GetTeamJoinRequestsQuery { TeamId = id });
-        return Ok(requests);
+        var result = await _mediator.Send(new GetTeamJoinRequestsQuery { TeamId = id });
+        return result.ToActionResult();
     }
 
     [HttpPost]

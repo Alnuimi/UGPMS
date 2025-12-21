@@ -1,8 +1,9 @@
 using MediatR;
+using Sila.Domain.SharedKernel;
 
 namespace Sila.Application.Features.Identity.Auth.Commands.RefreshToken;
 
-public class RefreshTokenCommand : IRequest<RefreshTokenResponse>
+public class RefreshTokenCommand : IRequest<Result<RefreshTokenResponse>>
 {
     public string RefreshToken { get; set; } = string.Empty;
 }

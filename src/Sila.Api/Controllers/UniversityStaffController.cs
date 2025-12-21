@@ -24,8 +24,8 @@ public class UniversityStaffController : ControllerBase
     [HttpGet]
     public async Task<ActionResult<List<UniversityStaffDto>>> GetAll()
     {
-        var staff = await _mediator.Send(new GetAllUniversityStaffQuery());
-        return Ok(staff);
+        var result = await _mediator.Send(new GetAllUniversityStaffQuery());
+        return result.ToActionResult();
     }
 
     [HttpGet("{id}")]

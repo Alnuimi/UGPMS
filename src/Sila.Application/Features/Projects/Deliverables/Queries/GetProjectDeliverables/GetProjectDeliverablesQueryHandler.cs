@@ -3,28 +3,53 @@ using Sila.Application.Features.Projects.Deliverables.Dtos;
 using Sila.Domain.Academic.Repositories;
 using Sila.Domain.Projects.Entities;
 using Sila.Domain.Projects.Repositories;
+using Sila.Domain.SharedKernel;
 
 namespace Sila.Application.Features.Projects.Deliverables.Queries.GetProjectDeliverables;
 
-internal sealed class GetProjectDeliverablesQueryHandler : IRequestHandler<GetProjectDeliverablesQuery, List<DeliverableDto>>
+internal sealed class GetProjectDeliverablesQueryHandler : IRequestHandler<GetProjectDeliverablesQuery, Result<List<DeliverableDto>>>
 {
     private readonly IDeliverableRepository _deliverableRepository;
+    private readonly IGraduationProjectRepository _projectRepository;
     private readonly IUniversityStaffRepository _staffRepository;
 
     public GetProjectDeliverablesQueryHandler(
         IDeliverableRepository deliverableRepository,
+        IGraduationProjectRepository projectRepository,
         IUniversityStaffRepository staffRepository)
     {
         _deliverableRepository = deliverableRepository;
+        _projectRepository = projectRepository;
         _staffRepository = staffRepository;
     }
 
-    public async Task<List<DeliverableDto>> Handle(GetProjectDeliverablesQuery request, CancellationToken cancellationToken)
+    public async Task<Result<List<DeliverableDto>>> Handle(GetProjectDeliverablesQuery request, CancellationToken cancellationToken)
     {
-        var deliverables = await _deliverableRepository.GetByProjectIdAsync(request.ProjectId, cancellationToken);
-        var staff = await _staffRepository.GetAllAsync(cancellationToken);
+        // Verify project exists
+        if (!await _projectRepository.ExistsAsync(request.ProjectId, cancellationToken))
+        {
+            return Result.Failure<List<DeliverableDto>>(Error.NotFound(
+                "GraduationProject.NotFound",
+                $"Project with ID {request.ProjectId} not found.",
+                "The specified graduation project does not exist in the system."
+            ));
+        }
 
-        return deliverables.Select(d => new DeliverableDto
+        var deliverables = await _deliverableRepository.GetByProjectIdAsync(request.ProjectId, cancellationToken);
+
+        // Get all unique staff IDs from all evaluations
+        var staffIds = deliverables
+            .SelectMany(d => d.Evaluations ?? Enumerable.Empty<DeliverableEvaluation>())
+            .Select(e => e.EvaluatedBy)
+            .Distinct()
+            .ToList();
+
+        // Get staff names in a single query
+        var staffNames = staffIds.Any()
+            ? await _staffRepository.GetStaffNamesByIdsAsync(staffIds, cancellationToken)
+            : new Dictionary<Guid, string>();
+
+        var result = deliverables.Select(d => new DeliverableDto
         {
             Id = d.Id,
             ProjectId = d.ProjectId,
@@ -38,12 +63,14 @@ internal sealed class GetProjectDeliverablesQueryHandler : IRequestHandler<GetPr
                 Id = e.Id,
                 DeliverableId = e.DeliverableId,
                 EvaluatedBy = e.EvaluatedBy,
-                EvaluatedByName = staff.FirstOrDefault(s => s.Id == e.EvaluatedBy)?.Name,
+                EvaluatedByName = staffNames.TryGetValue(e.EvaluatedBy, out var name) ? name : null,
                 Score = e.Score,
                 Comments = e.Comments,
                 EvaluationDate = e.EvaluationDate
             }).ToList()
         }).ToList();
+
+        return Result.Success(result);
     }
 }
 

@@ -2,10 +2,11 @@ using MediatR;
 using Sila.Application.Features.Projects.ProjectProposals.Dtos;
 using Sila.Domain.Academic.Repositories;
 using Sila.Domain.Projects.Repositories;
+using Sila.Domain.SharedKernel;
 
 namespace Sila.Application.Features.Projects.ProjectProposals.Queries.GetAllProposals;
 
-internal sealed class GetAllProposalsQueryHandler : IRequestHandler<GetAllProposalsQuery, List<ProjectProposalDto>>
+internal sealed class GetAllProposalsQueryHandler : IRequestHandler<GetAllProposalsQuery, Result<List<ProjectProposalDto>>>
 {
     private readonly IProjectProposalRepository _proposalRepository;
     private readonly IStudentRepository _studentRepository;
@@ -21,13 +22,35 @@ internal sealed class GetAllProposalsQueryHandler : IRequestHandler<GetAllPropos
         _staffRepository = staffRepository;
     }
 
-    public async Task<List<ProjectProposalDto>> Handle(GetAllProposalsQuery request, CancellationToken cancellationToken)
+    public async Task<Result<List<ProjectProposalDto>>> Handle(GetAllProposalsQuery request, CancellationToken cancellationToken)
     {
         var proposals = await _proposalRepository.GetAllAsync(cancellationToken);
-        var students = await _studentRepository.GetAllAsync(cancellationToken);
-        var staff = await _staffRepository.GetAllAsync(cancellationToken);
+        
+        // Get all unique student IDs from proposals
+        var studentIds = proposals
+            .Where(p => p.ProposedBy.HasValue)
+            .Select(p => p.ProposedBy!.Value)
+            .Distinct()
+            .ToList();
 
-        return proposals.Select(p => new ProjectProposalDto
+        // Get all unique staff IDs from proposals
+        var staffIds = proposals
+            .Where(p => p.ProposedByStaff.HasValue)
+            .Select(p => p.ProposedByStaff!.Value)
+            .Distinct()
+            .ToList();
+
+        // Get student names in a single query
+        var studentNames = studentIds.Any()
+            ? await _studentRepository.GetStudentNamesByIdsAsync(studentIds, cancellationToken)
+            : new Dictionary<Guid, string>();
+
+        // Get staff names in a single query
+        var staffNames = staffIds.Any()
+            ? await _staffRepository.GetStaffNamesByIdsAsync(staffIds, cancellationToken)
+            : new Dictionary<Guid, string>();
+
+        var result = proposals.Select(p => new ProjectProposalDto
         {
             Id = p.Id,
             Title = p.Title,
@@ -35,12 +58,14 @@ internal sealed class GetAllProposalsQueryHandler : IRequestHandler<GetAllPropos
             ProposalType = p.ProposalType.Value,
             Status = p.Status.Value,
             ProposedBy = p.ProposedBy,
-            ProposedByName = p.ProposedBy.HasValue ? students.FirstOrDefault(s => s.Id == p.ProposedBy.Value)?.Name : null,
+            ProposedByName = p.ProposedBy.HasValue && studentNames.TryGetValue(p.ProposedBy.Value, out var studentName) ? studentName : null,
             ProposedByStaff = p.ProposedByStaff,
-            ProposedByStaffName = p.ProposedByStaff.HasValue ? staff.FirstOrDefault(s => s.Id == p.ProposedByStaff.Value)?.Name : null,
+            ProposedByStaffName = p.ProposedByStaff.HasValue && staffNames.TryGetValue(p.ProposedByStaff.Value, out var staffName) ? staffName : null,
             AssignedTeamId = p.AssignedTeamId,
             CreatedDate = p.CreatedDate
         }).ToList();
+
+        return Result.Success(result);
     }
 }
 

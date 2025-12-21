@@ -1,29 +1,48 @@
 using MediatR;
+using Sila.Domain.Academic.Repositories;
 using Sila.Domain.Common;
 using Sila.Domain.Projects.Entities;
 using Sila.Domain.Projects.Repositories;
+using Sila.Domain.SharedKernel;
 
 namespace Sila.Application.Features.Projects.Deliverables.Commands.EvaluateDeliverable;
 
-internal sealed class EvaluateDeliverableCommandHandler : IRequestHandler<EvaluateDeliverableCommand, Guid>
+internal sealed class EvaluateDeliverableCommandHandler : IRequestHandler<EvaluateDeliverableCommand, Result<Guid>>
 {
     private readonly IDeliverableRepository _deliverableRepository;
+    private readonly IUniversityStaffRepository _staffRepository;
     private readonly IUnitOfWork _unitOfWork;
 
     public EvaluateDeliverableCommandHandler(
         IDeliverableRepository deliverableRepository,
+        IUniversityStaffRepository staffRepository,
         IUnitOfWork unitOfWork)
     {
         _deliverableRepository = deliverableRepository;
+        _staffRepository = staffRepository;
         _unitOfWork = unitOfWork;
     }
 
-    public async Task<Guid> Handle(EvaluateDeliverableCommand request, CancellationToken cancellationToken)
+    public async Task<Result<Guid>> Handle(EvaluateDeliverableCommand request, CancellationToken cancellationToken)
     {
         var deliverable = await _deliverableRepository.GetByIdAsync(request.DeliverableId, cancellationToken);
         if (deliverable == null)
         {
-            throw new KeyNotFoundException($"Deliverable with ID {request.DeliverableId} not found.");
+            return Result.Failure<Guid>(Error.NotFound(
+                "Deliverable.NotFound",
+                $"Deliverable with ID {request.DeliverableId} not found.",
+                "The specified deliverable does not exist in the system."
+            ));
+        }
+
+        // Verify staff exists
+        if (!await _staffRepository.ExistsAsync(request.EvaluatedByStaffId, cancellationToken))
+        {
+            return Result.Failure<Guid>(Error.NotFound(
+                "DeliverableEvaluation.Staff.NotFound",
+                $"Staff with ID {request.EvaluatedByStaffId} not found.",
+                "The specified staff member does not exist in the system."
+            ));
         }
 
         var evaluation = DeliverableEvaluation.Create(
@@ -37,7 +56,7 @@ internal sealed class EvaluateDeliverableCommandHandler : IRequestHandler<Evalua
 
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return evaluation.Id;
+        return Result.Success(evaluation.Id);
     }
 }
 

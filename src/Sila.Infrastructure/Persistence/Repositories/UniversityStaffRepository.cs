@@ -49,6 +49,16 @@ internal sealed class UniversityStaffRepository : IUniversityStaffRepository
         return await _context.UniversityStaff.AnyAsync(s => s.StaffNumber == staffNumber, cancellationToken);
     }
 
+    public async Task<Dictionary<Guid, string>> GetStaffNamesByIdsAsync(IEnumerable<Guid> staffIds, CancellationToken cancellationToken = default)
+    {
+        var staffList = await _context.UniversityStaff
+            .Where(s => staffIds.Contains(s.Id))
+            .Select(s => new { s.Id, s.Name })
+            .ToListAsync(cancellationToken);
+
+        return staffList.ToDictionary(s => s.Id, s => s.Name);
+    }
+
     public async Task AddAsync(UniversityStaff staff, CancellationToken cancellationToken = default)
     {
         await _context.UniversityStaff.AddAsync(staff, cancellationToken);

@@ -1,10 +1,11 @@
 using MediatR;
 using Sila.Domain.Common;
 using Sila.Domain.Projects.Repositories;
+using Sila.Domain.SharedKernel;
 
 namespace Sila.Application.Features.Projects.Deliverables.Commands.UpdateDeliverable;
 
-internal sealed class UpdateDeliverableCommandHandler : IRequestHandler<UpdateDeliverableCommand, Unit>
+internal sealed class UpdateDeliverableCommandHandler : IRequestHandler<UpdateDeliverableCommand, Result<Unit>>
 {
     private readonly IDeliverableRepository _deliverableRepository;
     private readonly IUnitOfWork _unitOfWork;
@@ -17,12 +18,16 @@ internal sealed class UpdateDeliverableCommandHandler : IRequestHandler<UpdateDe
         _unitOfWork = unitOfWork;
     }
 
-    public async Task<Unit> Handle(UpdateDeliverableCommand request, CancellationToken cancellationToken)
+    public async Task<Result<Unit>> Handle(UpdateDeliverableCommand request, CancellationToken cancellationToken)
     {
         var deliverable = await _deliverableRepository.GetByIdAsync(request.Id, cancellationToken);
         if (deliverable == null)
         {
-            throw new KeyNotFoundException($"Deliverable with ID {request.Id} not found.");
+            return Result.Failure<Unit>(Error.NotFound(
+                "Deliverable.NotFound",
+                $"Deliverable with ID {request.Id} not found.",
+                "The specified deliverable does not exist in the system."
+            ));
         }
 
         deliverable.UpdateTitle(request.Title);
@@ -32,7 +37,7 @@ internal sealed class UpdateDeliverableCommandHandler : IRequestHandler<UpdateDe
         _deliverableRepository.Update(deliverable);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return Unit.Value;
+        return Result.Success(Unit.Value);
     }
 }
 

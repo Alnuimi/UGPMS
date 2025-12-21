@@ -1,10 +1,11 @@
 using MediatR;
 using Sila.Domain.Common;
 using Sila.Domain.Identity.Repositories;
+using Sila.Domain.SharedKernel;
 
 namespace Sila.Application.Features.Identity.Auth.Commands.Logout;
 
-internal sealed class LogoutCommandHandler : IRequestHandler<LogoutCommand, Unit>
+internal sealed class LogoutCommandHandler : IRequestHandler<LogoutCommand, Result>
 {
     private readonly IUserRepository _userRepository;
     private readonly IUnitOfWork _unitOfWork;
@@ -17,12 +18,16 @@ internal sealed class LogoutCommandHandler : IRequestHandler<LogoutCommand, Unit
         _unitOfWork = unitOfWork;
     }
 
-    public async Task<Unit> Handle(LogoutCommand request, CancellationToken cancellationToken)
+    public async Task<Result> Handle(LogoutCommand request, CancellationToken cancellationToken)
     {
         var user = await _userRepository.GetByIdWithRolesAndPermissionsAsync(request.UserId, cancellationToken);
         if (user == null)
         {
-            throw new KeyNotFoundException("User not found");
+            return Result.Failure(Error.NotFound(
+                "Auth.Logout.UserNotFound",
+                "User not found",
+                $"User with ID {request.UserId} does not exist."
+            ));
         }
 
         if (!string.IsNullOrWhiteSpace(request.RefreshToken))
@@ -39,7 +44,7 @@ internal sealed class LogoutCommandHandler : IRequestHandler<LogoutCommand, Unit
         _userRepository.Update(user);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return Unit.Value;
+        return Result.Success();
     }
 }
 

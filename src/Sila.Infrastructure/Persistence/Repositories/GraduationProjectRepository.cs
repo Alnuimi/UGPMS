@@ -52,6 +52,16 @@ internal sealed class GraduationProjectRepository : IGraduationProjectRepository
             .ToListAsync(cancellationToken);
     }
 
+    public async Task<Dictionary<Guid, string>> GetProjectTitlesByIdsAsync(IEnumerable<Guid> projectIds, CancellationToken cancellationToken = default)
+    {
+        var projectList = await _context.GraduationProjects
+            .Where(p => projectIds.Contains(p.Id))
+            .Select(p => new { p.Id, Title = p.Title.Value })
+            .ToListAsync(cancellationToken);
+
+        return projectList.ToDictionary(p => p.Id, p => p.Title);
+    }
+
     public async Task<bool> ExistsAsync(Guid id, CancellationToken cancellationToken = default)
     {
         return await _context.GraduationProjects.AnyAsync(p => p.Id == id, cancellationToken);

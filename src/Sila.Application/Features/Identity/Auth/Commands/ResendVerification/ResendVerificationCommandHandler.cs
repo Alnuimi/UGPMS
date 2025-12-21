@@ -2,10 +2,11 @@ using MediatR;
 using Sila.Application.Common.Interfaces;
 using Sila.Domain.Common;
 using Sila.Domain.Identity.Repositories;
+using Sila.Domain.SharedKernel;
 
 namespace Sila.Application.Features.Identity.Auth.Commands.ResendVerification;
 
-internal sealed class ResendVerificationCommandHandler : IRequestHandler<ResendVerificationCommand, Unit>
+internal sealed class ResendVerificationCommandHandler : IRequestHandler<ResendVerificationCommand, Result>
 {
     private readonly IUserRepository _userRepository;
     private readonly IVerificationService _verificationService;
@@ -21,21 +22,29 @@ internal sealed class ResendVerificationCommandHandler : IRequestHandler<ResendV
         _unitOfWork = unitOfWork;
     }
 
-    public async Task<Unit> Handle(ResendVerificationCommand request, CancellationToken cancellationToken)
+    public async Task<Result> Handle(ResendVerificationCommand request, CancellationToken cancellationToken)
     {
         var user = await _userRepository.GetByUsernameAsync(request.UsernameOrEmail, cancellationToken)
             ?? await _userRepository.GetByEmailAsync(request.UsernameOrEmail, cancellationToken);
 
         if (user == null)
         {
-            throw new KeyNotFoundException("User not found");
+            return Result.Failure(Error.NotFound(
+                "Auth.ResendVerification.UserNotFound",
+                "User not found",
+                $"User with username or email '{request.UsernameOrEmail}' does not exist."
+            ));
         }
 
         if (user.PreferredVerificationMethod.Value == "Email")
         {
             if (user.IsEmailVerified)
             {
-                throw new InvalidOperationException("Email is already verified");
+                return Result.Failure(Error.BusinessRule(
+                    "Auth.ResendVerification.EmailAlreadyVerified",
+                    "Email is already verified",
+                    "This email address has already been verified."
+                ));
             }
 
             var token = _verificationService.GenerateVerificationToken();
@@ -46,12 +55,20 @@ internal sealed class ResendVerificationCommandHandler : IRequestHandler<ResendV
         {
             if (string.IsNullOrWhiteSpace(user.PhoneNumber))
             {
-                throw new InvalidOperationException("Phone number is not set");
+                return Result.Failure(Error.BusinessRule(
+                    "Auth.ResendVerification.PhoneNumberNotSet",
+                    "Phone number is not set",
+                    "Phone number is required for WhatsApp verification but is not set for this user."
+                ));
             }
 
             if (user.IsWhatsAppVerified)
             {
-                throw new InvalidOperationException("WhatsApp is already verified");
+                return Result.Failure(Error.BusinessRule(
+                    "Auth.ResendVerification.WhatsAppAlreadyVerified",
+                    "WhatsApp is already verified",
+                    "This WhatsApp number has already been verified."
+                ));
             }
 
             var code = _verificationService.GenerateVerificationCode();
@@ -62,7 +79,7 @@ internal sealed class ResendVerificationCommandHandler : IRequestHandler<ResendV
         _userRepository.Update(user);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return Unit.Value;
+        return Result.Success();
     }
 }
 

@@ -7,10 +7,11 @@ using Sila.Domain.Common.ValueObjects;
 using Sila.Domain.Projects.Entities;
 using Sila.Domain.Projects.Repositories;
 using Sila.Domain.Projects.ValueObjects;
+using Sila.Domain.SharedKernel;
 
 namespace Sila.Application.Features.Projects.Teams.Commands.InviteMember;
 
-internal sealed class InviteMemberCommandHandler : IRequestHandler<InviteMemberCommand, Guid>
+internal sealed class InviteMemberCommandHandler : IRequestHandler<InviteMemberCommand, Result<Guid>>
 {
     private readonly ITeamRepository _teamRepository;
     private readonly IStudentRepository _studentRepository;
@@ -29,31 +30,47 @@ internal sealed class InviteMemberCommandHandler : IRequestHandler<InviteMemberC
         _unitOfWork = unitOfWork;
     }
 
-    public async Task<Guid> Handle(InviteMemberCommand request, CancellationToken cancellationToken)
+    public async Task<Result<Guid>> Handle(InviteMemberCommand request, CancellationToken cancellationToken)
     {
         var team = await _teamRepository.GetByIdAsync(request.TeamId, cancellationToken);
         if (team == null)
         {
-            throw new KeyNotFoundException($"Team with ID {request.TeamId} not found.");
+            return Result.Failure<Guid>(Error.NotFound(
+                "Team.NotFound",
+                $"Team with ID {request.TeamId} not found.",
+                "The specified team does not exist in the system."
+            ));
         }
 
         // Find student by one of the provided identifiers
         var student = await FindStudentAsync(request.StudentNumber, request.Email, request.PhoneNumber, cancellationToken);
         if (student == null)
         {
-            throw new KeyNotFoundException("Student not found with the provided information.");
+            return Result.Failure<Guid>(Error.NotFound(
+                "Student.NotFound",
+                "Student not found with the provided information.",
+                "No student was found matching the provided StudentNumber, Email, or PhoneNumber."
+            ));
         }
 
         // Check if student is already a member
         if (team.Members.Any(m => m.StudentId == student.Id))
         {
-            throw new InvalidOperationException("Student is already a member of this team.");
+            return Result.Failure<Guid>(Error.Conflict(
+                "TeamInvitation.AlreadyMember",
+                "Student is already a member of this team.",
+                "The student is already part of the team."
+            ));
         }
 
         // Check if student already has a pending invitation
         if (team.JoinRequests.Any(r => r.StudentId == student.Id && r.RequestType == JoinRequestType.ByInvitation && r.Status == RequestStatus.Pending))
         {
-            throw new InvalidOperationException("Student already has a pending invitation for this team.");
+            return Result.Failure<Guid>(Error.Conflict(
+                "TeamInvitation.PendingInvitationExists",
+                "Student already has a pending invitation for this team.",
+                "A pending invitation already exists for this student."
+            ));
         }
 
         // Create join request with invitation type
@@ -78,7 +95,7 @@ internal sealed class InviteMemberCommandHandler : IRequestHandler<InviteMemberC
 
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return joinRequest.Id;
+        return Result.Success(joinRequest.Id);
     }
 
     private async Task<Domain.Academic.Entities.Student?> FindStudentAsync(

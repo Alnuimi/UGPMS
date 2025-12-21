@@ -1,10 +1,11 @@
 using MediatR;
 using Sila.Domain.Common;
 using Sila.Domain.Identity.Repositories;
+using Sila.Domain.SharedKernel;
 
 namespace Sila.Application.Features.Identity.Users.Commands.LockUser;
 
-internal sealed class LockUserCommandHandler : IRequestHandler<LockUserCommand, Unit>
+internal sealed class LockUserCommandHandler : IRequestHandler<LockUserCommand, Result>
 {
     private readonly IUserRepository _userRepository;
     private readonly IUnitOfWork _unitOfWork;
@@ -17,12 +18,16 @@ internal sealed class LockUserCommandHandler : IRequestHandler<LockUserCommand, 
         _unitOfWork = unitOfWork;
     }
 
-    public async Task<Unit> Handle(LockUserCommand request, CancellationToken cancellationToken)
+    public async Task<Result> Handle(LockUserCommand request, CancellationToken cancellationToken)
     {
         var user = await _userRepository.GetByIdAsync(request.UserId, cancellationToken);
         if (user == null)
         {
-            throw new KeyNotFoundException($"User with ID {request.UserId} not found.");
+            return Result.Failure(Error.NotFound(
+                "Users.Lock.NotFound",
+                $"User with ID {request.UserId} not found",
+                "The specified user does not exist in the system."
+            ));
         }
 
         // Lock user for 30 minutes
@@ -31,7 +36,7 @@ internal sealed class LockUserCommandHandler : IRequestHandler<LockUserCommand, 
         _userRepository.Update(user);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return Unit.Value;
+        return Result.Success();
     }
 }
 

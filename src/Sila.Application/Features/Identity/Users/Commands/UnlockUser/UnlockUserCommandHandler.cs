@@ -1,10 +1,11 @@
 using MediatR;
 using Sila.Domain.Common;
 using Sila.Domain.Identity.Repositories;
+using Sila.Domain.SharedKernel;
 
 namespace Sila.Application.Features.Identity.Users.Commands.UnlockUser;
 
-internal sealed class UnlockUserCommandHandler : IRequestHandler<UnlockUserCommand, Unit>
+internal sealed class UnlockUserCommandHandler : IRequestHandler<UnlockUserCommand, Result>
 {
     private readonly IUserRepository _userRepository;
     private readonly IUnitOfWork _unitOfWork;
@@ -17,19 +18,23 @@ internal sealed class UnlockUserCommandHandler : IRequestHandler<UnlockUserComma
         _unitOfWork = unitOfWork;
     }
 
-    public async Task<Unit> Handle(UnlockUserCommand request, CancellationToken cancellationToken)
+    public async Task<Result> Handle(UnlockUserCommand request, CancellationToken cancellationToken)
     {
         var user = await _userRepository.GetByIdAsync(request.UserId, cancellationToken);
         if (user == null)
         {
-            throw new KeyNotFoundException($"User with ID {request.UserId} not found.");
+            return Result.Failure(Error.NotFound(
+                "Users.Unlock.NotFound",
+                $"User with ID {request.UserId} not found",
+                "The specified user does not exist in the system."
+            ));
         }
 
         user.Unlock();
         _userRepository.Update(user);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return Unit.Value;
+        return Result.Success();
     }
 }
 

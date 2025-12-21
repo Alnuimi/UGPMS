@@ -25,15 +25,15 @@ public class GraduationProjectsController : ControllerBase
     [HttpGet]
     public async Task<ActionResult<List<GraduationProjectDto>>> GetAll()
     {
-        var projects = await _mediator.Send(new GetAllGraduationProjectsQuery());
-        return Ok(projects);
+        var result = await _mediator.Send(new GetAllGraduationProjectsQuery());
+        return result.ToActionResult();
     }
 
     [HttpGet("{id}")]
     public async Task<ActionResult<GraduationProjectDto>> GetById(Guid id)
     {
-        var project = await _mediator.Send(new GetGraduationProjectByIdQuery { Id = id });
-        return Ok(project);
+        var result = await _mediator.Send(new GetGraduationProjectByIdQuery { Id = id });
+        return result.ToActionResult();
     }
 
     [HttpPost]
@@ -51,8 +51,8 @@ public class GraduationProjectsController : ControllerBase
             return BadRequest(new { message = "ID mismatch" });
         }
 
-        await _mediator.Send(command);
-        return NoContent();
+        var result = await _mediator.Send(command);
+        return result.ToNoContentActionResult();
     }
 
     [HttpPut("{id}/status")]
@@ -63,15 +63,15 @@ public class GraduationProjectsController : ControllerBase
             return BadRequest(new { message = "ID mismatch" });
         }
 
-        await _mediator.Send(command);
-        return NoContent();
+        var result = await _mediator.Send(command);
+        return result.ToNoContentActionResult();
     }
 
     [HttpDelete("{id}")]
     public async Task<IActionResult> Delete(Guid id)
     {
-        await _mediator.Send(new DeleteGraduationProjectCommand { Id = id });
-        return NoContent();
+        var result = await _mediator.Send(new DeleteGraduationProjectCommand { Id = id });
+        return result.ToNoContentActionResult();
     }
 }
 

@@ -1,10 +1,11 @@
 using MediatR;
 using Sila.Domain.Common;
 using Sila.Domain.Identity.Repositories;
+using Sila.Domain.SharedKernel;
 
 namespace Sila.Application.Features.Identity.Auth.Commands.VerifyWhatsApp;
 
-internal sealed class VerifyWhatsAppCommandHandler : IRequestHandler<VerifyWhatsAppCommand, Unit>
+internal sealed class VerifyWhatsAppCommandHandler : IRequestHandler<VerifyWhatsAppCommand, Result>
 {
     private readonly IUserRepository _userRepository;
     private readonly IUnitOfWork _unitOfWork;
@@ -17,36 +18,52 @@ internal sealed class VerifyWhatsAppCommandHandler : IRequestHandler<VerifyWhats
         _unitOfWork = unitOfWork;
     }
 
-    public async Task<Unit> Handle(VerifyWhatsAppCommand request, CancellationToken cancellationToken)
+    public async Task<Result> Handle(VerifyWhatsAppCommand request, CancellationToken cancellationToken)
     {
         var user = await _userRepository.GetByUsernameAsync(request.UsernameOrEmail, cancellationToken)
             ?? await _userRepository.GetByEmailAsync(request.UsernameOrEmail, cancellationToken);
 
         if (user == null)
         {
-            throw new UnauthorizedAccessException("User not found");
+            return Result.Failure(Error.Unauthorized(
+                "Auth.VerifyWhatsApp.UserNotFound",
+                "User not found",
+                "The provided username or email does not exist."
+            ));
         }
 
         if (user.WhatsAppVerificationCode != request.Code)
         {
-            throw new UnauthorizedAccessException("Invalid verification code");
+            return Result.Failure(Error.Unauthorized(
+                "Auth.VerifyWhatsApp.InvalidCode",
+                "Invalid verification code",
+                "The provided WhatsApp verification code is incorrect."
+            ));
         }
 
         if (user.WhatsAppVerificationCodeExpiry.HasValue && user.WhatsAppVerificationCodeExpiry.Value < DateTime.UtcNow)
         {
-            throw new UnauthorizedAccessException("Verification code has expired");
+            return Result.Failure(Error.Unauthorized(
+                "Auth.VerifyWhatsApp.CodeExpired",
+                "Verification code has expired",
+                "The WhatsApp verification code has expired. Please request a new code."
+            ));
         }
 
         if (user.IsWhatsAppVerified)
         {
-            throw new InvalidOperationException("WhatsApp is already verified");
+            return Result.Failure(Error.BusinessRule(
+                "Auth.VerifyWhatsApp.AlreadyVerified",
+                "WhatsApp is already verified",
+                "This WhatsApp number has already been verified."
+            ));
         }
 
         user.MarkWhatsAppAsVerified();
         _userRepository.Update(user);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return Unit.Value;
+        return Result.Success();
     }
 }
 

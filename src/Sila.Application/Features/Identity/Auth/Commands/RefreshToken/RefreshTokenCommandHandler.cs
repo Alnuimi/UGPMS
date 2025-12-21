@@ -2,10 +2,11 @@ using MediatR;
 using Sila.Application.Common.Interfaces;
 using Sila.Domain.Common;
 using Sila.Domain.Identity.Repositories;
+using Sila.Domain.SharedKernel;
 
 namespace Sila.Application.Features.Identity.Auth.Commands.RefreshToken;
 
-internal sealed class RefreshTokenCommandHandler : IRequestHandler<RefreshTokenCommand, RefreshTokenResponse>
+internal sealed class RefreshTokenCommandHandler : IRequestHandler<RefreshTokenCommand, Result<RefreshTokenResponse>>
 {
     private readonly IRefreshTokenRepository _refreshTokenRepository;
     private readonly IUserRepository _userRepository;
@@ -27,19 +28,27 @@ internal sealed class RefreshTokenCommandHandler : IRequestHandler<RefreshTokenC
         _unitOfWork = unitOfWork;
     }
 
-    public async Task<RefreshTokenResponse> Handle(RefreshTokenCommand request, CancellationToken cancellationToken)
+    public async Task<Result<RefreshTokenResponse>> Handle(RefreshTokenCommand request, CancellationToken cancellationToken)
     {
         var refreshToken = await _refreshTokenRepository.GetByTokenAsync(request.RefreshToken, cancellationToken);
 
         if (refreshToken == null || !refreshToken.IsActive)
         {
-            throw new UnauthorizedAccessException("Invalid refresh token");
+            return Result.Failure<RefreshTokenResponse>(Error.Unauthorized(
+                "Auth.RefreshToken.Invalid",
+                "Invalid refresh token",
+                "The provided refresh token is invalid or has been revoked."
+            ));
         }
 
         var user = await _userRepository.GetByIdWithRolesAndPermissionsAsync(refreshToken.UserId, cancellationToken);
         if (user == null || !user.IsActive)
         {
-            throw new UnauthorizedAccessException("User not found or inactive");
+            return Result.Failure<RefreshTokenResponse>(Error.Unauthorized(
+                "Auth.RefreshToken.UserInactive",
+                "User not found or inactive",
+                "The user associated with this refresh token is not found or inactive."
+            ));
         }
 
         // Revoke old token
@@ -59,13 +68,15 @@ internal sealed class RefreshTokenCommandHandler : IRequestHandler<RefreshTokenC
 
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return new RefreshTokenResponse
+        var response = new RefreshTokenResponse
         {
             AccessToken = accessToken,
             RefreshToken = newRefreshToken.Token,
             AccessTokenExpiry = DateTime.UtcNow.AddMinutes(15),
             RefreshTokenExpiry = newRefreshToken.ExpiryDate
         };
+
+        return Result.Success(response);
     }
 }
 

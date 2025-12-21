@@ -24,8 +24,8 @@ public class StudentsController : ControllerBase
     [HttpGet]
     public async Task<ActionResult<List<StudentDto>>> GetAll()
     {
-        var students = await _mediator.Send(new GetAllStudentsQuery());
-        return Ok(students);
+        var result = await _mediator.Send(new GetAllStudentsQuery());
+        return result.ToActionResult();
     }
 
     [HttpGet("{id}")]

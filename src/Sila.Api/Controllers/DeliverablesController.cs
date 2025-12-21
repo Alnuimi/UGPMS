@@ -24,15 +24,15 @@ public class DeliverablesController : ControllerBase
     [HttpGet("project/{projectId}")]
     public async Task<ActionResult<List<DeliverableDto>>> GetByProject(Guid projectId)
     {
-        var deliverables = await _mediator.Send(new GetProjectDeliverablesQuery { ProjectId = projectId });
-        return Ok(deliverables);
+        var result = await _mediator.Send(new GetProjectDeliverablesQuery { ProjectId = projectId });
+        return result.ToActionResult();
     }
 
     [HttpGet("{id}")]
     public async Task<ActionResult<DeliverableDto>> GetById(Guid id)
     {
-        var deliverable = await _mediator.Send(new GetDeliverableByIdQuery { Id = id });
-        return Ok(deliverable);
+        var result = await _mediator.Send(new GetDeliverableByIdQuery { Id = id });
+        return result.ToActionResult();
     }
 
     [HttpPost]
@@ -50,8 +50,8 @@ public class DeliverablesController : ControllerBase
             return BadRequest(new { message = "ID mismatch" });
         }
 
-        await _mediator.Send(command);
-        return NoContent();
+        var result = await _mediator.Send(command);
+        return result.ToNoContentActionResult();
     }
 
     [HttpPut("{id}/evaluate")]
@@ -62,8 +62,8 @@ public class DeliverablesController : ControllerBase
             return BadRequest(new { message = "ID mismatch" });
         }
 
-        var evaluationId = await _mediator.Send(command);
-        return Ok(evaluationId);
+        var result = await _mediator.Send(command);
+        return result.ToActionResult();
     }
 }
 

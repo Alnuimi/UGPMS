@@ -1,10 +1,11 @@
 using MediatR;
 using Sila.Application.Features.Identity.Users.Dtos;
 using Sila.Domain.Identity.Repositories;
+using Sila.Domain.SharedKernel;
 
 namespace Sila.Application.Features.Identity.Users.Queries.GetAllUsers;
 
-internal sealed class GetAllUsersQueryHandler : IRequestHandler<GetAllUsersQuery, List<UserDto>>
+internal sealed class GetAllUsersQueryHandler : IRequestHandler<GetAllUsersQuery, Result<List<UserDto>>>
 {
     private readonly IUserRepository _userRepository;
 
@@ -13,14 +14,15 @@ internal sealed class GetAllUsersQueryHandler : IRequestHandler<GetAllUsersQuery
         _userRepository = userRepository;
     }
 
-    public async Task<List<UserDto>> Handle(GetAllUsersQuery request, CancellationToken cancellationToken)
+    public async Task<Result<List<UserDto>>> Handle(GetAllUsersQuery request, CancellationToken cancellationToken)
     {
         var users = await _userRepository.GetAllAsync(cancellationToken);
+        var userRoleNames = await _userRepository.GetAllUsersRoleNamesAsync(cancellationToken);
         var result = new List<UserDto>();
 
         foreach (var user in users)
         {
-            var roles = await _userRepository.GetUserRoleNamesAsync(user.Id, cancellationToken);
+            var roles = userRoleNames.TryGetValue(user.Id, out var roleList) ? roleList : new List<string>();
             result.Add(new UserDto
             {
                 Id = user.Id,
@@ -38,7 +40,7 @@ internal sealed class GetAllUsersQueryHandler : IRequestHandler<GetAllUsersQuery
             });
         }
 
-        return result;
+        return Result.Success(result);
     }
 }
 

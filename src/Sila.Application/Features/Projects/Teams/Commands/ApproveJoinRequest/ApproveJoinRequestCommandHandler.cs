@@ -5,10 +5,11 @@ using Sila.Domain.Common.Entities;
 using Sila.Domain.Common.Repositories;
 using Sila.Domain.Common.ValueObjects;
 using Sila.Domain.Projects.Repositories;
+using Sila.Domain.SharedKernel;
 
 namespace Sila.Application.Features.Projects.Teams.Commands.ApproveJoinRequest;
 
-internal sealed class ApproveJoinRequestCommandHandler : IRequestHandler<ApproveJoinRequestCommand, Unit>
+internal sealed class ApproveJoinRequestCommandHandler : IRequestHandler<ApproveJoinRequestCommand, Result<Unit>>
 {
     private readonly ITeamRepository _teamRepository;
     private readonly IStudentRepository _studentRepository;
@@ -27,18 +28,26 @@ internal sealed class ApproveJoinRequestCommandHandler : IRequestHandler<Approve
         _unitOfWork = unitOfWork;
     }
 
-    public async Task<Unit> Handle(ApproveJoinRequestCommand request, CancellationToken cancellationToken)
+    public async Task<Result<Unit>> Handle(ApproveJoinRequestCommand request, CancellationToken cancellationToken)
     {
         var team = await _teamRepository.GetByIdAsync(request.TeamId, cancellationToken);
         if (team == null)
         {
-            throw new KeyNotFoundException($"Team with ID {request.TeamId} not found.");
+            return Result.Failure<Unit>(Error.NotFound(
+                "Team.NotFound",
+                $"Team with ID {request.TeamId} not found.",
+                "The specified team does not exist in the system."
+            ));
         }
 
         var joinRequest = team.JoinRequests.FirstOrDefault(r => r.Id == request.RequestId);
         if (joinRequest == null)
         {
-            throw new KeyNotFoundException($"Join request with ID {request.RequestId} not found.");
+            return Result.Failure<Unit>(Error.NotFound(
+                "TeamJoinRequest.NotFound",
+                $"Join request with ID {request.RequestId} not found.",
+                "The specified join request does not exist in the system."
+            ));
         }
 
         team.ApproveJoinRequest(request.RequestId, request.Message);
@@ -63,7 +72,7 @@ internal sealed class ApproveJoinRequestCommandHandler : IRequestHandler<Approve
 
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return Unit.Value;
+        return Result.Success(Unit.Value);
     }
 }
 

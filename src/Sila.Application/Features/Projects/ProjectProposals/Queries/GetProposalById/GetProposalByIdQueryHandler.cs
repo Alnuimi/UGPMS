@@ -2,10 +2,11 @@ using MediatR;
 using Sila.Application.Features.Projects.ProjectProposals.Dtos;
 using Sila.Domain.Academic.Repositories;
 using Sila.Domain.Projects.Repositories;
+using Sila.Domain.SharedKernel;
 
 namespace Sila.Application.Features.Projects.ProjectProposals.Queries.GetProposalById;
 
-internal sealed class GetProposalByIdQueryHandler : IRequestHandler<GetProposalByIdQuery, ProjectProposalDto>
+internal sealed class GetProposalByIdQueryHandler : IRequestHandler<GetProposalByIdQuery, Result<ProjectProposalDto>>
 {
     private readonly IProjectProposalRepository _proposalRepository;
     private readonly IStudentRepository _studentRepository;
@@ -21,12 +22,16 @@ internal sealed class GetProposalByIdQueryHandler : IRequestHandler<GetProposalB
         _staffRepository = staffRepository;
     }
 
-    public async Task<ProjectProposalDto> Handle(GetProposalByIdQuery request, CancellationToken cancellationToken)
+    public async Task<Result<ProjectProposalDto>> Handle(GetProposalByIdQuery request, CancellationToken cancellationToken)
     {
         var proposal = await _proposalRepository.GetByIdAsync(request.Id, cancellationToken);
         if (proposal == null)
         {
-            throw new KeyNotFoundException($"Proposal with ID {request.Id} not found.");
+            return Result.Failure<ProjectProposalDto>(Error.NotFound(
+                "ProjectProposal.NotFound",
+                $"Proposal with ID {request.Id} not found.",
+                "The specified project proposal does not exist in the system."
+            ));
         }
 
         string? proposedByName = null;
@@ -44,7 +49,7 @@ internal sealed class GetProposalByIdQueryHandler : IRequestHandler<GetProposalB
             proposedByStaffName = staff?.Name;
         }
 
-        return new ProjectProposalDto
+        var dto = new ProjectProposalDto
         {
             Id = proposal.Id,
             Title = proposal.Title,
@@ -58,6 +63,8 @@ internal sealed class GetProposalByIdQueryHandler : IRequestHandler<GetProposalB
             AssignedTeamId = proposal.AssignedTeamId,
             CreatedDate = proposal.CreatedDate
         };
+
+        return Result.Success(dto);
     }
 }
 

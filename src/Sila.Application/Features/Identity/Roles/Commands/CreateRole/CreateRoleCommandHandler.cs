@@ -2,10 +2,11 @@ using MediatR;
 using Sila.Domain.Common;
 using Sila.Domain.Identity.Entities;
 using Sila.Domain.Identity.Repositories;
+using Sila.Domain.SharedKernel;
 
 namespace Sila.Application.Features.Identity.Roles.Commands.CreateRole;
 
-internal sealed class CreateRoleCommandHandler : IRequestHandler<CreateRoleCommand, Guid>
+internal sealed class CreateRoleCommandHandler : IRequestHandler<CreateRoleCommand, Result<Guid>>
 {
     private readonly IRoleRepository _roleRepository;
     private readonly IPermissionRepository _permissionRepository;
@@ -21,12 +22,16 @@ internal sealed class CreateRoleCommandHandler : IRequestHandler<CreateRoleComma
         _unitOfWork = unitOfWork;
     }
 
-    public async Task<Guid> Handle(CreateRoleCommand request, CancellationToken cancellationToken)
+    public async Task<Result<Guid>> Handle(CreateRoleCommand request, CancellationToken cancellationToken)
     {
-        // Check if role name exists
+        // Business Logic Validation: Check if role name exists
         if (await _roleRepository.NameExistsAsync(request.Name, cancellationToken))
         {
-            throw new InvalidOperationException("Role name already exists");
+            return Result.Failure<Guid>(Error.Conflict(
+                "Roles.Create.NameExists",
+                "Role name already exists",
+                $"A role with the name '{request.Name}' already exists in the system."
+            ));
         }
 
         // Create role
@@ -47,7 +52,7 @@ internal sealed class CreateRoleCommandHandler : IRequestHandler<CreateRoleComma
         await _roleRepository.AddAsync(role, cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return role.Id;
+        return Result.Success(role.Id);
     }
 }
 

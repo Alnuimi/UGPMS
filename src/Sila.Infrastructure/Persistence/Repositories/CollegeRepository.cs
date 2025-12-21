@@ -35,6 +35,16 @@ internal sealed class CollegeRepository : ICollegeRepository
             .ToListAsync(cancellationToken);
     }
 
+    public async Task<Dictionary<Guid, string>> GetCollegeNamesByIdsAsync(IEnumerable<Guid> collegeIds, CancellationToken cancellationToken = default)
+    {
+        var collegeList = await _context.Colleges
+            .Where(c => collegeIds.Contains(c.Id))
+            .Select(c => new { c.Id, c.Name })
+            .ToListAsync(cancellationToken);
+
+        return collegeList.ToDictionary(c => c.Id, c => c.Name);
+    }
+
     public async Task<bool> ExistsAsync(Guid id, CancellationToken cancellationToken = default)
     {
         return await _context.Colleges.AnyAsync(c => c.Id == id, cancellationToken);

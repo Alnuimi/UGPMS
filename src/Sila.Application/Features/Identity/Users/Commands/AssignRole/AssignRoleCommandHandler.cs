@@ -2,10 +2,11 @@ using MediatR;
 using Sila.Domain.Common;
 using Sila.Domain.Identity.Entities;
 using Sila.Domain.Identity.Repositories;
+using Sila.Domain.SharedKernel;
 
 namespace Sila.Application.Features.Identity.Users.Commands.AssignRole;
 
-internal sealed class AssignRoleCommandHandler : IRequestHandler<AssignRoleCommand, Unit>
+internal sealed class AssignRoleCommandHandler : IRequestHandler<AssignRoleCommand, Result>
 {
     private readonly IUserRepository _userRepository;
     private readonly IRoleRepository _roleRepository;
@@ -21,18 +22,36 @@ internal sealed class AssignRoleCommandHandler : IRequestHandler<AssignRoleComma
         _unitOfWork = unitOfWork;
     }
 
-    public async Task<Unit> Handle(AssignRoleCommand request, CancellationToken cancellationToken)
+    public async Task<Result> Handle(AssignRoleCommand request, CancellationToken cancellationToken)
     {
         var user = await _userRepository.GetByIdAsync(request.UserId, cancellationToken);
         if (user == null)
         {
-            throw new KeyNotFoundException($"User with ID {request.UserId} not found.");
+            return Result.Failure(Error.NotFound(
+                "Users.AssignRole.UserNotFound",
+                $"User with ID {request.UserId} not found",
+                "The specified user does not exist in the system."
+            ));
         }
 
         var role = await _roleRepository.GetByIdAsync(request.RoleId, cancellationToken);
         if (role == null)
         {
-            throw new KeyNotFoundException($"Role with ID {request.RoleId} not found.");
+            return Result.Failure(Error.NotFound(
+                "Users.AssignRole.RoleNotFound",
+                $"Role with ID {request.RoleId} not found",
+                "The specified role does not exist in the system."
+            ));
+        }
+
+        // Check if user already has this role
+        if (user.UserRoles.Any(ur => ur.RoleId == request.RoleId))
+        {
+            return Result.Failure(Error.Conflict(
+                "Users.AssignRole.AlreadyAssigned",
+                "User already has this role",
+                $"The user already has the role '{role.Name}' assigned."
+            ));
         }
 
         var userRole = UserRole.Create(user.Id, role.Id);
@@ -41,7 +60,7 @@ internal sealed class AssignRoleCommandHandler : IRequestHandler<AssignRoleComma
         _userRepository.Update(user);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return Unit.Value;
+        return Result.Success();
     }
 }
 

@@ -4,10 +4,11 @@ using Sila.Application.Features.Identity.Auth.Dtos;
 using Sila.Domain.Common;
 using Sila.Domain.Identity.Entities;
 using Sila.Domain.Identity.Repositories;
+using Sila.Domain.SharedKernel;
 
 namespace Sila.Application.Features.Identity.Auth.Commands.Login;
 
-internal sealed class LoginCommandHandler : IRequestHandler<LoginCommand, LoginResponse>
+internal sealed class LoginCommandHandler : IRequestHandler<LoginCommand, Result<LoginResponse>>
 {
     private readonly IUserRepository _userRepository;
     private readonly IPasswordHasher _passwordHasher;
@@ -32,7 +33,7 @@ internal sealed class LoginCommandHandler : IRequestHandler<LoginCommand, LoginR
         _unitOfWork = unitOfWork;
     }
 
-    public async Task<LoginResponse> Handle(LoginCommand request, CancellationToken cancellationToken)
+    public async Task<Result<LoginResponse>> Handle(LoginCommand request, CancellationToken cancellationToken)
     {
         // Find user by username or email
         var user = await _userRepository.GetByUsernameAsync(request.UsernameOrEmail, cancellationToken)
@@ -40,19 +41,31 @@ internal sealed class LoginCommandHandler : IRequestHandler<LoginCommand, LoginR
 
         if (user == null)
         {
-            throw new UnauthorizedAccessException("Invalid username or password");
+            return Result.Failure<LoginResponse>(Error.Unauthorized(
+                "Auth.Login.InvalidCredentials",
+                "Invalid username or password",
+                "The provided username/email or password is incorrect."
+            ));
         }
 
         // Check if user is active
         if (!user.IsActive)
         {
-            throw new UnauthorizedAccessException("User account is inactive");
+            return Result.Failure<LoginResponse>(Error.Unauthorized(
+                "Auth.Login.Inactive",
+                "User account is inactive",
+                "The user account has been deactivated. Please contact support."
+            ));
         }
 
         // Check if user is locked
         if (user.IsLockedOut)
         {
-            throw new UnauthorizedAccessException($"Account is locked until {user.LockedUntil:yyyy-MM-dd HH:mm:ss}");
+            return Result.Failure<LoginResponse>(Error.Unauthorized(
+                "Auth.Login.Locked",
+                $"Account is locked until {user.LockedUntil:yyyy-MM-dd HH:mm:ss}",
+                "The account has been locked due to multiple failed login attempts."
+            ));
         }
 
         // Verify password
@@ -61,7 +74,11 @@ internal sealed class LoginCommandHandler : IRequestHandler<LoginCommand, LoginR
             user.RecordFailedLogin();
             _userRepository.Update(user);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
-            throw new UnauthorizedAccessException("Invalid username or password");
+            return Result.Failure<LoginResponse>(Error.Unauthorized(
+                "Auth.Login.InvalidCredentials",
+                "Invalid username or password",
+                "The provided username/email or password is incorrect."
+            ));
         }
 
         // Get user roles and permissions
@@ -80,7 +97,7 @@ internal sealed class LoginCommandHandler : IRequestHandler<LoginCommand, LoginR
         _userRepository.Update(user);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return new LoginResponse
+        var response = new LoginResponse
         {
             AccessToken = accessToken,
             RefreshToken = refreshToken.Token,
@@ -98,6 +115,8 @@ internal sealed class LoginCommandHandler : IRequestHandler<LoginCommand, LoginR
                 Permissions = permissions
             }
         };
+
+        return Result.Success(response);
     }
 }
 

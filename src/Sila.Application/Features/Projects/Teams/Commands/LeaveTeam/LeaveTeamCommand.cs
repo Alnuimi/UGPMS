@@ -1,8 +1,9 @@
 using MediatR;
+using Sila.Domain.SharedKernel;
 
 namespace Sila.Application.Features.Projects.Teams.Commands.LeaveTeam;
 
-public class LeaveTeamCommand : IRequest<Unit>
+public class LeaveTeamCommand : IRequest<Result<Unit>>
 {
     public Guid TeamId { get; set; }
     public Guid MemberId { get; set; }

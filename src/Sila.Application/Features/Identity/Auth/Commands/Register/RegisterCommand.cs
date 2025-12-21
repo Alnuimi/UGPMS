@@ -1,8 +1,9 @@
 using MediatR;
+using Sila.Domain.SharedKernel;
 
 namespace Sila.Application.Features.Identity.Auth.Commands.Register;
 
-public class RegisterCommand : IRequest<RegisterResponse>
+public class RegisterCommand : IRequest<Result<RegisterResponse>>
 {
     public string Username { get; set; } = string.Empty;
     public string Email { get; set; } = string.Empty;

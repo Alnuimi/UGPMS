@@ -1,5 +1,6 @@
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
+using Sila.Api.Extensions;
 using Sila.Application.Features.Identity.Users.Commands.AssignRole;
 using Sila.Application.Features.Identity.Users.Commands.CreateUser;
 using Sila.Application.Features.Identity.Users.Commands.LockUser;
@@ -27,67 +28,63 @@ public class UsersController : ControllerBase
     public async Task<ActionResult<List<UserDto>>> GetAll()
     {
         var query = new GetAllUsers.GetAllUsersQuery();
-        var users = await _mediator.Send(query);
-        return Ok(users);
+        var result = await _mediator.Send(query);
+        return result.ToActionResult();
     }
 
     [HttpGet("{id}")]
     public async Task<ActionResult<UserDetailDto>> GetById(Guid id)
     {
         var query = new GetUserById.GetUserByIdQuery { Id = id };
-        var user = await _mediator.Send(query);
-        if (user == null)
-        {
-            return NotFound();
-        }
-        return Ok(user);
+        var result = await _mediator.Send(query);
+        return result.ToActionResult();
     }
 
     [HttpPost]
     public async Task<ActionResult<Guid>> Create([FromBody] CreateUserCommand command)
     {
-        var userId = await _mediator.Send(command);
-        return CreatedAtAction(nameof(GetById), new { id = userId }, userId);
+        var result = await _mediator.Send(command);
+        return result.ToCreatedActionResult(nameof(GetById), id => new { id });
     }
 
     [HttpPut("{id}")]
     public async Task<IActionResult> Update(Guid id, [FromBody] UpdateUserCommand command)
     {
         command.Id = id;
-        await _mediator.Send(command);
-        return NoContent();
+        var result = await _mediator.Send(command);
+        return result.ToNoContentActionResult();
     }
 
     [HttpPost("{id}/lock")]
     public async Task<IActionResult> Lock(Guid id)
     {
         var command = new LockUserCommand { UserId = id };
-        await _mediator.Send(command);
-        return Ok(new { message = "User locked successfully" });
+        var result = await _mediator.Send(command);
+        return result.ToNoContentActionResult();
     }
 
     [HttpPost("{id}/unlock")]
     public async Task<IActionResult> Unlock(Guid id)
     {
         var command = new UnlockUserCommand { UserId = id };
-        await _mediator.Send(command);
-        return Ok(new { message = "User unlocked successfully" });
+        var result = await _mediator.Send(command);
+        return result.ToNoContentActionResult();
     }
 
     [HttpPost("{id}/roles")]
     public async Task<IActionResult> AssignRole(Guid id, [FromBody] AssignRoleCommand command)
     {
         command.UserId = id;
-        await _mediator.Send(command);
-        return Ok(new { message = "Role assigned successfully" });
+        var result = await _mediator.Send(command);
+        return result.ToNoContentActionResult();
     }
 
     [HttpDelete("{id}/roles/{roleId}")]
     public async Task<IActionResult> RemoveRole(Guid id, Guid roleId)
     {
         var command = new RemoveRoleCommand { UserId = id, RoleId = roleId };
-        await _mediator.Send(command);
-        return Ok(new { message = "Role removed successfully" });
+        var result = await _mediator.Send(command);
+        return result.ToNoContentActionResult();
     }
 }
 

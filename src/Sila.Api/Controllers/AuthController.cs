@@ -1,5 +1,6 @@
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
+using Sila.Api.Extensions;
 using Sila.Application.Features.Identity.Auth.Commands.ChangePassword;
 using Sila.Application.Features.Identity.Auth.Commands.ForgotPassword;
 using Sila.Application.Features.Identity.Auth.Commands.Login;
@@ -30,43 +31,43 @@ public class AuthController : ControllerBase
     [HttpPost("register")]
     public async Task<ActionResult<RegisterResponse>> Register([FromBody] RegisterCommand command)
     {
-        var response = await _mediator.Send(command);
-        return Ok(response);
+        var result = await _mediator.Send(command);
+        return result.ToActionResult();
     }
 
     [HttpPost("login")]
     public async Task<ActionResult<LoginResponse>> Login([FromBody] LoginCommand command)
     {
-        var response = await _mediator.Send(command);
-        return Ok(response);
+        var result = await _mediator.Send(command);
+        return result.ToActionResult();
     }
 
     [HttpPost("refresh-token")]
     public async Task<ActionResult<RefreshTokenResponse>> RefreshToken([FromBody] RefreshTokenCommand command)
     {
-        var response = await _mediator.Send(command);
-        return Ok(response);
+        var result = await _mediator.Send(command);
+        return result.ToActionResult();
     }
 
     [HttpPost("verify-email")]
     public async Task<IActionResult> VerifyEmail([FromBody] VerifyEmailCommand command)
     {
-        await _mediator.Send(command);
-        return Ok(new { message = "Email verified successfully" });
+        var result = await _mediator.Send(command);
+        return result.ToNoContentActionResult();
     }
 
     [HttpPost("verify-whatsapp")]
     public async Task<IActionResult> VerifyWhatsApp([FromBody] VerifyWhatsAppCommand command)
     {
-        await _mediator.Send(command);
-        return Ok(new { message = "WhatsApp verified successfully" });
+        var result = await _mediator.Send(command);
+        return result.ToNoContentActionResult();
     }
 
     [HttpPost("resend-verification")]
     public async Task<IActionResult> ResendVerification([FromBody] ResendVerificationCommand command)
     {
-        await _mediator.Send(command);
-        return Ok(new { message = "Verification code sent successfully" });
+        var result = await _mediator.Send(command);
+        return result.ToNoContentActionResult();
     }
 
     [HttpPost("logout")]
@@ -82,22 +83,23 @@ public class AuthController : ControllerBase
             }
         }
 
-        await _mediator.Send(command);
-        return Ok(new { message = "Logged out successfully" });
+        var result = await _mediator.Send(command);
+        return result.ToNoContentActionResult();
     }
 
     [HttpPost("forgot-password")]
     public async Task<IActionResult> ForgotPassword([FromBody] ForgotPasswordCommand command)
     {
-        await _mediator.Send(command);
-        return Ok(new { message = "If the email exists, a password reset link has been sent" });
+        var result = await _mediator.Send(command);
+        // Always return success for security (don't reveal if email exists)
+        return result.ToNoContentActionResult();
     }
 
     [HttpPost("reset-password")]
     public async Task<IActionResult> ResetPassword([FromBody] ResetPasswordCommand command)
     {
-        await _mediator.Send(command);
-        return Ok(new { message = "Password reset successfully" });
+        var result = await _mediator.Send(command);
+        return result.ToNoContentActionResult();
     }
 
     [HttpPost("change-password")]
@@ -114,8 +116,8 @@ public class AuthController : ControllerBase
             return Unauthorized();
         }
 
-        await _mediator.Send(command);
-        return Ok(new { message = "Password changed successfully" });
+        var result = await _mediator.Send(command);
+        return result.ToNoContentActionResult();
     }
 
     [HttpGet("me")]
@@ -128,8 +130,8 @@ public class AuthController : ControllerBase
         }
 
         var query = new GetCurrentUserQuery { UserId = userId };
-        var user = await _mediator.Send(query);
-        return Ok(user);
+        var result = await _mediator.Send(query);
+        return result.ToActionResult();
     }
 }
 
