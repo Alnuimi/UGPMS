@@ -160,5 +160,69 @@ public class ProjectProposal : AggregateRoot
         Status = ProposalStatus.Active;
         MarkAsUpdated();
     }
+
+    /// <summary>
+    /// Select proposal by a team (changes status to Selected)
+    /// </summary>
+    public void Select(Guid teamId)
+    {
+        if (teamId == Guid.Empty)
+            throw new ArgumentException("Team ID cannot be empty", nameof(teamId));
+
+        if (Status != ProposalStatus.Active)
+            throw new InvalidOperationException($"Cannot select proposal with status {Status.Value}");
+
+        AssignedTeamId = teamId;
+        Status = ProposalStatus.Selected;
+        MarkAsUpdated();
+    }
+
+    /// <summary>
+    /// Submit proposal to department head for review
+    /// </summary>
+    public void SubmitToDepartmentHead()
+    {
+        if (Status != ProposalStatus.Selected)
+            throw new InvalidOperationException($"Cannot submit proposal with status {Status.Value}. Proposal must be selected first.");
+
+        Status = ProposalStatus.Submitted;
+        MarkAsUpdated();
+    }
+
+    /// <summary>
+    /// Approve proposal by department head
+    /// </summary>
+    public void Approve()
+    {
+        if (Status != ProposalStatus.Submitted && Status != ProposalStatus.UnderReview)
+            throw new InvalidOperationException($"Cannot approve proposal with status {Status.Value}");
+
+        Status = ProposalStatus.Approved;
+        MarkAsUpdated();
+    }
+
+    /// <summary>
+    /// Reject proposal by department head
+    /// </summary>
+    public void Reject()
+    {
+        if (Status != ProposalStatus.Submitted && Status != ProposalStatus.UnderReview)
+            throw new InvalidOperationException($"Cannot reject proposal with status {Status.Value}");
+
+        Status = ProposalStatus.Rejected;
+        MarkAsUpdated();
+    }
+
+    /// <summary>
+    /// Set proposal status to UnderReview
+    /// </summary>
+    public void SetUnderReview()
+    {
+        if (Status != ProposalStatus.Submitted)
+            throw new InvalidOperationException($"Cannot set proposal to UnderReview with status {Status.Value}");
+
+        Status = ProposalStatus.UnderReview;
+        MarkAsUpdated();
+    }
 }
 

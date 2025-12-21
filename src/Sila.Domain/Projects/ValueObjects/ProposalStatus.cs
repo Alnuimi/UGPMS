@@ -8,6 +8,11 @@ namespace Sila.Domain.Projects.ValueObjects;
 public class ProposalStatus : ValueObject
 {
     public static readonly ProposalStatus Active = new(nameof(Active));
+    public static readonly ProposalStatus Selected = new(nameof(Selected));
+    public static readonly ProposalStatus Submitted = new(nameof(Submitted));
+    public static readonly ProposalStatus UnderReview = new(nameof(UnderReview));
+    public static readonly ProposalStatus Approved = new(nameof(Approved));
+    public static readonly ProposalStatus Rejected = new(nameof(Rejected));
     public static readonly ProposalStatus Assigned = new(nameof(Assigned));
     public static readonly ProposalStatus Archived = new(nameof(Archived));
 
@@ -23,6 +28,11 @@ public class ProposalStatus : ValueObject
         return value.ToLowerInvariant() switch
         {
             "active" => Active,
+            "selected" => Selected,
+            "submitted" => Submitted,
+            "underreview" => UnderReview,
+            "approved" => Approved,
+            "rejected" => Rejected,
             "assigned" => Assigned,
             "archived" => Archived,
             _ => throw new ArgumentException($"Invalid proposal status: {value}", nameof(value))

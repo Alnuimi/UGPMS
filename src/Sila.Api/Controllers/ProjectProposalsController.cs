@@ -1,9 +1,13 @@
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Sila.Api.Extensions;
+using Sila.Application.Features.Projects.ProjectProposals.Commands.ApproveProposal;
 using Sila.Application.Features.Projects.ProjectProposals.Commands.AssignProposalToTeam;
 using Sila.Application.Features.Projects.ProjectProposals.Commands.CreateGeneralProposal;
 using Sila.Application.Features.Projects.ProjectProposals.Commands.CreateTeamProposal;
+using Sila.Application.Features.Projects.ProjectProposals.Commands.RejectProposal;
+using Sila.Application.Features.Projects.ProjectProposals.Commands.SelectProposal;
+using Sila.Application.Features.Projects.ProjectProposals.Commands.SubmitProposalToDepartmentHead;
 using Sila.Application.Features.Projects.ProjectProposals.Commands.UpdateProposal;
 using Sila.Application.Features.Projects.ProjectProposals.Dtos;
 using Sila.Application.Features.Projects.ProjectProposals.Queries.GetAllProposals;
@@ -72,6 +76,49 @@ public class ProjectProposalsController : ControllerBase
 
     [HttpPut("{id}/assign")]
     public async Task<IActionResult> AssignToTeam(Guid id, [FromBody] AssignProposalToTeamCommand command)
+    {
+        if (id != command.ProposalId)
+        {
+            return BadRequest(new { message = "ID mismatch" });
+        }
+
+        var result = await _mediator.Send(command);
+        return result.ToNoContentActionResult();
+    }
+
+    [HttpPut("{id}/select")]
+    public async Task<IActionResult> Select(Guid id, [FromBody] SelectProposalCommand command)
+    {
+        if (id != command.ProposalId)
+        {
+            return BadRequest(new { message = "ID mismatch" });
+        }
+
+        var result = await _mediator.Send(command);
+        return result.ToNoContentActionResult();
+    }
+
+    [HttpPost("{id}/submit")]
+    public async Task<IActionResult> SubmitToDepartmentHead(Guid id)
+    {
+        var result = await _mediator.Send(new SubmitProposalToDepartmentHeadCommand { ProposalId = id });
+        return result.ToNoContentActionResult();
+    }
+
+    [HttpPost("{id}/approve")]
+    public async Task<IActionResult> Approve(Guid id, [FromBody] ApproveProposalCommand command)
+    {
+        if (id != command.ProposalId)
+        {
+            return BadRequest(new { message = "ID mismatch" });
+        }
+
+        var result = await _mediator.Send(command);
+        return result.ToNoContentActionResult();
+    }
+
+    [HttpPost("{id}/reject")]
+    public async Task<IActionResult> Reject(Guid id, [FromBody] RejectProposalCommand command)
     {
         if (id != command.ProposalId)
         {

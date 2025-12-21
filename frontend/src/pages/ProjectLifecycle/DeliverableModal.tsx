@@ -1,0 +1,154 @@
+import { useState } from 'react'
+import { useMutation, useQueryClient } from 'react-query'
+import toast from 'react-hot-toast'
+import { deliverablesService } from '../../services/deliverablesService'
+import { DELIVERABLE_TYPES } from '../../types/deliverable'
+import { X } from 'lucide-react'
+
+interface DeliverableModalProps {
+  projectId: string
+  onClose: () => void
+}
+
+export default function DeliverableModal({ projectId, onClose }: DeliverableModalProps) {
+  const [title, setTitle] = useState('')
+  const [description, setDescription] = useState('')
+  const [type, setType] = useState('')
+  const [fileLink, setFileLink] = useState('')
+  const queryClient = useQueryClient()
+
+  const submitMutation = useMutation(deliverablesService.submit, {
+    onSuccess: () => {
+      queryClient.invalidateQueries(['deliverables', projectId])
+      toast.success('تم تقديم التسليم بنجاح')
+      onClose()
+    },
+    onError: (error: any) => {
+      const errorMessage = error?.response?.data?.message || error?.response?.data?.title || 'حدث خطأ أثناء تقديم التسليم'
+      toast.error(errorMessage)
+    },
+  })
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    
+    if (!type) {
+      toast.error('يرجى اختيار نوع التسليم')
+      return
+    }
+
+    if (!fileLink) {
+      toast.error('يرجى إدخال رابط الملف')
+      return
+    }
+
+    await submitMutation.mutateAsync({
+      projectId,
+      title,
+      description,
+      type,
+      fileLink
+    })
+  }
+
+  return (
+    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl transform transition-all border border-gray-100">
+        <div className="bg-gradient-to-r from-green-600 via-emerald-600 to-green-600 px-6 py-4 rounded-t-2xl relative overflow-hidden">
+          <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent"></div>
+          <div className="flex justify-between items-center relative z-10">
+            <h3 className="text-xl font-bold text-white drop-shadow-lg">تقديم تسليم جديد</h3>
+            <button 
+              onClick={onClose} 
+              className="text-white hover:bg-white/20 rounded-xl p-2 transition-all duration-200 hover:scale-110 backdrop-blur-sm border border-white/30"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
+        </div>
+
+        <form onSubmit={handleSubmit} className="p-6 space-y-6">
+          <div>
+            <label className="block text-sm font-semibold text-gray-700 mb-2">
+              نوع التسليم
+            </label>
+            <select
+              value={type}
+              onChange={(e) => setType(e.target.value)}
+              className="input-field focus:ring-green-500 focus:border-green-500"
+              required
+            >
+              <option value="">اختر نوع التسليم</option>
+              {DELIVERABLE_TYPES.map((t) => (
+                <option key={t.value} value={t.value}>
+                  {t.label}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label className="block text-sm font-semibold text-gray-700 mb-2">
+              عنوان التسليم
+            </label>
+            <input
+              type="text"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              className="input-field focus:ring-green-500 focus:border-green-500"
+              placeholder="أدخل عنوان التسليم"
+              required
+              minLength={5}
+              maxLength={200}
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-semibold text-gray-700 mb-2">
+              وصف التسليم
+            </label>
+            <textarea
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              className="input-field focus:ring-green-500 focus:border-green-500 min-h-[120px] resize-none"
+              placeholder="أدخل وصف التسليم"
+              required
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-semibold text-gray-700 mb-2">
+              رابط الملف
+            </label>
+            <input
+              type="url"
+              value={fileLink}
+              onChange={(e) => setFileLink(e.target.value)}
+              className="input-field focus:ring-green-500 focus:border-green-500"
+              placeholder="https://example.com/file.pdf"
+              required
+            />
+            <p className="text-xs text-gray-500 mt-1">أدخل رابط الملف (URL)</p>
+          </div>
+
+          <div className="flex justify-end space-x-2 space-x-reverse pt-4 border-t border-gray-200">
+            <button 
+              type="button" 
+              onClick={onClose} 
+              className="btn-secondary px-6"
+            >
+              إلغاء
+            </button>
+            <button
+              type="submit"
+              className="btn-primary px-6 shadow-lg hover:shadow-xl transition-shadow"
+              disabled={submitMutation.isLoading}
+            >
+              {submitMutation.isLoading ? 'جاري التقديم...' : 'تقديم'}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  )
+}

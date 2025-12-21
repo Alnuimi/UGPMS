@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom'
-import { LayoutDashboard, Building2, Users, GraduationCap, UserCheck, UsersRound, FileText, Package, Bell } from 'lucide-react'
+import { LayoutDashboard, Building2, Users, GraduationCap, UserCheck, UsersRound, FileText, Package, Bell, Workflow } from 'lucide-react'
 
 const menuItems = [
   { path: '/dashboard', label: 'لوحة التحكم', icon: LayoutDashboard },
@@ -7,6 +7,7 @@ const menuItems = [
   { path: '/departments', label: 'الأقسام', icon: Building2 },
   { path: '/students', label: 'الطلاب', icon: Users },
   { path: '/staff', label: 'أعضاء هيئة التدريس', icon: UserCheck },
+  { path: '/project-lifecycle', label: 'دورة حياة المشروع', icon: Workflow },
   { path: '/teams', label: 'الفرق', icon: UsersRound },
   { path: '/projects', label: 'مشاريع التخرج', icon: GraduationCap },
   { path: '/proposals', label: 'مقترحات المشاريع', icon: FileText },
