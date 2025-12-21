@@ -7,7 +7,7 @@ using Sila.Domain.SharedKernel;
 
 namespace Sila.Application.Features.Projects.Teams.Commands.CreateTeam;
 
-public class CreateTeamCommandHandler : IRequestHandler<CreateTeamCommand, Result<Guid>>
+internal sealed class CreateTeamCommandHandler : IRequestHandler<CreateTeamCommand, Result<Guid>>
 {
     private readonly ITeamRepository _teamRepository;
     private readonly IStudentRepository _studentRepository;

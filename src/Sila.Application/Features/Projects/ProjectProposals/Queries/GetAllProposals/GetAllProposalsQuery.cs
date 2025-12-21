@@ -1,9 +1,10 @@
 using MediatR;
 using Sila.Application.Features.Projects.ProjectProposals.Dtos;
+using Sila.Domain.SharedKernel;
 
 namespace Sila.Application.Features.Projects.ProjectProposals.Queries.GetAllProposals;
 
-public class GetAllProposalsQuery : IRequest<List<ProjectProposalDto>>
+public class GetAllProposalsQuery : IRequest<Result<List<ProjectProposalDto>>>
 {
 }
 

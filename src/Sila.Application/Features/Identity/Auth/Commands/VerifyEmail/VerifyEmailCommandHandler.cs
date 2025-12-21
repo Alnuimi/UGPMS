@@ -1,10 +1,11 @@
 using MediatR;
 using Sila.Domain.Common;
 using Sila.Domain.Identity.Repositories;
+using Sila.Domain.SharedKernel;
 
 namespace Sila.Application.Features.Identity.Auth.Commands.VerifyEmail;
 
-public class VerifyEmailCommandHandler : IRequestHandler<VerifyEmailCommand, Unit>
+internal sealed class VerifyEmailCommandHandler : IRequestHandler<VerifyEmailCommand, Result>
 {
     private readonly IUserRepository _userRepository;
     private readonly IUnitOfWork _unitOfWork;
@@ -17,31 +18,43 @@ public class VerifyEmailCommandHandler : IRequestHandler<VerifyEmailCommand, Uni
         _unitOfWork = unitOfWork;
     }
 
-    public async Task<Unit> Handle(VerifyEmailCommand request, CancellationToken cancellationToken)
+    public async Task<Result> Handle(VerifyEmailCommand request, CancellationToken cancellationToken)
     {
         var users = await _userRepository.GetAllAsync(cancellationToken);
         var user = users.FirstOrDefault(u => u.EmailVerificationToken == request.Token);
 
         if (user == null)
         {
-            throw new UnauthorizedAccessException("Invalid verification token");
+            return Result.Failure(Error.Unauthorized(
+                "Auth.VerifyEmail.InvalidToken",
+                "Invalid verification token",
+                "The provided email verification token is invalid or does not exist."
+            ));
         }
 
         if (user.EmailVerificationTokenExpiry.HasValue && user.EmailVerificationTokenExpiry.Value < DateTime.UtcNow)
         {
-            throw new UnauthorizedAccessException("Verification token has expired");
+            return Result.Failure(Error.Unauthorized(
+                "Auth.VerifyEmail.TokenExpired",
+                "Verification token has expired",
+                "The email verification token has expired. Please request a new verification code."
+            ));
         }
 
         if (user.IsEmailVerified)
         {
-            throw new InvalidOperationException("Email is already verified");
+            return Result.Failure(Error.BusinessRule(
+                "Auth.VerifyEmail.AlreadyVerified",
+                "Email is already verified",
+                "This email address has already been verified."
+            ));
         }
 
         user.MarkEmailAsVerified();
         _userRepository.Update(user);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return Unit.Value;
+        return Result.Success();
     }
 }
 

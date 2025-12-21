@@ -5,7 +5,7 @@ using Sila.Infrastructure.Persistence;
 
 namespace Sila.Infrastructure.Persistence.Repositories;
 
-public class RoleRepository : IRoleRepository
+internal sealed class RoleRepository : IRoleRepository
 {
     private readonly ApplicationDbContext _context;
 

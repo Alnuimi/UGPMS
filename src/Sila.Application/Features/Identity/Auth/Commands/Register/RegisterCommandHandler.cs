@@ -5,10 +5,11 @@ using Sila.Domain.Common.ValueObjects;
 using Sila.Domain.Identity.Entities;
 using Sila.Domain.Identity.Repositories;
 using Sila.Domain.Identity.ValueObjects;
+using Sila.Domain.SharedKernel;
 
 namespace Sila.Application.Features.Identity.Auth.Commands.Register;
 
-public class RegisterCommandHandler : IRequestHandler<RegisterCommand, RegisterResponse>
+internal sealed class RegisterCommandHandler : IRequestHandler<RegisterCommand, Result<RegisterResponse>>
 {
     private readonly IUserRepository _userRepository;
     private readonly IPasswordHasher _passwordHasher;
@@ -27,33 +28,29 @@ public class RegisterCommandHandler : IRequestHandler<RegisterCommand, RegisterR
         _unitOfWork = unitOfWork;
     }
 
-    public async Task<RegisterResponse> Handle(RegisterCommand request, CancellationToken cancellationToken)
+    public async Task<Result<RegisterResponse>> Handle(RegisterCommand request, CancellationToken cancellationToken)
     {
-        // Validate passwords match
-        if (request.Password != request.ConfirmPassword)
-        {
-            throw new ArgumentException("Passwords do not match");
-        }
-
-        // Validate password strength
-        if (request.Password.Length < 8)
-        {
-            throw new ArgumentException("Password must be at least 8 characters long");
-        }
-
-        // Check if username exists
+        // Business Logic Validation: Check if username exists
         if (await _userRepository.UsernameExistsAsync(request.Username, cancellationToken))
         {
-            throw new InvalidOperationException("Username already exists");
+            return Result.Failure<RegisterResponse>(Error.Conflict(
+                "Auth.Register.UsernameExists",
+                "Username already exists",
+                $"A user with the username '{request.Username}' is already registered."
+            ));
         }
 
-        // Check if email exists
+        // Business Logic Validation: Check if email exists
         if (await _userRepository.EmailExistsAsync(request.Email, cancellationToken))
         {
-            throw new InvalidOperationException("Email already exists");
+            return Result.Failure<RegisterResponse>(Error.Conflict(
+                "Auth.Register.EmailExists",
+                "Email already exists",
+                $"A user with the email '{request.Email}' is already registered."
+            ));
         }
 
-        // Validate user type and IDs
+        // Parse user type (already validated by FluentValidation)
         var userType = UserType.FromString(request.UserType);
         
         // Normalize IDs - if empty string was sent, convert to null
@@ -61,24 +58,18 @@ public class RegisterCommandHandler : IRequestHandler<RegisterCommand, RegisterR
             request.StudentId = null;
         if (request.StaffId == Guid.Empty)
             request.StaffId = null;
-        
-        if (userType == UserType.Student && !request.StudentId.HasValue)
-        {
-            throw new ArgumentException("Student ID is required for Student user type");
-        }
 
-        if (userType == UserType.Staff && !request.StaffId.HasValue)
-        {
-            throw new ArgumentException("Staff ID is required for Staff user type");
-        }
-
-        // Check if student/staff already has a user account
+        // Business Logic Validation: Check if student/staff already has a user account
         if (userType == UserType.Student && request.StudentId.HasValue)
         {
             var existingUser = await _userRepository.GetByStudentIdAsync(request.StudentId.Value, cancellationToken);
             if (existingUser != null)
             {
-                throw new InvalidOperationException("This student already has a user account");
+                return Result.Failure<RegisterResponse>(Error.Conflict(
+                    "Auth.Register.StudentHasAccount",
+                    "This student already has a user account",
+                    $"The student with ID {request.StudentId.Value} already has a registered user account."
+                ));
             }
         }
 
@@ -87,14 +78,18 @@ public class RegisterCommandHandler : IRequestHandler<RegisterCommand, RegisterR
             var existingUser = await _userRepository.GetByStaffIdAsync(request.StaffId.Value, cancellationToken);
             if (existingUser != null)
             {
-                throw new InvalidOperationException("This staff member already has a user account");
+                return Result.Failure<RegisterResponse>(Error.Conflict(
+                    "Auth.Register.StaffHasAccount",
+                    "This staff member already has a user account",
+                    $"The staff member with ID {request.StaffId.Value} already has a registered user account."
+                ));
             }
         }
 
         // Hash password
         var passwordHash = _passwordHasher.HashPassword(request.Password);
 
-        // Parse verification method
+        // Parse verification method (already validated by FluentValidation)
         var verificationMethod = VerificationMethod.FromString(request.VerificationMethod);
 
         // Use factory method instead of constructor
@@ -126,7 +121,7 @@ public class RegisterCommandHandler : IRequestHandler<RegisterCommand, RegisterR
         await _userRepository.AddAsync(user, cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return new RegisterResponse
+        var response = new RegisterResponse
         {
             UserId = user.Id,
             Message = verificationMethod == VerificationMethod.Email
@@ -134,6 +129,8 @@ public class RegisterCommandHandler : IRequestHandler<RegisterCommand, RegisterR
                 : "Registration successful. Please check your WhatsApp for verification code.",
             RequiresVerification = true
         };
+
+        return Result.Success(response);
     }
 }
 

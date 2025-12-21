@@ -5,7 +5,7 @@ using Sila.Infrastructure.Persistence;
 
 namespace Sila.Infrastructure.Persistence.Repositories;
 
-public class CollegeRepository : ICollegeRepository
+internal sealed class CollegeRepository : ICollegeRepository
 {
     private readonly ApplicationDbContext _context;
 
@@ -33,6 +33,16 @@ public class CollegeRepository : ICollegeRepository
         return await _context.Colleges
             .Include(c => c.Departments)
             .ToListAsync(cancellationToken);
+    }
+
+    public async Task<Dictionary<Guid, string>> GetCollegeNamesByIdsAsync(IEnumerable<Guid> collegeIds, CancellationToken cancellationToken = default)
+    {
+        var collegeList = await _context.Colleges
+            .Where(c => collegeIds.Contains(c.Id))
+            .Select(c => new { c.Id, c.Name })
+            .ToListAsync(cancellationToken);
+
+        return collegeList.ToDictionary(c => c.Id, c => c.Name);
     }
 
     public async Task<bool> ExistsAsync(Guid id, CancellationToken cancellationToken = default)

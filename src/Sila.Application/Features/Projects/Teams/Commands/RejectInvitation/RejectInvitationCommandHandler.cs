@@ -5,10 +5,11 @@ using Sila.Domain.Common.Entities;
 using Sila.Domain.Common.Repositories;
 using Sila.Domain.Common.ValueObjects;
 using Sila.Domain.Projects.Repositories;
+using Sila.Domain.SharedKernel;
 
 namespace Sila.Application.Features.Projects.Teams.Commands.RejectInvitation;
 
-public class RejectInvitationCommandHandler : IRequestHandler<RejectInvitationCommand, Unit>
+internal sealed class RejectInvitationCommandHandler : IRequestHandler<RejectInvitationCommand, Result<Unit>>
 {
     private readonly ITeamRepository _teamRepository;
     private readonly IStudentRepository _studentRepository;
@@ -27,7 +28,7 @@ public class RejectInvitationCommandHandler : IRequestHandler<RejectInvitationCo
         _unitOfWork = unitOfWork;
     }
 
-    public async Task<Unit> Handle(RejectInvitationCommand request, CancellationToken cancellationToken)
+    public async Task<Result<Unit>> Handle(RejectInvitationCommand request, CancellationToken cancellationToken)
     {
         var teams = await _teamRepository.GetAllAsync(cancellationToken);
         var team = teams.FirstOrDefault(t => 
@@ -35,18 +36,30 @@ public class RejectInvitationCommandHandler : IRequestHandler<RejectInvitationCo
 
         if (team == null)
         {
-            throw new KeyNotFoundException($"Invitation with ID {request.InvitationId} not found for this student.");
+            return Result.Failure<Unit>(Error.NotFound(
+                "TeamInvitation.NotFound",
+                $"Invitation with ID {request.InvitationId} not found for this student.",
+                "The specified invitation does not exist or does not belong to this student."
+            ));
         }
 
         var joinRequest = team.JoinRequests.FirstOrDefault(r => r.Id == request.InvitationId);
         if (joinRequest == null)
         {
-            throw new KeyNotFoundException($"Join request with ID {request.InvitationId} not found.");
+            return Result.Failure<Unit>(Error.NotFound(
+                "TeamJoinRequest.NotFound",
+                $"Join request with ID {request.InvitationId} not found.",
+                "The specified join request does not exist in the system."
+            ));
         }
 
         if (joinRequest.Status.Value != "Pending")
         {
-            throw new InvalidOperationException($"Cannot reject an invitation that is not pending. Current status: {joinRequest.Status.Value}");
+            return Result.Failure<Unit>(Error.BusinessRule(
+                "TeamInvitation.NotPending",
+                $"Cannot reject an invitation that is not pending. Current status: {joinRequest.Status.Value}",
+                "Only pending invitations can be rejected."
+            ));
         }
 
         team.RejectJoinRequest(request.InvitationId, "تم رفض الدعوة من قبل الطالب");
@@ -71,7 +84,7 @@ public class RejectInvitationCommandHandler : IRequestHandler<RejectInvitationCo
 
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return Unit.Value;
+        return Result.Success(Unit.Value);
     }
 }
 

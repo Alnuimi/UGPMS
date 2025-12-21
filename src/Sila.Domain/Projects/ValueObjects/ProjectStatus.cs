@@ -12,6 +12,7 @@ public class ProjectStatus : ValueObject
     public static readonly ProjectStatus UnderReview = new(nameof(UnderReview));
     public static readonly ProjectStatus Approved = new(nameof(Approved));
     public static readonly ProjectStatus Rejected = new(nameof(Rejected));
+    public static readonly ProjectStatus InProgress = new(nameof(InProgress));
     public static readonly ProjectStatus Defended = new(nameof(Defended));
     public static readonly ProjectStatus Completed = new(nameof(Completed));
 
@@ -31,6 +32,7 @@ public class ProjectStatus : ValueObject
             "underreview" => UnderReview,
             "approved" => Approved,
             "rejected" => Rejected,
+            "inprogress" => InProgress,
             "defended" => Defended,
             "completed" => Completed,
             _ => throw new ArgumentException($"Invalid project status: {value}", nameof(value))
@@ -40,7 +42,7 @@ public class ProjectStatus : ValueObject
     public static bool IsValid(string value)
     {
         return value.ToLowerInvariant() is "draft" or "submitted" or "underreview" or 
-               "approved" or "rejected" or "defended" or "completed";
+               "approved" or "rejected" or "inprogress" or "defended" or "completed";
     }
 
     /// <summary>
@@ -53,8 +55,9 @@ public class ProjectStatus : ValueObject
             "Draft" => newStatus.Value is "Submitted" or "Draft",
             "Submitted" => newStatus.Value is "UnderReview" or "Rejected" or "Submitted",
             "UnderReview" => newStatus.Value is "Approved" or "Rejected" or "UnderReview",
-            "Approved" => newStatus.Value is "Defended" or "Approved",
+            "Approved" => newStatus.Value is "InProgress" or "Approved",
             "Rejected" => newStatus.Value is "Draft" or "Rejected",
+            "InProgress" => newStatus.Value is "Defended" or "InProgress",
             "Defended" => newStatus.Value is "Completed" or "Defended",
             "Completed" => newStatus.Value == "Completed",
             _ => false

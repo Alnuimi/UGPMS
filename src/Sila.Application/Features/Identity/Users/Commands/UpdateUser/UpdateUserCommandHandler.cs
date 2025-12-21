@@ -1,10 +1,11 @@
 using MediatR;
 using Sila.Domain.Common;
 using Sila.Domain.Identity.Repositories;
+using Sila.Domain.SharedKernel;
 
 namespace Sila.Application.Features.Identity.Users.Commands.UpdateUser;
 
-public class UpdateUserCommandHandler : IRequestHandler<UpdateUserCommand, Unit>
+internal sealed class UpdateUserCommandHandler : IRequestHandler<UpdateUserCommand, Result>
 {
     private readonly IUserRepository _userRepository;
     private readonly IUnitOfWork _unitOfWork;
@@ -17,12 +18,16 @@ public class UpdateUserCommandHandler : IRequestHandler<UpdateUserCommand, Unit>
         _unitOfWork = unitOfWork;
     }
 
-    public async Task<Unit> Handle(UpdateUserCommand request, CancellationToken cancellationToken)
+    public async Task<Result> Handle(UpdateUserCommand request, CancellationToken cancellationToken)
     {
         var user = await _userRepository.GetByIdAsync(request.Id, cancellationToken);
         if (user == null)
         {
-            throw new KeyNotFoundException($"User with ID {request.Id} not found.");
+            return Result.Failure(Error.NotFound(
+                "Users.Update.NotFound",
+                $"User with ID {request.Id} not found",
+                "The specified user does not exist in the system."
+            ));
         }
 
         user.UpdateEmail(request.Email);
@@ -34,7 +39,7 @@ public class UpdateUserCommandHandler : IRequestHandler<UpdateUserCommand, Unit>
         _userRepository.Update(user);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return Unit.Value;
+        return Result.Success();
     }
 }
 

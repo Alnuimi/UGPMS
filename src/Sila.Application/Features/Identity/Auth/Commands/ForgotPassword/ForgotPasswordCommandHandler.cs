@@ -2,10 +2,11 @@ using MediatR;
 using Sila.Application.Common.Interfaces;
 using Sila.Domain.Common;
 using Sila.Domain.Identity.Repositories;
+using Sila.Domain.SharedKernel;
 
 namespace Sila.Application.Features.Identity.Auth.Commands.ForgotPassword;
 
-public class ForgotPasswordCommandHandler : IRequestHandler<ForgotPasswordCommand, Unit>
+internal sealed class ForgotPasswordCommandHandler : IRequestHandler<ForgotPasswordCommand, Result>
 {
     private readonly IUserRepository _userRepository;
     private readonly IVerificationService _verificationService;
@@ -21,14 +22,15 @@ public class ForgotPasswordCommandHandler : IRequestHandler<ForgotPasswordComman
         _unitOfWork = unitOfWork;
     }
 
-    public async Task<Unit> Handle(ForgotPasswordCommand request, CancellationToken cancellationToken)
+    public async Task<Result> Handle(ForgotPasswordCommand request, CancellationToken cancellationToken)
     {
         var user = await _userRepository.GetByEmailAsync(request.Email, cancellationToken);
         
         // Don't reveal if user exists or not (security best practice)
+        // Always return success to prevent email enumeration attacks
         if (user == null)
         {
-            return Unit.Value;
+            return Result.Success();
         }
 
         var resetToken = _verificationService.GenerateVerificationToken();
@@ -40,7 +42,7 @@ public class ForgotPasswordCommandHandler : IRequestHandler<ForgotPasswordComman
         _userRepository.Update(user);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return Unit.Value;
+        return Result.Success();
     }
 }
 

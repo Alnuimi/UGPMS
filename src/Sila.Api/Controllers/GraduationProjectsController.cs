@@ -1,9 +1,13 @@
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Sila.Api.Extensions;
+using Sila.Application.Features.Projects.GraduationProjects.Commands.ApproveSupervision;
 using Sila.Application.Features.Projects.GraduationProjects.Commands.ChangeProjectStatus;
 using Sila.Application.Features.Projects.GraduationProjects.Commands.CreateGraduationProject;
 using Sila.Application.Features.Projects.GraduationProjects.Commands.DeleteGraduationProject;
+using Sila.Application.Features.Projects.GraduationProjects.Commands.ProposeSupervisor;
+using Sila.Application.Features.Projects.GraduationProjects.Commands.RejectSupervision;
+using Sila.Application.Features.Projects.GraduationProjects.Commands.StartProject;
 using Sila.Application.Features.Projects.GraduationProjects.Commands.UpdateGraduationProject;
 using Sila.Application.Features.Projects.GraduationProjects.Dtos;
 using Sila.Application.Features.Projects.GraduationProjects.Queries.GetAllGraduationProjects;
@@ -25,15 +29,15 @@ public class GraduationProjectsController : ControllerBase
     [HttpGet]
     public async Task<ActionResult<List<GraduationProjectDto>>> GetAll()
     {
-        var projects = await _mediator.Send(new GetAllGraduationProjectsQuery());
-        return Ok(projects);
+        var result = await _mediator.Send(new GetAllGraduationProjectsQuery());
+        return result.ToActionResult();
     }
 
     [HttpGet("{id}")]
     public async Task<ActionResult<GraduationProjectDto>> GetById(Guid id)
     {
-        var project = await _mediator.Send(new GetGraduationProjectByIdQuery { Id = id });
-        return Ok(project);
+        var result = await _mediator.Send(new GetGraduationProjectByIdQuery { Id = id });
+        return result.ToActionResult();
     }
 
     [HttpPost]
@@ -51,8 +55,8 @@ public class GraduationProjectsController : ControllerBase
             return BadRequest(new { message = "ID mismatch" });
         }
 
-        await _mediator.Send(command);
-        return NoContent();
+        var result = await _mediator.Send(command);
+        return result.ToNoContentActionResult();
     }
 
     [HttpPut("{id}/status")]
@@ -63,15 +67,63 @@ public class GraduationProjectsController : ControllerBase
             return BadRequest(new { message = "ID mismatch" });
         }
 
-        await _mediator.Send(command);
-        return NoContent();
+        var result = await _mediator.Send(command);
+        return result.ToNoContentActionResult();
     }
 
     [HttpDelete("{id}")]
     public async Task<IActionResult> Delete(Guid id)
     {
-        await _mediator.Send(new DeleteGraduationProjectCommand { Id = id });
-        return NoContent();
+        var result = await _mediator.Send(new DeleteGraduationProjectCommand { Id = id });
+        return result.ToNoContentActionResult();
+    }
+
+    [HttpPost("{id}/propose-supervisor")]
+    public async Task<IActionResult> ProposeSupervisor(Guid id, [FromBody] ProposeSupervisorCommand command)
+    {
+        if (id != command.ProjectId)
+        {
+            return BadRequest(new { message = "ID mismatch" });
+        }
+
+        var result = await _mediator.Send(command);
+        return result.ToNoContentActionResult();
+    }
+
+    [HttpPost("{id}/approve-supervision")]
+    public async Task<IActionResult> ApproveSupervision(Guid id, [FromBody] ApproveSupervisionCommand command)
+    {
+        if (id != command.ProjectId)
+        {
+            return BadRequest(new { message = "ID mismatch" });
+        }
+
+        var result = await _mediator.Send(command);
+        return result.ToNoContentActionResult();
+    }
+
+    [HttpPost("{id}/reject-supervision")]
+    public async Task<IActionResult> RejectSupervision(Guid id, [FromBody] RejectSupervisionCommand command)
+    {
+        if (id != command.ProjectId)
+        {
+            return BadRequest(new { message = "ID mismatch" });
+        }
+
+        var result = await _mediator.Send(command);
+        return result.ToNoContentActionResult();
+    }
+
+    [HttpPost("{id}/start")]
+    public async Task<IActionResult> Start(Guid id, [FromBody] StartProjectCommand command)
+    {
+        if (id != command.ProjectId)
+        {
+            return BadRequest(new { message = "ID mismatch" });
+        }
+
+        var result = await _mediator.Send(command);
+        return result.ToNoContentActionResult();
     }
 }
 

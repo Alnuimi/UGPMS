@@ -5,7 +5,7 @@ using Sila.Application.Common.Interfaces;
 
 namespace Sila.Infrastructure.Identity.Services;
 
-public class VerificationService : Application.Common.Interfaces.IVerificationService
+internal sealed class VerificationService : Application.Common.Interfaces.IVerificationService
 {
     private readonly ILogger<VerificationService> _logger;
 

@@ -1,9 +1,10 @@
 using MediatR;
 using Sila.Application.Features.Identity.Auth.Dtos;
+using Sila.Domain.SharedKernel;
 
 namespace Sila.Application.Features.Identity.Auth.Commands.Login;
 
-public class LoginCommand : IRequest<LoginResponse>
+public class LoginCommand : IRequest<Result<LoginResponse>>
 {
     public string UsernameOrEmail { get; set; } = string.Empty;
     public string Password { get; set; } = string.Empty;

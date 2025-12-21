@@ -1,5 +1,5 @@
 import api from './api'
-import { GraduationProjectDto, ChangeProjectStatusRequest } from '../types/graduationProject'
+import { GraduationProjectDto, ChangeProjectStatusRequest, ProposeSupervisorRequest, ApproveSupervisionRequest, RejectSupervisionRequest, StartProjectRequest } from '../types/graduationProject'
 
 export const graduationProjectsService = {
   getAll: async (): Promise<GraduationProjectDto[]> => {
@@ -12,7 +12,7 @@ export const graduationProjectsService = {
     return response.data
   },
 
-  create: async (data: { title: string; description: string; studentId: string }): Promise<string> => {
+  create: async (data: { title: string; description: string; studentId?: string; teamId?: string; projectProposalId?: string }): Promise<string> => {
     const response = await api.post<string>('/GraduationProjects', data)
     return response.data
   },
@@ -27,6 +27,22 @@ export const graduationProjectsService = {
 
   delete: async (id: string): Promise<void> => {
     await api.delete(`/GraduationProjects/${id}`)
+  },
+
+  proposeSupervisor: async (id: string, data: ProposeSupervisorRequest): Promise<void> => {
+    await api.post(`/GraduationProjects/${id}/propose-supervisor`, data)
+  },
+
+  approveSupervision: async (id: string, data: ApproveSupervisionRequest): Promise<void> => {
+    await api.post(`/GraduationProjects/${id}/approve-supervision`, data)
+  },
+
+  rejectSupervision: async (id: string, data: RejectSupervisionRequest): Promise<void> => {
+    await api.post(`/GraduationProjects/${id}/reject-supervision`, data)
+  },
+
+  start: async (id: string, data: StartProjectRequest): Promise<void> => {
+    await api.post(`/GraduationProjects/${id}/start`, data)
   },
 }
 

@@ -5,7 +5,7 @@ using Sila.Domain.SharedKernel;
 
 namespace Sila.Application.Features.Academic.UniversityStaff.Queries.GetUniversityStaffById;
 
-public class GetUniversityStaffByIdQueryHandler : IRequestHandler<GetUniversityStaffByIdQuery, Result<UniversityStaffDto>>
+internal sealed class GetUniversityStaffByIdQueryHandler : IRequestHandler<GetUniversityStaffByIdQuery, Result<UniversityStaffDto>>
 {
     private readonly IUniversityStaffRepository _staffRepository;
     private readonly IDepartmentRepository _departmentRepository;

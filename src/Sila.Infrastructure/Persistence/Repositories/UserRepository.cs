@@ -5,7 +5,7 @@ using Sila.Infrastructure.Persistence;
 
 namespace Sila.Infrastructure.Persistence.Repositories;
 
-public class UserRepository : IUserRepository
+internal sealed class UserRepository : IUserRepository
 {
     private readonly ApplicationDbContext _context;
 
@@ -105,6 +105,17 @@ public class UserRepository : IUserRepository
             .Where(ur => ur.UserId == userId)
             .Join(_context.Roles, ur => ur.RoleId, r => r.Id, (ur, r) => r.Name)
             .ToListAsync(cancellationToken);
+    }
+
+    public async Task<Dictionary<Guid, List<string>>> GetAllUsersRoleNamesAsync(CancellationToken cancellationToken = default)
+    {
+        var userRoleNames = await _context.UserRoles
+            .Join(_context.Roles, ur => ur.RoleId, r => r.Id, (ur, r) => new { ur.UserId, r.Name })
+            .ToListAsync(cancellationToken);
+
+        return userRoleNames
+            .GroupBy(x => x.UserId)
+            .ToDictionary(g => g.Key, g => g.Select(x => x.Name).ToList());
     }
 
     public async Task AddAsync(User user, CancellationToken cancellationToken = default)

@@ -34,3 +34,19 @@ export interface AssignProposalToTeamRequest {
   teamId: string
 }
 
+export interface SelectProposalRequest {
+  proposalId: string
+  teamId: string
+}
+
+export interface ApproveProposalRequest {
+  proposalId: string
+  departmentHeadId: string
+}
+
+export interface RejectProposalRequest {
+  proposalId: string
+  departmentHeadId: string
+  reason?: string
+}
+

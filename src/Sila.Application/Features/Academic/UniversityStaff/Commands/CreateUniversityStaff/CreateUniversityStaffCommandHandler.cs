@@ -8,7 +8,7 @@ using UniversityStaffEntity = Sila.Domain.Academic.Entities.UniversityStaff;
 
 namespace Sila.Application.Features.Academic.UniversityStaff.Commands.CreateUniversityStaff;
 
-public class CreateUniversityStaffCommandHandler : IRequestHandler<CreateUniversityStaffCommand, Result<Guid>>
+internal sealed class CreateUniversityStaffCommandHandler : IRequestHandler<CreateUniversityStaffCommand, Result<Guid>>
 {
     private readonly IUniversityStaffRepository _staffRepository;
     private readonly IDepartmentRepository _departmentRepository;

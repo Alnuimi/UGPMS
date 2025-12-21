@@ -5,7 +5,7 @@ using Sila.Infrastructure.Persistence;
 
 namespace Sila.Infrastructure.Persistence.Repositories;
 
-public class GraduationProjectRepository : IGraduationProjectRepository
+internal sealed class GraduationProjectRepository : IGraduationProjectRepository
 {
     private readonly ApplicationDbContext _context;
 
@@ -50,6 +50,16 @@ public class GraduationProjectRepository : IGraduationProjectRepository
             .Include(p => p.Supervisors)
             .Include(p => p.DiscussionCommittees)
             .ToListAsync(cancellationToken);
+    }
+
+    public async Task<Dictionary<Guid, string>> GetProjectTitlesByIdsAsync(IEnumerable<Guid> projectIds, CancellationToken cancellationToken = default)
+    {
+        var projectList = await _context.GraduationProjects
+            .Where(p => projectIds.Contains(p.Id))
+            .Select(p => new { p.Id, Title = p.Title.Value })
+            .ToListAsync(cancellationToken);
+
+        return projectList.ToDictionary(p => p.Id, p => p.Title);
     }
 
     public async Task<bool> ExistsAsync(Guid id, CancellationToken cancellationToken = default)

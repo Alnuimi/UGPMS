@@ -12,6 +12,7 @@ import TeamsPage from './pages/Teams/TeamsPage'
 import TeamDetailsPage from './pages/Teams/TeamDetailsPage'
 import ProjectProposalsPage from './pages/ProjectProposals/ProjectProposalsPage'
 import DeliverablesPage from './pages/Deliverables/DeliverablesPage'
+import ProjectLifecyclePage from './pages/ProjectLifecycle/ProjectLifecyclePage'
 import NotificationsPage from './pages/Notifications/NotificationsPage'
 
 const queryClient = new QueryClient({
@@ -40,6 +41,7 @@ function App() {
             <Route path="/teams/:id" element={<TeamDetailsPage />} />
             <Route path="/proposals" element={<ProjectProposalsPage />} />
             <Route path="/deliverables" element={<DeliverablesPage />} />
+            <Route path="/project-lifecycle" element={<ProjectLifecyclePage />} />
             <Route path="/notifications" element={<NotificationsPage />} />
           </Routes>
         </Layout>

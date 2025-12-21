@@ -1,10 +1,11 @@
 using MediatR;
 using Sila.Domain.Common;
 using Sila.Domain.Projects.Repositories;
+using Sila.Domain.SharedKernel;
 
 namespace Sila.Application.Features.Projects.Teams.Commands.LeaveTeam;
 
-public class LeaveTeamCommandHandler : IRequestHandler<LeaveTeamCommand, Unit>
+internal sealed class LeaveTeamCommandHandler : IRequestHandler<LeaveTeamCommand, Result<Unit>>
 {
     private readonly ITeamRepository _teamRepository;
     private readonly IUnitOfWork _unitOfWork;
@@ -17,12 +18,36 @@ public class LeaveTeamCommandHandler : IRequestHandler<LeaveTeamCommand, Unit>
         _unitOfWork = unitOfWork;
     }
 
-    public async Task<Unit> Handle(LeaveTeamCommand request, CancellationToken cancellationToken)
+    public async Task<Result<Unit>> Handle(LeaveTeamCommand request, CancellationToken cancellationToken)
     {
         var team = await _teamRepository.GetByIdAsync(request.TeamId, cancellationToken);
         if (team == null)
         {
-            throw new KeyNotFoundException($"Team with ID {request.TeamId} not found.");
+            return Result.Failure<Unit>(Error.NotFound(
+                "Team.NotFound",
+                $"Team with ID {request.TeamId} not found.",
+                "The specified team does not exist in the system."
+            ));
+        }
+
+        // Check if member exists in team
+        if (!team.Members.Any(m => m.StudentId == request.MemberId))
+        {
+            return Result.Failure<Unit>(Error.NotFound(
+                "TeamMember.NotFound",
+                $"Member with ID {request.MemberId} not found in the team.",
+                "The specified member is not part of this team."
+            ));
+        }
+
+        // Check if trying to remove the leader
+        if (team.LeaderId == request.MemberId)
+        {
+            return Result.Failure<Unit>(Error.BusinessRule(
+                "TeamLeave.LeaderCannotLeave",
+                "Team leader cannot leave the team.",
+                "The team leader must transfer leadership before leaving the team."
+            ));
         }
 
         team.RemoveMember(request.MemberId);
@@ -30,7 +55,7 @@ public class LeaveTeamCommandHandler : IRequestHandler<LeaveTeamCommand, Unit>
         _teamRepository.Update(team);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return Unit.Value;
+        return Result.Success(Unit.Value);
     }
 }
 

@@ -247,5 +247,109 @@ public class GraduationProject : AggregateRoot
 
         MarkAsUpdated();
     }
+
+    /// <summary>
+    /// Propose a supervisor for the project (creates a pending supervisor)
+    /// </summary>
+    public void ProposeSupervisor(Guid staffId)
+    {
+        if (staffId == Guid.Empty)
+            throw new ArgumentException("Staff ID cannot be empty", nameof(staffId));
+
+        if (Status != ProjectStatus.Draft && Status != ProjectStatus.Submitted)
+            throw new InvalidOperationException($"Cannot propose supervisor for project with status {Status.Value}");
+
+        // Check if supervisor already exists
+        if (_supervisors.Any(s => s.StaffId == staffId))
+            throw new InvalidOperationException("Supervisor already proposed or assigned to this project");
+
+        // Create a pending supervisor
+        var supervisor = Supervisor.Create(staffId, Id, SupervisorRole.Primary);
+        _supervisors.Add(supervisor);
+        MarkAsUpdated();
+    }
+
+    /// <summary>
+    /// Approve proposed supervisor
+    /// </summary>
+    public void ApproveSupervisor(Guid staffId)
+    {
+        if (staffId == Guid.Empty)
+            throw new ArgumentException("Staff ID cannot be empty", nameof(staffId));
+
+        var supervisor = _supervisors.FirstOrDefault(s => s.StaffId == staffId);
+        if (supervisor == null)
+            throw new InvalidOperationException("Supervisor not found in this project");
+
+        // Supervisor is already added, approval is implicit
+        // We can add domain event here if needed
+        MarkAsUpdated();
+    }
+
+    /// <summary>
+    /// Reject proposed supervisor
+    /// </summary>
+    public void RejectSupervisor(Guid staffId)
+    {
+        if (staffId == Guid.Empty)
+            throw new ArgumentException("Staff ID cannot be empty", nameof(staffId));
+
+        var supervisor = _supervisors.FirstOrDefault(s => s.StaffId == staffId);
+        if (supervisor == null)
+            throw new InvalidOperationException("Supervisor not found in this project");
+
+        _supervisors.Remove(supervisor);
+        MarkAsUpdated();
+    }
+
+    /// <summary>
+    /// Start the project (after final approval)
+    /// </summary>
+    public void Start()
+    {
+        if (Status != ProjectStatus.Approved)
+            throw new InvalidOperationException($"Cannot start project with status {Status.Value}. Project must be approved first.");
+
+        if (!_supervisors.Any())
+            throw new InvalidOperationException("Cannot start project without an approved supervisor");
+
+        Status = ProjectStatus.InProgress;
+        MarkAsUpdated();
+    }
+
+    /// <summary>
+    /// Schedule discussion date (updates existing committee or creates new one)
+    /// </summary>
+    public void ScheduleDiscussion(DateTime discussionDate, Guid chairpersonId, IEnumerable<Guid> memberIds)
+    {
+        if (discussionDate < DateTime.UtcNow)
+            throw new ArgumentException("Discussion date cannot be in the past", nameof(discussionDate));
+
+        if (Status != ProjectStatus.InProgress && Status != ProjectStatus.Defended)
+            throw new InvalidOperationException($"Cannot schedule discussion for project with status {Status.Value}");
+
+        // Update existing committee or create new one
+        var committee = _discussionCommittees.FirstOrDefault();
+        if (committee != null)
+        {
+            committee.UpdateScheduledDate(discussionDate);
+            if (committee.ChairpersonId != chairpersonId)
+            {
+                committee.ChangeChairperson(chairpersonId);
+            }
+        }
+        else
+        {
+            committee = DiscussionCommittee.Create(Id, chairpersonId, memberIds, discussionDate);
+            AssignDiscussionCommittee(committee);
+        }
+
+        if (Status == ProjectStatus.InProgress)
+        {
+            Status = ProjectStatus.Defended;
+        }
+
+        MarkAsUpdated();
+    }
 }
 

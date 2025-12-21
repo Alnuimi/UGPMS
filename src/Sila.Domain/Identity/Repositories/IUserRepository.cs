@@ -21,6 +21,7 @@ public interface IUserRepository
     Task<List<string>> GetUserDirectPermissionsAsync(Guid userId, CancellationToken cancellationToken = default);
     Task<List<string>> GetUserRolePermissionsAsync(Guid userId, CancellationToken cancellationToken = default);
     Task<List<string>> GetUserRoleNamesAsync(Guid userId, CancellationToken cancellationToken = default);
+    Task<Dictionary<Guid, List<string>>> GetAllUsersRoleNamesAsync(CancellationToken cancellationToken = default);
     Task AddAsync(User user, CancellationToken cancellationToken = default);
     void Update(User user);
     void Delete(User user);

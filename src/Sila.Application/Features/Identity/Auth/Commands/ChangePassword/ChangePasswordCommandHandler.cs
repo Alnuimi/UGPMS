@@ -2,10 +2,11 @@ using MediatR;
 using Sila.Application.Common.Interfaces;
 using Sila.Domain.Common;
 using Sila.Domain.Identity.Repositories;
+using Sila.Domain.SharedKernel;
 
 namespace Sila.Application.Features.Identity.Auth.Commands.ChangePassword;
 
-public class ChangePasswordCommandHandler : IRequestHandler<ChangePasswordCommand, Unit>
+internal sealed class ChangePasswordCommandHandler : IRequestHandler<ChangePasswordCommand, Result>
 {
     private readonly IUserRepository _userRepository;
     private readonly IPasswordHasher _passwordHasher;
@@ -21,27 +22,25 @@ public class ChangePasswordCommandHandler : IRequestHandler<ChangePasswordComman
         _unitOfWork = unitOfWork;
     }
 
-    public async Task<Unit> Handle(ChangePasswordCommand request, CancellationToken cancellationToken)
+    public async Task<Result> Handle(ChangePasswordCommand request, CancellationToken cancellationToken)
     {
-        if (request.NewPassword != request.ConfirmPassword)
-        {
-            throw new ArgumentException("Passwords do not match");
-        }
-
-        if (request.NewPassword.Length < 8)
-        {
-            throw new ArgumentException("Password must be at least 8 characters long");
-        }
-
         var user = await _userRepository.GetByIdAsync(request.UserId, cancellationToken);
         if (user == null)
         {
-            throw new KeyNotFoundException("User not found");
+            return Result.Failure(Error.NotFound(
+                "Auth.ChangePassword.UserNotFound",
+                "User not found",
+                $"User with ID {request.UserId} does not exist."
+            ));
         }
 
         if (!_passwordHasher.VerifyPassword(request.CurrentPassword, user.PasswordHash))
         {
-            throw new UnauthorizedAccessException("Current password is incorrect");
+            return Result.Failure(Error.Unauthorized(
+                "Auth.ChangePassword.IncorrectPassword",
+                "Current password is incorrect",
+                "The provided current password does not match the user's password."
+            ));
         }
 
         var passwordHash = _passwordHasher.HashPassword(request.NewPassword);
@@ -50,7 +49,7 @@ public class ChangePasswordCommandHandler : IRequestHandler<ChangePasswordComman
         _userRepository.Update(user);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return Unit.Value;
+        return Result.Success();
     }
 }
 

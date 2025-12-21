@@ -1,8 +1,9 @@
 using MediatR;
+using Sila.Domain.SharedKernel;
 
 namespace Sila.Application.Features.Projects.Teams.Commands.InviteMember;
 
-public class InviteMemberCommand : IRequest<Guid>
+public class InviteMemberCommand : IRequest<Result<Guid>>
 {
     public Guid TeamId { get; set; }
     public string? StudentNumber { get; set; }

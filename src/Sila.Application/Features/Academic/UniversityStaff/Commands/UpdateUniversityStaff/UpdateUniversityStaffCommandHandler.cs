@@ -6,7 +6,7 @@ using Sila.Domain.SharedKernel;
 
 namespace Sila.Application.Features.Academic.UniversityStaff.Commands.UpdateUniversityStaff;
 
-public class UpdateUniversityStaffCommandHandler : IRequestHandler<UpdateUniversityStaffCommand, Result>
+internal sealed class UpdateUniversityStaffCommandHandler : IRequestHandler<UpdateUniversityStaffCommand, Result>
 {
     private readonly IUniversityStaffRepository _staffRepository;
     private readonly IDepartmentRepository _departmentRepository;

@@ -5,7 +5,7 @@ using Sila.Domain.SharedKernel;
 
 namespace Sila.Application.Features.Academic.Departments.Queries.GetDepartmentById;
 
-public class GetDepartmentByIdQueryHandler : IRequestHandler<GetDepartmentByIdQuery, Result<DepartmentDto>>
+internal sealed class GetDepartmentByIdQueryHandler : IRequestHandler<GetDepartmentByIdQuery, Result<DepartmentDto>>
 {
     private readonly IDepartmentRepository _departmentRepository;
     private readonly ICollegeRepository _collegeRepository;
@@ -31,7 +31,9 @@ public class GetDepartmentByIdQueryHandler : IRequestHandler<GetDepartmentByIdQu
             ));
         }
 
-        var college = await _collegeRepository.GetByIdAsync(department.CollegeId, cancellationToken);
+        // Get college name in a single query
+        var collegeNames = await _collegeRepository.GetCollegeNamesByIdsAsync(new[] { department.CollegeId }, cancellationToken);
+        var collegeName = collegeNames.TryGetValue(department.CollegeId, out var name) ? name : null;
 
         var dto = new DepartmentDto
         {
@@ -39,7 +41,7 @@ public class GetDepartmentByIdQueryHandler : IRequestHandler<GetDepartmentByIdQu
             Name = department.Name,
             Code = department.Code,
             CollegeId = department.CollegeId,
-            CollegeName = college?.Name,
+            CollegeName = collegeName,
             HeadId = department.HeadId,
             HeadName = null, // TODO: Get from UniversityStaff repository if needed
             CreatedAt = department.CreatedAt,

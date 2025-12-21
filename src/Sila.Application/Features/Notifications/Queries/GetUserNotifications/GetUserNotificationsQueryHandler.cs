@@ -4,7 +4,7 @@ using Sila.Domain.Common.Repositories;
 
 namespace Sila.Application.Features.Notifications.Queries.GetUserNotifications;
 
-public class GetUserNotificationsQueryHandler : IRequestHandler<GetUserNotificationsQuery, List<NotificationDto>>
+internal sealed class GetUserNotificationsQueryHandler : IRequestHandler<GetUserNotificationsQuery, List<NotificationDto>>
 {
     private readonly INotificationRepository _notificationRepository;
 

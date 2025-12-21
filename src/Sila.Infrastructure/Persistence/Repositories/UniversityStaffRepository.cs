@@ -5,7 +5,7 @@ using Sila.Infrastructure.Persistence;
 
 namespace Sila.Infrastructure.Persistence.Repositories;
 
-public class UniversityStaffRepository : IUniversityStaffRepository
+internal sealed class UniversityStaffRepository : IUniversityStaffRepository
 {
     private readonly ApplicationDbContext _context;
 
@@ -47,6 +47,16 @@ public class UniversityStaffRepository : IUniversityStaffRepository
     public async Task<bool> StaffNumberExistsAsync(string staffNumber, CancellationToken cancellationToken = default)
     {
         return await _context.UniversityStaff.AnyAsync(s => s.StaffNumber == staffNumber, cancellationToken);
+    }
+
+    public async Task<Dictionary<Guid, string>> GetStaffNamesByIdsAsync(IEnumerable<Guid> staffIds, CancellationToken cancellationToken = default)
+    {
+        var staffList = await _context.UniversityStaff
+            .Where(s => staffIds.Contains(s.Id))
+            .Select(s => new { s.Id, s.Name })
+            .ToListAsync(cancellationToken);
+
+        return staffList.ToDictionary(s => s.Id, s => s.Name);
     }
 
     public async Task AddAsync(UniversityStaff staff, CancellationToken cancellationToken = default)

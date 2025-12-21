@@ -1,5 +1,5 @@
 import api from './api'
-import { ProjectProposalDto, CreateGeneralProposalRequest, CreateTeamProposalRequest, UpdateProposalRequest, AssignProposalToTeamRequest } from '../types/projectProposal'
+import { ProjectProposalDto, CreateGeneralProposalRequest, CreateTeamProposalRequest, UpdateProposalRequest, AssignProposalToTeamRequest, SelectProposalRequest, ApproveProposalRequest, RejectProposalRequest } from '../types/projectProposal'
 
 export const projectProposalsService = {
   getAll: async (): Promise<ProjectProposalDto[]> => {
@@ -33,6 +33,22 @@ export const projectProposalsService = {
 
   assignToTeam: async (id: string, data: AssignProposalToTeamRequest): Promise<void> => {
     await api.put(`/ProjectProposals/${id}/assign`, data)
+  },
+
+  select: async (id: string, data: SelectProposalRequest): Promise<void> => {
+    await api.put(`/ProjectProposals/${id}/select`, data)
+  },
+
+  submitToDepartmentHead: async (id: string): Promise<void> => {
+    await api.post(`/ProjectProposals/${id}/submit`)
+  },
+
+  approve: async (id: string, data: ApproveProposalRequest): Promise<void> => {
+    await api.post(`/ProjectProposals/${id}/approve`, data)
+  },
+
+  reject: async (id: string, data: RejectProposalRequest): Promise<void> => {
+    await api.post(`/ProjectProposals/${id}/reject`, data)
   },
 }
 

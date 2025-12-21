@@ -1,8 +1,9 @@
 using MediatR;
+using Sila.Domain.SharedKernel;
 
 namespace Sila.Application.Features.Projects.ProjectProposals.Commands.UpdateProposal;
 
-public class UpdateProposalCommand : IRequest<Unit>
+public class UpdateProposalCommand : IRequest<Result<Unit>>
 {
     public Guid Id { get; set; }
     public string Title { get; set; } = string.Empty;

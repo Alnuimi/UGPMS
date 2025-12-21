@@ -5,7 +5,7 @@ using Sila.Domain.SharedKernel;
 
 namespace Sila.Application.Features.Academic.Students.Commands.UpdateStudent;
 
-public class UpdateStudentCommandHandler : IRequestHandler<UpdateStudentCommand, Result>
+internal sealed class UpdateStudentCommandHandler : IRequestHandler<UpdateStudentCommand, Result>
 {
     private readonly IStudentRepository _studentRepository;
     private readonly IDepartmentRepository _departmentRepository;
