@@ -1,4 +1,6 @@
-import axios from 'axios'
+import axios, { AxiosError, InternalAxiosRequestConfig } from 'axios'
+import { tokenStorage } from '../auth/tokenStorage'
+import { authService } from '../auth/authService'
 
 const api = axios.create({
   baseURL: '/api',
@@ -7,9 +9,13 @@ const api = axios.create({
   },
 })
 
-// Request interceptor
+// Request interceptor - add token to headers
 api.interceptors.request.use(
-  (config) => {
+  (config: InternalAxiosRequestConfig) => {
+    const token = tokenStorage.getAccessToken()
+    if (token && config.headers) {
+      config.headers.Authorization = `Bearer ${token}`
+    }
     return config
   },
   (error) => {
@@ -17,43 +23,60 @@ api.interceptors.request.use(
   }
 )
 
-// Response interceptor
+// Response interceptor - handle 401 and refresh token
 api.interceptors.response.use(
   (response) => response,
-  (error) => {
+  async (error: AxiosError) => {
+    const originalRequest = error.config as InternalAxiosRequestConfig & { _retry?: boolean }
+    const requestUrl = originalRequest?.url || ''
+
+    // استثناء endpoints التسجيل/الدخول من محاولة refresh token
+    const isAuthEndpoint = requestUrl.includes('/Auth/login') || 
+                          requestUrl.includes('/Auth/register') ||
+                          requestUrl.includes('/Auth/refresh-token')
+
+    // Handle 401 Unauthorized - try to refresh token (لكن ليس لـ auth endpoints)
+    if (error.response?.status === 401 && !originalRequest._retry && !isAuthEndpoint) {
+      originalRequest._retry = true
+
+      try {
+        const response = await authService.refreshToken()
+        if (originalRequest.headers) {
+          originalRequest.headers.Authorization = `Bearer ${response.accessToken}`
+        }
+        return api(originalRequest)
+      } catch (refreshError) {
+        // Refresh failed - clear tokens and redirect to login
+        tokenStorage.clearTokens()
+        if (window.location.pathname !== '/login') {
+          window.location.href = '/login'
+        }
+        return Promise.reject(refreshError)
+      }
+    }
+
+    // Handle other errors
     if (error.response) {
       // Server responded with error
-      const errorData = error.response.data
-      const message = errorData?.message || errorData?.title || 'حدث خطأ ما'
-      const details = errorData?.details || errorData?.stackTrace || null
+      const errorData = error.response.data as any
+      const message = errorData?.error?.message || 
+                     errorData?.message || 
+                     errorData?.title || 
+                     'حدث خطأ ما'
       
       // Create error object with response data
       const apiError = new Error(message) as any
       apiError.response = error.response
       apiError.response.data = errorData
       
-      console.error('API Error:', {
-        message,
-        details,
-        status: error.response.status,
-        data: errorData
-      })
-      
-      // In development, show more details
-      if (import.meta.env.DEV && details) {
-        console.error('Error Details:', details)
-      }
-      
       return Promise.reject(apiError)
     } else if (error.request) {
       // Request made but no response
-      console.error('Network Error:', error.request)
       const networkError = new Error('خطأ في الاتصال بالخادم') as any
       networkError.request = error.request
       return Promise.reject(networkError)
     } else {
       // Something else happened
-      console.error('Error:', error.message)
       return Promise.reject(error)
     }
   }

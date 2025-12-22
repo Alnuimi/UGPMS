@@ -12,8 +12,8 @@ public class RegisterCommand : IRequest<Result<RegisterResponse>>
     public string ConfirmPassword { get; set; } = string.Empty;
     public string UserType { get; set; } = string.Empty; // "Student" or "Staff"
     public string VerificationMethod { get; set; } = string.Empty; // "Email" or "WhatsApp"
-    public Guid? StudentId { get; set; }
-    public Guid? StaffId { get; set; }
+    public string? StudentNumber { get; set; }  // Changed from Guid? StudentId
+    public string? StaffNumber { get; set; }     // Changed from Guid? StaffId
 }
 
 public class RegisterResponse

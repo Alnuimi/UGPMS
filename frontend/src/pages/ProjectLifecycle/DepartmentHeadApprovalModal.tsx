@@ -22,7 +22,8 @@ export default function DepartmentHeadApprovalModal({ proposal, onClose }: Depar
     {
       onSuccess: () => {
         queryClient.invalidateQueries('proposals')
-        toast.success('تمت الموافقة على الفكرة بنجاح')
+        queryClient.invalidateQueries('graduationProjects')
+        toast.success('تمت الموافقة المبدئية على الفكرة. في انتظار موافقة المشرف')
         onClose()
       },
       onError: (error: any) => {

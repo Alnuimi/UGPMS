@@ -22,7 +22,8 @@ public static class DependencyInjection
         services.AddDbContext<ApplicationDbContext>(options =>
             options.UseSqlServer(
                 configuration.GetConnectionString("DefaultConnection"),
-                b => b.MigrationsAssembly(typeof(ApplicationDbContext).Assembly.FullName)));
+                b => b.MigrationsAssembly(typeof(ApplicationDbContext).Assembly.FullName)
+                      .CommandTimeout(60))); // زيادة CommandTimeout إلى 60 ثانية
 
         // Add UnitOfWork
         services.AddScoped<IUnitOfWork, UnitOfWork>();

@@ -25,7 +25,7 @@ public class CreateUserCommandValidator : AbstractValidator<CreateUserCommand>
 
         RuleFor(x => x.UserType)
             .NotEmpty().WithMessage("User type is required")
-            .Must(BeValidUserType).WithMessage("User type must be either 'Student' or 'Staff'");
+            .Must(BeValidUserType).WithMessage("User type must be either 'Student', 'Staff', or 'Admin'");
 
         RuleFor(x => x.VerificationMethod)
             .NotEmpty().WithMessage("Verification method is required")

@@ -84,17 +84,28 @@ internal sealed class UserRepository : IUserRepository
     public async Task<List<string>> GetUserDirectPermissionsAsync(Guid userId, CancellationToken cancellationToken = default)
     {
         return await _context.UserPermissions
+            .AsNoTracking() // تحسين الأداء
             .Where(up => up.UserId == userId)
-            .Join(_context.Permissions, up => up.PermissionId, p => p.Id, (up, p) => p.Name)
+            .Join(_context.Permissions.AsNoTracking(), up => up.PermissionId, p => p.Id, (up, p) => p.Name)
             .ToListAsync(cancellationToken);
     }
 
     public async Task<List<string>> GetUserRolePermissionsAsync(Guid userId, CancellationToken cancellationToken = default)
     {
-        return await _context.UserRoles
+        // تحسين الاستعلام باستخدام طريقة أكثر كفاءة
+        var roleIds = await _context.UserRoles
+            .AsNoTracking()
             .Where(ur => ur.UserId == userId)
-            .Join(_context.RolePermissions, ur => ur.RoleId, rp => rp.RoleId, (ur, rp) => rp)
-            .Join(_context.Permissions, rp => rp.PermissionId, p => p.Id, (rp, p) => p.Name)
+            .Select(ur => ur.RoleId)
+            .ToListAsync(cancellationToken);
+
+        if (!roleIds.Any())
+            return new List<string>();
+
+        return await _context.RolePermissions
+            .AsNoTracking()
+            .Where(rp => roleIds.Contains(rp.RoleId))
+            .Join(_context.Permissions.AsNoTracking(), rp => rp.PermissionId, p => p.Id, (rp, p) => p.Name)
             .Distinct()
             .ToListAsync(cancellationToken);
     }
@@ -102,8 +113,9 @@ internal sealed class UserRepository : IUserRepository
     public async Task<List<string>> GetUserRoleNamesAsync(Guid userId, CancellationToken cancellationToken = default)
     {
         return await _context.UserRoles
+            .AsNoTracking() // تحسين الأداء
             .Where(ur => ur.UserId == userId)
-            .Join(_context.Roles, ur => ur.RoleId, r => r.Id, (ur, r) => r.Name)
+            .Join(_context.Roles.AsNoTracking(), ur => ur.RoleId, r => r.Id, (ur, r) => r.Name)
             .ToListAsync(cancellationToken);
     }
 

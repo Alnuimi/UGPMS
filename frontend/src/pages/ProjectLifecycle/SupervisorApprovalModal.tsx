@@ -25,6 +25,7 @@ export default function SupervisorApprovalModal({ project, onClose }: Supervisor
     {
       onSuccess: () => {
         queryClient.invalidateQueries('graduationProjects')
+        queryClient.invalidateQueries('proposals')
         toast.success('تمت الموافقة على الإشراف بنجاح')
         onClose()
       },
@@ -41,6 +42,7 @@ export default function SupervisorApprovalModal({ project, onClose }: Supervisor
     {
       onSuccess: () => {
         queryClient.invalidateQueries('graduationProjects')
+        queryClient.invalidateQueries('proposals')
         toast.success('تم رفض الإشراف')
         onClose()
       },

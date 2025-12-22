@@ -10,6 +10,7 @@ namespace Sila.Application.Features.Projects.GraduationProjects.Commands.RejectS
 internal sealed class RejectSupervisionCommandHandler : IRequestHandler<RejectSupervisionCommand, Result<Unit>>
 {
     private readonly IGraduationProjectRepository _projectRepository;
+    private readonly IProjectProposalRepository _proposalRepository;
     private readonly ITeamRepository _teamRepository;
     private readonly IStudentRepository _studentRepository;
     private readonly IDepartmentRepository _departmentRepository;
@@ -18,6 +19,7 @@ internal sealed class RejectSupervisionCommandHandler : IRequestHandler<RejectSu
 
     public RejectSupervisionCommandHandler(
         IGraduationProjectRepository projectRepository,
+        IProjectProposalRepository proposalRepository,
         ITeamRepository teamRepository,
         IStudentRepository studentRepository,
         IDepartmentRepository departmentRepository,
@@ -25,6 +27,7 @@ internal sealed class RejectSupervisionCommandHandler : IRequestHandler<RejectSu
         IUnitOfWork unitOfWork)
     {
         _projectRepository = projectRepository;
+        _proposalRepository = proposalRepository;
         _teamRepository = teamRepository;
         _studentRepository = studentRepository;
         _departmentRepository = departmentRepository;
@@ -59,36 +62,66 @@ internal sealed class RejectSupervisionCommandHandler : IRequestHandler<RejectSu
         project.RejectSupervisor(request.SupervisorStaffId);
         _projectRepository.Update(project);
 
+        // Update Proposal Status if it was Approved (rollback to DepartmentHeadApproved)
+        if (project.ProjectProposalId.HasValue)
+        {
+            var proposal = await _proposalRepository.GetByIdAsync(project.ProjectProposalId.Value, cancellationToken);
+            if (proposal != null && proposal.Status == Domain.Projects.ValueObjects.ProposalStatus.Approved)
+            {
+                // Rollback to DepartmentHeadApproved (pending new supervisor)
+                proposal.RollbackToDepartmentHeadApproved();
+                _proposalRepository.Update(proposal);
+
+                // Notify team members about rejection and need for new supervisor
+                if (proposal.AssignedTeamId.HasValue)
+                {
+                    var proposalTeam = await _teamRepository.GetByIdAsync(proposal.AssignedTeamId.Value, cancellationToken);
+                    if (proposalTeam != null)
+                    {
+                        foreach (var member in proposalTeam.Members)
+                        {
+                            var notification = Domain.Common.Entities.Notification.Create(
+                                member.StudentId,
+                                Domain.Common.ValueObjects.UserType.Student,
+                                "رفض المشرف للإشراف",
+                                $"تم رفض الإشراف على مشروع '{proposal.Title}'. يرجى اقتراح مشرف جديد.",
+                                Domain.Common.ValueObjects.NotificationType.SupervisionRejected,
+                                proposal.Id,
+                                "ProjectProposal"
+                            );
+                            await _notificationRepository.AddAsync(notification, cancellationToken);
+                        }
+                    }
+                }
+            }
+        }
+
         // Notify department head
         if (project.TeamId.HasValue)
         {
             var team = await _teamRepository.GetByIdAsync(project.TeamId.Value, cancellationToken);
-            if (team != null)
+            if (team != null && team.LeaderId != Guid.Empty)
             {
-                var leader = team.Members.FirstOrDefault(m => m.Role == Domain.Projects.Entities.TeamMemberRole.Leader);
-                if (leader != null)
+                var student = await _studentRepository.GetByIdAsync(team.LeaderId, cancellationToken);
+                if (student != null)
                 {
-                    var student = await _studentRepository.GetByIdAsync(leader.StudentId, cancellationToken);
-                    if (student != null)
+                    var department = await _departmentRepository.GetByIdAsync(student.DepartmentId, cancellationToken);
+                    if (department?.HeadId.HasValue == true)
                     {
-                        var department = await _departmentRepository.GetByIdAsync(student.DepartmentId, cancellationToken);
-                        if (department?.HeadId.HasValue == true)
-                        {
-                            var rejectionMessage = string.IsNullOrWhiteSpace(request.Reason)
-                                ? $"رفض المشرف الإشراف على مشروع '{project.Title.Value}'."
-                                : $"رفض المشرف الإشراف على مشروع '{project.Title.Value}'. السبب: {request.Reason}";
+                        var rejectionMessage = string.IsNullOrWhiteSpace(request.Reason)
+                            ? $"رفض المشرف الإشراف على مشروع '{project.Title.Value}'. يرجى اقتراح مشرف جديد."
+                            : $"رفض المشرف الإشراف على مشروع '{project.Title.Value}'. السبب: {request.Reason}. يرجى اقتراح مشرف جديد.";
 
-                            var notification = Domain.Common.Entities.Notification.Create(
-                                department.HeadId.Value,
-                                Domain.Common.ValueObjects.UserType.Staff,
-                                "رفض المشرف للإشراف",
-                                rejectionMessage,
-                                Domain.Common.ValueObjects.NotificationType.SupervisionRejected,
-                                project.Id,
-                                "GraduationProject"
-                            );
-                            await _notificationRepository.AddAsync(notification, cancellationToken);
-                        }
+                        var notification = Domain.Common.Entities.Notification.Create(
+                            department.HeadId.Value,
+                            Domain.Common.ValueObjects.UserType.Staff,
+                            "رفض المشرف للإشراف",
+                            rejectionMessage,
+                            Domain.Common.ValueObjects.NotificationType.SupervisionRejected,
+                            project.Id,
+                            "GraduationProject"
+                        );
+                        await _notificationRepository.AddAsync(notification, cancellationToken);
                     }
                 }
             }

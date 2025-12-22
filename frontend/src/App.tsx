@@ -1,7 +1,13 @@
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from 'react-query'
 import { Toaster } from 'react-hot-toast'
+import { LanguageProvider } from './i18n/LanguageContext'
+import AuthProvider from './auth/AuthProvider'
+import ProtectedRoute from './components/ProtectedRoute'
 import Layout from './components/Layout/Layout'
+import LoginPage from './pages/Auth/LoginPage'
+import RegisterPage from './pages/Auth/RegisterPage'
+import UnauthorizedPage from './pages/UnauthorizedPage'
 import Dashboard from './pages/Dashboard'
 import CollegesPage from './pages/Colleges/CollegesPage'
 import DepartmentsPage from './pages/Departments/DepartmentsPage'
@@ -27,25 +33,148 @@ const queryClient = new QueryClient({
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <Router>
-        <Layout>
+      <LanguageProvider>
+        <AuthProvider>
+          <Router>
           <Routes>
-            <Route path="/" element={<Navigate to="/dashboard" replace />} />
-            <Route path="/dashboard" element={<Dashboard />} />
-            <Route path="/colleges" element={<CollegesPage />} />
-            <Route path="/departments" element={<DepartmentsPage />} />
-            <Route path="/students" element={<StudentsPage />} />
-            <Route path="/staff" element={<UniversityStaffPage />} />
-            <Route path="/projects" element={<ProjectsPage />} />
-            <Route path="/teams" element={<TeamsPage />} />
-            <Route path="/teams/:id" element={<TeamDetailsPage />} />
-            <Route path="/proposals" element={<ProjectProposalsPage />} />
-            <Route path="/deliverables" element={<DeliverablesPage />} />
-            <Route path="/project-lifecycle" element={<ProjectLifecyclePage />} />
-            <Route path="/notifications" element={<NotificationsPage />} />
+            {/* Public routes */}
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/register" element={<RegisterPage />} />
+            <Route path="/unauthorized" element={<UnauthorizedPage />} />
+
+            {/* Protected routes */}
+            <Route
+              path="/"
+              element={
+                <ProtectedRoute>
+                  <Layout>
+                    <Navigate to="/dashboard" replace />
+                  </Layout>
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/dashboard"
+              element={
+                <ProtectedRoute>
+                  <Layout>
+                    <Dashboard />
+                  </Layout>
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/colleges"
+              element={
+                <ProtectedRoute requiredPermission="Colleges.Read">
+                  <Layout>
+                    <CollegesPage />
+                  </Layout>
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/departments"
+              element={
+                <ProtectedRoute requiredPermission="Departments.Read">
+                  <Layout>
+                    <DepartmentsPage />
+                  </Layout>
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/students"
+              element={
+                <ProtectedRoute requiredPermission="Students.Read">
+                  <Layout>
+                    <StudentsPage />
+                  </Layout>
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/staff"
+              element={
+                <ProtectedRoute requiredPermission="UniversityStaff.Read">
+                  <Layout>
+                    <UniversityStaffPage />
+                  </Layout>
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/projects"
+              element={
+                <ProtectedRoute requiredPermission="Projects.Read">
+                  <Layout>
+                    <ProjectsPage />
+                  </Layout>
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/teams"
+              element={
+                <ProtectedRoute requiredPermission="Teams.Read">
+                  <Layout>
+                    <TeamsPage />
+                  </Layout>
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/teams/:id"
+              element={
+                <ProtectedRoute requiredPermission="Teams.Read">
+                  <Layout>
+                    <TeamDetailsPage />
+                  </Layout>
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/proposals"
+              element={
+                <ProtectedRoute requiredPermission="Proposals.Read">
+                  <Layout>
+                    <ProjectProposalsPage />
+                  </Layout>
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/deliverables"
+              element={
+                <ProtectedRoute requiredPermission="Deliverables.Read">
+                  <Layout>
+                    <DeliverablesPage />
+                  </Layout>
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/project-lifecycle"
+              element={
+                <ProtectedRoute requiredPermission="Projects.Read">
+                  <Layout>
+                    <ProjectLifecyclePage />
+                  </Layout>
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/notifications"
+              element={
+                <ProtectedRoute requiredPermission="Notifications.Read">
+                  <Layout>
+                    <NotificationsPage />
+                  </Layout>
+                </ProtectedRoute>
+              }
+            />
           </Routes>
-        </Layout>
-        <Toaster
+          <Toaster
           position="top-center"
           reverseOrder={false}
           gutter={8}
@@ -88,7 +217,9 @@ function App() {
             },
           }}
         />
-      </Router>
+        </Router>
+        </AuthProvider>
+      </LanguageProvider>
     </QueryClientProvider>
   )
 }

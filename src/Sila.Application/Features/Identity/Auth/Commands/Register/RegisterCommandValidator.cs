@@ -29,7 +29,7 @@ public class RegisterCommandValidator : AbstractValidator<RegisterCommand>
 
         RuleFor(x => x.UserType)
             .NotEmpty().WithMessage("User type is required")
-            .Must(BeValidUserType).WithMessage("User type must be either 'Student' or 'Staff'");
+            .Must(BeValidUserType).WithMessage("User type must be either 'Student', 'Staff', or 'Admin'");
 
         RuleFor(x => x.VerificationMethod)
             .NotEmpty().WithMessage("Verification method is required")
@@ -43,12 +43,14 @@ public class RegisterCommandValidator : AbstractValidator<RegisterCommand>
             .MaximumLength(20).WithMessage("Phone number must not exceed 20 characters")
             .When(x => !string.IsNullOrWhiteSpace(x.PhoneNumber));
 
-        RuleFor(x => x.StudentId)
-            .NotEmpty().WithMessage("Student ID is required for Student user type")
+        // Changed from StudentId to StudentNumber
+        RuleFor(x => x.StudentNumber)
+            .NotEmpty().WithMessage("Student number is required for Student user type")
             .When(x => x.UserType?.ToLowerInvariant() == "student");
 
-        RuleFor(x => x.StaffId)
-            .NotEmpty().WithMessage("Staff ID is required for Staff user type")
+        // Changed from StaffId to StaffNumber
+        RuleFor(x => x.StaffNumber)
+            .NotEmpty().WithMessage("Staff number is required for Staff user type")
             .When(x => x.UserType?.ToLowerInvariant() == "staff");
     }
 

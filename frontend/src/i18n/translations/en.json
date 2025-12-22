@@ -1,0 +1,125 @@
+{
+  "auth": {
+    "login": {
+      "title": "Login",
+      "welcome": "Welcome to Sila System",
+      "usernameOrEmail": "Username or Email",
+      "password": "Password",
+      "forgotPassword": "Forgot Password?",
+      "noAccount": "Don't have an account?",
+      "signUp": "Sign Up",
+      "loggingIn": "Logging in...",
+      "loginButton": "Login",
+      "success": "Login successful",
+      "error": "Login failed",
+      "invalidCredentials": "Invalid username or password",
+      "enterUsername": "Please enter username or email",
+      "enterPassword": "Please enter password"
+    },
+    "register": {
+      "title": "Create Account",
+      "subtitle": "Join Sila System",
+      "userType": "User Type",
+      "student": "Student",
+      "staff": "Staff Member",
+      "studentNumber": "Student Number",
+      "staffNumber": "Staff Number",
+      "username": "Username",
+      "email": "Email",
+      "phoneNumber": "Phone Number",
+      "optional": "Optional",
+      "verificationMethod": "Verification Method",
+      "emailVerification": "Email",
+      "whatsappVerification": "WhatsApp",
+      "password": "Password",
+      "confirmPassword": "Confirm Password",
+      "createAccount": "Create Account",
+      "hasAccount": "Already have an account?",
+      "signIn": "Sign In",
+      "registering": "Registering...",
+      "success": "Registration successful! You can now login",
+      "error": "Registration failed",
+      "passwordMismatch": "Passwords do not match",
+      "passwordMinLength": "Password must be at least 8 characters",
+      "enterStudentNumber": "Please enter student number",
+      "enterStaffNumber": "Please enter staff number",
+      "phoneRequired": "Phone number is required when selecting WhatsApp verification",
+      "emailExists": "Email already exists",
+      "usernameExists": "Username already exists",
+      "studentNotFound": "Student number not found",
+      "staffNotFound": "Staff number not found"
+    }
+  },
+  "common": {
+    "error": "An error occurred",
+    "networkError": "Connection error",
+    "sessionExpired": "Session expired, please login again",
+    "loading": "Loading...",
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "edit": "Edit",
+    "create": "Create",
+    "close": "Close",
+    "success": "Success",
+    "failed": "Failed"
+  },
+  "api": {
+    "errors": {
+      "401": "Unauthorized",
+      "403": "Forbidden",
+      "404": "Not Found",
+      "500": "Server Error"
+    }
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "welcome": "Welcome",
+    "stats": {
+      "colleges": "Colleges",
+      "departments": "Departments",
+      "students": "Students",
+      "staff": "Staff Members",
+      "projects": "Graduation Projects",
+      "activeProjects": "Active Projects",
+      "completedProjects": "Completed Projects",
+      "teams": "Teams",
+      "proposals": "Proposals"
+    },
+    "recentProjects": "Recent Projects",
+    "recentNotifications": "Recent Notifications",
+    "noProjects": "No projects available",
+    "noNotifications": "No notifications",
+    "status": "Status",
+    "viewAll": "View All",
+    "loading": "Loading..."
+  },
+  "sidebar": {
+    "menu": "Menu",
+    "dashboard": "Dashboard",
+    "colleges": "Colleges",
+    "departments": "Departments",
+    "students": "Students",
+    "staff": "Staff",
+    "projectLifecycle": "Project Lifecycle",
+    "teams": "Teams",
+    "projects": "Projects",
+    "proposals": "Proposals",
+    "deliverables": "Deliverables",
+    "notifications": "Notifications"
+  },
+  "navbar": {
+    "logoutSuccess": "Logged out successfully",
+    "logoutError": "Error occurred while logging out",
+    "notifications": "Notifications",
+    "logout": "Logout",
+    "tagline": "Graduation Projects Management System"
+  },
+  "unauthorized": {
+    "title": "Unauthorized",
+    "message": "You do not have permission to access this page",
+    "contactAdmin": "If you think this is an error, please contact the administrator",
+    "backToDashboard": "Back to Dashboard"
+  }
+}
+

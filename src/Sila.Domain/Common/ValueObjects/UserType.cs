@@ -9,6 +9,7 @@ public class UserType : ValueObject
 {
     public static readonly UserType Student = new(nameof(Student));
     public static readonly UserType Staff = new(nameof(Staff));
+    public static readonly UserType Admin = new(nameof(Admin));
 
     public string Value { get; private set; }
 
@@ -23,6 +24,7 @@ public class UserType : ValueObject
         {
             "student" => Student,
             "staff" => Staff,
+            "admin" => Admin,
             _ => throw new ArgumentException($"Invalid user type: {value}", nameof(value))
         };
     }

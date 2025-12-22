@@ -376,6 +376,10 @@ namespace Sila.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("PermissionId");
+
+                    b.HasIndex("RoleId");
+
                     b.HasIndex("RoleId", "PermissionId")
                         .IsUnique();
 
@@ -513,6 +517,10 @@ namespace Sila.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("PermissionId");
+
+                    b.HasIndex("UserId");
+
                     b.HasIndex("UserId", "PermissionId")
                         .IsUnique();
 
@@ -541,6 +549,10 @@ namespace Sila.Infrastructure.Migrations
                         .HasColumnType("uniqueidentifier");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("RoleId");
+
+                    b.HasIndex("UserId");
 
                     b.HasIndex("UserId", "RoleId")
                         .IsUnique();

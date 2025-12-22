@@ -33,6 +33,7 @@ import DeliverableModal from './DeliverableModal'
 import ProposeSupervisorModal from './ProposeSupervisorModal'
 import DepartmentHeadApprovalModal from './DepartmentHeadApprovalModal'
 import SupervisorApprovalModal from './SupervisorApprovalModal'
+import ScheduleDiscussionModal from './ScheduleDiscussionModal'
 
 type Step = 'proposal' | 'team' | 'selectProposal' | 'submitProposal' | 'proposeSupervisor' | 'departmentHeadApproval' | 'supervisorApproval' | 'startProject' | 'deliverables' | 'evaluation' | 'scheduleDiscussion' | 'completion'
 
@@ -145,6 +146,7 @@ export default function ProjectLifecyclePage() {
   const [isProposeSupervisorModalOpen, setIsProposeSupervisorModalOpen] = useState(false)
   const [isDepartmentHeadApprovalModalOpen, setIsDepartmentHeadApprovalModalOpen] = useState(false)
   const [isSupervisorApprovalModalOpen, setIsSupervisorApprovalModalOpen] = useState(false)
+  const [isScheduleDiscussionModalOpen, setIsScheduleDiscussionModalOpen] = useState(false)
 
   const queryClient = useQueryClient()
 
@@ -233,10 +235,11 @@ export default function ProjectLifecyclePage() {
       return selectedProject?.supervisors && selectedProject.supervisors.length > 0 ? 'completed' : 'pending'
     }
     if (step === 'departmentHeadApproval') {
-      return selectedProposal?.status === 'Approved' ? 'completed' : 'pending'
+      return selectedProposal?.status === 'DepartmentHeadApproved' || selectedProposal?.status === 'Approved' ? 'completed' : 'pending'
     }
     if (step === 'supervisorApproval') {
-      return selectedProject?.supervisors && selectedProject.supervisors.length > 0 ? 'completed' : 'pending'
+      // Supervisor approval is completed when proposal is finally Approved (after supervisor approves)
+      return selectedProposal?.status === 'Approved' ? 'completed' : 'pending'
     }
     if (step === 'startProject') {
       return selectedProject?.status === 'InProgress' ? 'completed' : 'pending'
@@ -372,6 +375,7 @@ export default function ProjectLifecyclePage() {
         {activeStep === 'supervisorApproval' && (
           <SupervisorApprovalSection
             project={selectedProject}
+            proposal={selectedProposal}
             onApprove={() => setIsSupervisorApprovalModalOpen(true)}
           />
         )}
@@ -379,9 +383,16 @@ export default function ProjectLifecyclePage() {
         {activeStep === 'startProject' && (
           <StartProjectSection
             project={selectedProject}
-            onStart={() => {
-              // TODO: Implement start project
-              toast.success('تم بدء المشروع بنجاح')
+            onStart={async () => {
+              if (!selectedProject) return
+              try {
+                await graduationProjectsService.start(selectedProject.id, { projectId: selectedProject.id })
+                queryClient.invalidateQueries('graduationProjects')
+                queryClient.invalidateQueries('proposals')
+                toast.success('تم بدء المشروع بنجاح')
+              } catch (error: any) {
+                toast.error(error?.response?.data?.message || 'حدث خطأ أثناء بدء المشروع')
+              }
             }}
           />
         )}
@@ -405,6 +416,7 @@ export default function ProjectLifecyclePage() {
         {activeStep === 'scheduleDiscussion' && (
           <ScheduleDiscussionSection
             project={selectedProject}
+            onSchedule={() => setIsScheduleDiscussionModalOpen(true)}
           />
         )}
 
@@ -464,6 +476,14 @@ export default function ProjectLifecyclePage() {
         <SupervisorApprovalModal
           project={selectedProject}
           onClose={() => setIsSupervisorApprovalModalOpen(false)}
+        />
+      )}
+
+      {isScheduleDiscussionModalOpen && selectedProject && (
+        <ScheduleDiscussionModal
+          project={selectedProject}
+          staff={staff || []}
+          onClose={() => setIsScheduleDiscussionModalOpen(false)}
         />
       )}
     </div>
@@ -864,7 +884,8 @@ function DepartmentHeadApprovalSection({
           </div>
           <div className="flex items-center justify-between pt-4 border-t border-gray-200">
             <span className={`px-3 py-1 rounded-full text-xs font-semibold ${
-              proposal.status === 'Approved' ? 'bg-green-100 text-green-700' :
+              proposal.status === 'Approved' ? 'bg-emerald-100 text-emerald-700' :
+              proposal.status === 'DepartmentHeadApproved' ? 'bg-teal-100 text-teal-700' :
               proposal.status === 'Rejected' ? 'bg-red-100 text-red-700' :
               'bg-yellow-100 text-yellow-700'
             }`}>
@@ -878,6 +899,11 @@ function DepartmentHeadApprovalSection({
                 مراجعة وموافقة/رفض
               </button>
             )}
+            {proposal.status === 'DepartmentHeadApproved' && (
+              <span className="text-sm text-gray-600">
+                في انتظار موافقة المشرف
+              </span>
+            )}
           </div>
         </div>
       </div>
@@ -888,9 +914,11 @@ function DepartmentHeadApprovalSection({
 // Supervisor Approval Section
 function SupervisorApprovalSection({
   project,
+  proposal,
   onApprove
 }: {
   project: GraduationProjectDto | null
+  proposal: ProjectProposalDto | null
   onApprove: () => void
 }) {
   if (!project) {
@@ -902,11 +930,24 @@ function SupervisorApprovalSection({
     )
   }
 
+  const proposalStatusInfo = proposal ? PROPOSAL_STATUSES.find(s => s.value === proposal.status) : null
+
   return (
     <div className="space-y-6">
       <div>
         <h3 className="text-2xl font-bold text-gray-900">المرحلة 7: موافقة المشرف</h3>
         <p className="text-gray-600 mt-1">المشروع: {project.title}</p>
+        {proposal && (
+          <div className="mt-2">
+            <span className={`px-3 py-1 rounded-full text-xs font-semibold ${
+              proposal.status === 'Approved' ? 'bg-emerald-100 text-emerald-700' :
+              proposal.status === 'DepartmentHeadApproved' ? 'bg-teal-100 text-teal-700' :
+              'bg-gray-100 text-gray-700'
+            }`}>
+              حالة الاقتراح: {proposalStatusInfo?.label || proposal.status}
+            </span>
+          </div>
+        )}
       </div>
 
       {project.supervisors.length > 0 ? (
@@ -917,6 +958,9 @@ function SupervisorApprovalSection({
                 <div>
                   <h4 className="text-lg font-bold text-gray-900">{supervisor.staffName || 'غير محدد'}</h4>
                   <p className="text-sm text-gray-600">تم الاقتراح في {new Date(supervisor.assignedDate).toLocaleDateString('ar-SA')}</p>
+                  {proposal?.status === 'DepartmentHeadApproved' && (
+                    <p className="text-xs text-teal-600 mt-1">⚠️ موافقة المشرف ستؤدي إلى الموافقة النهائية على الاقتراح</p>
+                  )}
                 </div>
                 <button
                   onClick={onApprove}
@@ -932,6 +976,9 @@ function SupervisorApprovalSection({
         <div className="text-center py-12">
           <UserCheck className="w-16 h-16 mx-auto text-gray-400 mb-4" />
           <h4 className="text-xl font-semibold text-gray-700 mb-2">لا يوجد مشرفين مقترحين</h4>
+          {proposal?.status === 'DepartmentHeadApproved' && (
+            <p className="text-sm text-gray-500 mb-4">يرجى اقتراح مشرف لاستكمال الموافقة</p>
+          )}
         </div>
       )}
     </div>
@@ -1144,9 +1191,11 @@ function EvaluationSection({
 
 // Schedule Discussion Section
 function ScheduleDiscussionSection({
-  project
+  project,
+  onSchedule
 }: {
   project: GraduationProjectDto | null
+  onSchedule: () => void
 }) {
   if (!project) {
     return (
@@ -1157,6 +1206,10 @@ function ScheduleDiscussionSection({
     )
   }
 
+  const hasScheduledDiscussion = project.discussionCommittees && project.discussionCommittees.length > 0 && 
+                                 project.discussionCommittees[0].scheduledDate
+  const canSchedule = project.status === 'InProgress' || project.status === 'Defended'
+
   return (
     <div className="space-y-6">
       <div>
@@ -1164,9 +1217,52 @@ function ScheduleDiscussionSection({
         <p className="text-gray-600 mt-1">المشروع: {project.title}</p>
       </div>
 
-      <div className="card">
-        <p className="text-gray-600">سيتم إضافة وظيفة تحديد موعد المناقشة قريباً</p>
-      </div>
+      {hasScheduledDiscussion ? (
+        <div className="card bg-gradient-to-br from-purple-50 to-indigo-50 border-2 border-purple-200">
+          <div className="space-y-4">
+            <div className="flex items-center gap-2 mb-2">
+              <Clock className="w-5 h-5 text-purple-600" />
+              <h4 className="text-lg font-bold text-gray-900">تم تحديد موعد المناقشة</h4>
+            </div>
+            <div className="space-y-2">
+              <p className="text-sm text-gray-600">
+                <span className="font-semibold">التاريخ والوقت:</span>{' '}
+                {project.discussionCommittees[0].scheduledDate && 
+                  new Date(project.discussionCommittees[0].scheduledDate).toLocaleString('ar-SA')}
+              </p>
+              {project.discussionCommittees[0].chairpersonName && (
+                <p className="text-sm text-gray-600">
+                  <span className="font-semibold">رئيس اللجنة:</span> {project.discussionCommittees[0].chairpersonName}
+                </p>
+              )}
+              {project.discussionCommittees[0].memberNames && project.discussionCommittees[0].memberNames.length > 0 && (
+                <p className="text-sm text-gray-600">
+                  <span className="font-semibold">الأعضاء:</span> {project.discussionCommittees[0].memberNames.join(', ')}
+                </p>
+              )}
+            </div>
+          </div>
+        </div>
+      ) : canSchedule ? (
+        <div className="card">
+          <div className="space-y-4">
+            <p className="text-gray-700">يمكنك الآن تحديد موعد مناقشة المشروع</p>
+            <button
+              onClick={onSchedule}
+              className="btn-primary flex items-center gap-2"
+            >
+              <Clock className="w-5 h-5" />
+              <span>تحديد موعد المناقشة</span>
+            </button>
+          </div>
+        </div>
+      ) : (
+        <div className="card bg-gray-50 border-2 border-dashed border-gray-200">
+          <p className="text-gray-600 text-center">
+            يجب أن يكون المشروع في حالة "قيد التنفيذ" أو "تمت المناقشة" لتحديد موعد المناقشة
+          </p>
+        </div>
+      )}
     </div>
   )
 }

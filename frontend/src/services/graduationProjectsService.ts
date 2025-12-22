@@ -1,5 +1,5 @@
 import api from './api'
-import { GraduationProjectDto, ChangeProjectStatusRequest, ProposeSupervisorRequest, ApproveSupervisionRequest, RejectSupervisionRequest, StartProjectRequest } from '../types/graduationProject'
+import { GraduationProjectDto, ChangeProjectStatusRequest, ProposeSupervisorRequest, ApproveSupervisionRequest, RejectSupervisionRequest, StartProjectRequest, ScheduleDiscussionRequest } from '../types/graduationProject'
 
 export const graduationProjectsService = {
   getAll: async (): Promise<GraduationProjectDto[]> => {
@@ -43,6 +43,10 @@ export const graduationProjectsService = {
 
   start: async (id: string, data: StartProjectRequest): Promise<void> => {
     await api.post(`/GraduationProjects/${id}/start`, data)
+  },
+
+  scheduleDiscussion: async (id: string, data: ScheduleDiscussionRequest): Promise<void> => {
+    await api.post(`/GraduationProjects/${id}/schedule-discussion`, data)
   },
 }
 

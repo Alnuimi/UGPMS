@@ -1,0 +1,230 @@
+import { useState } from 'react'
+import { useMutation, useQueryClient } from 'react-query'
+import toast from 'react-hot-toast'
+import { graduationProjectsService } from '../../services/graduationProjectsService'
+import { GraduationProjectDto } from '../../types/graduationProject'
+import { X, Clock, User, Users } from 'lucide-react'
+
+interface ScheduleDiscussionModalProps {
+  project: GraduationProjectDto
+  staff: Array<{ id: string; name: string; email?: string }>
+  onClose: () => void
+}
+
+export default function ScheduleDiscussionModal({ project, staff, onClose }: ScheduleDiscussionModalProps) {
+  const [discussionDate, setDiscussionDate] = useState('')
+  const [discussionTime, setDiscussionTime] = useState('')
+  const [chairpersonId, setChairpersonId] = useState('')
+  const [selectedMemberIds, setSelectedMemberIds] = useState<string[]>([])
+  const queryClient = useQueryClient()
+
+  const scheduleMutation = useMutation(
+    (data: { projectId: string; discussionDate: string; chairpersonId: string; memberIds: string[] }) =>
+      graduationProjectsService.scheduleDiscussion(data.projectId, data),
+    {
+      onSuccess: () => {
+        queryClient.invalidateQueries('graduationProjects')
+        toast.success('تم تحديد موعد المناقشة بنجاح')
+        onClose()
+      },
+      onError: (error: any) => {
+        const errorMessage = error?.response?.data?.message || error?.response?.data?.title || 'حدث خطأ أثناء تحديد موعد المناقشة'
+        toast.error(errorMessage)
+      },
+    }
+  )
+
+  const handleMemberToggle = (memberId: string) => {
+    setSelectedMemberIds(prev => {
+      if (prev.includes(memberId)) {
+        return prev.filter(id => id !== memberId)
+      } else {
+        if (prev.length >= 5) {
+          toast.error('لا يمكن اختيار أكثر من 5 أعضاء')
+          return prev
+        }
+        return [...prev, memberId]
+      }
+    })
+  }
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+
+    if (!discussionDate || !discussionTime) {
+      toast.error('يرجى تحديد التاريخ والوقت')
+      return
+    }
+
+    if (!chairpersonId) {
+      toast.error('يرجى اختيار رئيس اللجنة')
+      return
+    }
+
+    if (selectedMemberIds.length < 2) {
+      toast.error('يرجى اختيار عضوين على الأقل')
+      return
+    }
+
+    if (selectedMemberIds.length > 5) {
+      toast.error('لا يمكن اختيار أكثر من 5 أعضاء')
+      return
+    }
+
+    if (selectedMemberIds.includes(chairpersonId)) {
+      toast.error('رئيس اللجنة لا يمكن أن يكون في قائمة الأعضاء')
+      return
+    }
+
+    // Combine date and time into ISO string
+    const dateTimeString = new Date(`${discussionDate}T${discussionTime}`).toISOString()
+
+    await scheduleMutation.mutateAsync({
+      projectId: project.id,
+      discussionDate: dateTimeString,
+      chairpersonId,
+      memberIds: selectedMemberIds
+    })
+  }
+
+  const availableStaff = staff.filter(s => s.id !== project.supervisors[0]?.staffId)
+
+  return (
+    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4 overflow-y-auto">
+      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-3xl transform transition-all border border-gray-100 my-8">
+        <div className="bg-gradient-to-r from-purple-600 via-indigo-600 to-purple-600 px-6 py-4 rounded-t-2xl relative overflow-hidden">
+          <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent"></div>
+          <div className="flex justify-between items-center relative z-10">
+            <h3 className="text-xl font-bold text-white drop-shadow-lg">تحديد موعد المناقشة</h3>
+            <button 
+              onClick={onClose} 
+              className="text-white hover:bg-white/20 rounded-xl p-2 transition-all duration-200 hover:scale-110 backdrop-blur-sm border border-white/30"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
+        </div>
+
+        <form onSubmit={handleSubmit} className="p-6 space-y-6">
+          <div className="bg-indigo-50 border border-indigo-200 rounded-lg p-4">
+            <p className="text-sm font-semibold text-indigo-700 mb-2">المشروع:</p>
+            <p className="text-gray-700 font-medium">{project.title}</p>
+            <p className="text-gray-600 text-sm mt-2">{project.description}</p>
+          </div>
+
+          {/* Date and Time */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-sm font-semibold text-gray-700 mb-2">
+                <Clock className="w-4 h-4 inline ml-1" />
+                تاريخ المناقشة
+              </label>
+              <input
+                type="date"
+                value={discussionDate}
+                onChange={(e) => setDiscussionDate(e.target.value)}
+                min={new Date().toISOString().split('T')[0]}
+                className="input-field"
+                required
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-semibold text-gray-700 mb-2">
+                <Clock className="w-4 h-4 inline ml-1" />
+                وقت المناقشة
+              </label>
+              <input
+                type="time"
+                value={discussionTime}
+                onChange={(e) => setDiscussionTime(e.target.value)}
+                className="input-field"
+                required
+              />
+            </div>
+          </div>
+
+          {/* Chairperson */}
+          <div>
+            <label className="block text-sm font-semibold text-gray-700 mb-2">
+              <User className="w-4 h-4 inline ml-1" />
+              رئيس اللجنة <span className="text-red-500">*</span>
+            </label>
+            <select
+              value={chairpersonId}
+              onChange={(e) => setChairpersonId(e.target.value)}
+              className="input-field"
+              required
+            >
+              <option value="">اختر رئيس اللجنة</option>
+              {availableStaff.map((person) => (
+                <option key={person.id} value={person.id}>
+                  {person.name} {person.email && `(${person.email})`}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {/* Committee Members */}
+          <div>
+            <label className="block text-sm font-semibold text-gray-700 mb-2">
+              <Users className="w-4 h-4 inline ml-1" />
+              أعضاء اللجنة ({selectedMemberIds.length}/5) <span className="text-red-500">*</span>
+              <span className="text-xs text-gray-500 mr-2">(اختر عضوين على الأقل)</span>
+            </label>
+            <div className="border border-gray-200 rounded-lg p-4 max-h-64 overflow-y-auto">
+              {availableStaff.length === 0 ? (
+                <p className="text-gray-500 text-sm">لا يوجد أعضاء متاحين</p>
+              ) : (
+                <div className="space-y-2">
+                  {availableStaff
+                    .filter(person => person.id !== chairpersonId)
+                    .map((person) => (
+                      <label
+                        key={person.id}
+                        className={`flex items-center p-3 rounded-lg border cursor-pointer transition-all ${
+                          selectedMemberIds.includes(person.id)
+                            ? 'bg-indigo-50 border-indigo-300'
+                            : 'bg-white border-gray-200 hover:bg-gray-50'
+                        }`}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={selectedMemberIds.includes(person.id)}
+                          onChange={() => handleMemberToggle(person.id)}
+                          className="w-4 h-4 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500 ml-3"
+                        />
+                        <div className="flex-1">
+                          <p className="font-medium text-gray-900">{person.name}</p>
+                          {person.email && (
+                            <p className="text-sm text-gray-500">{person.email}</p>
+                          )}
+                        </div>
+                      </label>
+                    ))}
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className="flex justify-end space-x-2 space-x-reverse pt-4 border-t border-gray-200">
+            <button 
+              type="button" 
+              onClick={onClose} 
+              className="btn-secondary px-6"
+            >
+              إلغاء
+            </button>
+            <button
+              type="submit"
+              className="px-6 py-2.5 bg-purple-600 hover:bg-purple-700 text-white rounded-lg font-medium shadow-lg hover:shadow-xl transition-shadow disabled:opacity-50 disabled:cursor-not-allowed"
+              disabled={scheduleMutation.isLoading}
+            >
+              {scheduleMutation.isLoading ? 'جاري المعالجة...' : 'تحديد الموعد'}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  )
+}
+

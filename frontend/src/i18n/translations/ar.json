@@ -1,0 +1,125 @@
+{
+  "auth": {
+    "login": {
+      "title": "تسجيل الدخول",
+      "welcome": "مرحباً بك في نظام صلة",
+      "usernameOrEmail": "اسم المستخدم أو البريد الإلكتروني",
+      "password": "كلمة المرور",
+      "forgotPassword": "نسيت كلمة المرور؟",
+      "noAccount": "ليس لديك حساب؟",
+      "signUp": "سجل الآن",
+      "loggingIn": "جاري تسجيل الدخول...",
+      "loginButton": "تسجيل الدخول",
+      "success": "تم تسجيل الدخول بنجاح",
+      "error": "فشل تسجيل الدخول",
+      "invalidCredentials": "اسم المستخدم أو كلمة المرور غير صحيحة",
+      "enterUsername": "يرجى إدخال اسم المستخدم أو البريد الإلكتروني",
+      "enterPassword": "يرجى إدخال كلمة المرور"
+    },
+    "register": {
+      "title": "إنشاء حساب جديد",
+      "subtitle": "انضم إلى نظام صلة",
+      "userType": "نوع المستخدم",
+      "student": "طالب",
+      "staff": "عضو هيئة تدريس",
+      "studentNumber": "الرقم الجامعي",
+      "staffNumber": "الرقم الوظيفي",
+      "username": "اسم المستخدم",
+      "email": "البريد الإلكتروني",
+      "phoneNumber": "رقم الهاتف",
+      "optional": "اختياري",
+      "verificationMethod": "طريقة التحقق",
+      "emailVerification": "البريد الإلكتروني",
+      "whatsappVerification": "واتساب",
+      "password": "كلمة المرور",
+      "confirmPassword": "تأكيد كلمة المرور",
+      "createAccount": "إنشاء حساب",
+      "hasAccount": "لديك حساب بالفعل؟",
+      "signIn": "سجل الدخول",
+      "registering": "جاري التسجيل...",
+      "success": "تم التسجيل بنجاح! يمكنك الآن تسجيل الدخول",
+      "error": "فشل التسجيل",
+      "passwordMismatch": "كلمات المرور غير متطابقة",
+      "passwordMinLength": "كلمة المرور يجب أن تكون 8 أحرف على الأقل",
+      "enterStudentNumber": "يرجى إدخال الرقم الجامعي",
+      "enterStaffNumber": "يرجى إدخال الرقم الوظيفي",
+      "phoneRequired": "رقم الهاتف مطلوب عند اختيار التحقق عبر WhatsApp",
+      "emailExists": "البريد الإلكتروني مستخدم بالفعل",
+      "usernameExists": "اسم المستخدم مستخدم بالفعل",
+      "studentNotFound": "الرقم الجامعي غير موجود",
+      "staffNotFound": "الرقم الوظيفي غير موجود"
+    }
+  },
+  "common": {
+    "error": "حدث خطأ ما",
+    "networkError": "خطأ في الاتصال بالخادم",
+    "sessionExpired": "انتهت صلاحية الجلسة، يرجى تسجيل الدخول مرة أخرى",
+    "loading": "جاري التحميل...",
+    "save": "حفظ",
+    "cancel": "إلغاء",
+    "delete": "حذف",
+    "edit": "تعديل",
+    "create": "إنشاء",
+    "close": "إغلاق",
+    "success": "تم بنجاح",
+    "failed": "فشل"
+  },
+  "api": {
+    "errors": {
+      "401": "غير مصرح لك بالوصول",
+      "403": "ليس لديك صلاحية للوصول",
+      "404": "غير موجود",
+      "500": "خطأ في الخادم"
+    }
+  },
+  "dashboard": {
+    "title": "لوحة التحكم",
+    "welcome": "مرحباً بك",
+    "stats": {
+      "colleges": "الكليات",
+      "departments": "الأقسام",
+      "students": "الطلاب",
+      "staff": "أعضاء هيئة التدريس",
+      "projects": "مشاريع التخرج",
+      "activeProjects": "المشاريع النشطة",
+      "completedProjects": "المشاريع المكتملة",
+      "teams": "الفرق",
+      "proposals": "المقترحات"
+    },
+    "recentProjects": "آخر المشاريع",
+    "recentNotifications": "آخر الإشعارات",
+    "noProjects": "لا توجد مشاريع",
+    "noNotifications": "لا توجد إشعارات",
+    "status": "الحالة",
+    "viewAll": "عرض الكل",
+    "loading": "جاري التحميل..."
+  },
+  "sidebar": {
+    "menu": "القائمة",
+    "dashboard": "لوحة التحكم",
+    "colleges": "الكليات",
+    "departments": "الأقسام",
+    "students": "الطلاب",
+    "staff": "أعضاء هيئة التدريس",
+    "projectLifecycle": "دورة حياة المشروع",
+    "teams": "الفرق",
+    "projects": "مشاريع التخرج",
+    "proposals": "مقترحات المشاريع",
+    "deliverables": "التسليمات",
+    "notifications": "الإشعارات"
+  },
+  "navbar": {
+    "logoutSuccess": "تم تسجيل الخروج بنجاح",
+    "logoutError": "حدث خطأ أثناء تسجيل الخروج",
+    "notifications": "الإشعارات",
+    "logout": "تسجيل الخروج",
+    "tagline": "نظام إدارة مشاريع التخرج"
+  },
+  "unauthorized": {
+    "title": "غير مصرح",
+    "message": "ليس لديك الصلاحية للوصول إلى هذه الصفحة",
+    "contactAdmin": "إذا كنت تعتقد أن هذا خطأ، يرجى الاتصال بالمسؤول",
+    "backToDashboard": "العودة للوحة التحكم"
+  }
+}
+

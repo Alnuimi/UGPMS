@@ -190,15 +190,51 @@ public class ProjectProposal : AggregateRoot
     }
 
     /// <summary>
-    /// Approve proposal by department head
+    /// Approve proposal by department head (intermediate approval - pending supervisor approval)
     /// </summary>
-    public void Approve()
+    public void ApproveByDepartmentHead()
     {
         if (Status != ProposalStatus.Submitted && Status != ProposalStatus.UnderReview)
             throw new InvalidOperationException($"Cannot approve proposal with status {Status.Value}");
 
+        Status = ProposalStatus.DepartmentHeadApproved;
+        MarkAsUpdated();
+    }
+
+    /// <summary>
+    /// Final approve proposal (only after supervisor approval)
+    /// This method should be called automatically after supervisor approves
+    /// </summary>
+    public void FinalApprove()
+    {
+        if (Status != ProposalStatus.DepartmentHeadApproved)
+            throw new InvalidOperationException($"Cannot final approve proposal with status {Status.Value}. Department head must approve first and supervisor must approve.");
+
         Status = ProposalStatus.Approved;
         MarkAsUpdated();
+    }
+
+    /// <summary>
+    /// Rollback proposal status from Approved to DepartmentHeadApproved
+    /// Used when supervisor rejects after proposal was already approved
+    /// </summary>
+    public void RollbackToDepartmentHeadApproved()
+    {
+        if (Status != ProposalStatus.Approved)
+            throw new InvalidOperationException($"Cannot rollback proposal with status {Status.Value}. Only approved proposals can be rolled back.");
+
+        Status = ProposalStatus.DepartmentHeadApproved;
+        MarkAsUpdated();
+    }
+
+    /// <summary>
+    /// Approve proposal by department head (deprecated - use ApproveByDepartmentHead instead)
+    /// Kept for backward compatibility
+    /// </summary>
+    [Obsolete("Use ApproveByDepartmentHead instead. This method is kept for backward compatibility.")]
+    public void Approve()
+    {
+        ApproveByDepartmentHead();
     }
 
     /// <summary>

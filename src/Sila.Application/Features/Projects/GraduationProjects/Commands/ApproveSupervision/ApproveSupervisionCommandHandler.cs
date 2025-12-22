@@ -2,6 +2,8 @@ using MediatR;
 using Sila.Domain.Academic.Repositories;
 using Sila.Domain.Common;
 using Sila.Domain.Common.Repositories;
+using Sila.Domain.Identity.Entities;
+using Sila.Domain.Identity.Repositories;
 using Sila.Domain.Projects.Repositories;
 using Sila.Domain.SharedKernel;
 
@@ -10,25 +12,34 @@ namespace Sila.Application.Features.Projects.GraduationProjects.Commands.Approve
 internal sealed class ApproveSupervisionCommandHandler : IRequestHandler<ApproveSupervisionCommand, Result<Unit>>
 {
     private readonly IGraduationProjectRepository _projectRepository;
+    private readonly IProjectProposalRepository _proposalRepository;
     private readonly ITeamRepository _teamRepository;
     private readonly IStudentRepository _studentRepository;
     private readonly IDepartmentRepository _departmentRepository;
     private readonly INotificationRepository _notificationRepository;
+    private readonly IUserRepository _userRepository;
+    private readonly IRoleRepository _roleRepository;
     private readonly IUnitOfWork _unitOfWork;
 
     public ApproveSupervisionCommandHandler(
         IGraduationProjectRepository projectRepository,
+        IProjectProposalRepository proposalRepository,
         ITeamRepository teamRepository,
         IStudentRepository studentRepository,
         IDepartmentRepository departmentRepository,
         INotificationRepository notificationRepository,
+        IUserRepository userRepository,
+        IRoleRepository roleRepository,
         IUnitOfWork unitOfWork)
     {
         _projectRepository = projectRepository;
+        _proposalRepository = proposalRepository;
         _teamRepository = teamRepository;
         _studentRepository = studentRepository;
         _departmentRepository = departmentRepository;
         _notificationRepository = notificationRepository;
+        _userRepository = userRepository;
+        _roleRepository = roleRepository;
         _unitOfWork = unitOfWork;
     }
 
@@ -59,32 +70,80 @@ internal sealed class ApproveSupervisionCommandHandler : IRequestHandler<Approve
         project.ApproveSupervisor(request.SupervisorStaffId);
         _projectRepository.Update(project);
 
-        // Notify department head
-        if (project.TeamId.HasValue)
+        // التحقق من دور Supervisor وتعيينه تلقائياً إذا لم يكن موجوداً
+        var supervisorUser = await _userRepository.GetByStaffIdAsync(request.SupervisorStaffId, cancellationToken);
+        if (supervisorUser != null)
         {
-            var team = await _teamRepository.GetByIdAsync(project.TeamId.Value, cancellationToken);
-            if (team != null)
+            var supervisorRole = await _roleRepository.GetByNameAsync("Supervisor", cancellationToken);
+            if (supervisorRole != null)
             {
-                var leader = team.Members.FirstOrDefault(m => m.Role == Domain.Projects.Entities.TeamMemberRole.Leader);
-                if (leader != null)
+                // التحقق إذا كان المستخدم لديه دور Supervisor
+                var hasSupervisorRole = supervisorUser.UserRoles.Any(ur => ur.RoleId == supervisorRole.Id);
+                if (!hasSupervisorRole)
                 {
-                    var student = await _studentRepository.GetByIdAsync(leader.StudentId, cancellationToken);
-                    if (student != null)
+                    // تعيين دور Supervisor تلقائياً
+                    var userRole = UserRole.Create(supervisorUser.Id, supervisorRole.Id);
+                    supervisorUser.AddRole(userRole);
+                    _userRepository.Update(supervisorUser);
+                }
+            }
+        }
+
+        // Update Proposal Status to Approved after supervisor approval
+        if (project.ProjectProposalId.HasValue)
+        {
+            var proposal = await _proposalRepository.GetByIdAsync(project.ProjectProposalId.Value, cancellationToken);
+            if (proposal != null && proposal.Status == Domain.Projects.ValueObjects.ProposalStatus.DepartmentHeadApproved)
+            {
+                proposal.FinalApprove();
+                _proposalRepository.Update(proposal);
+
+                // Send notification to team members about final approval
+                if (proposal.AssignedTeamId.HasValue)
+                {
+                    var proposalTeam = await _teamRepository.GetByIdAsync(proposal.AssignedTeamId.Value, cancellationToken);
+                    if (proposalTeam != null)
                     {
-                        var department = await _departmentRepository.GetByIdAsync(student.DepartmentId, cancellationToken);
-                        if (department?.HeadId.HasValue == true)
+                        foreach (var member in proposalTeam.Members)
                         {
                             var notification = Domain.Common.Entities.Notification.Create(
-                                department.HeadId.Value,
-                                Domain.Common.ValueObjects.UserType.Staff,
-                                "موافقة المشرف على الإشراف",
-                                $"وافق المشرف على الإشراف على مشروع '{project.Title.Value}'.",
-                                Domain.Common.ValueObjects.NotificationType.SupervisionApproved,
-                                project.Id,
-                                "GraduationProject"
+                                member.StudentId,
+                                Domain.Common.ValueObjects.UserType.Student,
+                                "الموافقة النهائية على المشروع",
+                                $"تمت الموافقة النهائية على مشروع '{proposal.Title}'. يمكنكم الآن البدء في العمل.",
+                                Domain.Common.ValueObjects.NotificationType.ProposalApproved,
+                                proposal.Id,
+                                "ProjectProposal"
                             );
                             await _notificationRepository.AddAsync(notification, cancellationToken);
                         }
+                    }
+                }
+            }
+        }
+
+        // Notify department head about supervisor approval
+        if (project.TeamId.HasValue)
+        {
+            var team = await _teamRepository.GetByIdAsync(project.TeamId.Value, cancellationToken);
+            if (team != null && team.LeaderId != Guid.Empty)
+            {
+                var student = await _studentRepository.GetByIdAsync(team.LeaderId, cancellationToken);
+                if (student != null)
+                {
+                    var department = await _departmentRepository.GetByIdAsync(student.DepartmentId, cancellationToken);
+                    if (department?.HeadId.HasValue == true)
+                    {
+                        var notification = Domain.Common.Entities.Notification.Create(
+                            department.HeadId.Value,
+                            Domain.Common.ValueObjects.UserType.Staff,
+                            "موافقة المشرف على الإشراف",
+                            $"وافق المشرف على الإشراف على مشروع '{project.Title.Value}'. تمت الموافقة النهائية على المشروع.",
+                            Domain.Common.ValueObjects.NotificationType.SupervisionApproved,
+                            project.Id,
+                            "GraduationProject"
+                        );
+                        await _notificationRepository.AddAsync(notification, cancellationToken);
                     }
                 }
             }
