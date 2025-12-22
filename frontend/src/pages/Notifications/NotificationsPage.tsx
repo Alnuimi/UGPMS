@@ -1,26 +1,19 @@
-import { useState } from 'react'
-import { useQuery, useMutation, useQueryClient } from 'react-query'
+import { useMutation, useQueryClient } from 'react-query'
 import toast from 'react-hot-toast'
+import { useNotifications } from '../../hooks/useNotifications'
 import { notificationsService } from '../../services/notificationsService'
-import { NotificationDto, NOTIFICATION_TYPES } from '../../types/notification'
+import { NOTIFICATION_TYPES } from '../../types/notification'
 import { Bell, Check } from 'lucide-react'
+import { useAuth } from '../../auth/useAuth'
 
-interface NotificationsPageProps {
-  userId?: string
-}
-
-export default function NotificationsPage({ userId }: NotificationsPageProps) {
+export default function NotificationsPage() {
+  const { user } = useAuth()
+  const { notifications, isLoading, unreadCount } = useNotifications()
   const queryClient = useQueryClient()
-
-  const { data: notifications, isLoading } = useQuery(
-    ['notifications', userId],
-    () => notificationsService.getUserNotifications(userId!),
-    { enabled: !!userId }
-  )
 
   const markAsReadMutation = useMutation(notificationsService.markAsRead, {
     onSuccess: () => {
-      queryClient.invalidateQueries(['notifications', userId])
+      queryClient.invalidateQueries(['notifications', user?.id])
       toast.success('تم تحديد الإشعار كمقروء')
     },
   })
@@ -29,7 +22,7 @@ export default function NotificationsPage({ userId }: NotificationsPageProps) {
     await markAsReadMutation.mutateAsync(id)
   }
 
-  if (!userId) {
+  if (!user) {
     return (
       <div className="card text-center py-12">
         <p className="text-gray-600">يرجى تسجيل الدخول لعرض الإشعارات</p>
@@ -38,10 +31,13 @@ export default function NotificationsPage({ userId }: NotificationsPageProps) {
   }
 
   if (isLoading) {
-    return <div className="text-center py-8">جاري التحميل...</div>
+    return (
+      <div className="text-center py-8">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600 mx-auto"></div>
+        <p className="mt-4 text-gray-600">جاري التحميل...</p>
+      </div>
+    )
   }
-
-  const unreadCount = notifications?.filter(n => !n.isRead).length || 0
 
   return (
     <div className="space-y-6">

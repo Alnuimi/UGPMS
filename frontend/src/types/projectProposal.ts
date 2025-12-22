@@ -50,3 +50,15 @@ export interface RejectProposalRequest {
   reason?: string
 }
 
+export const PROPOSAL_STATUSES = [
+  { value: 'Active', label: 'نشط', color: 'green' },
+  { value: 'Selected', label: 'تم اختياره', color: 'blue' },
+  { value: 'Submitted', label: 'تم تقديمه', color: 'yellow' },
+  { value: 'UnderReview', label: 'قيد المراجعة', color: 'orange' },
+  { value: 'DepartmentHeadApproved', label: 'موافقة رئيس القسم', color: 'teal' },
+  { value: 'Approved', label: 'مقبول نهائياً', color: 'emerald' },
+  { value: 'Rejected', label: 'مرفوض', color: 'red' },
+  { value: 'Assigned', label: 'مُعيّن', color: 'purple' },
+  { value: 'Archived', label: 'مؤرشف', color: 'gray' },
+]
+

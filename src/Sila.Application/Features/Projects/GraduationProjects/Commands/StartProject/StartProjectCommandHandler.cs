@@ -9,17 +9,20 @@ namespace Sila.Application.Features.Projects.GraduationProjects.Commands.StartPr
 internal sealed class StartProjectCommandHandler : IRequestHandler<StartProjectCommand, Result<Unit>>
 {
     private readonly IGraduationProjectRepository _projectRepository;
+    private readonly IProjectProposalRepository _proposalRepository;
     private readonly ITeamRepository _teamRepository;
     private readonly INotificationRepository _notificationRepository;
     private readonly IUnitOfWork _unitOfWork;
 
     public StartProjectCommandHandler(
         IGraduationProjectRepository projectRepository,
+        IProjectProposalRepository proposalRepository,
         ITeamRepository teamRepository,
         INotificationRepository notificationRepository,
         IUnitOfWork unitOfWork)
     {
         _projectRepository = projectRepository;
+        _proposalRepository = proposalRepository;
         _teamRepository = teamRepository;
         _notificationRepository = notificationRepository;
         _unitOfWork = unitOfWork;
@@ -37,7 +40,21 @@ internal sealed class StartProjectCommandHandler : IRequestHandler<StartProjectC
             ));
         }
 
-        // Check if project is approved
+        // Check if proposal is approved (by both department head and supervisor)
+        if (project.ProjectProposalId.HasValue)
+        {
+            var proposal = await _proposalRepository.GetByIdAsync(project.ProjectProposalId.Value, cancellationToken);
+            if (proposal == null || proposal.Status != Domain.Projects.ValueObjects.ProposalStatus.Approved)
+            {
+                return Result.Failure<Unit>(Error.Validation(
+                    "Proposal.NotApproved",
+                    "Proposal must be approved by both department head and supervisor before starting the project.",
+                    "The proposal must be approved by department head and supervisor first."
+                ));
+            }
+        }
+
+        // Check if project status allows starting
         if (project.Status != Domain.Projects.ValueObjects.ProjectStatus.Approved)
         {
             return Result.Failure<Unit>(Error.Validation(

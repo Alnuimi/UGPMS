@@ -7,6 +7,7 @@ using Sila.Application.Features.Projects.GraduationProjects.Commands.CreateGradu
 using Sila.Application.Features.Projects.GraduationProjects.Commands.DeleteGraduationProject;
 using Sila.Application.Features.Projects.GraduationProjects.Commands.ProposeSupervisor;
 using Sila.Application.Features.Projects.GraduationProjects.Commands.RejectSupervision;
+using Sila.Application.Features.Projects.GraduationProjects.Commands.ScheduleDiscussion;
 using Sila.Application.Features.Projects.GraduationProjects.Commands.StartProject;
 using Sila.Application.Features.Projects.GraduationProjects.Commands.UpdateGraduationProject;
 using Sila.Application.Features.Projects.GraduationProjects.Dtos;
@@ -116,6 +117,18 @@ public class GraduationProjectsController : ControllerBase
 
     [HttpPost("{id}/start")]
     public async Task<IActionResult> Start(Guid id, [FromBody] StartProjectCommand command)
+    {
+        if (id != command.ProjectId)
+        {
+            return BadRequest(new { message = "ID mismatch" });
+        }
+
+        var result = await _mediator.Send(command);
+        return result.ToNoContentActionResult();
+    }
+
+    [HttpPost("{id}/schedule-discussion")]
+    public async Task<IActionResult> ScheduleDiscussion(Guid id, [FromBody] ScheduleDiscussionCommand command)
     {
         if (id != command.ProjectId)
         {

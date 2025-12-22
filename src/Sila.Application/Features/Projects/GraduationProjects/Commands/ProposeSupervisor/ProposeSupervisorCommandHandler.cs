@@ -2,6 +2,8 @@ using MediatR;
 using Sila.Domain.Academic.Repositories;
 using Sila.Domain.Common;
 using Sila.Domain.Common.Repositories;
+using Sila.Domain.Identity.Entities;
+using Sila.Domain.Identity.Repositories;
 using Sila.Domain.Projects.Repositories;
 using Sila.Domain.SharedKernel;
 
@@ -15,6 +17,8 @@ internal sealed class ProposeSupervisorCommandHandler : IRequestHandler<ProposeS
     private readonly IStudentRepository _studentRepository;
     private readonly IDepartmentRepository _departmentRepository;
     private readonly INotificationRepository _notificationRepository;
+    private readonly IUserRepository _userRepository;
+    private readonly IRoleRepository _roleRepository;
     private readonly IUnitOfWork _unitOfWork;
 
     public ProposeSupervisorCommandHandler(
@@ -24,6 +28,8 @@ internal sealed class ProposeSupervisorCommandHandler : IRequestHandler<ProposeS
         IStudentRepository studentRepository,
         IDepartmentRepository departmentRepository,
         INotificationRepository notificationRepository,
+        IUserRepository userRepository,
+        IRoleRepository roleRepository,
         IUnitOfWork unitOfWork)
     {
         _projectRepository = projectRepository;
@@ -32,6 +38,8 @@ internal sealed class ProposeSupervisorCommandHandler : IRequestHandler<ProposeS
         _studentRepository = studentRepository;
         _departmentRepository = departmentRepository;
         _notificationRepository = notificationRepository;
+        _userRepository = userRepository;
+        _roleRepository = roleRepository;
         _unitOfWork = unitOfWork;
     }
 
@@ -62,33 +70,48 @@ internal sealed class ProposeSupervisorCommandHandler : IRequestHandler<ProposeS
         project.ProposeSupervisor(request.SupervisorStaffId);
         _projectRepository.Update(project);
 
+        // التحقق من دور Supervisor وتعيينه تلقائياً إذا لم يكن موجوداً
+        var supervisorUser = await _userRepository.GetByStaffIdAsync(request.SupervisorStaffId, cancellationToken);
+        if (supervisorUser != null)
+        {
+            var supervisorRole = await _roleRepository.GetByNameAsync("Supervisor", cancellationToken);
+            if (supervisorRole != null)
+            {
+                // التحقق إذا كان المستخدم لديه دور Supervisor
+                var hasSupervisorRole = supervisorUser.UserRoles.Any(ur => ur.RoleId == supervisorRole.Id);
+                if (!hasSupervisorRole)
+                {
+                    // تعيين دور Supervisor تلقائياً
+                    var userRole = UserRole.Create(supervisorUser.Id, supervisorRole.Id);
+                    supervisorUser.AddRole(userRole);
+                    _userRepository.Update(supervisorUser);
+                }
+            }
+        }
+
         // Get team to find department head
         if (project.TeamId.HasValue)
         {
             var team = await _teamRepository.GetByIdAsync(project.TeamId.Value, cancellationToken);
-            if (team != null)
+            if (team != null && team.LeaderId != Guid.Empty)
             {
-                var leader = team.Members.FirstOrDefault(m => m.Role == Domain.Projects.Entities.TeamMemberRole.Leader);
-                if (leader != null)
+                var student = await _studentRepository.GetByIdAsync(team.LeaderId, cancellationToken);
+                if (student != null)
                 {
-                    var student = await _studentRepository.GetByIdAsync(leader.StudentId, cancellationToken);
-                    if (student != null)
+                    var department = await _departmentRepository.GetByIdAsync(student.DepartmentId, cancellationToken);
+                    if (department?.HeadId.HasValue == true)
                     {
-                        var department = await _departmentRepository.GetByIdAsync(student.DepartmentId, cancellationToken);
-                        if (department?.HeadId.HasValue == true)
-                        {
-                            // Notify department head
-                            var notification = Domain.Common.Entities.Notification.Create(
-                                department.HeadId.Value,
-                                Domain.Common.ValueObjects.UserType.Staff,
-                                "اقتراح مشرف جديد",
-                                $"تم اقتراح مشرف جديد '{supervisor.Name}' لمشروع '{project.Title.Value}'.",
-                                Domain.Common.ValueObjects.NotificationType.SupervisionRequest,
-                                project.Id,
-                                "GraduationProject"
-                            );
-                            await _notificationRepository.AddAsync(notification, cancellationToken);
-                        }
+                        // Notify department head
+                        var notification = Domain.Common.Entities.Notification.Create(
+                            department.HeadId.Value,
+                            Domain.Common.ValueObjects.UserType.Staff,
+                            "اقتراح مشرف جديد",
+                            $"تم اقتراح مشرف جديد '{supervisor.Name}' لمشروع '{project.Title.Value}'.", 
+                            Domain.Common.ValueObjects.NotificationType.SupervisionRequest,
+                            project.Id,
+                            "GraduationProject"
+                        );
+                        await _notificationRepository.AddAsync(notification, cancellationToken);
                     }
                 }
             }

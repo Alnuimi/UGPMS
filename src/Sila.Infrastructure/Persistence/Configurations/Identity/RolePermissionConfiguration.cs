@@ -20,6 +20,12 @@ public class RolePermissionConfiguration : IEntityTypeConfiguration<RolePermissi
 
         builder.HasIndex(rp => new { rp.RoleId, rp.PermissionId })
             .IsUnique();
+
+        // إضافة index منفصل على RoleId لتحسين الأداء
+        builder.HasIndex(rp => rp.RoleId);
+
+        // إضافة index منفصل على PermissionId لتحسين الأداء
+        builder.HasIndex(rp => rp.PermissionId);
     }
 }
 

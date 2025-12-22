@@ -63,8 +63,8 @@ internal sealed class SubmitProposalToDepartmentHeadCommandHandler : IRequestHan
             ));
         }
 
-        // Get team to find department
-        var team = await _teamRepository.GetByIdAsync(proposal.AssignedTeamId.Value, cancellationToken);
+        // Get team with details (Members and JoinRequests) to validate team completion
+        var team = await _teamRepository.GetByIdWithDetailsAsync(proposal.AssignedTeamId.Value, cancellationToken);
         if (team == null)
         {
             return Result.Failure<Unit>(Error.NotFound(
@@ -74,9 +74,29 @@ internal sealed class SubmitProposalToDepartmentHeadCommandHandler : IRequestHan
             ));
         }
 
-        // Get team leader's department
-        var leader = team.Members.FirstOrDefault(m => m.Role == Domain.Projects.Entities.TeamMemberRole.Leader);
-        if (leader == null)
+        // التحقق من اكتمال الفريق
+        if (team.Members.Count < team.MaxMembers)
+        {
+            return Result.Failure<Unit>(Error.Validation(
+                "Team.NotComplete",
+                "Team is not complete.",
+                $"The team must have {team.MaxMembers} members before submitting a proposal. Current members: {team.Members.Count}."
+            ));
+        }
+
+        // التحقق من عدم وجود طلبات pending
+        var hasPendingRequests = team.JoinRequests.Any(r => r.Status == Domain.Projects.ValueObjects.RequestStatus.Pending);
+        if (hasPendingRequests)
+        {
+            return Result.Failure<Unit>(Error.Validation(
+                "Team.HasPendingRequests",
+                "Team has pending join requests.",
+                "All join requests must be approved or rejected before submitting a proposal."
+            ));
+        }
+
+        // Get team leader's department using LeaderId directly
+        if (team.LeaderId == Guid.Empty)
         {
             return Result.Failure<Unit>(Error.Validation(
                 "Team.NoLeader",
@@ -85,12 +105,12 @@ internal sealed class SubmitProposalToDepartmentHeadCommandHandler : IRequestHan
             ));
         }
 
-        var student = await _studentRepository.GetByIdAsync(leader.StudentId, cancellationToken);
+        var student = await _studentRepository.GetByIdAsync(team.LeaderId, cancellationToken);
         if (student == null)
         {
             return Result.Failure<Unit>(Error.NotFound(
                 "Student.NotFound",
-                $"Student with ID {leader.StudentId} not found.",
+                $"Student with ID {team.LeaderId} not found.",
                 "The team leader does not exist."
             ));
         }

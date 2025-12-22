@@ -48,11 +48,11 @@ internal sealed class ApproveProposalCommandHandler : IRequestHandler<ApprovePro
             ));
         }
 
-        // Approve proposal
-        proposal.Approve();
+        // Approve proposal by department head (intermediate approval - pending supervisor)
+        proposal.ApproveByDepartmentHead();
         _proposalRepository.Update(proposal);
 
-        // Send notification to team members
+        // Send notification to team members about department head approval (pending supervisor)
         if (proposal.AssignedTeamId.HasValue)
         {
             var team = await _teamRepository.GetByIdAsync(proposal.AssignedTeamId.Value, cancellationToken);
@@ -63,9 +63,9 @@ internal sealed class ApproveProposalCommandHandler : IRequestHandler<ApprovePro
                     var notification = Domain.Common.Entities.Notification.Create(
                         member.StudentId,
                         Domain.Common.ValueObjects.UserType.Student,
-                        "موافقة على فكرة المشروع",
-                        $"تمت الموافقة على فكرة مشروع '{proposal.Title}' من قبل رئيس القسم.",
-                        Domain.Common.ValueObjects.NotificationType.ProposalApproved,
+                        "موافقة مبدئية على فكرة المشروع",
+                        $"تمت الموافقة المبدئية على فكرة مشروع '{proposal.Title}' من قبل رئيس القسم. في انتظار موافقة المشرف.",
+                        Domain.Common.ValueObjects.NotificationType.ProposalSubmitted, // يمكن إضافة نوع جديد لاحقاً
                         proposal.Id,
                         "ProjectProposal"
                     );

@@ -11,6 +11,7 @@ public class ProposalStatus : ValueObject
     public static readonly ProposalStatus Selected = new(nameof(Selected));
     public static readonly ProposalStatus Submitted = new(nameof(Submitted));
     public static readonly ProposalStatus UnderReview = new(nameof(UnderReview));
+    public static readonly ProposalStatus DepartmentHeadApproved = new(nameof(DepartmentHeadApproved));
     public static readonly ProposalStatus Approved = new(nameof(Approved));
     public static readonly ProposalStatus Rejected = new(nameof(Rejected));
     public static readonly ProposalStatus Assigned = new(nameof(Assigned));
@@ -31,6 +32,7 @@ public class ProposalStatus : ValueObject
             "selected" => Selected,
             "submitted" => Submitted,
             "underreview" => UnderReview,
+            "departmentheadapproved" => DepartmentHeadApproved,
             "approved" => Approved,
             "rejected" => Rejected,
             "assigned" => Assigned,

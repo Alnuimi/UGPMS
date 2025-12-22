@@ -1,5 +1,10 @@
 using Microsoft.EntityFrameworkCore;
+using BCrypt.Net;
+using Sila.Domain.Academic.Entities;
+using Sila.Domain.Academic.ValueObjects;
+using Sila.Domain.Common.ValueObjects;
 using Sila.Domain.Identity.Entities;
+using Sila.Domain.Identity.ValueObjects;
 using Sila.Infrastructure.Persistence;
 
 namespace Sila.Infrastructure.Persistence.Seeding;
@@ -16,6 +21,12 @@ public static class DbSeeder
 
         // Seed Role Permissions
         await SeedRolePermissionsAsync(context);
+
+        // Seed Academic Data (College, Department, Student, Staff)
+        await SeedAcademicDataAsync(context);
+
+        // Seed Admin User
+        await SeedAdminUserAsync(context);
     }
 
     private static async Task SeedPermissionsAsync(ApplicationDbContext context)
@@ -213,6 +224,150 @@ public static class DbSeeder
             await context.RolePermissions.AddRangeAsync(studentRolePerms);
         }
 
+        await context.SaveChangesAsync();
+    }
+
+    private static async Task SeedAcademicDataAsync(ApplicationDbContext context)
+    {
+        // Get or create College
+        var college = await context.Colleges
+            .FirstOrDefaultAsync(c => c.Name == "كلية علوم الحاسب والمعلومات");
+        
+        if (college == null)
+        {
+            college = College.Create(
+                "كلية علوم الحاسب والمعلومات",
+                "CS"
+            );
+            await context.Colleges.AddAsync(college);
+            await context.SaveChangesAsync();
+        }
+
+        // Get or create Department
+        var department = await context.Departments
+            .FirstOrDefaultAsync(d => d.Name == "قسم علوم الحاسب" && d.CollegeId == college.Id);
+        
+        if (department == null)
+        {
+            department = Department.Create(
+                "قسم علوم الحاسب",
+                "CS",
+                college.Id
+            );
+            await context.Departments.AddAsync(department);
+            await context.SaveChangesAsync();
+        }
+
+        // Ensure Department Head exists and is assigned
+        UniversityStaff? deptHead = null;
+        if (department.HeadId.HasValue)
+        {
+            deptHead = await context.UniversityStaff
+                .FirstOrDefaultAsync(s => s.Id == department.HeadId.Value);
+        }
+
+        if (deptHead == null)
+        {
+            // Check if STAFF001 exists but not assigned as head
+            var existingDeptHead = await context.UniversityStaff
+                .FirstOrDefaultAsync(s => s.StaffNumber == "STAFF001");
+
+            if (existingDeptHead == null)
+            {
+                deptHead = UniversityStaff.Create(
+                    "STAFF001",
+                    "د. رئيس القسم التجريبي",
+                    "depthead@university.edu",
+                    AcademicRank.Professor,
+                    department.Id
+                );
+                await context.UniversityStaff.AddAsync(deptHead);
+                await context.SaveChangesAsync();
+            }
+            else
+            {
+                deptHead = existingDeptHead;
+            }
+
+            // Assign as department head
+            department.AssignHead(deptHead.Id);
+            context.Departments.Update(department);
+            await context.SaveChangesAsync();
+        }
+
+        // Ensure Supervisor exists (separate from department head)
+        var supervisor = await context.UniversityStaff
+            .FirstOrDefaultAsync(s => s.StaffNumber == "STAFF002");
+
+        if (supervisor == null)
+        {
+            supervisor = UniversityStaff.Create(
+                "STAFF002",
+                "د. مشرف تجريبي",
+                "supervisor@university.edu",
+                AcademicRank.Professor,
+                department.Id
+            );
+            await context.UniversityStaff.AddAsync(supervisor);
+            await context.SaveChangesAsync();
+        }
+
+        // Ensure at least one Student exists
+        var student = await context.Students
+            .FirstOrDefaultAsync(s => s.StudentNumber == "2021001");
+
+        if (student == null)
+        {
+            student = Student.Create(
+                "2021001",
+                "طالب تجريبي",
+                "student@university.edu",
+                department.Id
+            );
+            await context.Students.AddAsync(student);
+            await context.SaveChangesAsync();
+        }
+    }
+
+    private static async Task SeedAdminUserAsync(ApplicationDbContext context)
+    {
+        // التحقق إذا كان هناك مستخدم Admin موجود بالفعل
+        var adminRole = await context.Roles.FirstOrDefaultAsync(r => r.Name == "Admin");
+        if (adminRole == null)
+            return; // لا يمكن إنشاء Admin بدون دور Admin
+
+        // التحقق إذا كان هناك مستخدم لديه دور Admin
+        var existingAdmin = await context.Users
+            .Include(u => u.UserRoles)
+            .FirstOrDefaultAsync(u => u.UserRoles.Any(ur => ur.RoleId == adminRole.Id));
+
+        if (existingAdmin != null)
+            return; // يوجد Admin بالفعل
+
+        // Hash كلمة المرور (استخدام BCrypt مباشرة)
+        var passwordHash = BCrypt.Net.BCrypt.HashPassword("Admin@123", BCrypt.Net.BCrypt.GenerateSalt(12));
+
+        // إنشاء مستخدم Admin بالبيانات المحددة (بدون StaffId أو StudentId)
+        var adminUser = User.Create(
+            "admin",
+            "jusoor942@gmail.com",
+            passwordHash,
+            UserType.FromString("Admin"), // استخدام Admin بدلاً من Staff
+            VerificationMethod.FromString("Email"),
+            null, // StudentId
+            null, // StaffId - Admin لا يحتاج StaffId
+            "774480874" // رقم الهاتف المحدد
+        );
+
+        // تفعيل الحساب مباشرة (Admin لا يحتاج verification)
+        adminUser.MarkEmailAsVerified();
+        adminUser.Activate();
+
+        // تعيين دور Admin قبل حفظ User
+        var userRole = UserRole.Create(adminUser.Id, adminRole.Id);
+        adminUser.AddRole(userRole);
+
+        await context.Users.AddAsync(adminUser);
         await context.SaveChangesAsync();
     }
 }

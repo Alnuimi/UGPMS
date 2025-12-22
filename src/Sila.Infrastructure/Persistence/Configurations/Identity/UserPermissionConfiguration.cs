@@ -23,6 +23,12 @@ public class UserPermissionConfiguration : IEntityTypeConfiguration<UserPermissi
 
         builder.HasIndex(up => new { up.UserId, up.PermissionId })
             .IsUnique();
+
+        // إضافة index منفصل على UserId لتحسين الأداء
+        builder.HasIndex(up => up.UserId);
+
+        // إضافة index منفصل على PermissionId لتحسين الأداء
+        builder.HasIndex(up => up.PermissionId);
     }
 }
 

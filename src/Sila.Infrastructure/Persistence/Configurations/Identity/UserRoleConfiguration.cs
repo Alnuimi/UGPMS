@@ -23,6 +23,12 @@ public class UserRoleConfiguration : IEntityTypeConfiguration<UserRole>
 
         builder.HasIndex(ur => new { ur.UserId, ur.RoleId })
             .IsUnique();
+
+        // إضافة index منفصل على UserId لتحسين الأداء
+        builder.HasIndex(ur => ur.UserId);
+
+        // إضافة index منفصل على RoleId لتحسين الأداء
+        builder.HasIndex(ur => ur.RoleId);
     }
 }
 

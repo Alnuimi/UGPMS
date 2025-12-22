@@ -28,11 +28,11 @@ public class SetupController : ControllerBase
             return BadRequest(new { message = "Admin user already exists. Setup can only be run once." });
         }
 
-        // Force user type to Staff and ensure StaffId is provided
+        // Force user type to Staff and ensure StaffNumber is provided
         command.UserType = "Staff";
-        if (!command.StaffId.HasValue)
+        if (string.IsNullOrWhiteSpace(command.StaffNumber))
         {
-            return BadRequest(new { message = "Staff ID is required for admin user" });
+            return BadRequest(new { message = "Staff number is required for admin user" });
         }
 
         var result = await _mediator.Send(command);

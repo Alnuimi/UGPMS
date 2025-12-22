@@ -6,5 +6,4 @@ namespace Sila.Application.Features.Projects.GraduationProjects.Commands.StartPr
 public class StartProjectCommand : IRequest<Result<Unit>>
 {
     public Guid ProjectId { get; set; }
-    public Guid DepartmentHeadId { get; set; }
 }

@@ -63,7 +63,14 @@ export interface RejectSupervisionRequest {
 
 export interface StartProjectRequest {
   projectId: string
-  departmentHeadId: string
+  departmentHeadId?: string // Optional - not used in backend but kept for compatibility
+}
+
+export interface ScheduleDiscussionRequest {
+  projectId: string
+  discussionDate: string // ISO date string
+  chairpersonId: string
+  memberIds: string[]
 }
 
 export const PROJECT_STATUSES = [
@@ -75,16 +82,5 @@ export const PROJECT_STATUSES = [
   { value: 'InProgress', label: 'قيد التنفيذ', color: 'indigo' },
   { value: 'Defended', label: 'تمت المناقشة', color: 'purple' },
   { value: 'Completed', label: 'مكتمل', color: 'emerald' },
-]
-
-export const PROPOSAL_STATUSES = [
-  { value: 'Active', label: 'نشط', color: 'green' },
-  { value: 'Selected', label: 'تم اختياره', color: 'blue' },
-  { value: 'Submitted', label: 'تم تقديمه', color: 'yellow' },
-  { value: 'UnderReview', label: 'قيد المراجعة', color: 'orange' },
-  { value: 'Approved', label: 'مقبول', color: 'emerald' },
-  { value: 'Rejected', label: 'مرفوض', color: 'red' },
-  { value: 'Assigned', label: 'مُعيّن', color: 'purple' },
-  { value: 'Archived', label: 'مؤرشف', color: 'gray' },
 ]
 

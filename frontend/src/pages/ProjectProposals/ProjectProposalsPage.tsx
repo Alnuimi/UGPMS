@@ -22,10 +22,16 @@ export default function ProjectProposalsPage() {
   const getStatusBadge = (status: string) => {
     const statusMap: Record<string, { label: string; class: string }> = {
       Active: { label: 'نشط', class: 'bg-emerald-100 text-emerald-700 border-emerald-200' },
-      Assigned: { label: 'مُعيّن', class: 'bg-blue-100 text-blue-700 border-blue-200' },
+      Selected: { label: 'تم اختياره', class: 'bg-blue-100 text-blue-700 border-blue-200' },
+      Submitted: { label: 'تم تقديمه', class: 'bg-yellow-100 text-yellow-700 border-yellow-200' },
+      UnderReview: { label: 'قيد المراجعة', class: 'bg-orange-100 text-orange-700 border-orange-200' },
+      DepartmentHeadApproved: { label: 'موافقة رئيس القسم', class: 'bg-teal-100 text-teal-700 border-teal-200' },
+      Approved: { label: 'مقبول نهائياً', class: 'bg-emerald-100 text-emerald-700 border-emerald-200' },
+      Rejected: { label: 'مرفوض', class: 'bg-red-100 text-red-700 border-red-200' },
+      Assigned: { label: 'مُعيّن', class: 'bg-purple-100 text-purple-700 border-purple-200' },
       Archived: { label: 'مؤرشف', class: 'bg-gray-100 text-gray-700 border-gray-200' },
     }
-    return statusMap[status] || { label: status, class: 'bg-gray-100 text-gray-700' }
+    return statusMap[status] || { label: status, class: 'bg-gray-100 text-gray-700 border-gray-200' }
   }
 
   const getTypeBadge = (type: string) => {
