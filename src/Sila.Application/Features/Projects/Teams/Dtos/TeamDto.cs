@@ -13,6 +13,7 @@ public class TeamDto
     public int CurrentMemberCount { get; set; }
     public List<TeamMemberDto> Members { get; set; } = new();
     public List<TeamJoinRequestDto> JoinRequests { get; set; } = new();
+    public List<TeamJoinRequestDto> SentInvitations { get; set; } = new();
     public DateTime CreatedAt { get; set; }
     public DateTime? UpdatedAt { get; set; }
 }
@@ -38,5 +39,17 @@ public class TeamJoinRequestDto
     public DateTime RequestedDate { get; set; }
     public DateTime? RespondedDate { get; set; }
     public string? ResponseMessage { get; set; }
+}
+
+public class TeamInvitationDto
+{
+    public Guid Id { get; set; }
+    public Guid TeamId { get; set; }
+    public string? TeamName { get; set; }
+    public Guid? LeaderId { get; set; }
+    public string? LeaderName { get; set; }
+    public int CurrentMemberCount { get; set; }
+    public int MaxMembers { get; set; }
+    public DateTime RequestedDate { get; set; }
 }
 

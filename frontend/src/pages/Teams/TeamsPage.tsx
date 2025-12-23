@@ -1,15 +1,18 @@
-import { useState } from 'react'
+import { useState, useMemo } from 'react'
 import { useQuery, useMutation, useQueryClient } from 'react-query'
 import { useNavigate } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import { teamsService } from '../../services/teamsService'
 import { TeamDto } from '../../types/team'
 import { useAuth } from '../../auth/useAuth'
+import { getStudentIdFromToken } from '../../utils/jwtUtils'
 import { 
   Plus, Users, Crown, Copy, CheckCircle, ExternalLink, 
   Search, Filter, AlertCircle, UserPlus, Calendar
 } from 'lucide-react'
 import TeamModal from '../ProjectLifecycle/TeamModal'
+import InvitationsDropdown from '../../components/Teams/InvitationsDropdown'
+import ConfirmModal from '../../components/ConfirmModal'
 
 export default function TeamsPage() {
   const navigate = useNavigate()
@@ -19,18 +22,36 @@ export default function TeamsPage() {
   const [showCreateModal, setShowCreateModal] = useState(false)
   const [joinLink, setJoinLink] = useState('')
   const [copied, setCopied] = useState(false)
+  const [showAcceptConfirm, setShowAcceptConfirm] = useState(false)
+  const [showRejectConfirm, setShowRejectConfirm] = useState(false)
+  const [selectedInvitationId, setSelectedInvitationId] = useState<string | null>(null)
+  const [selectedInvitationTeamName, setSelectedInvitationTeamName] = useState<string | null>(null)
+
+  // الحصول على studentId من JWT token إذا لم يكن موجودًا في user object
+  const currentStudentId = useMemo(() => {
+    return user?.studentId || getStudentIdFromToken()
+  }, [user])
 
   const { data: myTeams, isLoading: teamsLoading } = useQuery(
     'myTeams',
     () => teamsService.getMyTeams(),
     { 
-      enabled: !userLoading && !!user?.studentId,
+      enabled: !userLoading && !!currentStudentId,
       staleTime: 30000, // Cache for 30 seconds
       cacheTime: 300000 // Keep in cache for 5 minutes
     }
   )
 
-  const isLoading = userLoading || teamsLoading
+  const { data: invitations, isLoading: invitationsLoading, refetch: refetchInvitations } = useQuery(
+    'myInvitations',
+    () => teamsService.getMyInvitations(),
+    {
+      enabled: !userLoading && !!currentStudentId,
+      refetchInterval: 30000, // Poll every 30 seconds
+    }
+  )
+
+  const isLoading = userLoading || teamsLoading || invitationsLoading
 
   const createMutation = useMutation(teamsService.create, {
     onSuccess: (teamId) => {
@@ -43,6 +64,73 @@ export default function TeamsPage() {
       toast.error(error?.response?.data?.message || 'حدث خطأ أثناء إنشاء الفريق')
     },
   })
+
+  const acceptInvitationMutation = useMutation(
+    (invitationId: string) => teamsService.acceptInvitation({ invitationId }),
+    {
+      onSuccess: () => {
+        toast.success('تم قبول الدعوة بنجاح')
+        queryClient.invalidateQueries('myInvitations')
+        queryClient.invalidateQueries('myTeams')
+        refetchInvitations()
+      },
+      onError: (error: any) => {
+        toast.error(error?.response?.data?.message || 'حدث خطأ أثناء قبول الدعوة')
+      }
+    }
+  )
+
+  const rejectInvitationMutation = useMutation(
+    (invitationId: string) => teamsService.rejectInvitation({ invitationId }),
+    {
+      onSuccess: () => {
+        toast.success('تم رفض الدعوة')
+        queryClient.invalidateQueries('myInvitations')
+        refetchInvitations()
+      },
+      onError: (error: any) => {
+        toast.error(error?.response?.data?.message || 'حدث خطأ أثناء رفض الدعوة')
+      }
+    }
+  )
+
+  const handleAcceptInvitation = async (invitationId: string) => {
+    // البحث عن الدعوة للحصول على اسم الفريق
+    const invitation = invitations?.find(inv => inv.id === invitationId)
+    if (invitation) {
+      setSelectedInvitationId(invitationId)
+      setSelectedInvitationTeamName(invitation.teamName || 'هذا الفريق')
+      setShowAcceptConfirm(true)
+    }
+  }
+
+  const handleRejectInvitation = async (invitationId: string) => {
+    // البحث عن الدعوة للحصول على اسم الفريق
+    const invitation = invitations?.find(inv => inv.id === invitationId)
+    if (invitation) {
+      setSelectedInvitationId(invitationId)
+      setSelectedInvitationTeamName(invitation.teamName || 'هذا الفريق')
+      setShowRejectConfirm(true)
+    }
+  }
+
+  const handleConfirmAcceptInvitation = async () => {
+    if (selectedInvitationId) {
+      await acceptInvitationMutation.mutateAsync(selectedInvitationId)
+      setShowAcceptConfirm(false)
+      setSelectedInvitationId(null)
+      setSelectedInvitationTeamName(null)
+    }
+  }
+
+  const handleConfirmRejectInvitation = async () => {
+    if (selectedInvitationId) {
+      await rejectInvitationMutation.mutateAsync(selectedInvitationId)
+      setShowRejectConfirm(false)
+      setSelectedInvitationId(null)
+      setSelectedInvitationTeamName(null)
+    }
+  }
 
   const handleJoinByLink = () => {
     if (!joinLink.trim()) {
@@ -100,6 +188,12 @@ export default function TeamsPage() {
               <p className="text-gray-600">عرض وإدارة فرقك ومشاريع التخرج</p>
             </div>
             <div className="flex items-center gap-3">
+              <InvitationsDropdown
+                invitations={invitations || []}
+                onAccept={handleAcceptInvitation}
+                onReject={handleRejectInvitation}
+                isLoading={acceptInvitationMutation.isLoading || rejectInvitationMutation.isLoading}
+              />
               <button
                 onClick={() => setShowCreateModal(true)}
                 className="btn-primary flex items-center gap-2"
@@ -300,6 +394,38 @@ export default function TeamsPage() {
         {/* Create Team Modal */}
         {showCreateModal && (
           <TeamModal onClose={() => setShowCreateModal(false)} />
+        )}
+
+        {showAcceptConfirm && (
+          <ConfirmModal
+            title="قبول دعوة الانضمام"
+            message={`هل أنت متأكد من قبول دعوة الانضمام إلى فريق "${selectedInvitationTeamName || 'هذا الفريق'}"؟ سيتم إضافتك كعضو في الفريق.`}
+            confirmText="قبول الدعوة"
+            cancelText="إلغاء"
+            onConfirm={handleConfirmAcceptInvitation}
+            onCancel={() => {
+              setShowAcceptConfirm(false)
+              setSelectedInvitationId(null)
+              setSelectedInvitationTeamName(null)
+            }}
+            variant="info"
+          />
+        )}
+
+        {showRejectConfirm && (
+          <ConfirmModal
+            title="رفض دعوة الانضمام"
+            message={`هل أنت متأكد من رفض دعوة الانضمام إلى فريق "${selectedInvitationTeamName || 'هذا الفريق'}"؟ لن تتمكن من الانضمام إلى هذا الفريق بعد الرفض.`}
+            confirmText="رفض الدعوة"
+            cancelText="إلغاء"
+            onConfirm={handleConfirmRejectInvitation}
+            onCancel={() => {
+              setShowRejectConfirm(false)
+              setSelectedInvitationId(null)
+              setSelectedInvitationTeamName(null)
+            }}
+            variant="warning"
+          />
         )}
       </div>
     </div>

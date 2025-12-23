@@ -818,6 +818,9 @@ namespace Sila.Infrastructure.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
+                    b.Property<Guid?>("CreatorId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<string>("JoinLink")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -842,6 +845,8 @@ namespace Sila.Infrastructure.Migrations
                         .HasColumnType("nvarchar(500)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("CreatorId");
 
                     b.HasIndex("JoinLink")
                         .IsUnique();

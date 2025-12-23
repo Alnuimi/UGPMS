@@ -55,9 +55,12 @@ internal sealed class RejectJoinRequestCommandHandler : IRequestHandler<RejectJo
             ));
         }
 
+        // استخدام Domain Method
         team.RejectJoinRequest(request.RequestId, request.Message);
 
-        _teamRepository.Update(team);
+        // Team متتبع بالفعل من GetByIdWithDetailsAsync، EF Core سيكتشف التغييرات تلقائياً
+        // تحديث Child Entity مباشرة عبر Repository
+        _teamRepository.UpdateJoinRequest(joinRequest);
 
         // Create notification for the rejected student
         // Note: Notification.UserId must be User.Id, not Student.Id
@@ -70,6 +73,11 @@ internal sealed class RejectJoinRequestCommandHandler : IRequestHandler<RejectJo
             {
                 var leader = await _studentRepository.GetByIdAsync(team.LeaderId.Value, cancellationToken);
                 rejecterName = leader?.Name ?? "قائد الفريق";
+            }
+            else if (team.CreatorId.HasValue)
+            {
+                var creator = await _studentRepository.GetByIdAsync(team.CreatorId.Value, cancellationToken);
+                rejecterName = creator?.Name ?? "منشئ الفريق";
             }
             else if (team.Members.Any())
             {

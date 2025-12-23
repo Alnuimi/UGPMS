@@ -105,11 +105,11 @@ internal sealed class CreateJoinRequestCommandHandler : IRequestHandler<CreateJo
         // This avoids updating the Team entity which can cause concurrency exceptions
         await _teamRepository.AddJoinRequestAsync(joinRequest, cancellationToken);
 
-        // Create notification for team members (or leader if exists)
+        // Create notification for team creator or leader
         // Note: Notification.UserId must be User.Id, not Student.Id
         if (team.LeaderId.HasValue)
         {
-            // Get User from StudentId
+            // Notify leader
             var leaderUser = await _userRepository.GetByStudentIdAsync(team.LeaderId.Value, cancellationToken);
             if (leaderUser != null)
             {
@@ -125,12 +125,29 @@ internal sealed class CreateJoinRequestCommandHandler : IRequestHandler<CreateJo
                 await _notificationRepository.AddAsync(notification, cancellationToken);
             }
         }
+        else if (team.CreatorId.HasValue)
+        {
+            // Notify creator if no leader exists
+            var creatorUser = await _userRepository.GetByStudentIdAsync(team.CreatorId.Value, cancellationToken);
+            if (creatorUser != null)
+            {
+                var notification = Notification.Create(
+                    creatorUser.Id, // Use User.Id, not Student.Id
+                    UserType.Student,
+                    "طلب انضمام جديد",
+                    $"طلب {student.Name} الانضمام إلى فريقك",
+                    NotificationType.TeamJoinRequest,
+                    joinRequest.Id,
+                    "TeamJoinRequest"
+                );
+                await _notificationRepository.AddAsync(notification, cancellationToken);
+            }
+        }
         else if (team.Members.Any())
         {
-            // Notify all team members if no leader exists
+            // Fallback: Notify all team members if no leader or creator exists
             foreach (var member in team.Members)
             {
-                // Get User from StudentId
                 var memberUser = await _userRepository.GetByStudentIdAsync(member.StudentId, cancellationToken);
                 if (memberUser != null)
                 {

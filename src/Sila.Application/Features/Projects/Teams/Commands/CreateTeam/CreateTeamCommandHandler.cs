@@ -34,6 +34,7 @@ internal sealed class CreateTeamCommandHandler : IRequestHandler<CreateTeamComma
         // Create empty team (Jira-style) - no leader, no members
         var team = Team.Create();
         var teamMember = TeamMember.Create(team.Id, request.StudentId, TeamMemberRole.Member);
+        // AddMember will automatically set CreatorId for the first member
         team.AddMember(teamMember);
         
         await _teamRepository.AddAsync(team, cancellationToken);

@@ -1,5 +1,10 @@
 using MediatR;
+using Sila.Domain.Academic.Repositories;
 using Sila.Domain.Common;
+using Sila.Domain.Common.Entities;
+using Sila.Domain.Common.Repositories;
+using Sila.Domain.Common.ValueObjects;
+using Sila.Domain.Identity.Repositories;
 using Sila.Domain.Projects.Repositories;
 using Sila.Domain.SharedKernel;
 
@@ -9,15 +14,21 @@ internal sealed class AssignProjectToTeamCommandHandler : IRequestHandler<Assign
 {
     private readonly ITeamRepository _teamRepository;
     private readonly IGraduationProjectRepository _projectRepository;
+    private readonly INotificationRepository _notificationRepository;
+    private readonly IUserRepository _userRepository;
     private readonly IUnitOfWork _unitOfWork;
 
     public AssignProjectToTeamCommandHandler(
         ITeamRepository teamRepository,
         IGraduationProjectRepository projectRepository,
+        INotificationRepository notificationRepository,
+        IUserRepository userRepository,
         IUnitOfWork unitOfWork)
     {
         _teamRepository = teamRepository;
         _projectRepository = projectRepository;
+        _notificationRepository = notificationRepository;
+        _userRepository = userRepository;
         _unitOfWork = unitOfWork;
     }
 
@@ -68,6 +79,29 @@ internal sealed class AssignProjectToTeamCommandHandler : IRequestHandler<Assign
 
         _teamRepository.Update(team);
         _projectRepository.Update(project);
+
+        // Create notifications for all team members
+        var teamWithDetails = await _teamRepository.GetByIdWithDetailsAsync(request.TeamId, cancellationToken);
+        if (teamWithDetails != null)
+        {
+            foreach (var member in teamWithDetails.Members)
+            {
+                var memberUser = await _userRepository.GetByStudentIdAsync(member.StudentId, cancellationToken);
+                if (memberUser != null)
+                {
+                    var notification = Notification.Create(
+                        memberUser.Id,
+                        UserType.Student,
+                        "تم ربط مشروع بالفريق",
+                        $"تم ربط مشروع '{project.Title}' بفريقك",
+                        NotificationType.TeamProjectAssigned,
+                        team.Id,
+                        "Team"
+                    );
+                    await _notificationRepository.AddAsync(notification, cancellationToken);
+                }
+            }
+        }
 
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 

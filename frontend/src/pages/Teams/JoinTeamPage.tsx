@@ -1,10 +1,11 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import { useQuery, useMutation, useQueryClient } from 'react-query'
 import { useParams, useNavigate } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import { teamsService } from '../../services/teamsService'
 import { TeamDto } from '../../types/team'
 import { useAuth } from '../../auth/useAuth'
+import { getStudentIdFromToken } from '../../utils/jwtUtils'
 import { 
   Users, Crown, CheckCircle, XCircle, AlertCircle, 
   UserPlus, Copy, ExternalLink, Calendar, FileText
@@ -16,6 +17,11 @@ export default function JoinTeamPage() {
   const { user } = useAuth()
   const queryClient = useQueryClient()
   const [copied, setCopied] = useState(false)
+
+  // الحصول على studentId من JWT token إذا لم يكن موجودًا في user object
+  const currentStudentId = useMemo(() => {
+    return user?.studentId || getStudentIdFromToken()
+  }, [user])
 
   const { data: team, isLoading, error } = useQuery(
     ['teamByJoinLink', joinLink],
@@ -60,7 +66,7 @@ export default function JoinTeamPage() {
     }
 
     // Check if user is already a member
-    const isMember = team.members.some(m => m.studentId === user?.studentId)
+    const isMember = team.members.some(m => String(m.studentId) === String(currentStudentId))
     if (isMember) {
       toast.error('أنت عضو في هذا الفريق بالفعل')
       navigate(`/teams/${team.id}`)
@@ -69,7 +75,7 @@ export default function JoinTeamPage() {
 
     // Check if there's already a pending request
     const hasPendingRequest = team.joinRequests?.some(
-      r => r.studentId === user?.studentId && r.status === 'Pending'
+      r => String(r.studentId) === String(currentStudentId) && r.status === 'Pending'
     )
     if (hasPendingRequest) {
       toast.error('لديك طلب انضمام قيد الانتظار بالفعل')
@@ -107,9 +113,9 @@ export default function JoinTeamPage() {
     )
   }
 
-  const isMember = team.members.some(m => m.studentId === user?.studentId)
+  const isMember = team.members.some(m => String(m.studentId) === String(currentStudentId))
   const hasPendingRequest = team.joinRequests?.some(
-    r => r.studentId === user?.studentId && r.status === 'Pending'
+    r => String(r.studentId) === String(currentStudentId) && r.status === 'Pending'
   )
   const isFull = team.currentMemberCount >= team.maxMembers
 

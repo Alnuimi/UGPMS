@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from 'react-query'
 import toast from 'react-hot-toast'
 import { useNotifications } from '../../hooks/useNotifications'
 import { notificationsService } from '../../services/notificationsService'
-import { NOTIFICATION_TYPES } from '../../types/notification'
+import { NOTIFICATION_TYPES, NotificationDto } from '../../types/notification'
 import { Bell, Check } from 'lucide-react'
 import { useAuth } from '../../auth/useAuth'
 
@@ -20,6 +20,22 @@ export default function NotificationsPage() {
 
   const handleMarkAsRead = async (id: string) => {
     await markAsReadMutation.mutateAsync(id)
+  }
+
+  const handleNotificationClick = async (notification: NotificationDto) => {
+    // Mark as read automatically when clicked
+    if (!notification.isRead) {
+      await markAsReadMutation.mutateAsync(notification.id)
+    }
+    
+    // Navigate based on notification type
+    if (notification.relatedEntityType === 'Team' && notification.relatedEntityId) {
+      window.location.href = `/teams/${notification.relatedEntityId}`
+    } else if (notification.relatedEntityType === 'Project' && notification.relatedEntityId) {
+      window.location.href = `/projects/${notification.relatedEntityId}`
+    } else if (notification.relatedEntityType === 'ProjectProposal' && notification.relatedEntityId) {
+      window.location.href = `/project-proposals/${notification.relatedEntityId}`
+    }
   }
 
   if (!user) {
@@ -62,7 +78,8 @@ export default function NotificationsPage() {
           {notifications?.map((notification) => (
             <div
               key={notification.id}
-              className={`card p-4 ${
+              onClick={() => handleNotificationClick(notification)}
+              className={`card p-4 cursor-pointer hover:shadow-md transition-shadow ${
                 !notification.isRead ? 'bg-indigo-50 border-indigo-200' : ''
               }`}
             >
@@ -82,7 +99,10 @@ export default function NotificationsPage() {
                 </div>
                 {!notification.isRead && (
                   <button
-                    onClick={() => handleMarkAsRead(notification.id)}
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      handleMarkAsRead(notification.id)
+                    }}
                     className="p-2 text-indigo-600 hover:bg-indigo-100 rounded-lg transition-colors"
                     title="تحديد كمقروء"
                   >

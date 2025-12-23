@@ -45,7 +45,7 @@ internal sealed class ProposeSupervisorCommandHandler : IRequestHandler<ProposeS
 
     public async Task<Result<Unit>> Handle(ProposeSupervisorCommand request, CancellationToken cancellationToken)
     {
-        var project = await _projectRepository.GetByIdAsync(request.ProjectId, cancellationToken);
+        var project = await _projectRepository.GetByIdWithDetailsAsync(request.ProjectId, cancellationToken);
         if (project == null)
         {
             return Result.Failure<Unit>(Error.NotFound(
@@ -66,9 +66,16 @@ internal sealed class ProposeSupervisorCommandHandler : IRequestHandler<ProposeS
             ));
         }
 
-        // Propose supervisor
+        // استخدام Domain Method
         project.ProposeSupervisor(request.SupervisorStaffId);
-        _projectRepository.Update(project);
+
+        // Project متتبع بالفعل من GetByIdWithDetailsAsync، EF Core سيكتشف التغييرات تلقائياً
+        // جلب Supervisor الجديد وإضافته مباشرة
+        var newSupervisor = project.Supervisors.FirstOrDefault(s => s.StaffId == request.SupervisorStaffId);
+        if (newSupervisor != null)
+        {
+            await _projectRepository.AddSupervisorAsync(newSupervisor, cancellationToken);
+        }
 
         // التحقق من دور Supervisor وتعيينه تلقائياً إذا لم يكن موجوداً
         var supervisorUser = await _userRepository.GetByStaffIdAsync(request.SupervisorStaffId, cancellationToken);

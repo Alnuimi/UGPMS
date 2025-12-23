@@ -1,5 +1,5 @@
 import api from './api'
-import { TeamDto, InviteMemberRequest, CreateJoinRequestRequest, ApproveJoinRequestRequest, RejectJoinRequestRequest, AcceptInvitationRequest, RejectInvitationRequest, LeaveTeamRequest, AssignProjectToTeamRequest, AssignLeaderRequest } from '../types/team'
+import { TeamDto, TeamInvitationDto, InviteMemberRequest, CreateJoinRequestRequest, ApproveJoinRequestRequest, RejectJoinRequestRequest, AcceptInvitationRequest, RejectInvitationRequest, LeaveTeamRequest, AssignProjectToTeamRequest, AssignLeaderRequest } from '../types/team'
 
 export const teamsService = {
   getById: async (id: string): Promise<TeamDto> => {
@@ -14,6 +14,11 @@ export const teamsService = {
 
   getMyTeams: async (): Promise<TeamDto[]> => {
     const response = await api.get<TeamDto[]>(`/Teams/my`)
+    return response.data
+  },
+
+  getMyInvitations: async (): Promise<TeamInvitationDto[]> => {
+    const response = await api.get<TeamInvitationDto[]>(`/Teams/my/invitations`)
     return response.data
   },
 

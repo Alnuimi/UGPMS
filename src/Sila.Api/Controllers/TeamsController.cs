@@ -14,6 +14,7 @@ using Sila.Application.Features.Projects.Teams.Commands.LeaveTeam;
 using Sila.Application.Features.Projects.Teams.Commands.RejectInvitation;
 using Sila.Application.Features.Projects.Teams.Commands.RejectJoinRequest;
 using Sila.Application.Features.Projects.Teams.Dtos;
+using Sila.Application.Features.Projects.Teams.Queries.GetMyInvitations;
 using Sila.Application.Features.Projects.Teams.Queries.GetMyTeams;
 using Sila.Application.Features.Projects.Teams.Queries.GetTeamById;
 using Sila.Application.Features.Projects.Teams.Queries.GetTeamByJoinLink;
@@ -61,6 +62,21 @@ public class TeamsController : ControllerBase
         return result.ToActionResult();
     }
 
+    [HttpGet("my/invitations")]
+    [Authorize]
+    public async Task<ActionResult<List<TeamInvitationDto>>> GetMyInvitations()
+    {
+        // استخراج StudentId من JWT token
+        var studentIdClaim = User.FindFirst("StudentId")?.Value;
+        if (string.IsNullOrWhiteSpace(studentIdClaim) || !Guid.TryParse(studentIdClaim, out var studentId))
+        {
+            return Unauthorized(new { message = "Student ID not found in token. Only students can view their invitations." });
+        }
+
+        var result = await _mediator.Send(new GetMyInvitationsQuery { StudentId = studentId });
+        return result.ToActionResult();
+    }
+
     [HttpGet("{id}/join-requests")]
     public async Task<ActionResult<List<TeamJoinRequestDto>>> GetJoinRequests(Guid id)
     {
@@ -95,11 +111,21 @@ public class TeamsController : ControllerBase
             return BadRequest(new { message = "ID mismatch" });
         }
 
+        // استخراج StudentId من JWT token
+        var studentIdClaim = User.FindFirst("StudentId")?.Value;
+        if (string.IsNullOrWhiteSpace(studentIdClaim) || !Guid.TryParse(studentIdClaim, out var studentId))
+        {
+            return Unauthorized(new { message = "Student ID not found in token. Only students can assign leaders." });
+        }
+
+        command.RequestedByStudentId = studentId;
+
         var result = await _mediator.Send(command);
         return result.ToNoContentActionResult();
     }
 
     [HttpPost("{id}/invite")]
+    [Authorize]
     public async Task<IActionResult> InviteMember(Guid id, [FromBody] InviteMemberCommand command)
     {
         if (id != command.TeamId)
@@ -107,8 +133,18 @@ public class TeamsController : ControllerBase
             return BadRequest(new { message = "ID mismatch" });
         }
 
-        await _mediator.Send(command);
-        return NoContent();
+        // استخراج StudentId من JWT token
+        var studentIdClaim = User.FindFirst("StudentId")?.Value;
+        if (string.IsNullOrWhiteSpace(studentIdClaim) || !Guid.TryParse(studentIdClaim, out var studentId))
+        {
+            return Unauthorized(new { message = "Student ID not found in token. Only students can invite members." });
+        }
+
+        // تعيين StudentId للمستخدم الحالي (الذي يرسل الدعوة)
+        command.InvitedByStudentId = studentId;
+
+        var result = await _mediator.Send(command);
+        return result.ToNoContentActionResult();
     }
 
     [HttpPost("{id}/join-request")]
@@ -179,11 +215,12 @@ public class TeamsController : ControllerBase
         // تعيين StudentId من المستخدم الحالي
         command.StudentId = studentId;
 
-        await _mediator.Send(command);
-        return NoContent();
+        var result = await _mediator.Send(command);
+        return result.ToNoContentActionResult();
     }
 
     [HttpPost("invitations/{invitationId}/reject")]
+    [Authorize]
     public async Task<IActionResult> RejectInvitation(Guid invitationId, [FromBody] RejectInvitationCommand command)
     {
         if (invitationId != command.InvitationId)
@@ -191,17 +228,37 @@ public class TeamsController : ControllerBase
             return BadRequest(new { message = "ID mismatch" });
         }
 
-        await _mediator.Send(command);
-        return NoContent();
+        // استخراج StudentId من JWT token
+        var studentIdClaim = User.FindFirst("StudentId")?.Value;
+        if (string.IsNullOrWhiteSpace(studentIdClaim) || !Guid.TryParse(studentIdClaim, out var studentId))
+        {
+            return Unauthorized(new { message = "Student ID not found in token. Only students can reject invitations." });
+        }
+
+        // تعيين StudentId من المستخدم الحالي
+        command.StudentId = studentId;
+
+        var result = await _mediator.Send(command);
+        return result.ToNoContentActionResult();
     }
 
     [HttpDelete("{id}/members/{memberId}")]
+    [Authorize]
     public async Task<IActionResult> LeaveTeam(Guid id, Guid memberId, [FromBody] LeaveTeamCommand command)
     {
         if (id != command.TeamId || memberId != command.MemberId)
         {
             return BadRequest(new { message = "ID mismatch" });
         }
+
+        // استخراج StudentId من JWT token
+        var studentIdClaim = User.FindFirst("StudentId")?.Value;
+        if (string.IsNullOrWhiteSpace(studentIdClaim) || !Guid.TryParse(studentIdClaim, out var studentId))
+        {
+            return Unauthorized(new { message = "Student ID not found in token. Only students can leave teams." });
+        }
+
+        command.RequestedByStudentId = studentId;
 
         await _mediator.Send(command);
         return NoContent();

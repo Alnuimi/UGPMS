@@ -37,7 +37,7 @@ internal sealed class RejectSupervisionCommandHandler : IRequestHandler<RejectSu
 
     public async Task<Result<Unit>> Handle(RejectSupervisionCommand request, CancellationToken cancellationToken)
     {
-        var project = await _projectRepository.GetByIdAsync(request.ProjectId, cancellationToken);
+        var project = await _projectRepository.GetByIdWithDetailsAsync(request.ProjectId, cancellationToken);
         if (project == null)
         {
             return Result.Failure<Unit>(Error.NotFound(
@@ -58,9 +58,12 @@ internal sealed class RejectSupervisionCommandHandler : IRequestHandler<RejectSu
             ));
         }
 
-        // Reject supervisor
+        // استخدام Domain Method
         project.RejectSupervisor(request.SupervisorStaffId);
-        _projectRepository.Update(project);
+
+        // Project متتبع بالفعل من GetByIdWithDetailsAsync، EF Core سيكتشف التغييرات تلقائياً
+        // إزالة Child Entity مباشرة
+        _projectRepository.RemoveSupervisor(supervisor);
 
         // Update Proposal Status if it was Approved (rollback to DepartmentHeadApproved)
         if (project.ProjectProposalId.HasValue)

@@ -2,6 +2,7 @@ using MediatR;
 using Sila.Application.Features.Projects.Teams.Dtos;
 using Sila.Domain.Academic.Repositories;
 using Sila.Domain.Projects.Repositories;
+using Sila.Domain.Projects.ValueObjects;
 using Sila.Domain.SharedKernel;
 
 namespace Sila.Application.Features.Projects.Teams.Queries.GetMyTeams;
@@ -26,10 +27,23 @@ internal sealed class GetMyTeamsQueryHandler : IRequestHandler<GetMyTeamsQuery, 
     {
         var teams = await _teamRepository.GetByStudentIdAsync(request.StudentId, cancellationToken);
         
-        // Get all unique student IDs from teams (leaders if exist, members, join requests)
-        var studentIds = new HashSet<Guid>();
-        foreach (var team in teams)
+        // تصفية JoinRequests لكل فريق: إظهار فقط طلبات الانضمام (ByLink) وليس الدعوات (ByInvitation)
+        var teamsWithFilteredRequests = teams.Select(team => new
         {
+            Team = team,
+            JoinRequests = team.JoinRequests
+                .Where(r => r.RequestType == JoinRequestType.ByLink)
+                .ToList(),
+            SentInvitations = team.JoinRequests
+                .Where(r => r.RequestType == JoinRequestType.ByInvitation)
+                .ToList()
+        }).ToList();
+        
+        // Get all unique student IDs from teams (leaders if exist, members, join requests, and sent invitations)
+        var studentIds = new HashSet<Guid>();
+        foreach (var item in teamsWithFilteredRequests)
+        {
+            var team = item.Team;
             if (team.LeaderId.HasValue)
             {
                 studentIds.Add(team.LeaderId.Value);
@@ -38,14 +52,19 @@ internal sealed class GetMyTeamsQueryHandler : IRequestHandler<GetMyTeamsQuery, 
             {
                 studentIds.Add(member.StudentId);
             }
-            foreach (var joinRequest in team.JoinRequests)
+            foreach (var joinRequest in item.JoinRequests)
             {
                 studentIds.Add(joinRequest.StudentId);
+            }
+            foreach (var invitation in item.SentInvitations)
+            {
+                studentIds.Add(invitation.StudentId);
             }
         }
 
         // Get all unique project IDs from teams
-        var projectIds = teams
+        var projectIds = teamsWithFilteredRequests
+            .Select(item => item.Team)
             .Where(t => t.ProjectId.HasValue)
             .Select(t => t.ProjectId!.Value)
             .Distinct()
@@ -66,8 +85,9 @@ internal sealed class GetMyTeamsQueryHandler : IRequestHandler<GetMyTeamsQuery, 
             ? await _projectRepository.GetProjectTitlesByIdsAsync(projectIds, cancellationToken)
             : new Dictionary<Guid, string>();
 
-        var result = teams.Select(team =>
+        var result = teamsWithFilteredRequests.Select(item =>
         {
+            var team = item.Team;
             string? leaderName = null;
             if (team.LeaderId.HasValue)
             {
@@ -100,7 +120,24 @@ internal sealed class GetMyTeamsQueryHandler : IRequestHandler<GetMyTeamsQuery, 
                         JoinedDate = m.JoinedDate
                     };
                 }).ToList(),
-                JoinRequests = team.JoinRequests.Select(r =>
+                JoinRequests = item.JoinRequests.Select(r =>
+                {
+                    var studentName = studentNames.TryGetValue(r.StudentId, out var sName) ? sName : null;
+                    var studentNumber = studentNumbers.TryGetValue(r.StudentId, out var sNumber) ? sNumber : null;
+                    return new TeamJoinRequestDto
+                    {
+                        Id = r.Id,
+                        StudentId = r.StudentId,
+                        StudentName = studentName,
+                        StudentNumber = studentNumber,
+                        RequestType = r.RequestType.Value,
+                        Status = r.Status.Value,
+                        RequestedDate = r.RequestedDate,
+                        RespondedDate = r.RespondedDate,
+                        ResponseMessage = r.ResponseMessage
+                    };
+                }).ToList(),
+                SentInvitations = item.SentInvitations.Select(r =>
                 {
                     var studentName = studentNames.TryGetValue(r.StudentId, out var sName) ? sName : null;
                     var studentNumber = studentNumbers.TryGetValue(r.StudentId, out var sNumber) ? sNumber : null;

@@ -4,6 +4,7 @@ using Sila.Domain.Common;
 using Sila.Domain.Common.Entities;
 using Sila.Domain.Common.Repositories;
 using Sila.Domain.Common.ValueObjects;
+using Sila.Domain.Identity.Repositories;
 using Sila.Domain.Projects.Entities;
 using Sila.Domain.Projects.Repositories;
 using Sila.Domain.Projects.ValueObjects;
@@ -16,29 +17,42 @@ internal sealed class InviteMemberCommandHandler : IRequestHandler<InviteMemberC
     private readonly ITeamRepository _teamRepository;
     private readonly IStudentRepository _studentRepository;
     private readonly INotificationRepository _notificationRepository;
+    private readonly IUserRepository _userRepository;
     private readonly IUnitOfWork _unitOfWork;
 
     public InviteMemberCommandHandler(
         ITeamRepository teamRepository,
         IStudentRepository studentRepository,
         INotificationRepository notificationRepository,
+        IUserRepository userRepository,
         IUnitOfWork unitOfWork)
     {
         _teamRepository = teamRepository;
         _studentRepository = studentRepository;
         _notificationRepository = notificationRepository;
+        _userRepository = userRepository;
         _unitOfWork = unitOfWork;
     }
 
     public async Task<Result<Guid>> Handle(InviteMemberCommand request, CancellationToken cancellationToken)
     {
-        var team = await _teamRepository.GetByIdAsync(request.TeamId, cancellationToken);
+        var team = await _teamRepository.GetByIdWithDetailsAsync(request.TeamId, cancellationToken);
         if (team == null)
         {
             return Result.Failure<Guid>(Error.NotFound(
                 "Team.NotFound",
                 $"Team with ID {request.TeamId} not found.",
                 "The specified team does not exist in the system."
+            ));
+        }
+
+        // التحقق من أن المستخدم الحالي هو Leader أو المنشئ (أول عضو)
+        if (!team.CanInviteMembers(request.InvitedByStudentId))
+        {
+            return Result.Failure<Guid>(Error.Forbidden(
+                "TeamInvitation.OnlyLeaderOrCreatorCanInvite",
+                "Only the team leader or creator can invite members.",
+                "Only the team leader or the team creator (first member) can send invitations to join the team."
             ));
         }
 
@@ -75,36 +89,36 @@ internal sealed class InviteMemberCommandHandler : IRequestHandler<InviteMemberC
 
         // Create join request with invitation type
         var joinRequest = TeamJoinRequest.Create(team.Id, student.Id, JoinRequestType.ByInvitation);
+        
+        // استخدام Domain Method
         team.AddJoinRequest(joinRequest);
 
-        _teamRepository.Update(team);
+        // Team متتبع بالفعل من GetByIdWithDetailsAsync، EF Core سيكتشف التغييرات تلقائياً
+        // إضافة Child Entity مباشرة
+        await _teamRepository.AddJoinRequestAsync(joinRequest, cancellationToken);
 
         // Create notification for the invited student
-        string inviterName = "أحد أعضاء الفريق";
-        if (team.LeaderId.HasValue)
+        // Note: Notification.UserId must be User.Id, not Student.Id
+        var studentUser = await _userRepository.GetByStudentIdAsync(student.Id, cancellationToken);
+        
+        if (studentUser != null)
         {
-            var leader = await _studentRepository.GetByIdAsync(team.LeaderId.Value, cancellationToken);
-            inviterName = leader?.Name ?? "قائد الفريق";
-        }
-        else if (team.Members.Any())
-        {
-            // Get first member's name as inviter
-            var firstMember = team.Members.First();
-            var member = await _studentRepository.GetByIdAsync(firstMember.StudentId, cancellationToken);
-            inviterName = member?.Name ?? "أحد أعضاء الفريق";
-        }
+            // جلب اسم المستخدم الحالي الذي يرسل الدعوة (Leader)
+            var inviter = await _studentRepository.GetByIdAsync(request.InvitedByStudentId, cancellationToken);
+            string inviterName = inviter?.Name ?? "قائد الفريق";
 
-        var notification = Notification.Create(
-            student.Id,
-            UserType.Student,
-            "دعوة للانضمام إلى فريق",
-            $"تمت دعوتك للانضمام إلى فريق من قبل {inviterName}",
-            NotificationType.TeamInvitation,
-            team.Id,
-            "Team"
-        );
+            var notification = Notification.Create(
+                studentUser.Id, // Use User.Id, not Student.Id
+                UserType.Student,
+                "دعوة للانضمام إلى فريق",
+                $"تمت دعوتك للانضمام إلى فريق من قبل {inviterName}",
+                NotificationType.TeamInvitation,
+                team.Id,
+                "Team"
+            );
 
-        await _notificationRepository.AddAsync(notification, cancellationToken);
+            await _notificationRepository.AddAsync(notification, cancellationToken);
+        }
 
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 

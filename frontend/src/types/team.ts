@@ -10,9 +10,12 @@ export interface TeamDto {
   currentMemberCount: number
   members: TeamMemberDto[]
   joinRequests: TeamJoinRequestDto[]
+  sentInvitations: TeamJoinRequestDto[]
   createdAt: string
   updatedAt?: string
 }
+
+export type TeamStatus = 'member' | 'invitation_pending' | 'join_request_pending' | 'none'
 
 export interface TeamMemberDto {
   id: string
@@ -71,6 +74,17 @@ export interface RejectJoinRequestRequest {
 export interface AcceptInvitationRequest {
   invitationId: string
   // studentId removed - will be extracted from JWT token
+}
+
+export interface TeamInvitationDto {
+  id: string
+  teamId: string
+  teamName?: string
+  leaderId?: string
+  leaderName?: string
+  currentMemberCount: number
+  maxMembers: number
+  requestedDate: string
 }
 
 export interface RejectInvitationRequest {

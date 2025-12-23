@@ -55,9 +55,22 @@ internal sealed class ApproveJoinRequestCommandHandler : IRequestHandler<Approve
             ));
         }
 
+        // استخدام Domain Method (يعدل Child Entity + يضيف Member + يحدث Root)
         team.ApproveJoinRequest(request.RequestId, request.Message);
 
-        _teamRepository.Update(team);
+        // Team متتبع بالفعل من GetByIdWithDetailsAsync، EF Core سيكتشف التغييرات تلقائياً
+        // لا نحتاج لاستدعاء Update() للـ Team لأنه سيضع جميع الحقول في Modified حتى لو لم تتغير
+        
+        // تحديث Child Entity مباشرة عبر Repository
+        _teamRepository.UpdateJoinRequest(joinRequest);
+
+        // جلب Member الجديد وإضافته
+        var newMember = team.Members.FirstOrDefault(m => m.JoinRequestId == request.RequestId);
+        if (newMember != null)
+        {
+            // Member جديد، نحتاج لإضافته فقط (لا تحديث)
+            await _teamRepository.AddMemberAsync(newMember, cancellationToken);
+        }
 
         // Create notification for the approved student
         // Note: Notification.UserId must be User.Id, not Student.Id
@@ -71,6 +84,11 @@ internal sealed class ApproveJoinRequestCommandHandler : IRequestHandler<Approve
             {
                 var leader = await _studentRepository.GetByIdAsync(team.LeaderId.Value, cancellationToken);
                 approverName = leader?.Name ?? "قائد الفريق";
+            }
+            else if (team.CreatorId.HasValue)
+            {
+                var creator = await _studentRepository.GetByIdAsync(team.CreatorId.Value, cancellationToken);
+                approverName = creator?.Name ?? "منشئ الفريق";
             }
             else if (team.Members.Any())
             {
