@@ -26,11 +26,14 @@ internal sealed class GetMyTeamsQueryHandler : IRequestHandler<GetMyTeamsQuery, 
     {
         var teams = await _teamRepository.GetByStudentIdAsync(request.StudentId, cancellationToken);
         
-        // Get all unique student IDs from teams (leaders, members, join requests)
+        // Get all unique student IDs from teams (leaders if exist, members, join requests)
         var studentIds = new HashSet<Guid>();
         foreach (var team in teams)
         {
-            studentIds.Add(team.LeaderId);
+            if (team.LeaderId.HasValue)
+            {
+                studentIds.Add(team.LeaderId.Value);
+            }
             foreach (var member in team.Members)
             {
                 studentIds.Add(member.StudentId);
@@ -65,7 +68,11 @@ internal sealed class GetMyTeamsQueryHandler : IRequestHandler<GetMyTeamsQuery, 
 
         var result = teams.Select(team =>
         {
-            var leaderName = studentNames.TryGetValue(team.LeaderId, out var name) ? name : null;
+            string? leaderName = null;
+            if (team.LeaderId.HasValue)
+            {
+                leaderName = studentNames.TryGetValue(team.LeaderId.Value, out var name) ? name : null;
+            }
             var projectTitle = team.ProjectId.HasValue && projectTitles.TryGetValue(team.ProjectId.Value, out var title) ? title : null;
 
             return new TeamDto

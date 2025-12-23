@@ -96,7 +96,7 @@ internal sealed class SubmitProposalToDepartmentHeadCommandHandler : IRequestHan
         }
 
         // Get team leader's department using LeaderId directly
-        if (team.LeaderId == Guid.Empty)
+        if (!team.LeaderId.HasValue)
         {
             return Result.Failure<Unit>(Error.Validation(
                 "Team.NoLeader",
@@ -105,12 +105,12 @@ internal sealed class SubmitProposalToDepartmentHeadCommandHandler : IRequestHan
             ));
         }
 
-        var student = await _studentRepository.GetByIdAsync(team.LeaderId, cancellationToken);
+        var student = await _studentRepository.GetByIdAsync(team.LeaderId.Value, cancellationToken);
         if (student == null)
         {
             return Result.Failure<Unit>(Error.NotFound(
                 "Student.NotFound",
-                $"Student with ID {team.LeaderId} not found.",
+                $"Student with ID {team.LeaderId.Value} not found.",
                 "The team leader does not exist."
             ));
         }

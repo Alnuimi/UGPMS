@@ -19,6 +19,7 @@ public interface ITeamRepository
     Task<bool> StudentHasTeamAsync(Guid studentId, CancellationToken cancellationToken = default);
     Task AddAsync(Team team, CancellationToken cancellationToken = default);
     void Update(Team team);
+    Task AddJoinRequestAsync(TeamJoinRequest joinRequest, CancellationToken cancellationToken = default);
     void Delete(Team team);
 }
 

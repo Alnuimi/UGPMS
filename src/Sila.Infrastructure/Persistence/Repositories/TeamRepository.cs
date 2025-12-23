@@ -32,6 +32,7 @@ internal sealed class TeamRepository : ITeamRepository
     {
         return await _context.Teams
             .Include(t => t.Members)
+            .Include(t => t.JoinRequests)
             .FirstOrDefaultAsync(t => t.JoinLink == joinLink, cancellationToken);
     }
 
@@ -89,6 +90,11 @@ internal sealed class TeamRepository : ITeamRepository
     public void Update(Team team)
     {
         _context.Teams.Update(team);
+    }
+
+    public async Task AddJoinRequestAsync(TeamJoinRequest joinRequest, CancellationToken cancellationToken = default)
+    {
+        await _context.TeamJoinRequests.AddAsync(joinRequest, cancellationToken);
     }
 
     public void Delete(Team team)

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import ProjectTimeline, { TimelineStep } from '../../components/ProjectTimeline'
 import { useQuery, useMutation, useQueryClient } from 'react-query'
 import toast from 'react-hot-toast'
 import { projectProposalsService } from '../../services/projectProposalsService'
@@ -156,13 +157,8 @@ export default function ProjectLifecyclePage() {
   const { data: staff } = useQuery('universityStaff', universityStaffService.getAll)
   const { data: projects } = useQuery('graduationProjects', graduationProjectsService.getAll)
   
-  // Get teams
-  const [selectedStudentId, setSelectedStudentId] = useState<string>('')
-  const { data: myTeams } = useQuery(
-    ['myTeams', selectedStudentId],
-    () => teamsService.getMyTeams(selectedStudentId),
-    { enabled: !!selectedStudentId }
-  )
+  // Get teams (automatically from current user's JWT token)
+  const { data: myTeams } = useQuery('myTeams', teamsService.getMyTeams)
 
   // Get deliverables for selected project
   const { data: deliverables } = useQuery(
@@ -324,11 +320,10 @@ export default function ProjectLifecyclePage() {
         {activeStep === 'team' && (
           <TeamSection
             teams={myTeams || []}
+            selectedTeam={selectedTeam}
             onSelectTeam={setSelectedTeam}
             onCreateTeam={() => setIsTeamModalOpen(true)}
-            students={students || []}
-            selectedStudentId={selectedStudentId}
-            onSelectStudent={setSelectedStudentId}
+            onNextStep={() => setActiveStep('selectProposal')}
           />
         )}
 
@@ -438,7 +433,6 @@ export default function ProjectLifecyclePage() {
       {isTeamModalOpen && (
         <TeamModal
           onClose={() => setIsTeamModalOpen(false)}
-          students={students || []}
         />
       )}
 
@@ -500,9 +494,24 @@ function ProposalSection({
   onSelectProposal: (proposal: ProjectProposalDto) => void
   onCreateProposal: () => void
 }) {
+  const [searchTerm, setSearchTerm] = useState('')
+  const [filterType, setFilterType] = useState<'all' | 'General' | 'TeamSpecific'>('all')
+  const [filterStatus, setFilterStatus] = useState<'all' | string>('all')
+
+  const filteredProposals = proposals.filter(proposal => {
+    const matchesSearch = proposal.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         proposal.description?.toLowerCase().includes(searchTerm.toLowerCase())
+    const matchesType = filterType === 'all' || proposal.proposalType === filterType
+    const matchesStatus = filterStatus === 'all' || proposal.status === filterStatus
+    
+    return matchesSearch && matchesType && matchesStatus
+  })
+
+  const uniqueStatuses = Array.from(new Set(proposals.map(p => p.status)))
+
   return (
     <div className="space-y-6">
-      <div className="flex justify-between items-center">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
           <h3 className="text-2xl font-bold text-gray-900">المرحلة 1: اقتراح المشروع</h3>
           <p className="text-gray-600 mt-1">ابدأ بإنشاء اقتراح مشروع جديد</p>
@@ -514,6 +523,57 @@ function ProposalSection({
           <Plus className="w-5 h-5" />
           <span>إنشاء اقتراح جديد</span>
         </button>
+      </div>
+
+      {/* Filters and Search */}
+      <div className="bg-white rounded-xl shadow-lg p-4 space-y-4">
+        {/* Search */}
+        <div>
+          <input
+            type="text"
+            placeholder="ابحث في الاقتراحات..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="input-field w-full"
+          />
+        </div>
+
+        {/* Filters */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          {/* Type Filter */}
+          <div>
+            <label className="block text-sm font-semibold text-gray-700 mb-2">نوع الاقتراح</label>
+            <select
+              value={filterType}
+              onChange={(e) => setFilterType(e.target.value as any)}
+              className="input-field"
+            >
+              <option value="all">الكل</option>
+              <option value="General">عام</option>
+              <option value="TeamSpecific">خاص بالفريق</option>
+            </select>
+          </div>
+
+          {/* Status Filter */}
+          <div>
+            <label className="block text-sm font-semibold text-gray-700 mb-2">الحالة</label>
+            <select
+              value={filterStatus}
+              onChange={(e) => setFilterStatus(e.target.value)}
+              className="input-field"
+            >
+              <option value="all">الكل</option>
+              {uniqueStatuses.map(status => (
+                <option key={status} value={status}>{status}</option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        {/* Results Count */}
+        <div className="text-sm text-gray-600">
+          عرض {filteredProposals.length} من {proposals.length} اقتراح
+        </div>
       </div>
 
       {proposals.length === 0 ? (
@@ -572,82 +632,287 @@ function ProposalSection({
 // Team Section Component
 function TeamSection({
   teams,
+  selectedTeam,
   onSelectTeam,
   onCreateTeam,
-  students,
-  selectedStudentId,
-  onSelectStudent
+  onNextStep
 }: {
   teams: TeamDto[]
+  selectedTeam: TeamDto | null
   onSelectTeam: (team: TeamDto) => void
   onCreateTeam: () => void
-  students: any[]
-  selectedStudentId: string
-  onSelectStudent: (id: string) => void
+  onNextStep: () => void
 }) {
-  return (
-    <div className="space-y-6">
-      <div className="flex justify-between items-center">
-        <div>
-          <h3 className="text-2xl font-bold text-gray-900">المرحلة 2: تشكيل الفريق</h3>
-          <p className="text-gray-600 mt-1">أنشئ فريق أو انضم لفريق موجود</p>
-        </div>
-        <div className="flex items-center space-x-4 space-x-reverse">
-          <select
-            value={selectedStudentId}
-            onChange={(e) => onSelectStudent(e.target.value)}
-            className="input-field focus:ring-indigo-500 focus:border-indigo-500"
-          >
-            <option value="">اختر الطالب لعرض فرقه</option>
-            {students.map((student) => (
-              <option key={student.id} value={student.id}>
-                {student.name} ({student.studentNumber})
-              </option>
-            ))}
-          </select>
-          <button
-            onClick={onCreateTeam}
-            className="btn-primary flex items-center space-x-2 space-x-reverse"
-          >
-            <Plus className="w-5 h-5" />
-            <span>إنشاء فريق جديد</span>
-          </button>
-        </div>
-      </div>
+  const [joinLink, setJoinLink] = useState('')
+  const [showJoinInput, setShowJoinInput] = useState(false)
+  const queryClient = useQueryClient()
 
-      {teams.length === 0 ? (
-        <div className="text-center py-12 bg-gradient-to-br from-indigo-50 to-blue-50 rounded-xl border-2 border-dashed border-indigo-200">
-          <Users className="w-16 h-16 mx-auto text-indigo-400 mb-4" />
-          <h4 className="text-xl font-semibold text-gray-700 mb-2">لا يوجد فرق</h4>
-          <p className="text-gray-500 mb-6">ابدأ بإنشاء فريق جديد</p>
-          <button onClick={onCreateTeam} className="btn-primary">
-            إنشاء فريق جديد
-          </button>
+  const handleJoinByLink = async () => {
+    if (!joinLink.trim()) {
+      toast.error('يرجى إدخال رابط الانضمام')
+      return
+    }
+
+    try {
+      const team = await teamsService.getByJoinLink(joinLink.trim())
+      if (team) {
+        toast.success('تم العثور على الفريق بنجاح')
+        queryClient.invalidateQueries('myTeams')
+        setShowJoinInput(false)
+        setJoinLink('')
+      }
+    } catch (error: any) {
+      toast.error(error?.response?.data?.message || 'فريق غير موجود أو الرابط غير صحيح')
+    }
+  }
+
+  const currentTeam = teams.length > 0 ? teams[0] : null
+  const isTeamComplete = currentTeam?.currentMemberCount === currentTeam?.maxMembers
+  const hasPendingRequests = currentTeam?.joinRequests?.some(r => r.status === 'Pending') || false
+
+  // إذا كان الطالب في فريق
+  if (currentTeam) {
+    return (
+      <div className="space-y-6">
+        {/* Header */}
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+          <div>
+            <h3 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-2">المرحلة 2: تشكيل الفريق</h3>
+            <p className="text-gray-600 text-sm sm:text-base">فريقك الحالي</p>
+          </div>
         </div>
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {teams.map((team) => (
-            <div
-              key={team.id}
-              onClick={() => onSelectTeam(team)}
-              className="card hover:shadow-lg transition-all cursor-pointer border-2 hover:border-indigo-300"
-            >
-              <div className="flex justify-between items-start mb-3">
-                <h4 className="text-lg font-bold text-gray-900">فريق {team.leaderName || 'غير محدد'}</h4>
-                <span className="px-2 py-1 rounded-full text-xs font-semibold bg-indigo-100 text-indigo-700">
-                  {team.currentMemberCount}/{team.maxMembers} عضو
+
+        {/* Team Card */}
+        <div className="bg-white rounded-2xl shadow-lg border-2 border-indigo-100 overflow-hidden">
+          {/* Team Header */}
+          <div className="bg-gradient-to-r from-indigo-500 to-purple-600 px-6 py-4">
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+              <div className="flex items-center gap-3">
+                <div className="bg-white/20 backdrop-blur-sm rounded-full p-3">
+                  <Users className="w-6 h-6 text-white" />
+                </div>
+                <div>
+                  <h4 className="text-xl font-bold text-white">
+                    {currentTeam.leaderName ? `فريق ${currentTeam.leaderName}` : 'فريق بدون قائد'}
+                  </h4>
+                  {currentTeam.projectTitle && (
+                    <p className="text-indigo-100 text-sm mt-1">{currentTeam.projectTitle}</p>
+                  )}
+                </div>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className={`px-4 py-2 rounded-full text-sm font-semibold ${
+                  isTeamComplete 
+                    ? 'bg-emerald-500 text-white' 
+                    : 'bg-white/20 backdrop-blur-sm text-white'
+                }`}>
+                  {currentTeam.currentMemberCount}/{currentTeam.maxMembers} عضو
                 </span>
               </div>
-              {team.projectTitle && (
-                <p className="text-sm text-gray-600 mb-2">المشروع: {team.projectTitle}</p>
-              )}
-              <div className="flex items-center justify-between text-xs text-gray-500 mt-4">
-                <span>رابط الانضمام: {team.joinLink.substring(0, 20)}...</span>
+            </div>
+          </div>
+
+          {/* Team Content */}
+          <div className="p-6 space-y-6">
+            {/* Members List */}
+            <div>
+              <h5 className="text-sm font-semibold text-gray-700 mb-3 flex items-center gap-2">
+                <Users className="w-4 h-4" />
+                أعضاء الفريق
+              </h5>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {currentTeam.members.map((member) => (
+                  <div
+                    key={member.id}
+                    className={`flex items-center gap-3 p-3 rounded-lg border ${
+                      member.role === 'Leader'
+                        ? 'bg-indigo-50 border-indigo-200'
+                        : 'bg-gray-50 border-gray-200'
+                    }`}
+                  >
+                    <div className={`w-10 h-10 rounded-full flex items-center justify-center font-semibold ${
+                      member.role === 'Leader'
+                        ? 'bg-indigo-500 text-white'
+                        : 'bg-gray-300 text-gray-700'
+                    }`}>
+                      {member.studentName?.[0] || '?'}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-medium text-gray-900 truncate">
+                        {member.studentName || 'غير محدد'}
+                      </p>
+                      <p className="text-xs text-gray-500">
+                        {member.studentNumber || 'N/A'}
+                        {member.role === 'Leader' && (
+                          <span className="mr-2 px-2 py-0.5 bg-indigo-100 text-indigo-700 rounded-full text-xs font-semibold">
+                            قائد
+                          </span>
+                        )}
+                      </p>
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
-          ))}
+
+            {/* Join Link */}
+            <div className="bg-gray-50 rounded-lg p-4 border border-gray-200">
+              <label className="block text-sm font-semibold text-gray-700 mb-2">
+                رابط الانضمام
+              </label>
+              <div className="flex flex-col sm:flex-row gap-2">
+                <input
+                  type="text"
+                  value={currentTeam.joinLink}
+                  readOnly
+                  className="flex-1 px-4 py-2 bg-white border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                />
+                <button
+                  onClick={() => {
+                    navigator.clipboard.writeText(currentTeam.joinLink)
+                    toast.success('تم نسخ الرابط')
+                  }}
+                  className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors text-sm font-medium whitespace-nowrap"
+                >
+                  نسخ الرابط
+                </button>
+              </div>
+              <p className="text-xs text-gray-500 mt-2">
+                شارك هذا الرابط مع الطلاب الآخرين للانضمام إلى فريقك
+              </p>
+            </div>
+
+            {/* Pending Requests Warning */}
+            {hasPendingRequests && (
+              <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
+                <div className="flex items-start gap-3">
+                  <Clock className="w-5 h-5 text-yellow-600 mt-0.5" />
+                  <div className="flex-1">
+                    <p className="text-sm font-semibold text-yellow-800">
+                      يوجد طلبات انضمام قيد الانتظار
+                    </p>
+                    <p className="text-xs text-yellow-700 mt-1">
+                      يجب الموافقة أو رفض جميع طلبات الانضمام قبل المتابعة
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Next Step Button */}
+            {isTeamComplete && !hasPendingRequests && (
+              <div className="pt-4 border-t border-gray-200">
+                <button
+                  onClick={onNextStep}
+                  className="w-full sm:w-auto px-6 py-3 bg-gradient-to-r from-emerald-500 to-teal-600 text-white rounded-lg hover:from-emerald-600 hover:to-teal-700 transition-all shadow-lg hover:shadow-xl font-semibold flex items-center justify-center gap-2"
+                >
+                  <CheckCircle className="w-5 h-5" />
+                  الفريق مكتمل - الانتقال للمرحلة التالية
+                </button>
+              </div>
+            )}
+
+            {/* Incomplete Team Message */}
+            {!isTeamComplete && (
+              <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                <div className="flex items-start gap-3">
+                  <Users className="w-5 h-5 text-blue-600 mt-0.5" />
+                  <div className="flex-1">
+                    <p className="text-sm font-semibold text-blue-800">
+                      الفريق غير مكتمل
+                    </p>
+                    <p className="text-xs text-blue-700 mt-1">
+                      يحتاج الفريق إلى {currentTeam.maxMembers - currentTeam.currentMemberCount} عضو/أعضاء إضافيين
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
         </div>
-      )}
+      </div>
+    )
+  }
+
+  // إذا لم يكن الطالب في فريق - عرض خيارين
+  return (
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="text-center sm:text-right">
+        <h3 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-2">المرحلة 2: تشكيل الفريق</h3>
+        <p className="text-gray-600 text-sm sm:text-base">أنشئ فريق جديد أو انضم إلى فريق موجود</p>
+      </div>
+
+      {/* Options Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {/* Create Team Option */}
+        <div className="bg-gradient-to-br from-indigo-50 to-purple-50 rounded-2xl border-2 border-indigo-200 p-8 hover:shadow-xl transition-all">
+          <div className="text-center">
+            <div className="bg-indigo-500 rounded-full p-4 w-16 h-16 mx-auto mb-4 flex items-center justify-center">
+              <Plus className="w-8 h-8 text-white" />
+            </div>
+            <h4 className="text-xl font-bold text-gray-900 mb-2">إنشاء فريق جديد</h4>
+            <p className="text-gray-600 text-sm mb-6">
+              ابدأ بإنشاء فريق جديد وادعُ زملاءك للانضمام إليه
+            </p>
+            <button
+              onClick={onCreateTeam}
+              className="w-full px-6 py-3 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors font-semibold shadow-lg hover:shadow-xl"
+            >
+              إنشاء فريق جديد
+            </button>
+          </div>
+        </div>
+
+        {/* Join Team Option */}
+        <div className="bg-gradient-to-br from-emerald-50 to-teal-50 rounded-2xl border-2 border-emerald-200 p-8 hover:shadow-xl transition-all">
+          <div className="text-center">
+            <div className="bg-emerald-500 rounded-full p-4 w-16 h-16 mx-auto mb-4 flex items-center justify-center">
+              <Users className="w-8 h-8 text-white" />
+            </div>
+            <h4 className="text-xl font-bold text-gray-900 mb-2">الانضمام إلى فريق</h4>
+            <p className="text-gray-600 text-sm mb-6">
+              انضم إلى فريق موجود باستخدام رابط الانضمام
+            </p>
+            {!showJoinInput ? (
+              <button
+                onClick={() => setShowJoinInput(true)}
+                className="w-full px-6 py-3 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors font-semibold shadow-lg hover:shadow-xl"
+              >
+                الانضمام برابط
+              </button>
+            ) : (
+              <div className="space-y-3">
+                <input
+                  type="text"
+                  value={joinLink}
+                  onChange={(e) => setJoinLink(e.target.value)}
+                  placeholder="أدخل رابط الانضمام"
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
+                  onKeyPress={(e) => e.key === 'Enter' && handleJoinByLink()}
+                />
+                <div className="flex gap-2">
+                  <button
+                    onClick={handleJoinByLink}
+                    className="flex-1 px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors font-semibold"
+                  >
+                    انضم
+                  </button>
+                  <button
+                    onClick={() => {
+                      setShowJoinInput(false)
+                      setJoinLink('')
+                    }}
+                    className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors font-semibold"
+                  >
+                    إلغاء
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
     </div>
   )
 }
@@ -869,6 +1134,40 @@ function DepartmentHeadApprovalSection({
 
   const statusInfo = PROPOSAL_STATUSES.find(s => s.value === proposal.status)
 
+  // Create timeline steps
+  const timelineSteps: TimelineStep[] = [
+    {
+      id: 'submitted',
+      title: 'تم التقديم',
+      description: 'تم تقديم الاقتراح لرئيس القسم',
+      status: proposal.status === 'Submitted' || proposal.status === 'UnderReview' || proposal.status === 'DepartmentHeadApproved' || proposal.status === 'Approved' ? 'completed' : 'upcoming',
+      date: proposal.createdDate ? new Date(proposal.createdDate) : undefined
+    },
+    {
+      id: 'underReview',
+      title: 'قيد المراجعة',
+      description: 'رئيس القسم يراجع الاقتراح',
+      status: proposal.status === 'UnderReview' ? 'current' : 
+              proposal.status === 'DepartmentHeadApproved' || proposal.status === 'Approved' ? 'completed' :
+              proposal.status === 'Rejected' ? 'failed' : 'upcoming'
+    },
+    {
+      id: 'departmentHeadApproved',
+      title: 'موافقة رئيس القسم',
+      description: 'تمت الموافقة المبدئية من رئيس القسم',
+      status: proposal.status === 'DepartmentHeadApproved' ? 'current' :
+              proposal.status === 'Approved' ? 'completed' :
+              proposal.status === 'Rejected' ? 'failed' : 'upcoming'
+    },
+    {
+      id: 'approved',
+      title: 'الموافقة النهائية',
+      description: 'تمت الموافقة النهائية على الاقتراح',
+      status: proposal.status === 'Approved' ? 'completed' :
+              proposal.status === 'Rejected' ? 'failed' : 'upcoming'
+    }
+  ]
+
   return (
     <div className="space-y-6">
       <div>
@@ -876,6 +1175,13 @@ function DepartmentHeadApprovalSection({
         <p className="text-gray-600 mt-1">الاقتراح: {proposal.title}</p>
       </div>
 
+      {/* Timeline */}
+      <div className="card">
+        <h4 className="text-lg font-bold text-gray-900 mb-4">سير العمل</h4>
+        <ProjectTimeline steps={timelineSteps} orientation="vertical" showDates={true} />
+      </div>
+
+      {/* Proposal Details */}
       <div className="card">
         <div className="space-y-4">
           <div>
@@ -902,6 +1208,11 @@ function DepartmentHeadApprovalSection({
             {proposal.status === 'DepartmentHeadApproved' && (
               <span className="text-sm text-gray-600">
                 في انتظار موافقة المشرف
+              </span>
+            )}
+            {proposal.status === 'Rejected' && (
+              <span className="text-sm text-red-600">
+                تم رفض الاقتراح
               </span>
             )}
           </div>

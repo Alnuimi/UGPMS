@@ -126,9 +126,9 @@ internal sealed class ApproveSupervisionCommandHandler : IRequestHandler<Approve
         if (project.TeamId.HasValue)
         {
             var team = await _teamRepository.GetByIdAsync(project.TeamId.Value, cancellationToken);
-            if (team != null && team.LeaderId != Guid.Empty)
+            if (team != null && team.LeaderId.HasValue)
             {
-                var student = await _studentRepository.GetByIdAsync(team.LeaderId, cancellationToken);
+                var student = await _studentRepository.GetByIdAsync(team.LeaderId.Value, cancellationToken);
                 if (student != null)
                 {
                     var department = await _departmentRepository.GetByIdAsync(student.DepartmentId, cancellationToken);

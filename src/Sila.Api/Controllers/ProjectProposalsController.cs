@@ -1,4 +1,5 @@
 using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Sila.Api.Extensions;
 using Sila.Application.Features.Projects.ProjectProposals.Commands.ApproveProposal;
@@ -28,9 +29,20 @@ public class ProjectProposalsController : ControllerBase
     }
 
     [HttpGet]
+    [Authorize] // Required to extract StudentId from JWT token (if user is authenticated)
     public async Task<ActionResult<List<ProjectProposalDto>>> GetAll()
     {
-        var result = await _mediator.Send(new GetAllProposalsQuery());
+        var query = new GetAllProposalsQuery();
+        
+        // استخراج StudentId من JWT token (اختياري - إذا كان المستخدم طالب)
+        var studentIdClaim = User.FindFirst("StudentId")?.Value;
+        if (!string.IsNullOrWhiteSpace(studentIdClaim) && Guid.TryParse(studentIdClaim, out var studentId))
+        {
+            query.StudentId = studentId;
+        }
+        // إذا لم يكن StudentId موجوداً (مستخدم غير طالب أو غير مسجل)، سيتم عرض الاقتراحات العامة فقط
+        
+        var result = await _mediator.Send(query);
         return result.ToActionResult();
     }
 

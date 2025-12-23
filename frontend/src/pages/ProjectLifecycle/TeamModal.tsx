@@ -6,17 +6,15 @@ import { X } from 'lucide-react'
 
 interface TeamModalProps {
   onClose: () => void
-  students: any[]
 }
 
-export default function TeamModal({ onClose, students }: TeamModalProps) {
-  const [leaderId, setLeaderId] = useState('')
+export default function TeamModal({ onClose }: TeamModalProps) {
   const queryClient = useQueryClient()
 
   const createMutation = useMutation(teamsService.create, {
     onSuccess: () => {
       queryClient.invalidateQueries('myTeams')
-      toast.success('تم إنشاء الفريق بنجاح')
+      toast.success('تم إنشاء الفريق بنجاح. يمكنك إضافة الأعضاء لاحقاً وتعيين قائد')
       onClose()
     },
     onError: (error: any) => {
@@ -27,13 +25,7 @@ export default function TeamModal({ onClose, students }: TeamModalProps) {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    
-    if (!leaderId) {
-      toast.error('يرجى اختيار قائد الفريق')
-      return
-    }
-
-    await createMutation.mutateAsync(leaderId)
+    await createMutation.mutateAsync()
   }
 
   return (
@@ -53,24 +45,11 @@ export default function TeamModal({ onClose, students }: TeamModalProps) {
         </div>
 
         <form onSubmit={handleSubmit} className="p-6 space-y-6">
-          <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-2">
-              قائد الفريق
-            </label>
-            <select
-              value={leaderId}
-              onChange={(e) => setLeaderId(e.target.value)}
-              className="input-field focus:ring-indigo-500 focus:border-indigo-500"
-              required
-            >
-              <option value="">اختر قائد الفريق</option>
-              {students?.map((student) => (
-                <option key={student.id} value={student.id}>
-                  {student.name} ({student.studentNumber}) - {student.departmentName}
-                </option>
-              ))}
-            </select>
-            <p className="text-xs text-gray-500 mt-1">سيتم إنشاء رابط انضمام تلقائياً</p>
+          <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+            <p className="text-sm text-blue-800">
+              <strong>ملاحظة:</strong> سيتم إنشاء فريق فارغ بدون أعضاء. يمكنك إضافة الأعضاء لاحقاً عبر دعوة أو طلب انضمام، ثم تعيين قائد من الأعضاء الموجودين.
+            </p>
+            <p className="text-xs text-blue-600 mt-2">سيتم إنشاء رابط انضمام تلقائياً</p>
           </div>
 
           <div className="flex justify-end space-x-2 space-x-reverse pt-4 border-t border-gray-200">

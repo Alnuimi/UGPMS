@@ -823,7 +823,7 @@ namespace Sila.Infrastructure.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
-                    b.Property<Guid>("LeaderId")
+                    b.Property<Guid?>("LeaderId")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<int>("MaxMembers")

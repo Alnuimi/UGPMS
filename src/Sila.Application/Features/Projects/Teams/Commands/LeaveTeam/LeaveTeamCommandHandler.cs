@@ -41,7 +41,7 @@ internal sealed class LeaveTeamCommandHandler : IRequestHandler<LeaveTeamCommand
         }
 
         // Check if trying to remove the leader
-        if (team.LeaderId == request.MemberId)
+        if (team.LeaderId.HasValue && team.LeaderId.Value == request.MemberId)
         {
             return Result.Failure<Unit>(Error.BusinessRule(
                 "TeamLeave.LeaderCannotLeave",

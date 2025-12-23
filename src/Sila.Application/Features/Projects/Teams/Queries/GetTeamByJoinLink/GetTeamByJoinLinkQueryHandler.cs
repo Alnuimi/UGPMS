@@ -35,8 +35,12 @@ internal sealed class GetTeamByJoinLinkQueryHandler : IRequestHandler<GetTeamByJ
             ));
         }
 
-        // Get all unique student IDs from team (leader, members, join requests)
-        var studentIds = new HashSet<Guid> { team.LeaderId };
+        // Get all unique student IDs from team (leader if exists, members, join requests)
+        var studentIds = new HashSet<Guid>();
+        if (team.LeaderId.HasValue)
+        {
+            studentIds.Add(team.LeaderId.Value);
+        }
         foreach (var member in team.Members)
         {
             studentIds.Add(member.StudentId);
@@ -60,7 +64,11 @@ internal sealed class GetTeamByJoinLinkQueryHandler : IRequestHandler<GetTeamByJ
             projectTitle = projectTitles.TryGetValue(team.ProjectId.Value, out var title) ? title : null;
         }
 
-        var leaderName = studentNames.TryGetValue(team.LeaderId, out var leaderNameValue) ? leaderNameValue : null;
+        string? leaderName = null;
+        if (team.LeaderId.HasValue)
+        {
+            leaderName = studentNames.TryGetValue(team.LeaderId.Value, out var leaderNameValue) ? leaderNameValue : null;
+        }
 
         var dto = new TeamDto
         {

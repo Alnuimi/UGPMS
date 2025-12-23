@@ -16,6 +16,7 @@ import UniversityStaffPage from './pages/UniversityStaff/UniversityStaffPage'
 import ProjectsPage from './pages/Projects/ProjectsPage'
 import TeamsPage from './pages/Teams/TeamsPage'
 import TeamDetailsPage from './pages/Teams/TeamDetailsPage'
+import JoinTeamPage from './pages/Teams/JoinTeamPage'
 import ProjectProposalsPage from './pages/ProjectProposals/ProjectProposalsPage'
 import DeliverablesPage from './pages/Deliverables/DeliverablesPage'
 import ProjectLifecyclePage from './pages/ProjectLifecycle/ProjectLifecyclePage'
@@ -129,6 +130,16 @@ function App() {
                 <ProtectedRoute requiredPermission="Teams.Read">
                   <Layout>
                     <TeamDetailsPage />
+                  </Layout>
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/teams/join/:joinLink"
+              element={
+                <ProtectedRoute requiredPermission="Teams.Read">
+                  <Layout>
+                    <JoinTeamPage />
                   </Layout>
                 </ProtectedRoute>
               }

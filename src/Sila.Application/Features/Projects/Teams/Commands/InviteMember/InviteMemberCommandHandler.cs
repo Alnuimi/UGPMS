@@ -80,12 +80,25 @@ internal sealed class InviteMemberCommandHandler : IRequestHandler<InviteMemberC
         _teamRepository.Update(team);
 
         // Create notification for the invited student
-        var leader = await _studentRepository.GetByIdAsync(team.LeaderId, cancellationToken);
+        string inviterName = "أحد أعضاء الفريق";
+        if (team.LeaderId.HasValue)
+        {
+            var leader = await _studentRepository.GetByIdAsync(team.LeaderId.Value, cancellationToken);
+            inviterName = leader?.Name ?? "قائد الفريق";
+        }
+        else if (team.Members.Any())
+        {
+            // Get first member's name as inviter
+            var firstMember = team.Members.First();
+            var member = await _studentRepository.GetByIdAsync(firstMember.StudentId, cancellationToken);
+            inviterName = member?.Name ?? "أحد أعضاء الفريق";
+        }
+
         var notification = Notification.Create(
             student.Id,
             UserType.Student,
             "دعوة للانضمام إلى فريق",
-            $"تمت دعوتك للانضمام إلى فريق من قبل {leader?.Name ?? "قائد الفريق"}",
+            $"تمت دعوتك للانضمام إلى فريق من قبل {inviterName}",
             NotificationType.TeamInvitation,
             team.Id,
             "Team"

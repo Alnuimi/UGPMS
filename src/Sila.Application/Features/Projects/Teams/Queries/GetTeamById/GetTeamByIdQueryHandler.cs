@@ -24,7 +24,8 @@ internal sealed class GetTeamByIdQueryHandler : IRequestHandler<GetTeamByIdQuery
 
     public async Task<Result<TeamDto>> Handle(GetTeamByIdQuery request, CancellationToken cancellationToken)
     {
-        var team = await _teamRepository.GetByIdAsync(request.Id, cancellationToken);
+        // Use GetByIdWithDetailsAsync to include Members and JoinRequests
+        var team = await _teamRepository.GetByIdWithDetailsAsync(request.Id, cancellationToken);
         
         if (team == null)
         {
@@ -35,8 +36,12 @@ internal sealed class GetTeamByIdQueryHandler : IRequestHandler<GetTeamByIdQuery
             ));
         }
 
-        // Get all unique student IDs from team (leader, members, join requests)
-        var studentIds = new HashSet<Guid> { team.LeaderId };
+        // Get all unique student IDs from team (leader if exists, members, join requests)
+        var studentIds = new HashSet<Guid>();
+        if (team.LeaderId.HasValue)
+        {
+            studentIds.Add(team.LeaderId.Value);
+        }
         foreach (var member in team.Members)
         {
             studentIds.Add(member.StudentId);
@@ -60,7 +65,11 @@ internal sealed class GetTeamByIdQueryHandler : IRequestHandler<GetTeamByIdQuery
             projectTitle = projectTitles.TryGetValue(team.ProjectId.Value, out var title) ? title : null;
         }
 
-        var leaderName = studentNames.TryGetValue(team.LeaderId, out var leaderNameValue) ? leaderNameValue : null;
+        string? leaderName = null;
+        if (team.LeaderId.HasValue)
+        {
+            leaderName = studentNames.TryGetValue(team.LeaderId.Value, out var leaderNameValue) ? leaderNameValue : null;
+        }
 
         var dto = new TeamDto
         {

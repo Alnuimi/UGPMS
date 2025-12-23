@@ -66,21 +66,39 @@ internal sealed class RejectInvitationCommandHandler : IRequestHandler<RejectInv
 
         _teamRepository.Update(team);
 
-        // Create notification for team leader
-        var leader = await _studentRepository.GetByIdAsync(team.LeaderId, cancellationToken);
+        // Create notification for team members (or leader if exists)
         var student = await _studentRepository.GetByIdAsync(request.StudentId, cancellationToken);
         
-        var notification = Notification.Create(
-            team.LeaderId,
-            UserType.Student,
-            "رفض دعوة",
-            $"رفض {student?.Name} دعوتك للانضمام إلى الفريق",
-            NotificationType.TeamInvitationRejected,
-            team.Id,
-            "Team"
-        );
-
-        await _notificationRepository.AddAsync(notification, cancellationToken);
+        if (team.LeaderId.HasValue)
+        {
+            var notification = Notification.Create(
+                team.LeaderId.Value,
+                UserType.Student,
+                "رفض دعوة",
+                $"رفض {student?.Name} دعوتك للانضمام إلى الفريق",
+                NotificationType.TeamInvitationRejected,
+                team.Id,
+                "Team"
+            );
+            await _notificationRepository.AddAsync(notification, cancellationToken);
+        }
+        else if (team.Members.Any())
+        {
+            // Notify all team members if no leader exists
+            foreach (var member in team.Members)
+            {
+                var notification = Notification.Create(
+                    member.StudentId,
+                    UserType.Student,
+                    "رفض دعوة",
+                    $"رفض {student?.Name} دعوة الانضمام إلى الفريق",
+                    NotificationType.TeamInvitationRejected,
+                    team.Id,
+                    "Team"
+                );
+                await _notificationRepository.AddAsync(notification, cancellationToken);
+            }
+        }
 
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 

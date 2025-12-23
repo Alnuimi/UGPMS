@@ -1,6 +1,6 @@
 export interface TeamDto {
   id: string
-  leaderId: string
+  leaderId?: string
   leaderName?: string
   projectId?: string
   projectTitle?: string
@@ -36,7 +36,12 @@ export interface TeamJoinRequestDto {
 }
 
 export interface CreateTeamRequest {
-  leaderId: string
+  // Empty - team starts without leader (Jira-style)
+}
+
+export interface AssignLeaderRequest {
+  teamId: string
+  studentId: string
 }
 
 export interface InviteMemberRequest {
@@ -48,7 +53,7 @@ export interface InviteMemberRequest {
 
 export interface CreateJoinRequestRequest {
   teamId: string
-  studentId: string
+  joinLink: string
 }
 
 export interface ApproveJoinRequestRequest {
@@ -65,6 +70,7 @@ export interface RejectJoinRequestRequest {
 
 export interface AcceptInvitationRequest {
   invitationId: string
+  // studentId removed - will be extracted from JWT token
 }
 
 export interface RejectInvitationRequest {

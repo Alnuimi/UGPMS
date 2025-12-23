@@ -13,7 +13,7 @@ public class TeamConfiguration : IEntityTypeConfiguration<Team>
         builder.HasKey(t => t.Id);
 
         builder.Property(t => t.LeaderId)
-            .IsRequired();
+            .IsRequired(false);
 
         builder.Property(t => t.ProjectId)
             .IsRequired(false);
