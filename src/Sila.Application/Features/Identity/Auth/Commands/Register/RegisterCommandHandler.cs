@@ -154,6 +154,14 @@ internal sealed class RegisterCommandHandler : IRequestHandler<RegisterCommand, 
         }
         else if (userType == UserType.Staff && staffId.HasValue)
         {
+            // إعطاء دور Staff لجميع أعضاء هيئة التدريس
+            var staffRole = await _roleRepository.GetByNameAsync("Staff", cancellationToken);
+            if (staffRole != null)
+            {
+                var staffUserRole = UserRole.Create(user.Id, staffRole.Id);
+                user.AddRole(staffUserRole);
+            }
+
             // التحقق إذا كان Staff هو رئيس قسم
             var staff = await _staffRepository.GetByIdAsync(staffId.Value, cancellationToken);
             if (staff != null)
@@ -161,12 +169,12 @@ internal sealed class RegisterCommandHandler : IRequestHandler<RegisterCommand, 
                 var department = await _departmentRepository.GetByIdAsync(staff.DepartmentId, cancellationToken);
                 if (department != null && department.HeadId == staff.Id)
                 {
-                    // إعطاء دور DepartmentHead تلقائياً لرئيس القسم
+                    // إعطاء دور DepartmentHead تلقائياً لرئيس القسم (بالإضافة إلى دور Staff)
                     var deptHeadRole = await _roleRepository.GetByNameAsync("DepartmentHead", cancellationToken);
                     if (deptHeadRole != null)
                     {
-                        var userRole = UserRole.Create(user.Id, deptHeadRole.Id);
-                        user.AddRole(userRole);
+                        var deptHeadUserRole = UserRole.Create(user.Id, deptHeadRole.Id);
+                        user.AddRole(deptHeadUserRole);
                     }
                 }
             }

@@ -43,6 +43,8 @@ internal sealed class GetAllGraduationProjectsQueryHandler : IRequestHandler<Get
             Status = p.Status.Value,
             StudentId = p.StudentId ?? Guid.Empty,
             StudentName = p.StudentId.HasValue && studentNames.TryGetValue(p.StudentId.Value, out var name) ? name : null,
+            TeamId = p.TeamId,
+            ProjectProposalId = p.ProjectProposalId,
             CreatedDate = p.CreatedDate,
             SubmissionDate = p.SubmissionDate,
             Supervisors = p.Supervisors?.Select(s => new SupervisorDto

@@ -13,6 +13,7 @@ using Sila.Application.Features.Projects.GraduationProjects.Commands.UpdateGradu
 using Sila.Application.Features.Projects.GraduationProjects.Dtos;
 using Sila.Application.Features.Projects.GraduationProjects.Queries.GetAllGraduationProjects;
 using Sila.Application.Features.Projects.GraduationProjects.Queries.GetGraduationProjectById;
+using Sila.Application.Features.Projects.GraduationProjects.Queries.GetProjectsPendingSupervisorApproval;
 
 namespace Sila.Api.Controllers;
 
@@ -31,6 +32,16 @@ public class GraduationProjectsController : ControllerBase
     public async Task<ActionResult<List<GraduationProjectDto>>> GetAll()
     {
         var result = await _mediator.Send(new GetAllGraduationProjectsQuery());
+        return result.ToActionResult();
+    }
+
+    [HttpGet("pending-supervisor-approval/{supervisorStaffId}")]
+    public async Task<ActionResult<List<GraduationProjectDto>>> GetProjectsPendingSupervisorApproval(Guid supervisorStaffId)
+    {
+        var result = await _mediator.Send(new GetProjectsPendingSupervisorApprovalQuery 
+        { 
+            SupervisorStaffId = supervisorStaffId 
+        });
         return result.ToActionResult();
     }
 

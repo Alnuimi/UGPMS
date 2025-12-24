@@ -107,7 +107,7 @@ internal sealed class CreateUserCommandHandler : IRequestHandler<CreateUserComma
             request.PhoneNumber
         );
 
-        // Assign roles
+        // Assign roles from request
         foreach (var roleId in request.RoleIds)
         {
             var role = await _roleRepository.GetByIdAsync(roleId, cancellationToken);
@@ -115,6 +115,28 @@ internal sealed class CreateUserCommandHandler : IRequestHandler<CreateUserComma
             {
                 var userRole = UserRole.Create(user.Id, roleId);
                 user.AddRole(userRole);
+            }
+        }
+
+        // تعيين الأدوار تلقائياً حسب نوع المستخدم (بالإضافة إلى الأدوار المحددة)
+        if (userType == UserType.Student)
+        {
+            // إعطاء دور Student تلقائياً للطالب (إذا لم يكن موجوداً في RoleIds)
+            var studentRole = await _roleRepository.GetByNameAsync("Student", cancellationToken);
+            if (studentRole != null && !request.RoleIds.Contains(studentRole.Id))
+            {
+                var studentUserRole = UserRole.Create(user.Id, studentRole.Id);
+                user.AddRole(studentUserRole);
+            }
+        }
+        else if (userType == UserType.Staff)
+        {
+            // إعطاء دور Staff تلقائياً لجميع أعضاء هيئة التدريس (إذا لم يكن موجوداً في RoleIds)
+            var staffRole = await _roleRepository.GetByNameAsync("Staff", cancellationToken);
+            if (staffRole != null && !request.RoleIds.Contains(staffRole.Id))
+            {
+                var staffUserRole = UserRole.Create(user.Id, staffRole.Id);
+                user.AddRole(staffUserRole);
             }
         }
 

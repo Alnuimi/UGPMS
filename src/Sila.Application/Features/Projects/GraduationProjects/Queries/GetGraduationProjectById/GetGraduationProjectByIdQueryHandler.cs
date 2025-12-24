@@ -50,6 +50,8 @@ internal sealed class GetGraduationProjectByIdQueryHandler : IRequestHandler<Get
             Status = project.Status.Value,
             StudentId = studentId ?? Guid.Empty,
             StudentName = studentName,
+            TeamId = project.TeamId,
+            ProjectProposalId = project.ProjectProposalId,
             CreatedDate = project.CreatedDate,
             SubmissionDate = project.SubmissionDate,
             Supervisors = project.Supervisors?.Select(s => new SupervisorDto

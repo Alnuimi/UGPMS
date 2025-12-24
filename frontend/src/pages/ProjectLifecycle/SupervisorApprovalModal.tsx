@@ -1,9 +1,12 @@
 import { useState } from 'react'
-import { useMutation, useQueryClient } from 'react-query'
+import { useMutation, useQueryClient, useQuery } from 'react-query'
 import toast from 'react-hot-toast'
 import { graduationProjectsService } from '../../services/graduationProjectsService'
-import { GraduationProjectDto } from '../../types/graduationProject'
-import { X, CheckCircle, XCircle } from 'lucide-react'
+import { teamsService } from '../../services/teamsService'
+import { projectProposalsService } from '../../services/projectProposalsService'
+import { GraduationProjectDto, PROJECT_STATUSES } from '../../types/graduationProject'
+import { ProjectProposalDto, PROPOSAL_STATUSES } from '../../types/projectProposal'
+import { X, CheckCircle, XCircle, Users, FileText, GraduationCap } from 'lucide-react'
 
 interface SupervisorApprovalModalProps {
   project: GraduationProjectDto
@@ -13,11 +16,27 @@ interface SupervisorApprovalModalProps {
 export default function SupervisorApprovalModal({ project, onClose }: SupervisorApprovalModalProps) {
   const [action, setAction] = useState<'approve' | 'reject' | null>(null)
   const [reason, setReason] = useState('')
-  const [supervisorStaffId, setSupervisorStaffId] = useState('')
   const queryClient = useQueryClient()
 
   // Get first supervisor (assuming only one is proposed)
   const supervisor = project.supervisors[0]
+
+  // Fetch team information
+  const { data: team, isLoading: isLoadingTeam } = useQuery(
+    ['team', project.teamId],
+    () => teamsService.getById(project.teamId!),
+    { enabled: !!project.teamId }
+  )
+
+  // Fetch proposal information
+  const { data: proposal, isLoading: isLoadingProposal } = useQuery(
+    ['proposal', project.projectProposalId],
+    () => projectProposalsService.getById(project.projectProposalId!),
+    { enabled: !!project.projectProposalId }
+  )
+
+  const statusInfo = PROJECT_STATUSES.find(s => s.value === project.status)
+  const proposalStatusInfo = proposal ? PROPOSAL_STATUSES.find(s => s.value === proposal.status) : null
 
   const approveMutation = useMutation(
     ({ projectId, supervisorStaffId }: { projectId: string; supervisorStaffId: string }) =>
@@ -96,12 +115,106 @@ export default function SupervisorApprovalModal({ project, onClose }: Supervisor
         </div>
 
         <form onSubmit={handleSubmit} className="p-6 space-y-6">
+          {/* Project Information Section */}
           <div className="bg-indigo-50 border border-indigo-200 rounded-lg p-4">
-            <p className="text-sm font-semibold text-indigo-700 mb-2">المشروع:</p>
-            <p className="text-gray-700 font-medium">{project.title}</p>
-            <p className="text-gray-600 text-sm mt-2">{project.description}</p>
+            <div className="flex items-center space-x-2 space-x-reverse mb-3">
+              <GraduationCap className="w-5 h-5 text-indigo-600" />
+              <h4 className="text-sm font-semibold text-indigo-700">معلومات المشروع</h4>
+            </div>
+            <p className="text-gray-700 font-medium mb-1">{project.title}</p>
+            <p className="text-gray-600 text-sm mb-2">{project.description}</p>
+            {statusInfo && (
+              <span className={`inline-block px-2 py-1 rounded-full text-xs font-semibold ${
+                statusInfo.value === 'Draft' ? 'bg-gray-100 text-gray-700' :
+                statusInfo.value === 'Submitted' ? 'bg-blue-100 text-blue-700' :
+                statusInfo.value === 'Approved' ? 'bg-green-100 text-green-700' :
+                'bg-gray-100 text-gray-700'
+              }`}>
+                {statusInfo.label}
+              </span>
+            )}
           </div>
 
+          {/* Team Information Section */}
+          {project.teamId && (
+            <div className="bg-teal-50 border border-teal-200 rounded-lg p-4">
+              <div className="flex items-center space-x-2 space-x-reverse mb-3">
+                <Users className="w-5 h-5 text-teal-600" />
+                <h4 className="text-sm font-semibold text-teal-700">معلومات الفريق</h4>
+              </div>
+              {isLoadingTeam ? (
+                <div className="text-sm text-gray-600">جاري التحميل...</div>
+              ) : team ? (
+                <div className="space-y-2">
+                  {team.leaderName && (
+                    <div>
+                      <span className="text-xs font-semibold text-gray-600">القائد: </span>
+                      <span className="text-sm text-gray-700">{team.leaderName}</span>
+                    </div>
+                  )}
+                  <div>
+                    <span className="text-xs font-semibold text-gray-600">الأعضاء: </span>
+                    <span className="text-sm text-gray-700">{team.currentMemberCount} / {team.maxMembers}</span>
+                  </div>
+                  {team.members && team.members.length > 0 && (
+                    <div className="mt-2">
+                      <p className="text-xs font-semibold text-gray-600 mb-1">قائمة الأعضاء:</p>
+                      <ul className="list-disc list-inside space-y-1 text-sm text-gray-700">
+                        {team.members.map((member) => (
+                          <li key={member.id}>
+                            {member.studentName || member.studentNumber || 'عضو'} 
+                            {member.role && ` (${member.role})`}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <div className="text-sm text-gray-600">لا توجد معلومات عن الفريق</div>
+              )}
+            </div>
+          )}
+
+          {/* Proposal Information Section */}
+          {project.projectProposalId && (
+            <div className="bg-purple-50 border border-purple-200 rounded-lg p-4">
+              <div className="flex items-center space-x-2 space-x-reverse mb-3">
+                <FileText className="w-5 h-5 text-purple-600" />
+                <h4 className="text-sm font-semibold text-purple-700">معلومات الاقتراح</h4>
+              </div>
+              {isLoadingProposal ? (
+                <div className="text-sm text-gray-600">جاري التحميل...</div>
+              ) : proposal ? (
+                <div className="space-y-2">
+                  <p className="text-gray-700 font-medium">{proposal.title}</p>
+                  <p className="text-gray-600 text-sm">{proposal.description}</p>
+                  <div className="flex items-center space-x-2 space-x-reverse mt-2">
+                    <span className={`px-2 py-1 rounded-full text-xs font-semibold ${
+                      proposal.proposalType === 'General'
+                        ? 'bg-purple-100 text-purple-700'
+                        : 'bg-indigo-100 text-indigo-700'
+                    }`}>
+                      {proposal.proposalType === 'General' ? 'عام' : 'خاص بالفريق'}
+                    </span>
+                    {proposalStatusInfo && (
+                      <span className={`px-2 py-1 rounded-full text-xs font-semibold ${
+                        proposal.status === 'DepartmentHeadApproved' ? 'bg-teal-100 text-teal-700' :
+                        proposal.status === 'Approved' ? 'bg-green-100 text-green-700' :
+                        'bg-gray-100 text-gray-700'
+                      }`}>
+                        {proposalStatusInfo.label}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              ) : (
+                <div className="text-sm text-gray-600">لا توجد معلومات عن الاقتراح</div>
+              )}
+            </div>
+          )}
+
+          {/* Supervisor Information Section */}
           <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
             <p className="text-sm font-semibold text-blue-700 mb-2">المشرف المقترح:</p>
             <p className="text-gray-700 font-medium">{supervisor.staffName || 'غير محدد'}</p>

@@ -108,60 +108,141 @@ public static class DbSeeder
 
     private static async Task SeedRolesAsync(ApplicationDbContext context)
     {
-        if (await context.Roles.AnyAsync())
-            return;
+        var rolesToCreate = new List<Role>();
 
-        var roles = new List<Role>
+        // Check and add Admin role
+        if (!await context.Roles.AnyAsync(r => r.Name == "Admin"))
         {
-            Role.Create("Admin", "مدير النظام - يمتلك جميع الصلاحيات", true),
-            Role.Create("DepartmentHead", "رئيس قسم - إدارة القسم والمشاريع", true),
-            Role.Create("Supervisor", "مشرف - إدارة المشاريع المكلف بها", true),
-            Role.Create("CommitteeMember", "عضو لجنة مناقشة - تقييم المشاريع", true),
-            Role.Create("Student", "طالب - إدارة مشاريعه وفرقه", true),
-        };
+            rolesToCreate.Add(Role.Create("Admin", "مدير النظام - يمتلك جميع الصلاحيات", true));
+        }
 
-        await context.Roles.AddRangeAsync(roles);
-        await context.SaveChangesAsync();
+        // Check and add Staff role
+        if (!await context.Roles.AnyAsync(r => r.Name == "Staff"))
+        {
+            rolesToCreate.Add(Role.Create("Staff", "عضو هيئة تدريس - الصلاحيات الأساسية", true));
+        }
+
+        // Check and add DepartmentHead role
+        if (!await context.Roles.AnyAsync(r => r.Name == "DepartmentHead"))
+        {
+            rolesToCreate.Add(Role.Create("DepartmentHead", "رئيس قسم - إدارة القسم والمشاريع", true));
+        }
+
+        // Check and add Supervisor role
+        if (!await context.Roles.AnyAsync(r => r.Name == "Supervisor"))
+        {
+            rolesToCreate.Add(Role.Create("Supervisor", "مشرف - إدارة المشاريع المكلف بها", true));
+        }
+
+        // Check and add CommitteeMember role
+        if (!await context.Roles.AnyAsync(r => r.Name == "CommitteeMember"))
+        {
+            rolesToCreate.Add(Role.Create("CommitteeMember", "عضو لجنة مناقشة - تقييم المشاريع", true));
+        }
+
+        // Check and add Student role
+        if (!await context.Roles.AnyAsync(r => r.Name == "Student"))
+        {
+            rolesToCreate.Add(Role.Create("Student", "طالب - إدارة مشاريعه وفرقه", true));
+        }
+
+        if (rolesToCreate.Any())
+        {
+            await context.Roles.AddRangeAsync(rolesToCreate);
+            await context.SaveChangesAsync();
+        }
     }
 
     private static async Task SeedRolePermissionsAsync(ApplicationDbContext context)
     {
-        if (await context.RolePermissions.AnyAsync())
-            return;
-
         var adminRole = await context.Roles.FirstOrDefaultAsync(r => r.Name == "Admin");
         if (adminRole == null)
             return;
 
-        // Admin gets all permissions
-        var allPermissions = await context.Permissions.ToListAsync();
-        var rolePermissions = allPermissions.Select(p => RolePermission.Create(adminRole.Id, p.Id)).ToList();
+        // Admin gets all permissions (only if not already assigned)
+        var existingAdminPerms = await context.RolePermissions
+            .Where(rp => rp.RoleId == adminRole.Id)
+            .Select(rp => rp.PermissionId)
+            .ToListAsync();
 
-        await context.RolePermissions.AddRangeAsync(rolePermissions);
-        await context.SaveChangesAsync();
+        if (existingAdminPerms.Count == 0)
+        {
+            var allPermissions = await context.Permissions.ToListAsync();
+            var rolePermissions = allPermissions.Select(p => RolePermission.Create(adminRole.Id, p.Id)).ToList();
+            await context.RolePermissions.AddRangeAsync(rolePermissions);
+            await context.SaveChangesAsync();
+        }
 
-        // Department Head permissions
+        // Staff permissions (basic permissions for all staff members)
+        var staffRole = await context.Roles.FirstOrDefaultAsync(r => r.Name == "Staff");
+        if (staffRole != null)
+        {
+            var staffPermissions = new[]
+            {
+                "UniversityStaff.Read",  // للوصول إلى صفحة Staff و Supervisor Projects
+                "Projects.Read",          // قراءة المشاريع
+                "Notifications.Read"      // قراءة الإشعارات
+            };
+
+            var staffPerms = await context.Permissions
+                .Where(p => staffPermissions.Contains(p.Name))
+                .ToListAsync();
+
+            var existingStaffPermIds = await context.RolePermissions
+                .Where(rp => rp.RoleId == staffRole.Id)
+                .Select(rp => rp.PermissionId)
+                .ToListAsync();
+
+            var staffRolePerms = staffPerms
+                .Where(p => !existingStaffPermIds.Contains(p.Id))
+                .Select(p => RolePermission.Create(staffRole.Id, p.Id))
+                .ToList();
+
+            if (staffRolePerms.Any())
+            {
+                await context.RolePermissions.AddRangeAsync(staffRolePerms);
+                await context.SaveChangesAsync();
+            }
+        }
+
+        // Department Head permissions (includes Staff permissions + additional permissions)
         var deptHeadRole = await context.Roles.FirstOrDefaultAsync(r => r.Name == "DepartmentHead");
         if (deptHeadRole != null)
         {
             var deptHeadPermissions = new[]
             {
+                // Staff basic permissions
+                "UniversityStaff.Read", "Projects.Read", "Notifications.Read",
+                // Department Head additional permissions
                 "Colleges.Read", "Departments.Read", "Departments.Update",
                 "Students.Read", "Students.Create", "Students.Update",
-                "UniversityStaff.Read", "UniversityStaff.Create", "UniversityStaff.Update",
-                "Projects.Read", "Projects.Create", "Projects.Update", "Projects.AssignSupervisor", "Projects.AssignCommittee",
+                "UniversityStaff.Create", "UniversityStaff.Update",
+                "Projects.Create", "Projects.Update", "Projects.AssignSupervisor", "Projects.AssignCommittee",
                 "Teams.Read", "Proposals.Read", "Proposals.Create", "Proposals.Update", "Proposals.Assign",
                 "Deliverables.Read", "Deliverables.Evaluate",
                 "Users.Read", "Roles.Read",
-                "Notifications.Read", "Notifications.Send"
+                "Notifications.Send"
             };
 
             var deptHeadPerms = await context.Permissions
                 .Where(p => deptHeadPermissions.Contains(p.Name))
                 .ToListAsync();
 
-            var deptHeadRolePerms = deptHeadPerms.Select(p => RolePermission.Create(deptHeadRole.Id, p.Id)).ToList();
-            await context.RolePermissions.AddRangeAsync(deptHeadRolePerms);
+            var existingDeptHeadPermIds = await context.RolePermissions
+                .Where(rp => rp.RoleId == deptHeadRole.Id)
+                .Select(rp => rp.PermissionId)
+                .ToListAsync();
+
+            var deptHeadRolePerms = deptHeadPerms
+                .Where(p => !existingDeptHeadPermIds.Contains(p.Id))
+                .Select(p => RolePermission.Create(deptHeadRole.Id, p.Id))
+                .ToList();
+
+            if (deptHeadRolePerms.Any())
+            {
+                await context.RolePermissions.AddRangeAsync(deptHeadRolePerms);
+                await context.SaveChangesAsync();
+            }
         }
 
         // Supervisor permissions
@@ -170,18 +251,34 @@ public static class DbSeeder
         {
             var supervisorPermissions = new[]
             {
-                "Projects.Read", "Projects.Update",
+                // Staff basic permissions
+                "UniversityStaff.Read", "Projects.Read", "Notifications.Read",
+                // Supervisor additional permissions
+                "Projects.Update",
                 "Teams.Read", "Proposals.Read",
                 "Deliverables.Read", "Deliverables.Evaluate",
-                "Notifications.Read", "Notifications.Send"
+                "Notifications.Send"
             };
 
             var supervisorPerms = await context.Permissions
                 .Where(p => supervisorPermissions.Contains(p.Name))
                 .ToListAsync();
 
-            var supervisorRolePerms = supervisorPerms.Select(p => RolePermission.Create(supervisorRole.Id, p.Id)).ToList();
-            await context.RolePermissions.AddRangeAsync(supervisorRolePerms);
+            var existingSupervisorPermIds = await context.RolePermissions
+                .Where(rp => rp.RoleId == supervisorRole.Id)
+                .Select(rp => rp.PermissionId)
+                .ToListAsync();
+
+            var supervisorRolePerms = supervisorPerms
+                .Where(p => !existingSupervisorPermIds.Contains(p.Id))
+                .Select(p => RolePermission.Create(supervisorRole.Id, p.Id))
+                .ToList();
+
+            if (supervisorRolePerms.Any())
+            {
+                await context.RolePermissions.AddRangeAsync(supervisorRolePerms);
+                await context.SaveChangesAsync();
+            }
         }
 
         // Committee Member permissions
@@ -199,8 +296,21 @@ public static class DbSeeder
                 .Where(p => committeePermissions.Contains(p.Name))
                 .ToListAsync();
 
-            var committeeRolePerms = committeePerms.Select(p => RolePermission.Create(committeeRole.Id, p.Id)).ToList();
-            await context.RolePermissions.AddRangeAsync(committeeRolePerms);
+            var existingCommitteePermIds = await context.RolePermissions
+                .Where(rp => rp.RoleId == committeeRole.Id)
+                .Select(rp => rp.PermissionId)
+                .ToListAsync();
+
+            var committeeRolePerms = committeePerms
+                .Where(p => !existingCommitteePermIds.Contains(p.Id))
+                .Select(p => RolePermission.Create(committeeRole.Id, p.Id))
+                .ToList();
+
+            if (committeeRolePerms.Any())
+            {
+                await context.RolePermissions.AddRangeAsync(committeeRolePerms);
+                await context.SaveChangesAsync();
+            }
         }
 
         // Student permissions
@@ -220,11 +330,22 @@ public static class DbSeeder
                 .Where(p => studentPermissions.Contains(p.Name))
                 .ToListAsync();
 
-            var studentRolePerms = studentPerms.Select(p => RolePermission.Create(studentRole.Id, p.Id)).ToList();
-            await context.RolePermissions.AddRangeAsync(studentRolePerms);
-        }
+            var existingStudentPermIds = await context.RolePermissions
+                .Where(rp => rp.RoleId == studentRole.Id)
+                .Select(rp => rp.PermissionId)
+                .ToListAsync();
 
-        await context.SaveChangesAsync();
+            var studentRolePerms = studentPerms
+                .Where(p => !existingStudentPermIds.Contains(p.Id))
+                .Select(p => RolePermission.Create(studentRole.Id, p.Id))
+                .ToList();
+
+            if (studentRolePerms.Any())
+            {
+                await context.RolePermissions.AddRangeAsync(studentRolePerms);
+                await context.SaveChangesAsync();
+            }
+        }
     }
 
     private static async Task SeedAcademicDataAsync(ApplicationDbContext context)
