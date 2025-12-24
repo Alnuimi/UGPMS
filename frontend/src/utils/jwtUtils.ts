@@ -36,3 +36,19 @@ export function getStudentIdFromToken(): string | null {
   }
 }
 
+/**
+ * Get StaffId from JWT token
+ */
+export function getStaffIdFromToken(): string | null {
+  const token = tokenStorage.getAccessToken()
+  if (!token) return null
+
+  try {
+    const decoded = decodeJWT(token)
+    return decoded?.StaffId || decoded?.staffId || null
+  } catch (error) {
+    console.error('Error getting StaffId from token:', error)
+    return null
+  }
+}
+

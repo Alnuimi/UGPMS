@@ -15,13 +15,11 @@ export interface ProjectProposalDto {
 export interface CreateGeneralProposalRequest {
   title: string
   description: string
-  proposedByStaffId: string
 }
 
 export interface CreateTeamProposalRequest {
   title: string
   description: string
-  proposedByStudentId: string
 }
 
 export interface UpdateProposalRequest {
@@ -41,12 +39,12 @@ export interface SelectProposalRequest {
 
 export interface ApproveProposalRequest {
   proposalId: string
-  departmentHeadId: string
+  departmentHeadId?: string // اختياري - سيتم استخراجه تلقائياً من JWT Token في Backend
 }
 
 export interface RejectProposalRequest {
   proposalId: string
-  departmentHeadId: string
+  departmentHeadId?: string // اختياري - سيتم استخراجه تلقائياً من JWT Token في Backend
   reason?: string
 }
 

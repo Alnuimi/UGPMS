@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import ProjectTimeline, { TimelineStep } from '../../components/ProjectTimeline'
 import { useQuery, useMutation, useQueryClient } from 'react-query'
 import toast from 'react-hot-toast'
@@ -69,18 +69,18 @@ const STEPS: StepInfo[] = [
     color: 'blue'
   },
   {
+    id: 'proposeSupervisor',
+    title: 'اقتراح المشرف',
+    description: 'اقتراح مشرف للفريق (اختياري)',
+    icon: UserCheck,
+    color: 'orange'
+  },
+  {
     id: 'submitProposal',
     title: 'تقديم الفكرة',
     description: 'تقديم الفكرة لرئيس القسم',
     icon: Send,
     color: 'yellow'
-  },
-  {
-    id: 'proposeSupervisor',
-    title: 'اقتراح المشرف',
-    description: 'اقتراح مشرف للفريق',
-    icon: UserCheck,
-    color: 'orange'
   },
   {
     id: 'departmentHeadApproval',
@@ -136,6 +136,7 @@ const STEPS: StepInfo[] = [
 export default function ProjectLifecyclePage() {
   const [activeStep, setActiveStep] = useState<Step>('proposal')
   const [selectedProposal, setSelectedProposal] = useState<ProjectProposalDto | null>(null)
+  const [supervisorProposalSkipped, setSupervisorProposalSkipped] = useState(false)
   const [selectedTeam, setSelectedTeam] = useState<TeamDto | null>(null)
   const [selectedProject, setSelectedProject] = useState<GraduationProjectDto | null>(null)
   const [selectedDeliverable, setSelectedDeliverable] = useState<DeliverableDto | null>(null)
@@ -160,6 +161,13 @@ export default function ProjectLifecyclePage() {
   // Get teams (automatically from current user's JWT token)
   const { data: myTeams } = useQuery('myTeams', teamsService.getMyTeams)
 
+  // Auto-select first team if available and no team is selected
+  React.useEffect(() => {
+    if (myTeams && myTeams.length > 0 && !selectedTeam) {
+      setSelectedTeam(myTeams[0])
+    }
+  }, [myTeams, selectedTeam])
+
   // Get deliverables for selected project
   const { data: deliverables } = useQuery(
     ['deliverables', selectedProject?.id],
@@ -172,9 +180,23 @@ export default function ProjectLifecyclePage() {
     ({ proposalId, teamId }: { proposalId: string; teamId: string }) =>
       projectProposalsService.select(proposalId, { proposalId, teamId }),
     {
-      onSuccess: () => {
+      onSuccess: async () => {
         queryClient.invalidateQueries('proposals')
-        toast.success('تم اختيار الاقتراح بنجاح')
+        queryClient.invalidateQueries('graduationProjects')
+        toast.success('تم اختيار الاقتراح وإنشاء المشروع بنجاح')
+        
+        // Reload projects to get the newly created project
+        const updatedProjects = await queryClient.fetchQuery('graduationProjects', graduationProjectsService.getAll)
+        if (updatedProjects && updatedProjects.length > 0 && selectedProposal) {
+          // Find project by matching the proposal title (since project is created from proposal)
+          const teamProject = updatedProjects.find(p => 
+            p.title === selectedProposal.title && 
+            p.description === selectedProposal.description
+          )
+          if (teamProject) {
+            setSelectedProject(teamProject)
+          }
+        }
       },
       onError: (error: any) => {
         toast.error(error?.response?.data?.message || 'حدث خطأ أثناء اختيار الاقتراح')
@@ -211,7 +233,34 @@ export default function ProjectLifecyclePage() {
   )
 
   const handleStepClick = (step: Step) => {
-    setActiveStep(step)
+    // التحقق من اكتمال المرحلة قبل الانتقال
+    const currentStepIndex = STEPS.findIndex(s => s.id === activeStep)
+    const targetStepIndex = STEPS.findIndex(s => s.id === step)
+    const currentStatus = getStepStatus(activeStep)
+    const targetStatus = getStepStatus(step)
+    
+    // السماح بالانتقال إذا:
+    // 1. المرحلة المستهدفة هي المرحلة الحالية
+    // 2. أو المرحلة المستهدفة مكتملة (يمكن التنقل بين المراحل المكتملة)
+    // 3. أو المرحلة المستهدفة هي المرحلة التالية مباشرة والمرحلة الحالية مكتملة
+    const isCurrentStep = step === activeStep
+    const isTargetCompleted = targetStatus === 'completed'
+    const isCurrentCompleted = currentStatus === 'completed'
+    const isNextStep = targetStepIndex === currentStepIndex + 1
+    
+    if (isCurrentStep) {
+      // السماح بالبقاء في نفس المرحلة
+      setActiveStep(step)
+    } else if (isTargetCompleted) {
+      // السماح بالانتقال إلى أي مرحلة مكتملة
+      setActiveStep(step)
+    } else if (isNextStep && isCurrentCompleted) {
+      // السماح بالانتقال للمرحلة التالية إذا كانت المرحلة الحالية مكتملة
+      setActiveStep(step)
+    } else {
+      // منع الانتقال للمراحل غير المكتملة
+      toast.error('يجب إكمال المرحلة الحالية أولاً قبل الانتقال إلى هذه المرحلة')
+    }
   }
 
   const getStepStatus = (step: Step): 'completed' | 'active' | 'pending' => {
@@ -224,11 +273,13 @@ export default function ProjectLifecyclePage() {
     if (step === 'selectProposal') {
       return selectedProposal ? 'completed' : 'pending'
     }
+    if (step === 'proposeSupervisor') {
+      // المرحلة اختيارية - تعتبر مكتملة إذا كان هناك مشرف أو تم تخطيها
+      return selectedProject?.supervisors && selectedProject.supervisors.length > 0 ? 'completed' : 
+             supervisorProposalSkipped ? 'completed' : 'pending'
+    }
     if (step === 'submitProposal') {
       return selectedProposal?.status === 'Submitted' || selectedProposal?.status === 'UnderReview' ? 'completed' : 'pending'
-    }
-    if (step === 'proposeSupervisor') {
-      return selectedProject?.supervisors && selectedProject.supervisors.length > 0 ? 'completed' : 'pending'
     }
     if (step === 'departmentHeadApproval') {
       return selectedProposal?.status === 'DepartmentHeadApproved' || selectedProposal?.status === 'Approved' ? 'completed' : 'pending'
@@ -314,6 +365,7 @@ export default function ProjectLifecyclePage() {
             proposals={proposals || []}
             onSelectProposal={setSelectedProposal}
             onCreateProposal={() => setIsProposalModalOpen(true)}
+            onNextStep={() => setActiveStep('team')}
           />
         )}
 
@@ -357,6 +409,11 @@ export default function ProjectLifecyclePage() {
             project={selectedProject}
             staff={staff || []}
             onProposeSupervisor={() => setIsProposeSupervisorModalOpen(true)}
+            onSkip={() => {
+              setSupervisorProposalSkipped(true)
+              setActiveStep('submitProposal')
+              toast.success('تم تخطي اقتراح المشرف. سيتم ترك اختيار المشرف لرئيس القسم.')
+            }}
           />
         )}
 
@@ -426,7 +483,6 @@ export default function ProjectLifecyclePage() {
       {isProposalModalOpen && (
         <ProposalModal
           onClose={() => setIsProposalModalOpen(false)}
-          students={students || []}
         />
       )}
 
@@ -488,11 +544,13 @@ export default function ProjectLifecyclePage() {
 function ProposalSection({
   proposals,
   onSelectProposal,
-  onCreateProposal
+  onCreateProposal,
+  onNextStep
 }: {
   proposals: ProjectProposalDto[]
   onSelectProposal: (proposal: ProjectProposalDto) => void
   onCreateProposal: () => void
+  onNextStep: () => void
 }) {
   const [searchTerm, setSearchTerm] = useState('')
   const [filterType, setFilterType] = useState<'all' | 'General' | 'TeamSpecific'>('all')
@@ -586,44 +644,57 @@ function ProposalSection({
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {proposals.map((proposal) => {
-            const statusInfo = PROPOSAL_STATUSES.find(s => s.value === proposal.status)
-            return (
-              <div
-                key={proposal.id}
-                onClick={() => onSelectProposal(proposal)}
-                className="card hover:shadow-lg transition-all cursor-pointer border-2 hover:border-purple-300"
-              >
-                <div className="flex justify-between items-start mb-3">
-                  <h4 className="text-lg font-bold text-gray-900">{proposal.title}</h4>
-                  <span className={`px-2 py-1 rounded-full text-xs font-semibold ${
-                    proposal.proposalType === 'General'
-                      ? 'bg-purple-100 text-purple-700'
-                      : 'bg-indigo-100 text-indigo-700'
-                  }`}>
-                    {proposal.proposalType === 'General' ? 'عام' : 'خاص بالفريق'}
-                  </span>
+        <>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {proposals.map((proposal) => {
+              const statusInfo = PROPOSAL_STATUSES.find(s => s.value === proposal.status)
+              return (
+                <div
+                  key={proposal.id}
+                  onClick={() => onSelectProposal(proposal)}
+                  className="card hover:shadow-lg transition-all cursor-pointer border-2 hover:border-purple-300"
+                >
+                  <div className="flex justify-between items-start mb-3">
+                    <h4 className="text-lg font-bold text-gray-900">{proposal.title}</h4>
+                    <span className={`px-2 py-1 rounded-full text-xs font-semibold ${
+                      proposal.proposalType === 'General'
+                        ? 'bg-purple-100 text-purple-700'
+                        : 'bg-indigo-100 text-indigo-700'
+                    }`}>
+                      {proposal.proposalType === 'General' ? 'عام' : 'خاص بالفريق'}
+                    </span>
+                  </div>
+                  <p className="text-gray-600 text-sm mb-4 line-clamp-3">{proposal.description}</p>
+                  <div className="flex items-center justify-between">
+                    <span className={`px-2 py-1 rounded-full text-xs font-semibold ${
+                      statusInfo?.color === 'green' ? 'bg-green-100 text-green-700' :
+                      statusInfo?.color === 'blue' ? 'bg-blue-100 text-blue-700' :
+                      statusInfo?.color === 'yellow' ? 'bg-yellow-100 text-yellow-700' :
+                      statusInfo?.color === 'red' ? 'bg-red-100 text-red-700' :
+                      'bg-gray-100 text-gray-700'
+                    }`}>
+                      {statusInfo?.label || proposal.status}
+                    </span>
+                    <span className="text-xs text-gray-500">
+                      {proposal.proposedByStaffName || proposal.proposedByName || 'غير محدد'}
+                    </span>
+                  </div>
                 </div>
-                <p className="text-gray-600 text-sm mb-4 line-clamp-3">{proposal.description}</p>
-                <div className="flex items-center justify-between">
-                  <span className={`px-2 py-1 rounded-full text-xs font-semibold ${
-                    statusInfo?.color === 'green' ? 'bg-green-100 text-green-700' :
-                    statusInfo?.color === 'blue' ? 'bg-blue-100 text-blue-700' :
-                    statusInfo?.color === 'yellow' ? 'bg-yellow-100 text-yellow-700' :
-                    statusInfo?.color === 'red' ? 'bg-red-100 text-red-700' :
-                    'bg-gray-100 text-gray-700'
-                  }`}>
-                    {statusInfo?.label || proposal.status}
-                  </span>
-                  <span className="text-xs text-gray-500">
-                    {proposal.proposedByStaffName || proposal.proposedByName || 'غير محدد'}
-                  </span>
-                </div>
-              </div>
-            )
-          })}
-        </div>
+              )
+            })}
+          </div>
+          
+          {/* زر الانتقال للمرحلة التالية */}
+          <div className="flex justify-end pt-6 border-t border-gray-200">
+            <button
+              onClick={onNextStep}
+              className="btn-primary flex items-center space-x-2 space-x-reverse"
+            >
+              <Users className="w-5 h-5" />
+              <span>الانتقال إلى المرحلة التالية: تشكيل الفريق</span>
+            </button>
+          </div>
+        </>
       )}
     </div>
   )
@@ -1053,11 +1124,13 @@ function SubmitProposalSection({
 function ProposeSupervisorSection({
   project,
   staff,
-  onProposeSupervisor
+  onProposeSupervisor,
+  onSkip
 }: {
   project: GraduationProjectDto | null
   staff: any[]
   onProposeSupervisor: () => void
+  onSkip: () => void
 }) {
   if (!project) {
     return (
@@ -1073,16 +1146,25 @@ function ProposeSupervisorSection({
     <div className="space-y-6">
       <div className="flex justify-between items-center">
         <div>
-          <h3 className="text-2xl font-bold text-gray-900">المرحلة 5: اقتراح المشرف</h3>
+          <h3 className="text-2xl font-bold text-gray-900">المرحلة 6: اقتراح المشرف (اختياري)</h3>
           <p className="text-gray-600 mt-1">المشروع: {project.title}</p>
+          <p className="text-sm text-gray-500 mt-1">يمكنك تخطي هذه المرحلة وترك اختيار المشرف لرئيس القسم</p>
         </div>
-        <button
-          onClick={onProposeSupervisor}
-          className="btn-primary flex items-center space-x-2 space-x-reverse"
-        >
-          <Plus className="w-5 h-5" />
-          <span>اقتراح مشرف</span>
-        </button>
+        <div className="flex items-center space-x-2 space-x-reverse">
+          <button
+            onClick={onSkip}
+            className="btn-secondary flex items-center space-x-2 space-x-reverse"
+          >
+            <span>تخطي</span>
+          </button>
+          <button
+            onClick={onProposeSupervisor}
+            className="btn-primary flex items-center space-x-2 space-x-reverse"
+          >
+            <Plus className="w-5 h-5" />
+            <span>اقتراح مشرف</span>
+          </button>
+        </div>
       </div>
 
       {project.supervisors.length > 0 ? (
@@ -1105,10 +1187,15 @@ function ProposeSupervisorSection({
         <div className="text-center py-12 bg-gradient-to-br from-orange-50 to-yellow-50 rounded-xl border-2 border-dashed border-orange-200">
           <UserCheck className="w-16 h-16 mx-auto text-orange-400 mb-4" />
           <h4 className="text-xl font-semibold text-gray-700 mb-2">لم يتم اقتراح مشرف بعد</h4>
-          <p className="text-gray-500 mb-6">ابدأ باقتراح مشرف للفريق</p>
-          <button onClick={onProposeSupervisor} className="btn-primary">
-            اقتراح مشرف
-          </button>
+          <p className="text-gray-500 mb-6">يمكنك اقتراح مشرف للفريق أو تخطي هذه المرحلة</p>
+          <div className="flex justify-center items-center space-x-2 space-x-reverse">
+            <button onClick={onSkip} className="btn-secondary">
+              تخطي
+            </button>
+            <button onClick={onProposeSupervisor} className="btn-primary">
+              اقتراح مشرف
+            </button>
+          </div>
         </div>
       )}
     </div>

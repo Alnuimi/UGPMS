@@ -30,7 +30,7 @@ internal sealed class GetAllProposalsQueryHandler : IRequestHandler<GetAllPropos
     {
         var proposals = await _proposalRepository.GetAllAsync(cancellationToken);
         
-        // Filter proposals based on student access
+        // Filter proposals based on user access
         List<Domain.Projects.Entities.ProjectProposal> filteredProposals;
         
         if (request.StudentId.HasValue)
@@ -39,26 +39,51 @@ internal sealed class GetAllProposalsQueryHandler : IRequestHandler<GetAllPropos
             var studentTeams = await _teamRepository.GetByStudentIdAsync(request.StudentId.Value, cancellationToken);
             var studentTeamIds = studentTeams.Select(t => t.Id).ToHashSet();
             
-            // Filter: Show all General proposals + TeamSpecific proposals only if student is in the assigned team
+            // Filter: Show all General proposals + TeamSpecific proposals
             filteredProposals = proposals.Where(p =>
             {
                 // Always show General proposals
                 if (p.ProposalType == ProposalType.General)
                     return true;
                 
-                // For TeamSpecific proposals, only show if student is in the assigned team
-                if (p.ProposalType == ProposalType.TeamSpecific && p.AssignedTeamId.HasValue)
+                // For TeamSpecific proposals:
+                // 1. Show if student created it (ProposedBy == StudentId)
+                // 2. Show if student is in the assigned team
+                if (p.ProposalType == ProposalType.TeamSpecific)
                 {
-                    return studentTeamIds.Contains(p.AssignedTeamId.Value);
+                    // Show if student created this proposal
+                    if (p.ProposedBy.HasValue && p.ProposedBy.Value == request.StudentId.Value)
+                        return true;
+                    
+                    // Show if student is in the assigned team
+                    if (p.AssignedTeamId.HasValue && studentTeamIds.Contains(p.AssignedTeamId.Value))
+                        return true;
                 }
                 
-                // Don't show TeamSpecific proposals without assigned team or if student is not in the team
+                // Don't show other TeamSpecific proposals
+                return false;
+            }).ToList();
+        }
+        else if (request.StaffId.HasValue)
+        {
+            // If StaffId provided (staff user), show all General proposals + proposals created by this staff
+            filteredProposals = proposals.Where(p =>
+            {
+                // Always show General proposals
+                if (p.ProposalType == ProposalType.General)
+                    return true;
+                
+                // Show TeamSpecific proposals created by this staff (if staff can create team proposals)
+                // Note: Currently only students can create TeamSpecific proposals, but keeping this for future flexibility
+                if (p.ProposalType == ProposalType.TeamSpecific && p.ProposedByStaff.HasValue && p.ProposedByStaff.Value == request.StaffId.Value)
+                    return true;
+                
                 return false;
             }).ToList();
         }
         else
         {
-            // If no StudentId provided (non-student user), show only General proposals
+            // If no StudentId or StaffId provided, show only General proposals
             filteredProposals = proposals.Where(p => p.ProposalType == ProposalType.General).ToList();
         }
         

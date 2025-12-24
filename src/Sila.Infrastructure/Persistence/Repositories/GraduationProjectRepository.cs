@@ -17,6 +17,7 @@ internal sealed class GraduationProjectRepository : IGraduationProjectRepository
     public async Task<GraduationProject?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
     {
         return await _context.GraduationProjects
+            .AsNoTracking() // عدم تتبع entity لتجنب مشاكل concurrency
             .FirstOrDefaultAsync(p => p.Id == id, cancellationToken);
     }
 
@@ -97,7 +98,19 @@ internal sealed class GraduationProjectRepository : IGraduationProjectRepository
 
     public async Task AddSupervisorAsync(Supervisor supervisor, CancellationToken cancellationToken = default)
     {
-        await _context.Supervisors.AddAsync(supervisor, cancellationToken);
+        var entry = _context.Entry(supervisor);
+        
+        // إذا كانت الكيان غير متتبعة، أضفها
+        if (entry.State == EntityState.Detached)
+        {
+            await _context.Supervisors.AddAsync(supervisor, cancellationToken);
+        }
+        // إذا كانت الكيان متتبعة بالفعل (Unchanged)، حددها كـ Added
+        else if (entry.State == EntityState.Unchanged)
+        {
+            entry.State = EntityState.Added;
+        }
+        // إذا كانت الكيان في حالة Added أو Modified، لا نحتاج لفعل شيء
     }
 
     public void UpdateSupervisor(Supervisor supervisor)

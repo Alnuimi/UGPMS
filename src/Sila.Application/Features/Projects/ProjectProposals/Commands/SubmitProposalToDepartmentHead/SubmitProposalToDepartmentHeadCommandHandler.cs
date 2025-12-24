@@ -2,6 +2,7 @@ using MediatR;
 using Sila.Domain.Academic.Repositories;
 using Sila.Domain.Common;
 using Sila.Domain.Common.Repositories;
+using Sila.Domain.Identity.Repositories;
 using Sila.Domain.Projects.Repositories;
 using Sila.Domain.SharedKernel;
 
@@ -14,6 +15,7 @@ internal sealed class SubmitProposalToDepartmentHeadCommandHandler : IRequestHan
     private readonly IStudentRepository _studentRepository;
     private readonly IDepartmentRepository _departmentRepository;
     private readonly INotificationRepository _notificationRepository;
+    private readonly IUserRepository _userRepository;
     private readonly IUnitOfWork _unitOfWork;
 
     public SubmitProposalToDepartmentHeadCommandHandler(
@@ -22,6 +24,7 @@ internal sealed class SubmitProposalToDepartmentHeadCommandHandler : IRequestHan
         IStudentRepository studentRepository,
         IDepartmentRepository departmentRepository,
         INotificationRepository notificationRepository,
+        IUserRepository userRepository,
         IUnitOfWork unitOfWork)
     {
         _proposalRepository = proposalRepository;
@@ -29,6 +32,7 @@ internal sealed class SubmitProposalToDepartmentHeadCommandHandler : IRequestHan
         _studentRepository = studentRepository;
         _departmentRepository = departmentRepository;
         _notificationRepository = notificationRepository;
+        _userRepository = userRepository;
         _unitOfWork = unitOfWork;
     }
 
@@ -139,9 +143,20 @@ internal sealed class SubmitProposalToDepartmentHeadCommandHandler : IRequestHan
         proposal.SetUnderReview();
         _proposalRepository.Update(proposal);
 
+        // Get department head User.Id from StaffId
+        var departmentHeadUser = await _userRepository.GetByStaffIdAsync(department.HeadId.Value, cancellationToken);
+        if (departmentHeadUser == null)
+        {
+            return Result.Failure<Unit>(Error.NotFound(
+                "User.NotFound",
+                $"User for department head with StaffId {department.HeadId.Value} not found.",
+                "The department head user account does not exist."
+            ));
+        }
+
         // Create notification for department head
         var notification = Domain.Common.Entities.Notification.Create(
-            department.HeadId.Value,
+            departmentHeadUser.Id, // Use User.Id, not StaffId
             Domain.Common.ValueObjects.UserType.Staff,
             "طلب مراجعة فكرة مشروع",
             $"تم تقديم فكرة مشروع '{proposal.Title}' من قبل فريق للمراجعة.",

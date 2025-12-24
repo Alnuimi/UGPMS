@@ -21,6 +21,7 @@ import ProjectProposalsPage from './pages/ProjectProposals/ProjectProposalsPage'
 import DeliverablesPage from './pages/Deliverables/DeliverablesPage'
 import ProjectLifecyclePage from './pages/ProjectLifecycle/ProjectLifecyclePage'
 import NotificationsPage from './pages/Notifications/NotificationsPage'
+import SubmittedProposalsPage from './pages/DepartmentHead/SubmittedProposalsPage'
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -180,6 +181,16 @@ function App() {
                 <ProtectedRoute requiredPermission="Notifications.Read">
                   <Layout>
                     <NotificationsPage />
+                  </Layout>
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/department-head/proposals"
+              element={
+                <ProtectedRoute requiredPermission="Proposals.Read">
+                  <Layout>
+                    <SubmittedProposalsPage />
                   </Layout>
                 </ProtectedRoute>
               }
