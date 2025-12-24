@@ -12,8 +12,11 @@ public class TeamConfiguration : IEntityTypeConfiguration<Team>
 
         builder.HasKey(t => t.Id);
 
+        builder.Property(t => t.CreatorId)
+            .IsRequired(false);
+
         builder.Property(t => t.LeaderId)
-            .IsRequired();
+            .IsRequired(false);
 
         builder.Property(t => t.ProjectId)
             .IsRequired(false);
@@ -33,6 +36,7 @@ public class TeamConfiguration : IEntityTypeConfiguration<Team>
         builder.HasIndex(t => t.JoinLink)
             .IsUnique();
 
+        builder.HasIndex(t => t.CreatorId);
         builder.HasIndex(t => t.LeaderId);
 
         // Relationships

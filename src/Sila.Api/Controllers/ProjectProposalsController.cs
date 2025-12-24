@@ -1,4 +1,5 @@
 using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Sila.Api.Extensions;
 using Sila.Application.Features.Projects.ProjectProposals.Commands.ApproveProposal;
@@ -13,6 +14,7 @@ using Sila.Application.Features.Projects.ProjectProposals.Dtos;
 using Sila.Application.Features.Projects.ProjectProposals.Queries.GetAllProposals;
 using Sila.Application.Features.Projects.ProjectProposals.Queries.GetGeneralProposals;
 using Sila.Application.Features.Projects.ProjectProposals.Queries.GetProposalById;
+using Sila.Application.Features.Projects.ProjectProposals.Queries.GetSubmittedProposalsForDepartmentHead;
 
 namespace Sila.Api.Controllers;
 
@@ -28,9 +30,28 @@ public class ProjectProposalsController : ControllerBase
     }
 
     [HttpGet]
+    [Authorize] // Required to extract StudentId/StaffId from JWT token (if user is authenticated)
     public async Task<ActionResult<List<ProjectProposalDto>>> GetAll()
     {
-        var result = await _mediator.Send(new GetAllProposalsQuery());
+        var query = new GetAllProposalsQuery();
+        
+        // استخراج StudentId من JWT token (إذا كان المستخدم طالب)
+        var studentIdClaim = User.FindFirst("StudentId")?.Value;
+        if (!string.IsNullOrWhiteSpace(studentIdClaim) && Guid.TryParse(studentIdClaim, out var studentId))
+        {
+            query.StudentId = studentId;
+        }
+        
+        // استخراج StaffId من JWT token (إذا كان المستخدم عضو هيئة تدريس)
+        var staffIdClaim = User.FindFirst("StaffId")?.Value;
+        if (!string.IsNullOrWhiteSpace(staffIdClaim) && Guid.TryParse(staffIdClaim, out var staffId))
+        {
+            query.StaffId = staffId;
+        }
+        
+        // إذا لم يكن StudentId أو StaffId موجوداً، سيتم عرض الاقتراحات العامة فقط
+        
+        var result = await _mediator.Send(query);
         return result.ToActionResult();
     }
 
@@ -49,15 +70,37 @@ public class ProjectProposalsController : ControllerBase
     }
 
     [HttpPost("general")]
+    [Authorize]
     public async Task<ActionResult<Guid>> CreateGeneral([FromBody] CreateGeneralProposalCommand command)
     {
+        // استخراج StaffId من JWT Token
+        var staffIdClaim = User.FindFirst("StaffId")?.Value;
+        if (string.IsNullOrWhiteSpace(staffIdClaim) || !Guid.TryParse(staffIdClaim, out var staffId))
+        {
+            return BadRequest(new { message = "User is not a staff member or StaffId not found in token" });
+        }
+        
+        // تعيين StaffId تلقائياً في Command
+        command.ProposedByStaffId = staffId;
+        
         var result = await _mediator.Send(command);
         return result.ToCreatedActionResult(nameof(GetById), id => new { id });
     }
 
     [HttpPost("team")]
+    [Authorize]
     public async Task<ActionResult<Guid>> CreateTeam([FromBody] CreateTeamProposalCommand command)
     {
+        // استخراج StudentId من JWT Token
+        var studentIdClaim = User.FindFirst("StudentId")?.Value;
+        if (string.IsNullOrWhiteSpace(studentIdClaim) || !Guid.TryParse(studentIdClaim, out var studentId))
+        {
+            return BadRequest(new { message = "User is not a student or StudentId not found in token" });
+        }
+        
+        // تعيين StudentId تلقائياً في Command
+        command.ProposedByStudentId = studentId;
+        
         var result = await _mediator.Send(command);
         return result.ToCreatedActionResult(nameof(GetById), id => new { id });
     }
@@ -106,6 +149,7 @@ public class ProjectProposalsController : ControllerBase
     }
 
     [HttpPost("{id}/approve")]
+    [Authorize]
     public async Task<IActionResult> Approve(Guid id, [FromBody] ApproveProposalCommand command)
     {
         if (id != command.ProposalId)
@@ -113,11 +157,22 @@ public class ProjectProposalsController : ControllerBase
             return BadRequest(new { message = "ID mismatch" });
         }
 
+        // استخراج StaffId من JWT Token تلقائياً
+        var staffIdClaim = User.FindFirst("StaffId")?.Value;
+        if (string.IsNullOrWhiteSpace(staffIdClaim) || !Guid.TryParse(staffIdClaim, out var staffId))
+        {
+            return BadRequest(new { message = "User is not a staff member or StaffId not found in token" });
+        }
+
+        // تعيين DepartmentHeadId تلقائياً في Command
+        command.DepartmentHeadId = staffId;
+
         var result = await _mediator.Send(command);
         return result.ToNoContentActionResult();
     }
 
     [HttpPost("{id}/reject")]
+    [Authorize]
     public async Task<IActionResult> Reject(Guid id, [FromBody] RejectProposalCommand command)
     {
         if (id != command.ProposalId)
@@ -125,8 +180,34 @@ public class ProjectProposalsController : ControllerBase
             return BadRequest(new { message = "ID mismatch" });
         }
 
+        // استخراج StaffId من JWT Token تلقائياً
+        var staffIdClaim = User.FindFirst("StaffId")?.Value;
+        if (string.IsNullOrWhiteSpace(staffIdClaim) || !Guid.TryParse(staffIdClaim, out var staffId))
+        {
+            return BadRequest(new { message = "User is not a staff member or StaffId not found in token" });
+        }
+
+        // تعيين DepartmentHeadId تلقائياً في Command
+        command.DepartmentHeadId = staffId;
+
         var result = await _mediator.Send(command);
         return result.ToNoContentActionResult();
+    }
+
+    [HttpGet("submitted-for-department-head")]
+    [Authorize]
+    public async Task<ActionResult<List<ProjectProposalDto>>> GetSubmittedForDepartmentHead()
+    {
+        // استخراج StaffId من JWT Token
+        var staffIdClaim = User.FindFirst("StaffId")?.Value;
+        if (string.IsNullOrWhiteSpace(staffIdClaim) || !Guid.TryParse(staffIdClaim, out var staffId) || staffId == Guid.Empty)
+        {
+            return BadRequest(new { message = "User is not a staff member or StaffId not found in token" });
+        }
+
+        var query = new GetSubmittedProposalsForDepartmentHeadQuery { DepartmentHeadStaffId = staffId };
+        var result = await _mediator.Send(query);
+        return result.ToActionResult();
     }
 }
 

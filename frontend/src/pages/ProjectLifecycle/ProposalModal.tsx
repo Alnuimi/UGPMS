@@ -1,29 +1,24 @@
 import { useState } from 'react'
-import { useMutation, useQuery, useQueryClient } from 'react-query'
+import { useMutation, useQueryClient } from 'react-query'
 import toast from 'react-hot-toast'
 import { projectProposalsService } from '../../services/projectProposalsService'
-import { studentsService } from '../../services/studentsService'
-import { universityStaffService } from '../../services/universityStaffService'
 import { X } from 'lucide-react'
 
 interface ProposalModalProps {
   onClose: () => void
-  students: any[]
 }
 
-export default function ProposalModal({ onClose, students }: ProposalModalProps) {
+export default function ProposalModal({ onClose }: ProposalModalProps) {
   const [proposalType, setProposalType] = useState<'General' | 'TeamSpecific'>('General')
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
-  const [proposedByStaffId, setProposedByStaffId] = useState('')
-  const [proposedByStudentId, setProposedByStudentId] = useState('')
   const queryClient = useQueryClient()
 
-  const { data: staff } = useQuery('universityStaff', universityStaffService.getAll)
-
   const createGeneralMutation = useMutation(projectProposalsService.createGeneral, {
-    onSuccess: () => {
-      queryClient.invalidateQueries('proposals')
+    onSuccess: async () => {
+      // Invalidate and refetch proposals to show the newly created one
+      await queryClient.invalidateQueries('proposals')
+      await queryClient.refetchQueries('proposals')
       toast.success('تم إنشاء الاقتراح العام بنجاح')
       onClose()
     },
@@ -34,8 +29,10 @@ export default function ProposalModal({ onClose, students }: ProposalModalProps)
   })
 
   const createTeamMutation = useMutation(projectProposalsService.createTeam, {
-    onSuccess: () => {
-      queryClient.invalidateQueries('proposals')
+    onSuccess: async () => {
+      // Invalidate and refetch proposals to show the newly created one
+      await queryClient.invalidateQueries('proposals')
+      await queryClient.refetchQueries('proposals')
       toast.success('تم إنشاء الاقتراح الخاص بالفريق بنجاح')
       onClose()
     },
@@ -49,24 +46,14 @@ export default function ProposalModal({ onClose, students }: ProposalModalProps)
     e.preventDefault()
 
     if (proposalType === 'General') {
-      if (!proposedByStaffId) {
-        toast.error('يرجى اختيار عضو هيئة التدريس')
-        return
-      }
       await createGeneralMutation.mutateAsync({
         title,
-        description,
-        proposedByStaffId
+        description
       })
     } else {
-      if (!proposedByStudentId) {
-        toast.error('يرجى اختيار الطالب')
-        return
-      }
       await createTeamMutation.mutateAsync({
         title,
-        description,
-        proposedByStudentId
+        description
       })
     }
   }
@@ -118,45 +105,6 @@ export default function ProposalModal({ onClose, students }: ProposalModalProps)
             </div>
           </div>
 
-          {proposalType === 'General' ? (
-            <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-2">
-                عضو هيئة التدريس
-              </label>
-              <select
-                value={proposedByStaffId}
-                onChange={(e) => setProposedByStaffId(e.target.value)}
-                className="input-field focus:ring-purple-500 focus:border-purple-500"
-                required
-              >
-                <option value="">اختر عضو هيئة التدريس</option>
-                {staff?.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.name} - {s.departmentName}
-                  </option>
-                ))}
-              </select>
-            </div>
-          ) : (
-            <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-2">
-                الطالب
-              </label>
-              <select
-                value={proposedByStudentId}
-                onChange={(e) => setProposedByStudentId(e.target.value)}
-                className="input-field focus:ring-indigo-500 focus:border-indigo-500"
-                required
-              >
-                <option value="">اختر الطالب</option>
-                {students?.map((student) => (
-                  <option key={student.id} value={student.id}>
-                    {student.name} ({student.studentNumber})
-                  </option>
-                ))}
-              </select>
-            </div>
-          )}
 
           <div>
             <label className="block text-sm font-semibold text-gray-700 mb-2">

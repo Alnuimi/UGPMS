@@ -48,6 +48,7 @@ internal sealed class UserRepository : IUserRepository
     public async Task<User?> GetByStaffIdAsync(Guid staffId, CancellationToken cancellationToken = default)
     {
         return await _context.Users
+            .Include(u => u.UserRoles) // تحميل UserRoles بشكل صريح
             .FirstOrDefaultAsync(u => u.StaffId == staffId, cancellationToken);
     }
 

@@ -1,6 +1,6 @@
 import { NavLink } from 'react-router-dom'
 import { useTranslation } from '../../i18n/useTranslation'
-import { LayoutDashboard, Building2, Users, GraduationCap, UserCheck, UsersRound, FileText, Package, Bell, Workflow, X } from 'lucide-react'
+import { LayoutDashboard, Building2, Users, GraduationCap, UserCheck, UsersRound, FileText, Package, Bell, Workflow, X, ClipboardCheck } from 'lucide-react'
 import { useAuth } from '../../auth/useAuth'
 
 interface MenuItem {
@@ -27,6 +27,7 @@ const menuItems: MenuItem[] = [
   { path: '/teams', labelKey: 'sidebar.teams', icon: UsersRound, permission: 'Teams.Read' },
   { path: '/projects', labelKey: 'sidebar.projects', icon: GraduationCap, permission: 'Projects.Read' },
   { path: '/proposals', labelKey: 'sidebar.proposals', icon: FileText, permission: 'Proposals.Read' },
+  { path: '/department-head/proposals', labelKey: 'sidebar.departmentHeadProposals', icon: ClipboardCheck, permission: 'Proposals.Read' },
   { path: '/deliverables', labelKey: 'sidebar.deliverables', icon: Package, permission: 'Deliverables.Read' },
   { path: '/notifications', labelKey: 'sidebar.notifications', icon: Bell, permission: 'Notifications.Read' },
 ]

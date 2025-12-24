@@ -63,6 +63,18 @@ public class TeamMember : BaseEntity
     {
         return new TeamMember(id, teamId, studentId, role, joinedDate, joinRequestId);
     }
+
+    /// <summary>
+    /// Updates the role of the member (internal use by Team aggregate)
+    /// </summary>
+    internal void UpdateRole(TeamMemberRole newRole)
+    {
+        if (newRole == Role)
+            return;
+
+        Role = newRole;
+        MarkAsUpdated();
+    }
 }
 
 /// <summary>

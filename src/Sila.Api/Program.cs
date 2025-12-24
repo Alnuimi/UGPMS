@@ -1,4 +1,7 @@
+using System.Text;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
 using Sila.Api.Middleware;
 using Sila.Application;
 using Sila.Infrastructure;
@@ -21,6 +24,30 @@ builder.Services.AddApplication();
 
 // Add Infrastructure layer
 builder.Services.AddInfrastructure(builder.Configuration);
+
+// Add Authentication (required for [Authorize] attribute)
+builder.Services.AddAuthentication(options =>
+{
+    options.DefaultAuthenticateScheme = "JWT";
+    options.DefaultChallengeScheme = "JWT";
+})
+.AddJwtBearer("JWT", options =>
+{
+    var secretKey = builder.Configuration["Jwt:SecretKey"] ?? throw new InvalidOperationException("JWT SecretKey is not configured");
+    var key = Encoding.UTF8.GetBytes(secretKey);
+    
+    options.TokenValidationParameters = new Microsoft.IdentityModel.Tokens.TokenValidationParameters
+    {
+        ValidateIssuerSigningKey = true,
+        IssuerSigningKey = new Microsoft.IdentityModel.Tokens.SymmetricSecurityKey(key),
+        ValidateIssuer = true,
+        ValidIssuer = builder.Configuration["Jwt:Issuer"] ?? "Sila",
+        ValidateAudience = true,
+        ValidAudience = builder.Configuration["Jwt:Audience"] ?? "Sila",
+        ValidateLifetime = true,
+        ClockSkew = TimeSpan.Zero
+    };
+});
 
 // Add CORS for frontend
 builder.Services.AddCors(options =>
@@ -69,28 +96,63 @@ if (!app.Environment.IsDevelopment())
     app.UseHttpsRedirection();
 }
 
-// Add JWT Authentication Middleware
+// Add Authentication & Authorization
+app.UseAuthentication();
+app.UseAuthorization();
+
+// Add JWT Authentication Middleware (for backward compatibility with existing code)
 app.UseMiddleware<JwtAuthenticationMiddleware>();
 
 // Add Exception Handling Middleware after CORS
 app.UseMiddleware<ExceptionHandlingMiddleware>();
-
-app.UseAuthorization();
 app.MapControllers();
 
-// Seed database
+// Apply database migrations and seed data
 using (var scope = app.Services.CreateScope())
 {
     var services = scope.ServiceProvider;
+    var logger = services.GetRequiredService<ILogger<Program>>();
+    
     try
     {
         var context = services.GetRequiredService<ApplicationDbContext>();
-        await DbSeeder.SeedAsync(context);
+        
+        // Check if database exists
+        var canConnect = await context.Database.CanConnectAsync();
+        if (!canConnect)
+        {
+            logger.LogWarning("Cannot connect to database. Please ensure the database exists and the connection string is correct.");
+            logger.LogWarning("If the database was deleted, you may need to create it manually or contact your database administrator.");
+        }
+        else
+        {
+            // Check if database has tables (to determine if it's a new database)
+            var pendingMigrations = await context.Database.GetPendingMigrationsAsync();
+            if (pendingMigrations.Any())
+            {
+                logger.LogInformation("Applying {Count} pending database migrations...", pendingMigrations.Count());
+                await context.Database.MigrateAsync();
+                logger.LogInformation("Database migrations applied successfully.");
+            }
+            else
+            {
+                logger.LogInformation("Database is up to date. No pending migrations.");
+            }
+        }
+        
+        // Seed database (only if we can connect)
+        if (canConnect)
+        {
+            logger.LogInformation("Seeding database...");
+            await DbSeeder.SeedAsync(context);
+            logger.LogInformation("Database seeded successfully.");
+        }
     }
     catch (Exception ex)
     {
-        var logger = services.GetRequiredService<ILogger<Program>>();
-        logger.LogError(ex, "An error occurred while seeding the database.");
+        logger.LogError(ex, "An error occurred while migrating or seeding the database.");
+        // Don't throw in production - allow app to start even if seeding fails
+        // throw; // Uncomment this line if you want to prevent app from starting with invalid database state
     }
 }
 

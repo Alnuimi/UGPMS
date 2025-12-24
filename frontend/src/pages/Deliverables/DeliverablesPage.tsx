@@ -4,6 +4,7 @@ import toast from 'react-hot-toast'
 import { deliverablesService } from '../../services/deliverablesService'
 import { DeliverableDto, DELIVERABLE_TYPES } from '../../types/deliverable'
 import { Plus, FileText, ExternalLink } from 'lucide-react'
+import SubmitDeliverableModal from './SubmitDeliverableModal'
 
 interface DeliverablesPageProps {
   projectId?: string
@@ -11,6 +12,7 @@ interface DeliverablesPageProps {
 
 export default function DeliverablesPage({ projectId }: DeliverablesPageProps) {
   const queryClient = useQueryClient()
+  const [showSubmitModal, setShowSubmitModal] = useState(false)
 
   const { data: deliverables, isLoading } = useQuery(
     ['deliverables', projectId],
@@ -41,6 +43,15 @@ export default function DeliverablesPage({ projectId }: DeliverablesPageProps) {
           <h2 className="text-3xl font-bold text-gray-900 mb-2">Deliverables المشروع</h2>
           <p className="text-gray-600">عرض وتقييم Deliverables المشروع</p>
         </div>
+        {projectId && (
+          <button
+            onClick={() => setShowSubmitModal(true)}
+            className="btn-primary flex items-center gap-2"
+          >
+            <Plus className="w-5 h-5" />
+            تقديم تسليم جديد
+          </button>
+        )}
       </div>
 
       {deliverables && deliverables.length === 0 ? (
@@ -89,6 +100,16 @@ export default function DeliverablesPage({ projectId }: DeliverablesPageProps) {
             </div>
           ))}
         </div>
+      )}
+
+      {showSubmitModal && projectId && (
+        <SubmitDeliverableModal
+          projectId={projectId}
+          onClose={() => setShowSubmitModal(false)}
+          onSuccess={() => {
+            queryClient.invalidateQueries(['deliverables', projectId])
+          }}
+        />
       )}
     </div>
   )

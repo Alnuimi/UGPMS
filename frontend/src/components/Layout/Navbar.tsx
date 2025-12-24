@@ -1,7 +1,8 @@
 import { useNavigate } from 'react-router-dom'
-import { GraduationCap, User, LogOut, Bell, Menu } from 'lucide-react'
+import { GraduationCap, User, LogOut, Menu } from 'lucide-react'
 import { useAuth } from '../../auth/useAuth'
 import LanguageSwitcher from '../LanguageSwitcher'
+import NotificationBell from '../NotificationBell'
 import { useTranslation } from '../../i18n/useTranslation'
 import { useState } from 'react'
 import toast from 'react-hot-toast'
@@ -70,13 +71,7 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
             
             {user && (
               <>
-                <button
-                  onClick={() => navigate('/notifications')}
-                  className="relative p-2 text-white hover:bg-white/20 rounded-lg transition-all duration-200"
-                  title={t('navbar.notifications')}
-                >
-                  <Bell className="w-4 h-4 sm:w-5 sm:h-5" />
-                </button>
+                <NotificationBell />
                 
                 {/* User info - Hidden on small screens */}
                 <div className="hidden md:flex items-center gap-2 lg:gap-3 bg-white/20 backdrop-blur-md px-3 lg:px-4 py-2 rounded-xl border border-white/30 shadow-lg">

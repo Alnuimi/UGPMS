@@ -6,8 +6,8 @@ public class CreateTeamCommandValidator : AbstractValidator<CreateTeamCommand>
 {
     public CreateTeamCommandValidator()
     {
-        RuleFor(x => x.LeaderId)
-            .NotEmpty().WithMessage("Leader ID is required");
+        RuleFor(x => x.StudentId)
+            .NotEmpty().WithMessage("Student ID is required");
     }
 }
 

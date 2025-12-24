@@ -2,6 +2,7 @@ using MediatR;
 using Sila.Application.Features.Projects.Teams.Dtos;
 using Sila.Domain.Academic.Repositories;
 using Sila.Domain.Projects.Repositories;
+using Sila.Domain.Projects.ValueObjects;
 using Sila.Domain.SharedKernel;
 
 namespace Sila.Application.Features.Projects.Teams.Queries.GetTeamByJoinLink;
@@ -35,15 +36,34 @@ internal sealed class GetTeamByJoinLinkQueryHandler : IRequestHandler<GetTeamByJ
             ));
         }
 
-        // Get all unique student IDs from team (leader, members, join requests)
-        var studentIds = new HashSet<Guid> { team.LeaderId };
+        // تصفية JoinRequests: إظهار فقط طلبات الانضمام (ByLink) وليس الدعوات (ByInvitation)
+        // الدعوات (ByInvitation) لا يجب أن تظهر في قائمة طلبات الانضمام لأنها تم إرسالها من الفريق
+        var joinRequests = team.JoinRequests
+            .Where(r => r.RequestType == JoinRequestType.ByLink)
+            .ToList();
+
+        // جلب الدعوات المرسلة (ByInvitation)
+        var sentInvitations = team.JoinRequests
+            .Where(r => r.RequestType == JoinRequestType.ByInvitation)
+            .ToList();
+
+        // Get all unique student IDs from team (leader if exists, members, join requests, and sent invitations)
+        var studentIds = new HashSet<Guid>();
+        if (team.LeaderId.HasValue)
+        {
+            studentIds.Add(team.LeaderId.Value);
+        }
         foreach (var member in team.Members)
         {
             studentIds.Add(member.StudentId);
         }
-        foreach (var joinRequest in team.JoinRequests)
+        foreach (var joinRequest in joinRequests)
         {
             studentIds.Add(joinRequest.StudentId);
+        }
+        foreach (var invitation in sentInvitations)
+        {
+            studentIds.Add(invitation.StudentId);
         }
 
         // Get student names in a single query
@@ -60,7 +80,11 @@ internal sealed class GetTeamByJoinLinkQueryHandler : IRequestHandler<GetTeamByJ
             projectTitle = projectTitles.TryGetValue(team.ProjectId.Value, out var title) ? title : null;
         }
 
-        var leaderName = studentNames.TryGetValue(team.LeaderId, out var leaderNameValue) ? leaderNameValue : null;
+        string? leaderName = null;
+        if (team.LeaderId.HasValue)
+        {
+            leaderName = studentNames.TryGetValue(team.LeaderId.Value, out var leaderNameValue) ? leaderNameValue : null;
+        }
 
         var dto = new TeamDto
         {
@@ -87,7 +111,24 @@ internal sealed class GetTeamByJoinLinkQueryHandler : IRequestHandler<GetTeamByJ
                     JoinedDate = m.JoinedDate
                 };
             }).ToList(),
-            JoinRequests = team.JoinRequests.Select(r =>
+            JoinRequests = joinRequests.Select(r =>
+            {
+                var studentName = studentNames.TryGetValue(r.StudentId, out var sName) ? sName : null;
+                var studentNumber = studentNumbers.TryGetValue(r.StudentId, out var sNumber) ? sNumber : null;
+                return new TeamJoinRequestDto
+                {
+                    Id = r.Id,
+                    StudentId = r.StudentId,
+                    StudentName = studentName,
+                    StudentNumber = studentNumber,
+                    RequestType = r.RequestType.Value,
+                    Status = r.Status.Value,
+                    RequestedDate = r.RequestedDate,
+                    RespondedDate = r.RespondedDate,
+                    ResponseMessage = r.ResponseMessage
+                };
+            }).ToList(),
+            SentInvitations = sentInvitations.Select(r =>
             {
                 var studentName = studentNames.TryGetValue(r.StudentId, out var sName) ? sName : null;
                 var studentNumber = studentNumbers.TryGetValue(r.StudentId, out var sNumber) ? sNumber : null;

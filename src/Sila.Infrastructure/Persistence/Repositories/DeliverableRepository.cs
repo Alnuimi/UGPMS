@@ -20,6 +20,13 @@ internal sealed class DeliverableRepository : IDeliverableRepository
             .FirstOrDefaultAsync(d => d.Id == id, cancellationToken);
     }
 
+    public async Task<Deliverable?> GetByIdWithDetailsAsync(Guid id, CancellationToken cancellationToken = default)
+    {
+        return await _context.Deliverables
+            .Include(d => d.Evaluations)
+            .FirstOrDefaultAsync(d => d.Id == id, cancellationToken);
+    }
+
     public async Task<Deliverable?> GetByIdWithEvaluationsAsync(Guid id, CancellationToken cancellationToken = default)
     {
         return await _context.Deliverables
@@ -54,12 +61,45 @@ internal sealed class DeliverableRepository : IDeliverableRepository
 
     public void Update(Deliverable deliverable)
     {
-        _context.Deliverables.Update(deliverable);
+        var entry = _context.Entry(deliverable);
+        if (entry.State == EntityState.Detached)
+        {
+            _context.Deliverables.Attach(deliverable);
+        }
+        // إذا كان Deliverable متتبعاً بالفعل، EF Core سيكتشف التغييرات تلقائياً
+        // لا نحتاج لاستدعاء Update() لأنه سيضع جميع الحقول في Modified حتى لو لم تتغير
     }
 
     public void Delete(Deliverable deliverable)
     {
         _context.Deliverables.Remove(deliverable);
+    }
+
+    // Child Entity operations - DeliverableEvaluation
+    public async Task<DeliverableEvaluation?> GetEvaluationByIdAsync(Guid evaluationId, CancellationToken cancellationToken = default)
+    {
+        return await _context.DeliverableEvaluations
+            .FirstOrDefaultAsync(e => e.Id == evaluationId, cancellationToken);
+    }
+
+    public async Task AddEvaluationAsync(DeliverableEvaluation evaluation, CancellationToken cancellationToken = default)
+    {
+        await _context.DeliverableEvaluations.AddAsync(evaluation, cancellationToken);
+    }
+
+    public void UpdateEvaluation(DeliverableEvaluation evaluation)
+    {
+        var entry = _context.Entry(evaluation);
+        if (entry.State == EntityState.Detached)
+        {
+            _context.DeliverableEvaluations.Attach(evaluation);
+        }
+        entry.State = EntityState.Modified;
+    }
+
+    public void RemoveEvaluation(DeliverableEvaluation evaluation)
+    {
+        _context.DeliverableEvaluations.Remove(evaluation);
     }
 }
 

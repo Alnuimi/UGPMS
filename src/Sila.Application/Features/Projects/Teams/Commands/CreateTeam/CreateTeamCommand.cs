@@ -5,6 +5,6 @@ namespace Sila.Application.Features.Projects.Teams.Commands.CreateTeam;
 
 public class CreateTeamCommand : IRequest<Result<Guid>>
 {
-    public Guid LeaderId { get; set; }
+    public Guid StudentId { get; set; } // سيتم تعيينه من JWT token في Controller
 }
 

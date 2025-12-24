@@ -1,6 +1,8 @@
 using MediatR;
 using Sila.Domain.Common;
+using Sila.Domain.Projects.Entities;
 using Sila.Domain.Projects.Repositories;
+using Sila.Domain.Projects.ValueObjects;
 using Sila.Domain.SharedKernel;
 
 namespace Sila.Application.Features.Projects.ProjectProposals.Commands.SelectProposal;
@@ -9,15 +11,18 @@ internal sealed class SelectProposalCommandHandler : IRequestHandler<SelectPropo
 {
     private readonly IProjectProposalRepository _proposalRepository;
     private readonly ITeamRepository _teamRepository;
+    private readonly IGraduationProjectRepository _projectRepository;
     private readonly IUnitOfWork _unitOfWork;
 
     public SelectProposalCommandHandler(
         IProjectProposalRepository proposalRepository,
         ITeamRepository teamRepository,
+        IGraduationProjectRepository projectRepository,
         IUnitOfWork unitOfWork)
     {
         _proposalRepository = proposalRepository;
         _teamRepository = teamRepository;
+        _projectRepository = projectRepository;
         _unitOfWork = unitOfWork;
     }
 
@@ -53,8 +58,33 @@ internal sealed class SelectProposalCommandHandler : IRequestHandler<SelectPropo
             ));
         }
 
+        // Check if team already has a project with this proposal
+        var allProjects = await _projectRepository.GetAllAsync(cancellationToken);
+        var teamProject = allProjects.FirstOrDefault(p => p.TeamId == request.TeamId && p.ProjectProposalId == request.ProposalId);
+        
+        if (teamProject != null)
+        {
+            return Result.Failure<Unit>(Error.Conflict(
+                "GraduationProject.AlreadyExists",
+                $"A graduation project already exists for this team and proposal.",
+                "The team has already created a project for this proposal."
+            ));
+        }
+
+        // Select the proposal
         proposal.Select(request.TeamId);
         _proposalRepository.Update(proposal);
+
+        // Create GraduationProject automatically from the selected proposal
+        var projectTitle = ProjectTitle.Create(proposal.Title);
+        var project = GraduationProject.CreateFromProposal(
+            projectTitle,
+            proposal.Description ?? string.Empty,
+            proposal.Id,
+            request.TeamId
+        );
+
+        await _projectRepository.AddAsync(project, cancellationToken);
 
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 

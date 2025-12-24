@@ -7,5 +7,6 @@ public class LeaveTeamCommand : IRequest<Result<Unit>>
 {
     public Guid TeamId { get; set; }
     public Guid MemberId { get; set; }
+    public Guid? RequestedByStudentId { get; set; } // Student ID from JWT token
 }
 

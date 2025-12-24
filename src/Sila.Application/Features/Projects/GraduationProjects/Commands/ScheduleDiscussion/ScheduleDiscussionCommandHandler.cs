@@ -31,7 +31,7 @@ internal sealed class ScheduleDiscussionCommandHandler : IRequestHandler<Schedul
 
     public async Task<Result<Unit>> Handle(ScheduleDiscussionCommand request, CancellationToken cancellationToken)
     {
-        var project = await _projectRepository.GetByIdAsync(request.ProjectId, cancellationToken);
+        var project = await _projectRepository.GetByIdWithDetailsAsync(request.ProjectId, cancellationToken);
         if (project == null)
         {
             return Result.Failure<Unit>(Error.NotFound(
@@ -69,8 +69,26 @@ internal sealed class ScheduleDiscussionCommandHandler : IRequestHandler<Schedul
         // Schedule discussion using domain method
         try
         {
+            // استخدام Domain Method
             project.ScheduleDiscussion(request.DiscussionDate, request.ChairpersonId, request.MemberIds);
-            _projectRepository.Update(project);
+
+            // Project متتبع بالفعل من GetByIdWithDetailsAsync، EF Core سيكتشف التغييرات تلقائياً
+            // تحديث أو إضافة DiscussionCommittee
+            var committee = project.DiscussionCommittees.FirstOrDefault();
+            if (committee != null)
+            {
+                // إذا كانت موجودة، حدثها
+                _projectRepository.UpdateDiscussionCommittee(committee);
+            }
+            else
+            {
+                // إذا كانت جديدة، أضفها
+                var newCommittee = project.DiscussionCommittees.FirstOrDefault();
+                if (newCommittee != null)
+                {
+                    await _projectRepository.AddDiscussionCommitteeAsync(newCommittee, cancellationToken);
+                }
+            }
 
             // Notify team members about scheduled discussion
             if (project.TeamId.HasValue)

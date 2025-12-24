@@ -67,5 +67,28 @@ public static class ControllerExtensions
             _ => new BadRequestObjectResult(new { error = result.Error })
         };
     }
+
+    /// <summary>
+    /// Converts a Result&lt;Unit&gt; to an appropriate ActionResult with NoContent response
+    /// </summary>
+    public static ActionResult ToNoContentActionResult(this Result<MediatR.Unit> result)
+    {
+        if (result.IsSuccess)
+        {
+            return new NoContentResult();
+        }
+
+        return result.Error!.Type switch
+        {
+            ErrorType.Validation => new BadRequestObjectResult(new { error = result.Error }),
+            ErrorType.NotFound => new NotFoundObjectResult(new { error = result.Error }),
+            ErrorType.Conflict => new ConflictObjectResult(new { error = result.Error }),
+            ErrorType.Unauthorized => new UnauthorizedObjectResult(new { error = result.Error }),
+            ErrorType.Forbidden => new ObjectResult(new { error = result.Error }) { StatusCode = 403 },
+            ErrorType.BusinessRule => new BadRequestObjectResult(new { error = result.Error }),
+            ErrorType.Internal => new ObjectResult(new { error = result.Error }) { StatusCode = 500 },
+            _ => new BadRequestObjectResult(new { error = result.Error })
+        };
+    }
 }
 

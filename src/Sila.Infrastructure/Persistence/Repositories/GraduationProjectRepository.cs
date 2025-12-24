@@ -17,6 +17,7 @@ internal sealed class GraduationProjectRepository : IGraduationProjectRepository
     public async Task<GraduationProject?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
     {
         return await _context.GraduationProjects
+            .AsNoTracking() // عدم تتبع entity لتجنب مشاكل concurrency
             .FirstOrDefaultAsync(p => p.Id == id, cancellationToken);
     }
 
@@ -74,12 +75,84 @@ internal sealed class GraduationProjectRepository : IGraduationProjectRepository
 
     public void Update(GraduationProject project)
     {
-        _context.GraduationProjects.Update(project);
+        var entry = _context.Entry(project);
+        if (entry.State == EntityState.Detached)
+        {
+            _context.GraduationProjects.Attach(project);
+        }
+        // إذا كان Project متتبعاً بالفعل، EF Core سيكتشف التغييرات تلقائياً
+        // لا نحتاج لاستدعاء Update() لأنه سيضع جميع الحقول في Modified حتى لو لم تتغير
     }
 
     public void Delete(GraduationProject project)
     {
         _context.GraduationProjects.Remove(project);
+    }
+
+    // Child Entity operations - Supervisor
+    public async Task<Supervisor?> GetSupervisorByIdAsync(Guid supervisorId, CancellationToken cancellationToken = default)
+    {
+        return await _context.Supervisors
+            .FirstOrDefaultAsync(s => s.Id == supervisorId, cancellationToken);
+    }
+
+    public async Task AddSupervisorAsync(Supervisor supervisor, CancellationToken cancellationToken = default)
+    {
+        var entry = _context.Entry(supervisor);
+        
+        // إذا كانت الكيان غير متتبعة، أضفها
+        if (entry.State == EntityState.Detached)
+        {
+            await _context.Supervisors.AddAsync(supervisor, cancellationToken);
+        }
+        // إذا كانت الكيان متتبعة بالفعل (Unchanged)، حددها كـ Added
+        else if (entry.State == EntityState.Unchanged)
+        {
+            entry.State = EntityState.Added;
+        }
+        // إذا كانت الكيان في حالة Added أو Modified، لا نحتاج لفعل شيء
+    }
+
+    public void UpdateSupervisor(Supervisor supervisor)
+    {
+        var entry = _context.Entry(supervisor);
+        if (entry.State == EntityState.Detached)
+        {
+            _context.Supervisors.Attach(supervisor);
+        }
+        entry.State = EntityState.Modified;
+    }
+
+    public void RemoveSupervisor(Supervisor supervisor)
+    {
+        _context.Supervisors.Remove(supervisor);
+    }
+
+    // Child Entity operations - DiscussionCommittee
+    public async Task<DiscussionCommittee?> GetDiscussionCommitteeByIdAsync(Guid committeeId, CancellationToken cancellationToken = default)
+    {
+        return await _context.DiscussionCommittees
+            .FirstOrDefaultAsync(c => c.Id == committeeId, cancellationToken);
+    }
+
+    public async Task AddDiscussionCommitteeAsync(DiscussionCommittee committee, CancellationToken cancellationToken = default)
+    {
+        await _context.DiscussionCommittees.AddAsync(committee, cancellationToken);
+    }
+
+    public void UpdateDiscussionCommittee(DiscussionCommittee committee)
+    {
+        var entry = _context.Entry(committee);
+        if (entry.State == EntityState.Detached)
+        {
+            _context.DiscussionCommittees.Attach(committee);
+        }
+        entry.State = EntityState.Modified;
+    }
+
+    public void RemoveDiscussionCommittee(DiscussionCommittee committee)
+    {
+        _context.DiscussionCommittees.Remove(committee);
     }
 }
 

@@ -45,6 +45,7 @@ internal sealed class ProposeSupervisorCommandHandler : IRequestHandler<ProposeS
 
     public async Task<Result<Unit>> Handle(ProposeSupervisorCommand request, CancellationToken cancellationToken)
     {
+        // استخدام GetByIdAsync بدلاً من GetByIdWithDetailsAsync لتجنب tracking project entity
         var project = await _projectRepository.GetByIdAsync(request.ProjectId, cancellationToken);
         if (project == null)
         {
@@ -54,7 +55,7 @@ internal sealed class ProposeSupervisorCommandHandler : IRequestHandler<ProposeS
                 "The specified graduation project does not exist in the system."
             ));
         }
-
+        
         // Check if supervisor exists
         var supervisor = await _staffRepository.GetByIdAsync(request.SupervisorStaffId, cancellationToken);
         if (supervisor == null)
@@ -66,68 +67,95 @@ internal sealed class ProposeSupervisorCommandHandler : IRequestHandler<ProposeS
             ));
         }
 
-        // Propose supervisor
-        project.ProposeSupervisor(request.SupervisorStaffId);
-        _projectRepository.Update(project);
-
-        // التحقق من دور Supervisor وتعيينه تلقائياً إذا لم يكن موجوداً
-        var supervisorUser = await _userRepository.GetByStaffIdAsync(request.SupervisorStaffId, cancellationToken);
-        if (supervisorUser != null)
+        // التحقق من Domain Logic أولاً (بدون إضافة إلى collection)
+        if (project.Status != Domain.Projects.ValueObjects.ProjectStatus.Draft && 
+            project.Status != Domain.Projects.ValueObjects.ProjectStatus.Submitted)
         {
-            var supervisorRole = await _roleRepository.GetByNameAsync("Supervisor", cancellationToken);
-            if (supervisorRole != null)
-            {
-                // التحقق إذا كان المستخدم لديه دور Supervisor
-                var hasSupervisorRole = supervisorUser.UserRoles.Any(ur => ur.RoleId == supervisorRole.Id);
-                if (!hasSupervisorRole)
-                {
-                    // تعيين دور Supervisor تلقائياً
-                    var userRole = UserRole.Create(supervisorUser.Id, supervisorRole.Id);
-                    supervisorUser.AddRole(userRole);
-                    _userRepository.Update(supervisorUser);
-                }
-            }
+            return Result.Failure<Unit>(Error.Validation(
+                "GraduationProject.InvalidStatus",
+                $"Cannot propose supervisor for project with status {project.Status.Value}",
+                "Supervisor can only be proposed for projects in Draft or Submitted status."
+            ));
         }
+
+        // التحقق من أن Supervisor غير موجود مسبقاً (query مباشر بدون tracking)
+        var allProjects = await _projectRepository.GetAllAsync(cancellationToken);
+        var projectForCheck = allProjects.FirstOrDefault(p => p.Id == request.ProjectId);
+        if (projectForCheck != null && projectForCheck.Supervisors.Any(s => s.StaffId == request.SupervisorStaffId))
+        {
+            return Result.Failure<Unit>(Error.Conflict(
+                "Supervisor.AlreadyExists",
+                "Supervisor already proposed or assigned to this project",
+                "This supervisor has already been proposed or assigned to this project."
+            ));
+        }
+
+        // إنشاء Supervisor مباشرة وإضافته إلى DbContext
+        // هذا يمنع مشاكل concurrency التي تحدث عند إضافة entity إلى collection متتبعة
+        var newSupervisor = Domain.Projects.Entities.Supervisor.Create(
+            request.SupervisorStaffId,
+            project.Id,
+            Domain.Projects.Entities.SupervisorRole.Primary
+        );
+        
+        await _projectRepository.AddSupervisorAsync(newSupervisor, cancellationToken);
+        
+        // إضافة Supervisor إلى collection يدوياً (للحفاظ على consistency)
+        // لكن بدون استدعاء MarkAsUpdated() لتجنب تحديث project entity
+        // project.Supervisors هو IReadOnlyCollection، لذا لا يمكننا إضافته مباشرة
+        // لكن هذا لا يهم لأن EF Core سيكتشف العلاقة من خلال ProjectId في Supervisor
+
+        // ملاحظة: تم إزالة إضافة دور Supervisor تلقائياً لتجنب مشاكل concurrency
+        // يمكن إضافة دور Supervisor لاحقاً في عملية منفصلة أو في مكان آخر
+        // التحقق من دور Supervisor موجود فقط للحصول على supervisorUser للإشعارات
+        var supervisorUser = await _userRepository.GetByStaffIdAsync(request.SupervisorStaffId, cancellationToken);
 
         // Get team to find department head
         if (project.TeamId.HasValue)
         {
             var team = await _teamRepository.GetByIdAsync(project.TeamId.Value, cancellationToken);
-            if (team != null && team.LeaderId != Guid.Empty)
+            if (team != null && team.LeaderId.HasValue)
             {
-                var student = await _studentRepository.GetByIdAsync(team.LeaderId, cancellationToken);
+                var student = await _studentRepository.GetByIdAsync(team.LeaderId.Value, cancellationToken);
                 if (student != null)
                 {
                     var department = await _departmentRepository.GetByIdAsync(student.DepartmentId, cancellationToken);
                     if (department?.HeadId.HasValue == true)
                     {
-                        // Notify department head
-                        var notification = Domain.Common.Entities.Notification.Create(
-                            department.HeadId.Value,
-                            Domain.Common.ValueObjects.UserType.Staff,
-                            "اقتراح مشرف جديد",
-                            $"تم اقتراح مشرف جديد '{supervisor.Name}' لمشروع '{project.Title.Value}'.", 
-                            Domain.Common.ValueObjects.NotificationType.SupervisionRequest,
-                            project.Id,
-                            "GraduationProject"
-                        );
-                        await _notificationRepository.AddAsync(notification, cancellationToken);
+                        // Notify department head - يجب استخدام User.Id وليس StaffId
+                        var departmentHeadUser = await _userRepository.GetByStaffIdAsync(department.HeadId.Value, cancellationToken);
+                        if (departmentHeadUser != null)
+                        {
+                            var notification = Domain.Common.Entities.Notification.Create(
+                                departmentHeadUser.Id,
+                                Domain.Common.ValueObjects.UserType.Staff,
+                                "اقتراح مشرف جديد",
+                                $"تم اقتراح مشرف جديد '{supervisor.Name}' لمشروع '{project.Title.Value}'.", 
+                                Domain.Common.ValueObjects.NotificationType.SupervisionRequest,
+                                project.Id,
+                                "GraduationProject"
+                            );
+                            await _notificationRepository.AddAsync(notification, cancellationToken);
+                        }
                     }
                 }
             }
         }
 
-        // Notify supervisor
-        var supervisorNotification = Domain.Common.Entities.Notification.Create(
-            request.SupervisorStaffId,
-            Domain.Common.ValueObjects.UserType.Staff,
-            "طلب إشراف على مشروع",
-            $"تم اقتراحك كمشرف على مشروع '{project.Title.Value}'. يرجى مراجعة التفاصيل والموافقة أو الرفض.",
-            Domain.Common.ValueObjects.NotificationType.SupervisionRequest,
-            project.Id,
-            "GraduationProject"
-        );
-        await _notificationRepository.AddAsync(supervisorNotification, cancellationToken);
+        // Notify supervisor - يجب استخدام User.Id وليس StaffId
+        if (supervisorUser != null)
+        {
+            var supervisorNotification = Domain.Common.Entities.Notification.Create(
+                supervisorUser.Id,
+                Domain.Common.ValueObjects.UserType.Staff,
+                "طلب إشراف على مشروع",
+                $"تم اقتراحك كمشرف على مشروع '{project.Title.Value}'. يرجى مراجعة التفاصيل والموافقة أو الرفض.",
+                Domain.Common.ValueObjects.NotificationType.SupervisionRequest,
+                project.Id,
+                "GraduationProject"
+            );
+            await _notificationRepository.AddAsync(supervisorNotification, cancellationToken);
+        }
 
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 

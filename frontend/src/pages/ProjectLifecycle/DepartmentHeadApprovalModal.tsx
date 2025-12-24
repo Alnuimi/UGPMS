@@ -1,9 +1,16 @@
-import { useState } from 'react'
-import { useMutation, useQueryClient } from 'react-query'
+import { useState, useMemo } from 'react'
+import { useQuery, useMutation, useQueryClient } from 'react-query'
 import toast from 'react-hot-toast'
 import { projectProposalsService } from '../../services/projectProposalsService'
+import { teamsService } from '../../services/teamsService'
+import { graduationProjectsService } from '../../services/graduationProjectsService'
+import { studentsService } from '../../services/studentsService'
 import { ProjectProposalDto } from '../../types/projectProposal'
-import { X, CheckCircle, XCircle } from 'lucide-react'
+import { TeamDto } from '../../types/team'
+import { GraduationProjectDto } from '../../types/graduationProject'
+import { getStaffIdFromToken } from '../../utils/jwtUtils'
+import { X, CheckCircle, XCircle, Users, UserCheck, Loader2, UserPlus } from 'lucide-react'
+import DepartmentHeadProposeSupervisorModal from './DepartmentHeadProposeSupervisorModal'
 
 interface DepartmentHeadApprovalModalProps {
   proposal: ProjectProposalDto
@@ -13,16 +20,48 @@ interface DepartmentHeadApprovalModalProps {
 export default function DepartmentHeadApprovalModal({ proposal, onClose }: DepartmentHeadApprovalModalProps) {
   const [action, setAction] = useState<'approve' | 'reject' | null>(null)
   const [reason, setReason] = useState('')
-  const [departmentHeadId, setDepartmentHeadId] = useState('')
+  const [showProposeSupervisorModal, setShowProposeSupervisorModal] = useState(false)
   const queryClient = useQueryClient()
 
+  // استخراج StaffId تلقائياً من JWT Token
+  const departmentHeadId = useMemo(() => getStaffIdFromToken(), [])
+
+  // جلب معلومات الفريق
+  const { data: team, isLoading: teamLoading } = useQuery(
+    ['team', proposal.assignedTeamId],
+    () => teamsService.getById(proposal.assignedTeamId!),
+    { enabled: !!proposal.assignedTeamId }
+  )
+
+  // جلب معلومات المشروع
+  const { data: projects } = useQuery('graduationProjects', graduationProjectsService.getAll)
+  const project = useMemo(() => {
+    if (!projects || !proposal) return null
+    // البحث عن المشروع باستخدام title و description من proposal
+    return projects.find(p => 
+      p.title === proposal.title && 
+      p.description === proposal.description
+    ) || null
+  }, [projects, proposal])
+
+  // جلب معلومات القائد للحصول على departmentId
+  const { data: leaderStudent } = useQuery(
+    ['student', team?.leaderId],
+    () => studentsService.getById(team!.leaderId!),
+    { enabled: !!team?.leaderId }
+  )
+
+  // departmentId للفريق (من القائد)
+  const teamDepartmentId = leaderStudent?.departmentId
+
   const approveMutation = useMutation(
-    ({ proposalId, departmentHeadId }: { proposalId: string; departmentHeadId: string }) =>
-      projectProposalsService.approve(proposalId, { proposalId, departmentHeadId }),
+    ({ proposalId }: { proposalId: string }) =>
+      projectProposalsService.approve(proposalId, { proposalId }),
     {
       onSuccess: () => {
         queryClient.invalidateQueries('proposals')
         queryClient.invalidateQueries('graduationProjects')
+        queryClient.invalidateQueries('submittedProposalsForDepartmentHead')
         toast.success('تمت الموافقة المبدئية على الفكرة. في انتظار موافقة المشرف')
         onClose()
       },
@@ -34,11 +73,12 @@ export default function DepartmentHeadApprovalModal({ proposal, onClose }: Depar
   )
 
   const rejectMutation = useMutation(
-    ({ proposalId, departmentHeadId, reason }: { proposalId: string; departmentHeadId: string; reason?: string }) =>
-      projectProposalsService.reject(proposalId, { proposalId, departmentHeadId, reason }),
+    ({ proposalId, reason }: { proposalId: string; reason?: string }) =>
+      projectProposalsService.reject(proposalId, { proposalId, reason }),
     {
       onSuccess: () => {
         queryClient.invalidateQueries('proposals')
+        queryClient.invalidateQueries('submittedProposalsForDepartmentHead')
         toast.success('تم رفض الفكرة')
         onClose()
       },
@@ -53,19 +93,17 @@ export default function DepartmentHeadApprovalModal({ proposal, onClose }: Depar
     e.preventDefault()
 
     if (!departmentHeadId) {
-      toast.error('يرجى إدخال معرف رئيس القسم')
+      toast.error('لم يتم العثور على معرف رئيس القسم. يرجى تسجيل الدخول مرة أخرى')
       return
     }
 
     if (action === 'approve') {
       await approveMutation.mutateAsync({
-        proposalId: proposal.id,
-        departmentHeadId
+        proposalId: proposal.id
       })
     } else if (action === 'reject') {
       await rejectMutation.mutateAsync({
         proposalId: proposal.id,
-        departmentHeadId,
         reason: reason || undefined
       })
     }
@@ -88,25 +126,80 @@ export default function DepartmentHeadApprovalModal({ proposal, onClose }: Depar
         </div>
 
         <form onSubmit={handleSubmit} className="p-6 space-y-6">
+          {/* Proposal Information */}
           <div className="bg-purple-50 border border-purple-200 rounded-lg p-4">
             <p className="text-sm font-semibold text-purple-700 mb-2">الاقتراح:</p>
             <p className="text-gray-700 font-medium">{proposal.title}</p>
             <p className="text-gray-600 text-sm mt-2">{proposal.description}</p>
           </div>
 
-          <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-2">
-              معرف رئيس القسم
-            </label>
-            <input
-              type="text"
-              value={departmentHeadId}
-              onChange={(e) => setDepartmentHeadId(e.target.value)}
-              className="input-field focus:ring-green-500 focus:border-green-500"
-              placeholder="أدخل معرف رئيس القسم"
-              required
-            />
-          </div>
+          {/* Team Information */}
+          {teamLoading ? (
+            <div className="flex items-center justify-center py-4">
+              <Loader2 className="w-5 h-5 animate-spin text-gray-400" />
+              <span className="text-sm text-gray-500 mr-2">جاري تحميل معلومات الفريق...</span>
+            </div>
+          ) : team ? (
+            <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+              <div className="flex items-center space-x-2 space-x-reverse mb-3">
+                <Users className="w-5 h-5 text-blue-600" />
+                <p className="text-sm font-semibold text-blue-700">معلومات الفريق:</p>
+              </div>
+              {team.leaderName && (
+                <p className="text-sm text-gray-700 mb-2">
+                  <span className="font-semibold">القائد:</span> {team.leaderName}
+                </p>
+              )}
+              {team.members && team.members.length > 0 && (
+                <div className="mt-2">
+                  <p className="text-sm font-semibold text-gray-700 mb-1">الأعضاء ({team.members.length}):</p>
+                  <ul className="list-disc list-inside text-sm text-gray-600 space-y-1">
+                    {team.members.map((member) => (
+                      <li key={member.id}>
+                        {member.studentName || 'غير محدد'} {member.studentNumber && `(${member.studentNumber})`}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+          ) : null}
+
+          {/* Supervisor Information */}
+          {project && project.supervisors && project.supervisors.length > 0 ? (
+            <div className="bg-orange-50 border border-orange-200 rounded-lg p-4">
+              <div className="flex items-center space-x-2 space-x-reverse mb-3">
+                <UserCheck className="w-5 h-5 text-orange-600" />
+                <p className="text-sm font-semibold text-orange-700">المشرف المقترح:</p>
+              </div>
+              {project.supervisors.map((supervisor) => (
+                <div key={supervisor.id} className="text-sm text-gray-700">
+                  <p className="font-medium">{supervisor.staffName || 'غير محدد'}</p>
+                  <p className="text-xs text-gray-500 mt-1">
+                    تم الاقتراح في {new Date(supervisor.assignedDate).toLocaleDateString('ar-SA')}
+                  </p>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="bg-gray-50 border border-gray-200 rounded-lg p-4">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center space-x-2 space-x-reverse">
+                  <UserCheck className="w-5 h-5 text-gray-400" />
+                  <p className="text-sm text-gray-600">لا يوجد مشرف مقترح حالياً</p>
+                </div>
+                {project && (
+                  <button
+                    onClick={() => setShowProposeSupervisorModal(true)}
+                    className="btn-primary text-sm px-4 py-2 flex items-center space-x-2 space-x-reverse"
+                  >
+                    <UserPlus className="w-4 h-4" />
+                    <span>اقتراح مشرف</span>
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
 
           <div>
             <label className="block text-sm font-semibold text-gray-700 mb-2">
@@ -184,6 +277,15 @@ export default function DepartmentHeadApprovalModal({ proposal, onClose }: Depar
           </div>
         </form>
       </div>
+
+      {/* Propose Supervisor Modal */}
+      {showProposeSupervisorModal && project && (
+        <DepartmentHeadProposeSupervisorModal
+          project={project}
+          teamDepartmentId={teamDepartmentId}
+          onClose={() => setShowProposeSupervisorModal(false)}
+        />
+      )}
     </div>
   )
 }

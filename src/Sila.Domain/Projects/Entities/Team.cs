@@ -13,7 +13,8 @@ public class Team : AggregateRoot
     private readonly List<TeamMember> _members = new();
     private readonly List<TeamJoinRequest> _joinRequests = new();
 
-    public Guid LeaderId { get; private set; }
+    public Guid? CreatorId { get; private set; }
+    public Guid? LeaderId { get; private set; }
     public Guid? ProjectId { get; private set; }
     public string JoinLink { get; private set; }
     public string? WhatsAppGroupLink { get; private set; }
@@ -22,38 +23,62 @@ public class Team : AggregateRoot
     public IReadOnlyCollection<TeamMember> Members => _members.AsReadOnly();
     public IReadOnlyCollection<TeamJoinRequest> JoinRequests => _joinRequests.AsReadOnly();
 
+    /// <summary>
+    /// Gets the creator of the team (first member who joined)
+    /// </summary>
+    [Obsolete("Use CreatorId property instead. This method is kept for backward compatibility.")]
+    public Guid? GetCreatorId()
+    {
+        return CreatorId;
+    }
+
+    /// <summary>
+    /// Checks if a student is the team creator or leader
+    /// </summary>
+    public bool CanInviteMembers(Guid studentId)
+    {
+        // يمكن للمنشئ أو القائد إرسال الدعوات
+        return (CreatorId.HasValue && CreatorId.Value == studentId) ||
+               (LeaderId.HasValue && LeaderId.Value == studentId);
+    }
+
+    /// <summary>
+    /// Checks if a student can assign a leader (only creator or current leader)
+    /// </summary>
+    public bool CanAssignLeader(Guid studentId)
+    {
+        // يمكن للمنشئ أو القائد الحالي تعيين قائد جديد
+        return (CreatorId.HasValue && CreatorId.Value == studentId) ||
+               (LeaderId.HasValue && LeaderId.Value == studentId);
+    }
+
     // Private constructor for EF Core
     private Team()
     {
         JoinLink = string.Empty;
+        CreatorId = null;
+        LeaderId = null;
     }
 
     // Private constructor - only accessible through factory methods
-    private Team(Guid leaderId)
+    private Team(bool empty)
     {
-        if (leaderId == Guid.Empty)
-            throw new ArgumentException("Leader ID cannot be empty", nameof(leaderId));
-
-        LeaderId = leaderId;
+        CreatorId = null;
+        LeaderId = null;
         JoinLink = GenerateJoinLink();
         MaxMembers = 4;
+        // Team starts empty - no members added automatically
 
-        // Add leader as first member
-        var leaderMember = TeamMember.Create(Id, leaderId, TeamMemberRole.Leader);
-        _members.Add(leaderMember);
-
-        AddDomainEvent(new TeamCreatedEvent(Id, leaderId, JoinLink, DateTime.UtcNow));
+        AddDomainEvent(new TeamCreatedEvent(Id, null, JoinLink, DateTime.UtcNow));
     }
 
     // Private constructor for EF Core reconstruction
-    private Team(Guid id, Guid leaderId, string joinLink, Guid? projectId = null, string? whatsAppGroupLink = null) : base(id)
+    private Team(Guid id, Guid? creatorId, Guid? leaderId, string joinLink, Guid? projectId = null, string? whatsAppGroupLink = null) : base(id)
     {
-        if (leaderId == Guid.Empty)
-            throw new ArgumentException("Leader ID cannot be empty", nameof(leaderId));
-
         if (string.IsNullOrWhiteSpace(joinLink))
             throw new ArgumentException("Join link cannot be null or empty", nameof(joinLink));
 
+        CreatorId = creatorId;
         LeaderId = leaderId;
         JoinLink = joinLink;
         ProjectId = projectId;
@@ -62,19 +87,19 @@ public class Team : AggregateRoot
     }
 
     /// <summary>
-    /// Factory method to create a new Team
+    /// Factory method to create a new empty Team (Jira-style)
     /// </summary>
-    public static Team Create(Guid leaderId)
+    public static Team Create()
     {
-        return new Team(leaderId);
+        return new Team(true);
     }
 
     /// <summary>
     /// Factory method for EF Core reconstruction (internal use only)
     /// </summary>
-    internal static Team Reconstruct(Guid id, Guid leaderId, string joinLink, Guid? projectId = null, string? whatsAppGroupLink = null)
+    internal static Team Reconstruct(Guid id, Guid? creatorId, Guid? leaderId, string joinLink, Guid? projectId = null, string? whatsAppGroupLink = null)
     {
-        return new Team(id, leaderId, joinLink, projectId, whatsAppGroupLink);
+        return new Team(id, creatorId, leaderId, joinLink, projectId, whatsAppGroupLink);
     }
 
     public void GenerateNewJoinLink()
@@ -101,11 +126,18 @@ public class Team : AggregateRoot
         if (_members.Count >= MaxMembers)
             throw new InvalidOperationException($"Team has reached maximum capacity of {MaxMembers} members");
 
-        if (member.StudentId == LeaderId && member.Role != TeamMemberRole.Leader)
+        if (LeaderId.HasValue && member.StudentId == LeaderId.Value && member.Role != TeamMemberRole.Leader)
             throw new InvalidOperationException("Leader must have Leader role");
+
+        // Set creator if this is the first member
+        if (!CreatorId.HasValue && _members.Count == 0)
+        {
+            CreatorId = member.StudentId;
+        }
 
         _members.Add(member);
         MarkAsUpdated();
+        AddDomainEvent(new TeamMemberAddedEvent(Id, member.StudentId, member.Role.ToString(), DateTime.UtcNow));
     }
 
     public void RemoveMember(Guid memberId)
@@ -114,11 +146,71 @@ public class Team : AggregateRoot
         if (member == null)
             throw new InvalidOperationException("Member not found in this team");
 
-        if (member.StudentId == LeaderId)
-            throw new InvalidOperationException("Cannot remove the team leader");
+        if (LeaderId.HasValue && member.StudentId == LeaderId.Value)
+            throw new InvalidOperationException("Cannot remove the team leader. Remove leader first using RemoveLeader()");
 
+        if (CreatorId.HasValue && member.StudentId == CreatorId.Value)
+            throw new InvalidOperationException("Cannot remove the team creator. The creator is permanent.");
+
+        var studentId = member.StudentId;
+        var role = member.Role.ToString();
         _members.Remove(member);
         MarkAsUpdated();
+        AddDomainEvent(new TeamMemberRemovedEvent(Id, studentId, role, DateTime.UtcNow));
+    }
+
+    /// <summary>
+    /// Assigns a leader to the team from existing members
+    /// </summary>
+    public void AssignLeader(Guid studentId)
+    {
+        if (studentId == Guid.Empty)
+            throw new ArgumentException("Student ID cannot be empty", nameof(studentId));
+
+        var member = _members.FirstOrDefault(m => m.StudentId == studentId);
+        if (member == null)
+            throw new InvalidOperationException("Student must be a member of the team before being assigned as leader");
+
+        var previousLeaderId = LeaderId;
+
+        // If there's an existing leader, change their role to Member
+        if (LeaderId.HasValue && LeaderId.Value != studentId)
+        {
+            var previousLeader = _members.FirstOrDefault(m => m.StudentId == LeaderId.Value);
+            if (previousLeader != null)
+            {
+                previousLeader.UpdateRole(TeamMemberRole.Member);
+            }
+        }
+
+        // Update new leader's role
+        member.UpdateRole(TeamMemberRole.Leader);
+
+        LeaderId = studentId;
+        MarkAsUpdated();
+        AddDomainEvent(new TeamLeaderAssignedEvent(Id, studentId, previousLeaderId, DateTime.UtcNow));
+    }
+
+    /// <summary>
+    /// Removes the current leader (changes role to Member)
+    /// </summary>
+    public void RemoveLeader()
+    {
+        if (!LeaderId.HasValue)
+            throw new InvalidOperationException("Team does not have a leader");
+
+        var leaderMember = _members.FirstOrDefault(m => m.StudentId == LeaderId.Value);
+        if (leaderMember == null)
+            throw new InvalidOperationException("Leader member not found");
+
+        var leaderId = LeaderId.Value;
+
+        // Change leader's role to Member
+        leaderMember.UpdateRole(TeamMemberRole.Member);
+
+        LeaderId = null;
+        MarkAsUpdated();
+        AddDomainEvent(new TeamLeaderRemovedEvent(Id, leaderId, DateTime.UtcNow));
     }
 
     public void AssignProject(Guid projectId)
@@ -131,6 +223,7 @@ public class Team : AggregateRoot
 
         ProjectId = projectId;
         MarkAsUpdated();
+        AddDomainEvent(new TeamProjectAssignedEvent(Id, projectId, DateTime.UtcNow));
     }
 
     public void UpdateWhatsAppGroupLink(string? link)

@@ -13,6 +13,10 @@ public class NotificationType : ValueObject
     public static readonly NotificationType TeamInvitation = new(nameof(TeamInvitation));
     public static readonly NotificationType TeamInvitationAccepted = new(nameof(TeamInvitationAccepted));
     public static readonly NotificationType TeamInvitationRejected = new(nameof(TeamInvitationRejected));
+    public static readonly NotificationType TeamMemberLeft = new(nameof(TeamMemberLeft));
+    public static readonly NotificationType TeamLeaderAssigned = new(nameof(TeamLeaderAssigned));
+    public static readonly NotificationType TeamLeaderChanged = new(nameof(TeamLeaderChanged));
+    public static readonly NotificationType TeamProjectAssigned = new(nameof(TeamProjectAssigned));
     public static readonly NotificationType SupervisionRequest = new(nameof(SupervisionRequest));
     public static readonly NotificationType SupervisionApproved = new(nameof(SupervisionApproved));
     public static readonly NotificationType SupervisionRejected = new(nameof(SupervisionRejected));
@@ -43,6 +47,10 @@ public class NotificationType : ValueObject
             "teaminvitation" => TeamInvitation,
             "teaminvitationaccepted" => TeamInvitationAccepted,
             "teaminvitationrejected" => TeamInvitationRejected,
+            "teammemberleft" => TeamMemberLeft,
+            "teamleaderassigned" => TeamLeaderAssigned,
+            "teamleaderchanged" => TeamLeaderChanged,
+            "teamprojectassigned" => TeamProjectAssigned,
             "supervisionrequest" => SupervisionRequest,
             "supervisionapproved" => SupervisionApproved,
             "supervisionrejected" => SupervisionRejected,

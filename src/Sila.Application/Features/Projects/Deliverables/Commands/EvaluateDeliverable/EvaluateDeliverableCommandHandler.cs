@@ -25,7 +25,7 @@ internal sealed class EvaluateDeliverableCommandHandler : IRequestHandler<Evalua
 
     public async Task<Result<Guid>> Handle(EvaluateDeliverableCommand request, CancellationToken cancellationToken)
     {
-        var deliverable = await _deliverableRepository.GetByIdAsync(request.DeliverableId, cancellationToken);
+        var deliverable = await _deliverableRepository.GetByIdWithDetailsAsync(request.DeliverableId, cancellationToken);
         if (deliverable == null)
         {
             return Result.Failure<Guid>(Error.NotFound(
@@ -51,8 +51,12 @@ internal sealed class EvaluateDeliverableCommandHandler : IRequestHandler<Evalua
             request.Score,
             request.Comments);
 
+        // استخدام Domain Method
         deliverable.AddEvaluation(evaluation);
-        _deliverableRepository.Update(deliverable);
+
+        // Deliverable متتبع بالفعل من GetByIdWithDetailsAsync، EF Core سيكتشف التغييرات تلقائياً
+        // إضافة Child Entity مباشرة
+        await _deliverableRepository.AddEvaluationAsync(evaluation, cancellationToken);
 
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 

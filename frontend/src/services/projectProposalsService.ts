@@ -50,5 +50,10 @@ export const projectProposalsService = {
   reject: async (id: string, data: RejectProposalRequest): Promise<void> => {
     await api.post(`/ProjectProposals/${id}/reject`, data)
   },
+
+  getSubmittedForDepartmentHead: async (): Promise<ProjectProposalDto[]> => {
+    const response = await api.get<ProjectProposalDto[]>('/ProjectProposals/submitted-for-department-head')
+    return response.data
+  },
 }
 

@@ -4,6 +4,7 @@ using Sila.Domain.Common;
 using Sila.Domain.Common.Entities;
 using Sila.Domain.Common.Repositories;
 using Sila.Domain.Common.ValueObjects;
+using Sila.Domain.Identity.Repositories;
 using Sila.Domain.Projects.Repositories;
 using Sila.Domain.SharedKernel;
 
@@ -14,23 +15,27 @@ internal sealed class RejectJoinRequestCommandHandler : IRequestHandler<RejectJo
     private readonly ITeamRepository _teamRepository;
     private readonly IStudentRepository _studentRepository;
     private readonly INotificationRepository _notificationRepository;
+    private readonly IUserRepository _userRepository;
     private readonly IUnitOfWork _unitOfWork;
 
     public RejectJoinRequestCommandHandler(
         ITeamRepository teamRepository,
         IStudentRepository studentRepository,
         INotificationRepository notificationRepository,
+        IUserRepository userRepository,
         IUnitOfWork unitOfWork)
     {
         _teamRepository = teamRepository;
         _studentRepository = studentRepository;
         _notificationRepository = notificationRepository;
+        _userRepository = userRepository;
         _unitOfWork = unitOfWork;
     }
 
     public async Task<Result<Unit>> Handle(RejectJoinRequestCommand request, CancellationToken cancellationToken)
     {
-        var team = await _teamRepository.GetByIdAsync(request.TeamId, cancellationToken);
+        // Use GetByIdWithDetailsAsync to include Members and JoinRequests
+        var team = await _teamRepository.GetByIdWithDetailsAsync(request.TeamId, cancellationToken);
         if (team == null)
         {
             return Result.Failure<Unit>(Error.NotFound(
@@ -50,25 +55,50 @@ internal sealed class RejectJoinRequestCommandHandler : IRequestHandler<RejectJo
             ));
         }
 
+        // استخدام Domain Method
         team.RejectJoinRequest(request.RequestId, request.Message);
 
-        _teamRepository.Update(team);
+        // Team متتبع بالفعل من GetByIdWithDetailsAsync، EF Core سيكتشف التغييرات تلقائياً
+        // تحديث Child Entity مباشرة عبر Repository
+        _teamRepository.UpdateJoinRequest(joinRequest);
 
         // Create notification for the rejected student
-        var leader = await _studentRepository.GetByIdAsync(team.LeaderId, cancellationToken);
+        // Note: Notification.UserId must be User.Id, not Student.Id
+        var studentUser = await _userRepository.GetByStudentIdAsync(joinRequest.StudentId, cancellationToken);
         
-        var notification = Notification.Create(
-            joinRequest.StudentId,
-            UserType.Student,
-            "تم رفض طلب الانضمام",
-            $"تم رفض طلبك للانضمام إلى فريق {leader?.Name ?? "قائد الفريق"}" + 
-            (string.IsNullOrWhiteSpace(request.Message) ? "" : $": {request.Message}"),
-            NotificationType.TeamJoinRequestRejected,
-            team.Id,
-            "Team"
-        );
+        if (studentUser != null)
+        {
+            string rejecterName = "أحد أعضاء الفريق";
+            if (team.LeaderId.HasValue)
+            {
+                var leader = await _studentRepository.GetByIdAsync(team.LeaderId.Value, cancellationToken);
+                rejecterName = leader?.Name ?? "قائد الفريق";
+            }
+            else if (team.CreatorId.HasValue)
+            {
+                var creator = await _studentRepository.GetByIdAsync(team.CreatorId.Value, cancellationToken);
+                rejecterName = creator?.Name ?? "منشئ الفريق";
+            }
+            else if (team.Members.Any())
+            {
+                var firstMember = team.Members.First();
+                var member = await _studentRepository.GetByIdAsync(firstMember.StudentId, cancellationToken);
+                rejecterName = member?.Name ?? "أحد أعضاء الفريق";
+            }
+            
+            var notification = Notification.Create(
+                studentUser.Id, // Use User.Id, not Student.Id
+                UserType.Student,
+                "تم رفض طلب الانضمام",
+                $"تم رفض طلبك للانضمام إلى فريق من قبل {rejecterName}" + 
+                (string.IsNullOrWhiteSpace(request.Message) ? "" : $": {request.Message}"),
+                NotificationType.TeamJoinRequestRejected,
+                team.Id,
+                "Team"
+            );
 
-        await _notificationRepository.AddAsync(notification, cancellationToken);
+            await _notificationRepository.AddAsync(notification, cancellationToken);
+        }
 
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 

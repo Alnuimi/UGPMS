@@ -2,6 +2,7 @@ using MediatR;
 using Sila.Application.Features.Projects.Teams.Dtos;
 using Sila.Domain.Academic.Repositories;
 using Sila.Domain.Projects.Repositories;
+using Sila.Domain.Projects.ValueObjects;
 using Sila.Domain.SharedKernel;
 
 namespace Sila.Application.Features.Projects.Teams.Queries.GetTeamJoinRequests;
@@ -31,8 +32,14 @@ internal sealed class GetTeamJoinRequestsQueryHandler : IRequestHandler<GetTeamJ
             ));
         }
 
-        // Get all unique student IDs from join requests
-        var studentIds = team.JoinRequests
+        // تصفية JoinRequests: إظهار فقط طلبات الانضمام (ByLink) وليس الدعوات (ByInvitation)
+        // الدعوات (ByInvitation) لا يجب أن تظهر في قائمة طلبات الانضمام لأنها تم إرسالها من الفريق
+        var joinRequests = team.JoinRequests
+            .Where(r => r.RequestType == JoinRequestType.ByLink)
+            .ToList();
+
+        // Get all unique student IDs from filtered join requests
+        var studentIds = joinRequests
             .Select(r => r.StudentId)
             .Distinct()
             .ToList();
@@ -47,7 +54,7 @@ internal sealed class GetTeamJoinRequestsQueryHandler : IRequestHandler<GetTeamJ
             ? await _studentRepository.GetStudentNumbersByIdsAsync(studentIds, cancellationToken)
             : new Dictionary<Guid, string>();
 
-        var result = team.JoinRequests.Select(r =>
+        var result = joinRequests.Select(r =>
         {
             var studentName = studentNames.TryGetValue(r.StudentId, out var sName) ? sName : null;
             var studentNumber = studentNumbers.TryGetValue(r.StudentId, out var sNumber) ? sNumber : null;

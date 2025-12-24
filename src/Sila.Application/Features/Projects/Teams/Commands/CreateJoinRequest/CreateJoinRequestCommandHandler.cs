@@ -4,6 +4,7 @@ using Sila.Domain.Common;
 using Sila.Domain.Common.Entities;
 using Sila.Domain.Common.Repositories;
 using Sila.Domain.Common.ValueObjects;
+using Sila.Domain.Identity.Repositories;
 using Sila.Domain.Projects.Entities;
 using Sila.Domain.Projects.Repositories;
 using Sila.Domain.Projects.ValueObjects;
@@ -16,17 +17,20 @@ internal sealed class CreateJoinRequestCommandHandler : IRequestHandler<CreateJo
     private readonly ITeamRepository _teamRepository;
     private readonly IStudentRepository _studentRepository;
     private readonly INotificationRepository _notificationRepository;
+    private readonly IUserRepository _userRepository;
     private readonly IUnitOfWork _unitOfWork;
 
     public CreateJoinRequestCommandHandler(
         ITeamRepository teamRepository,
         IStudentRepository studentRepository,
         INotificationRepository notificationRepository,
+        IUserRepository userRepository,
         IUnitOfWork unitOfWork)
     {
         _teamRepository = teamRepository;
         _studentRepository = studentRepository;
         _notificationRepository = notificationRepository;
+        _userRepository = userRepository;
         _unitOfWork = unitOfWork;
     }
 
@@ -43,6 +47,16 @@ internal sealed class CreateJoinRequestCommandHandler : IRequestHandler<CreateJo
             ));
         }
 
+        // Verify that TeamId matches the team found by join link
+        if (team.Id != request.TeamId)
+        {
+            return Result.Failure<Guid>(Error.Validation(
+                "TeamJoinRequest.TeamIdMismatch",
+                "Team ID does not match the join link.",
+                "The provided TeamId does not match the team associated with the join link."
+            ));
+        }
+
         // Verify student exists
         var student = await _studentRepository.GetByIdAsync(request.StudentId, cancellationToken);
         if (student == null)
@@ -54,8 +68,8 @@ internal sealed class CreateJoinRequestCommandHandler : IRequestHandler<CreateJo
             ));
         }
 
-        // Check if student is the leader
-        if (team.LeaderId == request.StudentId)
+        // Check if student is already the leader (if leader exists)
+        if (team.LeaderId.HasValue && team.LeaderId.Value == request.StudentId)
         {
             return Result.Failure<Guid>(Error.BusinessRule(
                 "TeamJoinRequest.LeaderCannotRequest",
@@ -86,22 +100,70 @@ internal sealed class CreateJoinRequestCommandHandler : IRequestHandler<CreateJo
 
         // Create join request
         var joinRequest = TeamJoinRequest.Create(team.Id, request.StudentId, JoinRequestType.ByLink);
-        team.AddJoinRequest(joinRequest);
+        
+        // Add join request directly through repository to avoid concurrency issues
+        // This avoids updating the Team entity which can cause concurrency exceptions
+        await _teamRepository.AddJoinRequestAsync(joinRequest, cancellationToken);
 
-        _teamRepository.Update(team);
-
-        // Create notification for team leader
-        var notification = Notification.Create(
-            team.LeaderId,
-            UserType.Student,
-            "طلب انضمام جديد",
-            $"طلب {student.Name} الانضمام إلى فريقك",
-            NotificationType.TeamJoinRequest,
-            joinRequest.Id,
-            "TeamJoinRequest"
-        );
-
-        await _notificationRepository.AddAsync(notification, cancellationToken);
+        // Create notification for team creator or leader
+        // Note: Notification.UserId must be User.Id, not Student.Id
+        if (team.LeaderId.HasValue)
+        {
+            // Notify leader
+            var leaderUser = await _userRepository.GetByStudentIdAsync(team.LeaderId.Value, cancellationToken);
+            if (leaderUser != null)
+            {
+                var notification = Notification.Create(
+                    leaderUser.Id, // Use User.Id, not Student.Id
+                    UserType.Student,
+                    "طلب انضمام جديد",
+                    $"طلب {student.Name} الانضمام إلى فريقك",
+                    NotificationType.TeamJoinRequest,
+                    joinRequest.Id,
+                    "TeamJoinRequest"
+                );
+                await _notificationRepository.AddAsync(notification, cancellationToken);
+            }
+        }
+        else if (team.CreatorId.HasValue)
+        {
+            // Notify creator if no leader exists
+            var creatorUser = await _userRepository.GetByStudentIdAsync(team.CreatorId.Value, cancellationToken);
+            if (creatorUser != null)
+            {
+                var notification = Notification.Create(
+                    creatorUser.Id, // Use User.Id, not Student.Id
+                    UserType.Student,
+                    "طلب انضمام جديد",
+                    $"طلب {student.Name} الانضمام إلى فريقك",
+                    NotificationType.TeamJoinRequest,
+                    joinRequest.Id,
+                    "TeamJoinRequest"
+                );
+                await _notificationRepository.AddAsync(notification, cancellationToken);
+            }
+        }
+        else if (team.Members.Any())
+        {
+            // Fallback: Notify all team members if no leader or creator exists
+            foreach (var member in team.Members)
+            {
+                var memberUser = await _userRepository.GetByStudentIdAsync(member.StudentId, cancellationToken);
+                if (memberUser != null)
+                {
+                    var notification = Notification.Create(
+                        memberUser.Id, // Use User.Id, not Student.Id
+                        UserType.Student,
+                        "طلب انضمام جديد",
+                        $"طلب {student.Name} الانضمام إلى فريقك",
+                        NotificationType.TeamJoinRequest,
+                        joinRequest.Id,
+                        "TeamJoinRequest"
+                    );
+                    await _notificationRepository.AddAsync(notification, cancellationToken);
+                }
+            }
+        }
 
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 

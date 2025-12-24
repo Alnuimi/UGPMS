@@ -1,5 +1,5 @@
 import api from './api'
-import { TeamDto, InviteMemberRequest, CreateJoinRequestRequest, ApproveJoinRequestRequest, RejectJoinRequestRequest, AcceptInvitationRequest, RejectInvitationRequest, LeaveTeamRequest, AssignProjectToTeamRequest } from '../types/team'
+import { TeamDto, TeamInvitationDto, InviteMemberRequest, CreateJoinRequestRequest, ApproveJoinRequestRequest, RejectJoinRequestRequest, AcceptInvitationRequest, RejectInvitationRequest, LeaveTeamRequest, AssignProjectToTeamRequest, AssignLeaderRequest } from '../types/team'
 
 export const teamsService = {
   getById: async (id: string): Promise<TeamDto> => {
@@ -12,8 +12,13 @@ export const teamsService = {
     return response.data
   },
 
-  getMyTeams: async (studentId: string): Promise<TeamDto[]> => {
-    const response = await api.get<TeamDto[]>(`/Teams/my/${studentId}`)
+  getMyTeams: async (): Promise<TeamDto[]> => {
+    const response = await api.get<TeamDto[]>(`/Teams/my`)
+    return response.data
+  },
+
+  getMyInvitations: async (): Promise<TeamInvitationDto[]> => {
+    const response = await api.get<TeamInvitationDto[]>(`/Teams/my/invitations`)
     return response.data
   },
 
@@ -22,9 +27,13 @@ export const teamsService = {
     return response.data
   },
 
-  create: async (leaderId: string): Promise<string> => {
-    const response = await api.post<string>('/Teams', { leaderId: leaderId })
+  create: async (): Promise<string> => {
+    const response = await api.post<string>('/Teams', {})
     return response.data
+  },
+
+  assignLeader: async (data: AssignLeaderRequest): Promise<void> => {
+    await api.put(`/Teams/${data.teamId}/assign-leader`, data)
   },
 
   inviteMember: async (data: InviteMemberRequest): Promise<void> => {
@@ -32,7 +41,10 @@ export const teamsService = {
   },
 
   createJoinRequest: async (data: CreateJoinRequestRequest): Promise<string> => {
-    const response = await api.post<string>(`/Teams/${data.teamId}/join-request`, data)
+    const response = await api.post<string>(`/Teams/${data.teamId}/join-request`, {
+      teamId: data.teamId,
+      joinLink: data.joinLink
+    })
     return response.data
   },
 
@@ -45,7 +57,9 @@ export const teamsService = {
   },
 
   acceptInvitation: async (data: AcceptInvitationRequest): Promise<void> => {
-    await api.post(`/Teams/invitations/${data.invitationId}/accept`, data)
+    await api.post(`/Teams/invitations/${data.invitationId}/accept`, {
+      invitationId: data.invitationId
+    })
   },
 
   rejectInvitation: async (data: RejectInvitationRequest): Promise<void> => {
