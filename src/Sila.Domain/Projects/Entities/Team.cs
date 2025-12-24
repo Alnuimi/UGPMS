@@ -250,7 +250,6 @@ public class Team : AggregateRoot
             throw new InvalidOperationException("Student is already a member of this team");
 
         _joinRequests.Add(request);
-        MarkAsUpdated();
         AddDomainEvent(new TeamJoinRequestCreatedEvent(Id, request.Id, request.StudentId, request.RequestType.Value, DateTime.UtcNow));
     }
 
