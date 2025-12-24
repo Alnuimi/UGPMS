@@ -70,23 +70,36 @@ internal sealed class ApproveSupervisionCommandHandler : IRequestHandler<Approve
         project.ApproveSupervisor(request.SupervisorStaffId);
         _projectRepository.Update(project);
 
-        // التحقق من دور Supervisor وتعيينه تلقائياً إذا لم يكن موجوداً
+        // التحقق من دور Staff و Supervisor وتعيينهما تلقائياً إذا لم يكونا موجودين
         var supervisorUser = await _userRepository.GetByStaffIdAsync(request.SupervisorStaffId, cancellationToken);
         if (supervisorUser != null)
         {
+            // التأكد من وجود دور Staff
+            var staffRole = await _roleRepository.GetByNameAsync("Staff", cancellationToken);
+            if (staffRole != null)
+            {
+                var hasStaffRole = supervisorUser.UserRoles.Any(ur => ur.RoleId == staffRole.Id);
+                if (!hasStaffRole)
+                {
+                    var staffUserRole = UserRole.Create(supervisorUser.Id, staffRole.Id);
+                    supervisorUser.AddRole(staffUserRole);
+                }
+            }
+
+            // التأكد من وجود دور Supervisor
             var supervisorRole = await _roleRepository.GetByNameAsync("Supervisor", cancellationToken);
             if (supervisorRole != null)
             {
-                // التحقق إذا كان المستخدم لديه دور Supervisor
                 var hasSupervisorRole = supervisorUser.UserRoles.Any(ur => ur.RoleId == supervisorRole.Id);
                 if (!hasSupervisorRole)
                 {
                     // تعيين دور Supervisor تلقائياً
-                    var userRole = UserRole.Create(supervisorUser.Id, supervisorRole.Id);
-                    supervisorUser.AddRole(userRole);
-                    _userRepository.Update(supervisorUser);
+                    var supervisorUserRole = UserRole.Create(supervisorUser.Id, supervisorRole.Id);
+                    supervisorUser.AddRole(supervisorUserRole);
                 }
             }
+
+            _userRepository.Update(supervisorUser);
         }
 
         // Update Proposal Status to Approved after supervisor approval

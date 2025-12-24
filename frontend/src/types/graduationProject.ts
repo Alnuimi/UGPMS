@@ -5,6 +5,8 @@ export interface GraduationProjectDto {
   status: string
   studentId: string
   studentName?: string
+  teamId?: string
+  projectProposalId?: string
   createdDate: string
   submissionDate?: string
   supervisors: SupervisorDto[]

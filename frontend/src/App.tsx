@@ -22,6 +22,7 @@ import DeliverablesPage from './pages/Deliverables/DeliverablesPage'
 import ProjectLifecyclePage from './pages/ProjectLifecycle/ProjectLifecyclePage'
 import NotificationsPage from './pages/Notifications/NotificationsPage'
 import SubmittedProposalsPage from './pages/DepartmentHead/SubmittedProposalsPage'
+import SupervisorProjectsPage from './pages/Supervisor/SupervisorProjectsPage'
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -191,6 +192,16 @@ function App() {
                 <ProtectedRoute requiredPermission="Proposals.Read">
                   <Layout>
                     <SubmittedProposalsPage />
+                  </Layout>
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/supervisor/projects"
+              element={
+                <ProtectedRoute requiredPermission="UniversityStaff.Read">
+                  <Layout>
+                    <SupervisorProjectsPage />
                   </Layout>
                 </ProtectedRoute>
               }
