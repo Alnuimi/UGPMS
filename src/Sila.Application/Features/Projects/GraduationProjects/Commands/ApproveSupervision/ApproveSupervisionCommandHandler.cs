@@ -2,8 +2,6 @@ using MediatR;
 using Sila.Domain.Academic.Repositories;
 using Sila.Domain.Common;
 using Sila.Domain.Common.Repositories;
-using Sila.Domain.Identity.Entities;
-using Sila.Domain.Identity.Repositories;
 using Sila.Domain.Projects.Repositories;
 using Sila.Domain.SharedKernel;
 
@@ -17,8 +15,6 @@ internal sealed class ApproveSupervisionCommandHandler : IRequestHandler<Approve
     private readonly IStudentRepository _studentRepository;
     private readonly IDepartmentRepository _departmentRepository;
     private readonly INotificationRepository _notificationRepository;
-    private readonly IUserRepository _userRepository;
-    private readonly IRoleRepository _roleRepository;
     private readonly IUnitOfWork _unitOfWork;
 
     public ApproveSupervisionCommandHandler(
@@ -28,8 +24,6 @@ internal sealed class ApproveSupervisionCommandHandler : IRequestHandler<Approve
         IStudentRepository studentRepository,
         IDepartmentRepository departmentRepository,
         INotificationRepository notificationRepository,
-        IUserRepository userRepository,
-        IRoleRepository roleRepository,
         IUnitOfWork unitOfWork)
     {
         _projectRepository = projectRepository;
@@ -38,14 +32,13 @@ internal sealed class ApproveSupervisionCommandHandler : IRequestHandler<Approve
         _studentRepository = studentRepository;
         _departmentRepository = departmentRepository;
         _notificationRepository = notificationRepository;
-        _userRepository = userRepository;
-        _roleRepository = roleRepository;
         _unitOfWork = unitOfWork;
     }
 
     public async Task<Result<Unit>> Handle(ApproveSupervisionCommand request, CancellationToken cancellationToken)
     {
-        var project = await _projectRepository.GetByIdAsync(request.ProjectId, cancellationToken);
+        // استخدام GetByIdWithDetailsAsync لجلب المشروع مع Supervisors
+        var project = await _projectRepository.GetByIdWithDetailsAsync(request.ProjectId, cancellationToken);
         if (project == null)
         {
             return Result.Failure<Unit>(Error.NotFound(
@@ -69,38 +62,6 @@ internal sealed class ApproveSupervisionCommandHandler : IRequestHandler<Approve
         // Approve supervisor
         project.ApproveSupervisor(request.SupervisorStaffId);
         _projectRepository.Update(project);
-
-        // التحقق من دور Staff و Supervisor وتعيينهما تلقائياً إذا لم يكونا موجودين
-        var supervisorUser = await _userRepository.GetByStaffIdAsync(request.SupervisorStaffId, cancellationToken);
-        if (supervisorUser != null)
-        {
-            // التأكد من وجود دور Staff
-            var staffRole = await _roleRepository.GetByNameAsync("Staff", cancellationToken);
-            if (staffRole != null)
-            {
-                var hasStaffRole = supervisorUser.UserRoles.Any(ur => ur.RoleId == staffRole.Id);
-                if (!hasStaffRole)
-                {
-                    var staffUserRole = UserRole.Create(supervisorUser.Id, staffRole.Id);
-                    supervisorUser.AddRole(staffUserRole);
-                }
-            }
-
-            // التأكد من وجود دور Supervisor
-            var supervisorRole = await _roleRepository.GetByNameAsync("Supervisor", cancellationToken);
-            if (supervisorRole != null)
-            {
-                var hasSupervisorRole = supervisorUser.UserRoles.Any(ur => ur.RoleId == supervisorRole.Id);
-                if (!hasSupervisorRole)
-                {
-                    // تعيين دور Supervisor تلقائياً
-                    var supervisorUserRole = UserRole.Create(supervisorUser.Id, supervisorRole.Id);
-                    supervisorUser.AddRole(supervisorUserRole);
-                }
-            }
-
-            _userRepository.Update(supervisorUser);
-        }
 
         // Update Proposal Status to Approved after supervisor approval
         if (project.ProjectProposalId.HasValue)
