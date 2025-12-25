@@ -317,8 +317,8 @@ export default function TeamDetailsPage() {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600 mx-auto mb-4"></div>
-          <p className="text-gray-600">جاري التحميل...</p>
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 mx-auto mb-4" style={{ borderColor: 'var(--color-primary)', borderTopColor: 'transparent' }}></div>
+          <p style={{ color: 'var(--color-muted)' }}>جاري التحميل...</p>
         </div>
       </div>
     )
@@ -329,7 +329,7 @@ export default function TeamDetailsPage() {
       <div className="flex items-center justify-center min-h-screen">
         <div className="text-center">
           <AlertCircle className="w-16 h-16 text-red-500 mx-auto mb-4" />
-          <h2 className="text-2xl font-bold text-gray-900 mb-2">الفريق غير موجود</h2>
+          <h2 className="text-2xl font-bold mb-2" style={{ color: 'var(--color-text)' }}>الفريق غير موجود</h2>
           <button onClick={() => navigate('/teams')} className="btn-primary mt-4">
             العودة للفرق
           </button>
@@ -341,46 +341,46 @@ export default function TeamDetailsPage() {
   // إذا كان الطالب لديه دعوة pending فقط وليس عضوًا، عرض واجهة خاصة
   if (hasPendingInvitation && !currentMember) {
     return (
-      <div className="min-h-screen bg-gray-50 py-8">
+      <div className="min-h-screen py-8" style={{ backgroundColor: 'var(--color-bg)' }}>
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Header */}
-          <div className="bg-white rounded-xl shadow-lg p-6 mb-6">
+          <div className="card rounded-xl shadow-lg p-6 mb-6">
             <div className="text-center">
-              <Mail className="w-16 h-16 mx-auto text-indigo-600 mb-4" />
-              <h1 className="text-3xl font-bold text-gray-900 mb-2">دعوة للانضمام إلى فريق</h1>
-              <p className="text-gray-600">لديك دعوة للانضمام إلى هذا الفريق</p>
+              <Mail className="w-16 h-16 mx-auto mb-4" style={{ color: 'var(--color-primary)' }} />
+              <h1 className="text-3xl font-bold mb-2" style={{ color: 'var(--color-text)' }}>دعوة للانضمام إلى فريق</h1>
+              <p style={{ color: 'var(--color-muted)' }}>لديك دعوة للانضمام إلى هذا الفريق</p>
             </div>
           </div>
 
           {/* Team Info Card (Read-only) */}
-          <div className="bg-white rounded-xl shadow-lg p-6 mb-6">
-            <h2 className="text-xl font-bold text-gray-900 mb-4">معلومات الفريق</h2>
+          <div className="card rounded-xl shadow-lg p-6 mb-6">
+            <h2 className="text-xl font-bold mb-4" style={{ color: 'var(--color-text)' }}>معلومات الفريق</h2>
             
             <div className="space-y-4">
               <div className="flex items-center gap-4">
-                <Users className="w-5 h-5 text-gray-400" />
+                <Users className="w-5 h-5" style={{ color: 'var(--color-muted)' }} />
                 <div>
-                  <span className="text-sm text-gray-600">عدد الأعضاء:</span>
-                  <span className="font-semibold text-gray-900 mr-2">{team.currentMemberCount} / {team.maxMembers}</span>
+                  <span className="text-sm" style={{ color: 'var(--color-muted)' }}>عدد الأعضاء:</span>
+                  <span className="font-semibold mr-2" style={{ color: 'var(--color-text)' }}>{team.currentMemberCount} / {team.maxMembers}</span>
                 </div>
               </div>
 
               {team.leaderName && (
                 <div className="flex items-center gap-4">
-                  <Crown className="w-5 h-5 text-yellow-500" />
+                  <Crown className="w-5 h-5" style={{ color: 'var(--color-warning)' }} />
                   <div>
-                    <span className="text-sm text-gray-600">القائد:</span>
-                    <span className="font-semibold text-gray-900 mr-2">{team.leaderName}</span>
+                    <span className="text-sm" style={{ color: 'var(--color-muted)' }}>القائد:</span>
+                    <span className="font-semibold mr-2" style={{ color: 'var(--color-text)' }}>{team.leaderName}</span>
                   </div>
                 </div>
               )}
 
               {team.projectTitle && (
                 <div className="flex items-center gap-4">
-                  <FileText className="w-5 h-5 text-gray-400" />
+                  <FileText className="w-5 h-5" style={{ color: 'var(--color-muted)' }} />
                   <div>
-                    <span className="text-sm text-gray-600">المشروع:</span>
-                    <span className="font-semibold text-gray-900 mr-2">{team.projectTitle}</span>
+                    <span className="text-sm" style={{ color: 'var(--color-muted)' }}>المشروع:</span>
+                    <span className="font-semibold mr-2" style={{ color: 'var(--color-text)' }}>{team.projectTitle}</span>
                   </div>
                 </div>
               )}
@@ -389,20 +389,21 @@ export default function TeamDetailsPage() {
             {/* Members List (Read-only) */}
             {team.members && team.members.length > 0 && (
               <div className="mt-6">
-                <h3 className="text-lg font-semibold text-gray-900 mb-3">أعضاء الفريق</h3>
+                <h3 className="text-lg font-semibold mb-3" style={{ color: 'var(--color-text)' }}>أعضاء الفريق</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   {team.members.map((member) => (
                     <div
                       key={member.id}
-                      className="bg-gray-50 rounded-lg p-3 border border-gray-200"
+                      className="rounded-lg p-3 border"
+                      style={{ backgroundColor: 'var(--color-surface-2)', borderColor: 'var(--color-border)' }}
                     >
                       <div className="flex items-center gap-2">
                         {member.role === 'Leader' && (
-                          <Crown className="w-4 h-4 text-yellow-500" />
+                          <Crown className="w-4 h-4" style={{ color: 'var(--color-warning)' }} />
                         )}
-                        <span className="font-medium text-gray-900">{member.studentName || 'غير محدد'}</span>
+                        <span className="font-medium" style={{ color: 'var(--color-text)' }}>{member.studentName || 'غير محدد'}</span>
                       </div>
-                      <p className="text-sm text-gray-600 mt-1">{member.studentNumber}</p>
+                      <p className="text-sm mt-1" style={{ color: 'var(--color-muted)' }}>{member.studentNumber}</p>
                     </div>
                   ))}
                 </div>
@@ -411,7 +412,7 @@ export default function TeamDetailsPage() {
           </div>
 
           {/* Action Buttons */}
-          <div className="bg-white rounded-xl shadow-lg p-6">
+          <div className="card rounded-xl shadow-lg p-6">
             <div className="flex flex-col sm:flex-row gap-4">
               <button
                 onClick={handleAcceptInvitation}
@@ -433,7 +434,16 @@ export default function TeamDetailsPage() {
               <button
                 onClick={handleRejectInvitation}
                 disabled={rejectInvitationMutation.isLoading}
-                className="flex-1 btn-secondary flex items-center justify-center gap-2 py-3 text-red-600 hover:bg-red-50"
+                className="flex-1 btn-secondary flex items-center justify-center gap-2 py-3 transition-colors"
+                style={{ color: 'var(--color-danger)' }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.backgroundColor = 'var(--color-danger)'
+                  e.currentTarget.style.opacity = '0.1'
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.backgroundColor = 'transparent'
+                  e.currentTarget.style.opacity = '1'
+                }}
               >
                 {rejectInvitationMutation.isLoading ? (
                   <>
@@ -448,7 +458,7 @@ export default function TeamDetailsPage() {
                 )}
               </button>
             </div>
-            <p className="text-sm text-gray-500 text-center mt-4">
+            <p className="text-sm text-center mt-4" style={{ color: 'var(--color-muted)' }}>
               ملاحظة: بعد قبول الدعوة، سيتم إضافتك كعضو في الفريق ويمكنك عرض جميع التفاصيل
             </p>
           </div>
@@ -486,11 +496,11 @@ export default function TeamDetailsPage() {
   // لكن فقط إذا كان team محمّلًا بالفعل وليس في حالة loading
   if (team && !isLoading && !currentMember && !hasPendingInvitation) {
     return (
-      <div className="flex items-center justify-center min-h-screen bg-gray-50">
-        <div className="text-center bg-white rounded-xl shadow-lg p-8 max-w-md mx-4">
-          <Lock className="w-16 h-16 mx-auto text-gray-400 mb-4" />
-          <h3 className="text-xl font-semibold text-gray-700 mb-2">لا توجد صلاحية للوصول</h3>
-          <p className="text-gray-500 mb-6">
+      <div className="flex items-center justify-center min-h-screen" style={{ backgroundColor: 'var(--color-bg)' }}>
+        <div className="text-center card rounded-xl shadow-lg p-8 max-w-md mx-4">
+          <Lock className="w-16 h-16 mx-auto mb-4" style={{ color: 'var(--color-muted)' }} />
+          <h3 className="text-xl font-semibold mb-2" style={{ color: 'var(--color-text)' }}>لا توجد صلاحية للوصول</h3>
+          <p className="mb-6" style={{ color: 'var(--color-muted)' }}>
             أنت لست عضوًا في هذا الفريق وليس لديك دعوة للانضمام إليه. لا يمكنك عرض تفاصيل الفريق.
           </p>
           <button
@@ -509,26 +519,33 @@ export default function TeamDetailsPage() {
   const pendingSentInvitations = sentInvitations.filter(r => r.status === 'Pending') || []
 
   return (
-    <div className="min-h-screen bg-gray-50 py-8">
+    <div className="min-h-screen py-8" style={{ backgroundColor: 'var(--color-bg)' }}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
-        <div className="bg-white rounded-xl shadow-lg p-6 mb-6">
+        <div className="card rounded-xl shadow-lg p-6 mb-6">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div>
-              <h1 className="text-3xl font-bold text-gray-900 mb-2">تفاصيل الفريق</h1>
-              <div className="flex items-center gap-4 text-sm text-gray-600">
+              <h1 className="text-3xl font-bold mb-2" style={{ color: 'var(--color-text)' }}>تفاصيل الفريق</h1>
+              <div className="flex items-center gap-4 text-sm" style={{ color: 'var(--color-muted)' }}>
                 <div className="flex items-center gap-2">
                   <Users className="w-4 h-4" />
                   <span>{team.currentMemberCount} / {team.maxMembers} عضو</span>
                 </div>
                 {team.leaderName && (
                   <div className="flex items-center gap-2">
-                    <Crown className="w-4 h-4 text-yellow-500" />
+                    <Crown className="w-4 h-4" style={{ color: 'var(--color-warning)' }} />
                     <span>القائد: {team.leaderName}</span>
                   </div>
                 )}
                 {!team.leaderId && (
-                  <span className="px-3 py-1 bg-yellow-100 text-yellow-700 rounded-full text-xs font-semibold">
+                  <span 
+                    className="px-3 py-1 rounded-full text-xs font-semibold"
+                    style={{
+                      backgroundColor: 'var(--color-warning)',
+                      color: 'white',
+                      opacity: 0.1
+                    }}
+                  >
                     بدون قائد
                   </span>
                 )}
@@ -559,16 +576,28 @@ export default function TeamDetailsPage() {
         </div>
 
         {/* Tabs */}
-        <div className="bg-white rounded-xl shadow-lg mb-6">
-          <div className="border-b border-gray-200">
+        <div className="card rounded-xl shadow-lg mb-6">
+          <div className="border-b" style={{ borderColor: 'var(--color-border)' }}>
             <nav className="flex -mb-px">
               <button
                 onClick={() => setActiveTab('members')}
-                className={`px-6 py-4 text-sm font-medium border-b-2 transition-colors ${
-                  activeTab === 'members'
-                    ? 'border-indigo-500 text-indigo-600'
-                    : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
-                }`}
+                className="px-6 py-4 text-sm font-medium border-b-2 transition-colors"
+                style={{
+                  borderColor: activeTab === 'members' ? 'var(--color-primary)' : 'transparent',
+                  color: activeTab === 'members' ? 'var(--color-primary-dark)' : 'var(--color-muted)'
+                }}
+                onMouseEnter={(e) => {
+                  if (activeTab !== 'members') {
+                    e.currentTarget.style.color = 'var(--color-text)'
+                    e.currentTarget.style.borderColor = 'var(--color-border)'
+                  }
+                }}
+                onMouseLeave={(e) => {
+                  if (activeTab !== 'members') {
+                    e.currentTarget.style.color = 'var(--color-muted)'
+                    e.currentTarget.style.borderColor = 'transparent'
+                  }
+                }}
               >
                 <div className="flex items-center gap-2">
                   <Users className="w-4 h-4" />
@@ -579,17 +608,29 @@ export default function TeamDetailsPage() {
                 <>
                   <button
                     onClick={() => setActiveTab('requests')}
-                    className={`px-6 py-4 text-sm font-medium border-b-2 transition-colors relative ${
-                      activeTab === 'requests'
-                        ? 'border-indigo-500 text-indigo-600'
-                        : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
-                    }`}
+                    className="px-6 py-4 text-sm font-medium border-b-2 transition-colors relative"
+                    style={{
+                      borderColor: activeTab === 'requests' ? 'var(--color-primary)' : 'transparent',
+                      color: activeTab === 'requests' ? 'var(--color-primary-dark)' : 'var(--color-muted)'
+                    }}
+                    onMouseEnter={(e) => {
+                      if (activeTab !== 'requests') {
+                        e.currentTarget.style.color = 'var(--color-text)'
+                        e.currentTarget.style.borderColor = 'var(--color-border)'
+                      }
+                    }}
+                    onMouseLeave={(e) => {
+                      if (activeTab !== 'requests') {
+                        e.currentTarget.style.color = 'var(--color-muted)'
+                        e.currentTarget.style.borderColor = 'transparent'
+                      }
+                    }}
                   >
                     <div className="flex items-center gap-2">
                       <Clock className="w-4 h-4" />
                       طلبات الانضمام
                       {pendingRequests.length > 0 && (
-                        <span className="bg-red-500 text-white text-xs rounded-full px-2 py-0.5">
+                        <span className="text-white text-xs rounded-full px-2 py-0.5" style={{ backgroundColor: 'var(--color-danger)' }}>
                           {pendingRequests.length}
                         </span>
                       )}
@@ -597,11 +638,23 @@ export default function TeamDetailsPage() {
                   </button>
                   <button
                     onClick={() => setActiveTab('invitations')}
-                    className={`px-6 py-4 text-sm font-medium border-b-2 transition-colors relative ${
-                      activeTab === 'invitations'
-                        ? 'border-indigo-500 text-indigo-600'
-                        : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
-                    }`}
+                    className="px-6 py-4 text-sm font-medium border-b-2 transition-colors relative"
+                    style={{
+                      borderColor: activeTab === 'invitations' ? 'var(--color-primary)' : 'transparent',
+                      color: activeTab === 'invitations' ? 'var(--color-primary-dark)' : 'var(--color-muted)'
+                    }}
+                    onMouseEnter={(e) => {
+                      if (activeTab !== 'invitations') {
+                        e.currentTarget.style.color = 'var(--color-text)'
+                        e.currentTarget.style.borderColor = 'var(--color-border)'
+                      }
+                    }}
+                    onMouseLeave={(e) => {
+                      if (activeTab !== 'invitations') {
+                        e.currentTarget.style.color = 'var(--color-muted)'
+                        e.currentTarget.style.borderColor = 'transparent'
+                      }
+                    }}
                   >
                     <div className="flex items-center gap-2">
                       <Mail className="w-4 h-4" />
@@ -617,11 +670,23 @@ export default function TeamDetailsPage() {
               )}
               <button
                 onClick={() => setActiveTab('info')}
-                className={`px-6 py-4 text-sm font-medium border-b-2 transition-colors ${
-                  activeTab === 'info'
-                    ? 'border-indigo-500 text-indigo-600'
-                    : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
-                }`}
+                className="px-6 py-4 text-sm font-medium border-b-2 transition-colors"
+                style={{
+                  borderColor: activeTab === 'info' ? 'var(--color-primary)' : 'transparent',
+                  color: activeTab === 'info' ? 'var(--color-primary-dark)' : 'var(--color-muted)'
+                }}
+                onMouseEnter={(e) => {
+                  if (activeTab !== 'info') {
+                    e.currentTarget.style.color = 'var(--color-text)'
+                    e.currentTarget.style.borderColor = 'var(--color-border)'
+                  }
+                }}
+                onMouseLeave={(e) => {
+                  if (activeTab !== 'info') {
+                    e.currentTarget.style.color = 'var(--color-muted)'
+                    e.currentTarget.style.borderColor = 'transparent'
+                  }
+                }}
               >
                 <div className="flex items-center gap-2">
                   <FileText className="w-4 h-4" />
@@ -636,8 +701,8 @@ export default function TeamDetailsPage() {
             {activeTab === 'members' && (
               <div className="space-y-4">
                 {team.members.length === 0 ? (
-                  <div className="text-center py-12 text-gray-500">
-                    <Users className="w-16 h-16 mx-auto mb-4 text-gray-300" />
+                  <div className="text-center py-12" style={{ color: 'var(--color-muted)' }}>
+                    <Users className="w-16 h-16 mx-auto mb-4" style={{ color: 'var(--color-border)' }} />
                     <p>لا يوجد أعضاء في الفريق</p>
                     {canManage && (
                       <button
@@ -653,33 +718,55 @@ export default function TeamDetailsPage() {
                     {team.members.map((member) => (
                       <div
                         key={member.id}
-                        className="bg-gray-50 rounded-lg p-4 border border-gray-200 hover:border-indigo-300 transition-colors"
+                        className="rounded-lg p-4 border transition-colors"
+                        style={{
+                          backgroundColor: 'var(--color-surface-2)',
+                          borderColor: 'var(--color-border)'
+                        }}
+                        onMouseEnter={(e) => {
+                          e.currentTarget.style.borderColor = 'var(--color-primary)'
+                        }}
+                        onMouseLeave={(e) => {
+                          e.currentTarget.style.borderColor = 'var(--color-border)'
+                        }}
                       >
                         <div className="flex items-start justify-between">
                           <div className="flex-1">
                             <div className="flex items-center gap-2 mb-2">
-                              <h3 className="font-semibold text-gray-900">{member.studentName || 'غير محدد'}</h3>
+                              <h3 className="font-semibold" style={{ color: 'var(--color-text)' }}>{member.studentName || 'غير محدد'}</h3>
                               {member.role === 'Leader' && (
-                                <Crown className="w-4 h-4 text-yellow-500" />
+                                <Crown className="w-4 h-4" style={{ color: 'var(--color-warning)' }} />
                               )}
                             </div>
-                            <p className="text-sm text-gray-600 mb-1">{member.studentNumber}</p>
-                            <p className="text-xs text-gray-500">
+                            <p className="text-sm mb-1" style={{ color: 'var(--color-muted)' }}>{member.studentNumber}</p>
+                            <p className="text-xs" style={{ color: 'var(--color-muted)' }}>
                               انضم في: {new Date(member.joinedDate).toLocaleDateString('ar-SA')}
                             </p>
                           </div>
                           <div className="flex items-center gap-2">
-                            <span className={`px-2 py-1 rounded-full text-xs font-semibold ${
-                              member.role === 'Leader'
-                                ? 'bg-yellow-100 text-yellow-700'
-                                : 'bg-gray-100 text-gray-700'
-                            }`}>
+                            <span 
+                              className="px-2 py-1 rounded-full text-xs font-semibold"
+                              style={{
+                                backgroundColor: member.role === 'Leader' ? 'var(--color-warning)' : 'var(--color-surface-2)',
+                                color: member.role === 'Leader' ? 'white' : 'var(--color-muted)',
+                                opacity: member.role === 'Leader' ? 0.1 : 1
+                              }}
+                            >
                               {member.role === 'Leader' ? 'قائد' : 'عضو'}
                             </span>
                             {canManage && member.role !== 'Leader' && (
                               <button
                                 onClick={() => handleRemoveMember(member)}
-                                className="p-1 text-red-600 hover:bg-red-50 rounded transition-colors"
+                                className="p-1 rounded transition-colors"
+                                style={{ color: 'var(--color-danger)' }}
+                                onMouseEnter={(e) => {
+                                  e.currentTarget.style.backgroundColor = 'var(--color-danger)'
+                                  e.currentTarget.style.opacity = '0.1'
+                                }}
+                                onMouseLeave={(e) => {
+                                  e.currentTarget.style.backgroundColor = 'transparent'
+                                  e.currentTarget.style.opacity = '1'
+                                }}
                                 title="إزالة العضو"
                               >
                                 <UserMinus className="w-4 h-4" />
@@ -704,12 +791,12 @@ export default function TeamDetailsPage() {
                   </div>
                 )}
                 {!team.leaderId && canManage && team.members.length > 0 && (
-                  <div className="mt-6 p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
-                    <div className="flex items-center gap-2 text-yellow-800 mb-2">
+                  <div className="mt-6 p-4 rounded-lg border" style={{ backgroundColor: 'var(--color-warning)', opacity: 0.1, borderColor: 'var(--color-warning)' }}>
+                    <div className="flex items-center gap-2 mb-2" style={{ color: 'var(--color-warning)' }}>
                       <AlertCircle className="w-5 h-5" />
                       <span className="font-semibold">تحذير</span>
                     </div>
-                    <p className="text-sm text-yellow-700">
+                    <p className="text-sm" style={{ color: 'var(--color-warning)' }}>
                       الفريق لا يملك قائد. يجب تعيين قائد من الأعضاء الموجودين قبل المتابعة.
                     </p>
                     <button
@@ -727,8 +814,8 @@ export default function TeamDetailsPage() {
             {activeTab === 'requests' && (
               <div className="space-y-4">
                 {pendingRequests.length === 0 ? (
-                  <div className="text-center py-12 text-gray-500">
-                    <Clock className="w-16 h-16 mx-auto mb-4 text-gray-300" />
+                  <div className="text-center py-12" style={{ color: 'var(--color-muted)' }}>
+                    <Clock className="w-16 h-16 mx-auto mb-4" style={{ color: 'var(--color-border)' }} />
                     <p>لا توجد طلبات انضمام قيد الانتظار</p>
                   </div>
                 ) : (
@@ -736,15 +823,16 @@ export default function TeamDetailsPage() {
                     {pendingRequests.map((request) => (
                       <div
                         key={request.id}
-                        className="bg-yellow-50 border border-yellow-200 rounded-lg p-4"
+                        className="rounded-lg p-4 border"
+                        style={{ backgroundColor: 'var(--color-warning)', opacity: 0.1, borderColor: 'var(--color-warning)' }}
                       >
                         <div className="flex items-start justify-between">
                           <div className="flex-1">
-                            <h3 className="font-semibold text-gray-900 mb-1">
+                            <h3 className="font-semibold mb-1" style={{ color: 'var(--color-text)' }}>
                               {request.studentName || 'غير محدد'}
                             </h3>
-                            <p className="text-sm text-gray-600 mb-2">{request.studentNumber}</p>
-                            <div className="flex items-center gap-4 text-xs text-gray-500">
+                            <p className="text-sm mb-2" style={{ color: 'var(--color-muted)' }}>{request.studentNumber}</p>
+                            <div className="flex items-center gap-4 text-xs" style={{ color: 'var(--color-muted)' }}>
                               <span>نوع الطلب: {request.requestType === 'Invitation' ? 'دعوة' : 'طلب انضمام'}</span>
                               <span>تاريخ الطلب: {new Date(request.requestedDate).toLocaleDateString('ar-SA')}</span>
                             </div>
@@ -781,10 +869,10 @@ export default function TeamDetailsPage() {
             {activeTab === 'invitations' && (
               <div className="space-y-4">
                 {sentInvitations.length === 0 ? (
-                  <div className="text-center py-12 text-gray-500">
-                    <Mail className="w-16 h-16 mx-auto mb-4 text-gray-300" />
+                  <div className="text-center py-12" style={{ color: 'var(--color-muted)' }}>
+                    <Mail className="w-16 h-16 mx-auto mb-4" style={{ color: 'var(--color-border)' }} />
                     <p>لا توجد دعوات مرسلة</p>
-                    <p className="text-sm text-gray-400 mt-2">
+                    <p className="text-sm mt-2" style={{ color: 'var(--color-muted)' }}>
                       الدعوات المرسلة للطلاب ستظهر هنا
                     </p>
                     {canManage && (
@@ -801,32 +889,31 @@ export default function TeamDetailsPage() {
                     {sentInvitations.map((invitation) => (
                       <div
                         key={invitation.id}
-                        className={`rounded-lg p-4 border ${
-                          invitation.status === 'Pending'
-                            ? 'bg-blue-50 border-blue-200'
-                            : invitation.status === 'Approved'
-                            ? 'bg-green-50 border-green-200'
-                            : 'bg-red-50 border-red-200'
-                        }`}
+                        className="rounded-lg p-4 border"
+                        style={{
+                          backgroundColor: invitation.status === 'Pending' ? 'var(--color-primary-soft)' : invitation.status === 'Approved' ? 'var(--color-success)' : 'var(--color-danger)',
+                          borderColor: invitation.status === 'Pending' ? 'var(--color-primary)' : invitation.status === 'Approved' ? 'var(--color-success)' : 'var(--color-danger)',
+                          opacity: invitation.status === 'Pending' ? 1 : 0.1
+                        }}
                       >
                         <div className="flex items-start justify-between">
                           <div className="flex-1">
                             <div className="flex items-center gap-2 mb-2">
-                              <h3 className="font-semibold text-gray-900">
+                              <h3 className="font-semibold" style={{ color: 'var(--color-text)' }}>
                                 {invitation.studentName || 'غير محدد'}
                               </h3>
-                              <span className={`px-2 py-1 rounded-full text-xs font-semibold ${
-                                invitation.status === 'Pending'
-                                  ? 'bg-blue-100 text-blue-700'
-                                  : invitation.status === 'Approved'
-                                  ? 'bg-green-100 text-green-700'
-                                  : 'bg-red-100 text-red-700'
-                              }`}>
+                              <span 
+                                className="px-2 py-1 rounded-full text-xs font-semibold"
+                                style={{
+                                  backgroundColor: invitation.status === 'Pending' ? 'var(--color-primary)' : invitation.status === 'Approved' ? 'var(--color-success)' : 'var(--color-danger)',
+                                  color: 'white'
+                                }}
+                              >
                                 {invitation.status === 'Pending' ? 'قيد الانتظار' : invitation.status === 'Approved' ? 'مقبولة' : 'مرفوضة'}
                               </span>
                             </div>
-                            <p className="text-sm text-gray-600 mb-2">{invitation.studentNumber}</p>
-                            <div className="flex items-center gap-4 text-xs text-gray-500">
+                            <p className="text-sm mb-2" style={{ color: 'var(--color-muted)' }}>{invitation.studentNumber}</p>
+                            <div className="flex items-center gap-4 text-xs" style={{ color: 'var(--color-muted)' }}>
                               <span>نوع الطلب: دعوة</span>
                               <span>تاريخ الطلب: {new Date(invitation.requestedDate).toLocaleDateString('ar-SA')}</span>
                               {invitation.respondedDate && (
@@ -834,7 +921,7 @@ export default function TeamDetailsPage() {
                               )}
                             </div>
                             {invitation.responseMessage && (
-                              <p className="text-xs text-gray-600 mt-2 italic">
+                              <p className="text-xs mt-2 italic" style={{ color: 'var(--color-muted)' }}>
                                 {invitation.responseMessage}
                               </p>
                             )}
@@ -852,7 +939,7 @@ export default function TeamDetailsPage() {
               <div className="space-y-6">
                 {/* Join Link */}
                 <div>
-                  <label className="block text-sm font-semibold text-gray-700 mb-2">
+                  <label className="block text-sm font-semibold mb-2" style={{ color: 'var(--color-text)' }}>
                     رابط الانضمام
                   </label>
                   <div className="flex items-center gap-2">
@@ -860,7 +947,8 @@ export default function TeamDetailsPage() {
                       type="text"
                       value={`${window.location.origin}/teams/join/${team.joinLink}`}
                       readOnly
-                      className="input-field bg-gray-50 font-mono flex-1"
+                      className="input-field font-mono flex-1"
+                      style={{ backgroundColor: 'var(--color-surface-2)' }}
                     />
                     <button
                       onClick={copyJoinLink}
@@ -879,28 +967,28 @@ export default function TeamDetailsPage() {
                       )}
                     </button>
                   </div>
-                  <p className="text-xs text-gray-500 mt-2">
+                  <p className="text-xs mt-2" style={{ color: 'var(--color-muted)' }}>
                     شارك هذا الرابط مع الطلاب الذين تريد دعوتهم للانضمام للفريق
                   </p>
                 </div>
 
                 {/* Team Stats */}
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-                    <div className="flex items-center gap-2 text-blue-700 mb-2">
+                  <div className="rounded-lg p-4 border" style={{ backgroundColor: 'var(--color-primary-soft)', borderColor: 'var(--color-primary)' }}>
+                    <div className="flex items-center gap-2 mb-2" style={{ color: 'var(--color-primary-dark)' }}>
                       <Users className="w-5 h-5" />
                       <span className="font-semibold">الأعضاء</span>
                     </div>
-                    <p className="text-2xl font-bold text-blue-900">
+                    <p className="text-2xl font-bold" style={{ color: 'var(--color-primary-dark)' }}>
                       {team.currentMemberCount} / {team.maxMembers}
                     </p>
                   </div>
-                  <div className="bg-green-50 border border-green-200 rounded-lg p-4">
-                    <div className="flex items-center gap-2 text-green-700 mb-2">
+                  <div className="rounded-lg p-4 border" style={{ backgroundColor: 'var(--color-success)', opacity: 0.1, borderColor: 'var(--color-success)' }}>
+                    <div className="flex items-center gap-2 mb-2" style={{ color: 'var(--color-success)' }}>
                       <Calendar className="w-5 h-5" />
                       <span className="font-semibold">تاريخ الإنشاء</span>
                     </div>
-                    <p className="text-sm text-green-900">
+                    <p className="text-sm" style={{ color: 'var(--color-success)' }}>
                       {new Date(team.createdAt).toLocaleDateString('ar-SA', {
                         year: 'numeric',
                         month: 'long',
@@ -909,24 +997,31 @@ export default function TeamDetailsPage() {
                     </p>
                   </div>
                   {team.projectTitle && (
-                    <div className="bg-purple-50 border border-purple-200 rounded-lg p-4">
-                      <div className="flex items-center gap-2 text-purple-700 mb-2">
+                    <div className="rounded-lg p-4 border" style={{ backgroundColor: 'var(--color-accent)', opacity: 0.1, borderColor: 'var(--color-accent)' }}>
+                      <div className="flex items-center gap-2 mb-2" style={{ color: 'var(--color-accent)' }}>
                         <FileText className="w-5 h-5" />
                         <span className="font-semibold">المشروع</span>
                       </div>
-                      <p className="text-sm text-purple-900">{team.projectTitle}</p>
+                      <p className="text-sm" style={{ color: 'var(--color-accent)' }}>{team.projectTitle}</p>
                     </div>
                   )}
                 </div>
 
                 {/* Project Info */}
                 {team.projectId && (
-                  <div className="bg-gray-50 border border-gray-200 rounded-lg p-4">
-                    <h3 className="font-semibold text-gray-900 mb-2">المشروع المرتبط</h3>
-                    <p className="text-gray-700">{team.projectTitle || 'بدون عنوان'}</p>
+                  <div className="rounded-lg p-4 border" style={{ backgroundColor: 'var(--color-surface-2)', borderColor: 'var(--color-border)' }}>
+                    <h3 className="font-semibold mb-2" style={{ color: 'var(--color-text)' }}>المشروع المرتبط</h3>
+                    <p style={{ color: 'var(--color-text)' }}>{team.projectTitle || 'بدون عنوان'}</p>
                     <button
                       onClick={() => navigate(`/projects/${team.projectId}`)}
-                      className="mt-2 text-sm text-indigo-600 hover:text-indigo-800"
+                      className="mt-2 text-sm transition-colors"
+                      style={{ color: 'var(--color-primary)' }}
+                      onMouseEnter={(e) => {
+                        e.currentTarget.style.color = 'var(--color-primary-dark)'
+                      }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.style.color = 'var(--color-primary)'
+                      }}
                     >
                       عرض تفاصيل المشروع →
                     </button>

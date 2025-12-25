@@ -1,0 +1,10 @@
+{
+  "AdminUser": {
+    "Username": "admin",
+    "Email": "jusoor942@gmail.com",
+    "Password": "Admin@123",
+    "PhoneNumber": "774480874",
+    "UserType": "Admin",
+    "VerificationMethod": "Email"
+  }
+}

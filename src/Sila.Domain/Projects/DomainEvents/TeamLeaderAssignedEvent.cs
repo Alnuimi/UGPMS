@@ -16,12 +16,12 @@ public class TeamLeaderAssignedEvent : IDomainEvent
         Guid teamId,
         Guid newLeaderId,
         Guid? previousLeaderId,
-        DateTime assignedDate)
+        DateTime occurredOn)
     {
         TeamId = teamId;
         NewLeaderId = newLeaderId;
         PreviousLeaderId = previousLeaderId;
-        OccurredOn = DateTime.UtcNow;
+        OccurredOn = occurredOn;
     }
 }
 

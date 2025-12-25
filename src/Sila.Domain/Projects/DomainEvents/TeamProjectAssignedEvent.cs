@@ -14,11 +14,11 @@ public class TeamProjectAssignedEvent : IDomainEvent
     public TeamProjectAssignedEvent(
         Guid teamId,
         Guid projectId,
-        DateTime assignedDate)
+        DateTime occurredOn)
     {
         TeamId = teamId;
         ProjectId = projectId;
-        OccurredOn = DateTime.UtcNow;
+        OccurredOn = occurredOn;
     }
 }
 

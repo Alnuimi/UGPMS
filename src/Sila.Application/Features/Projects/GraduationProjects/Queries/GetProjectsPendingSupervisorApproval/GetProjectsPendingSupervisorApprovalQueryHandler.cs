@@ -95,6 +95,7 @@ internal sealed class GetProjectsPendingSupervisorApprovalQueryHandler : IReques
             ProjectProposalId = p.ProjectProposalId,
             CreatedDate = p.CreatedDate,
             SubmissionDate = p.SubmissionDate,
+            StartedDate = p.StartedDate,
             Supervisors = p.Supervisors?.Select(s => new SupervisorDto
             {
                 Id = s.Id,

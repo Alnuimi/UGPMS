@@ -1,0 +1,254 @@
+{
+  "Permissions": [
+    {
+      "Name": "Colleges.Create",
+      "ArabicName": "إنشاء كلية",
+      "Category": "Academic"
+    },
+    {
+      "Name": "Colleges.Read",
+      "ArabicName": "قراءة الكليات",
+      "Category": "Academic"
+    },
+    {
+      "Name": "Colleges.Update",
+      "ArabicName": "تحديث كلية",
+      "Category": "Academic"
+    },
+    {
+      "Name": "Colleges.Delete",
+      "ArabicName": "حذف كلية",
+      "Category": "Academic"
+    },
+    {
+      "Name": "Departments.Create",
+      "ArabicName": "إنشاء قسم",
+      "Category": "Academic"
+    },
+    {
+      "Name": "Departments.Read",
+      "ArabicName": "قراءة الأقسام",
+      "Category": "Academic"
+    },
+    {
+      "Name": "Departments.Update",
+      "ArabicName": "تحديث قسم",
+      "Category": "Academic"
+    },
+    {
+      "Name": "Departments.Delete",
+      "ArabicName": "حذف قسم",
+      "Category": "Academic"
+    },
+    {
+      "Name": "Students.Create",
+      "ArabicName": "إنشاء طالب",
+      "Category": "Academic"
+    },
+    {
+      "Name": "Students.Read",
+      "ArabicName": "قراءة الطلاب",
+      "Category": "Academic"
+    },
+    {
+      "Name": "Students.Update",
+      "ArabicName": "تحديث طالب",
+      "Category": "Academic"
+    },
+    {
+      "Name": "Students.Delete",
+      "ArabicName": "حذف طالب",
+      "Category": "Academic"
+    },
+    {
+      "Name": "UniversityStaff.Create",
+      "ArabicName": "إنشاء عضو هيئة تدريس",
+      "Category": "Academic"
+    },
+    {
+      "Name": "UniversityStaff.Read",
+      "ArabicName": "قراءة أعضاء هيئة التدريس",
+      "Category": "Academic"
+    },
+    {
+      "Name": "UniversityStaff.Update",
+      "ArabicName": "تحديث عضو هيئة تدريس",
+      "Category": "Academic"
+    },
+    {
+      "Name": "UniversityStaff.Delete",
+      "ArabicName": "حذف عضو هيئة تدريس",
+      "Category": "Academic"
+    },
+    {
+      "Name": "Projects.Create",
+      "ArabicName": "إنشاء مشروع تخرج",
+      "Category": "Projects"
+    },
+    {
+      "Name": "Projects.Read",
+      "ArabicName": "قراءة مشاريع التخرج",
+      "Category": "Projects"
+    },
+    {
+      "Name": "Projects.Update",
+      "ArabicName": "تحديث مشروع تخرج",
+      "Category": "Projects"
+    },
+    {
+      "Name": "Projects.Delete",
+      "ArabicName": "حذف مشروع تخرج",
+      "Category": "Projects"
+    },
+    {
+      "Name": "Projects.AssignSupervisor",
+      "ArabicName": "تعيين مشرف",
+      "Category": "Projects"
+    },
+    {
+      "Name": "Projects.AssignCommittee",
+      "ArabicName": "تعيين لجنة مناقشة",
+      "Category": "Projects"
+    },
+    {
+      "Name": "Teams.Create",
+      "ArabicName": "إنشاء فريق",
+      "Category": "Projects"
+    },
+    {
+      "Name": "Teams.Read",
+      "ArabicName": "قراءة الفرق",
+      "Category": "Projects"
+    },
+    {
+      "Name": "Teams.Update",
+      "ArabicName": "تحديث فريق",
+      "Category": "Projects"
+    },
+    {
+      "Name": "Teams.Delete",
+      "ArabicName": "حذف فريق",
+      "Category": "Projects"
+    },
+    {
+      "Name": "Teams.ManageMembers",
+      "ArabicName": "إدارة أعضاء الفريق",
+      "Category": "Projects"
+    },
+    {
+      "Name": "Proposals.Create",
+      "ArabicName": "إنشاء مقترح مشروع",
+      "Category": "Projects"
+    },
+    {
+      "Name": "Proposals.Read",
+      "ArabicName": "قراءة المقترحات",
+      "Category": "Projects"
+    },
+    {
+      "Name": "Proposals.Update",
+      "ArabicName": "تحديث مقترح",
+      "Category": "Projects"
+    },
+    {
+      "Name": "Proposals.Delete",
+      "ArabicName": "حذف مقترح",
+      "Category": "Projects"
+    },
+    {
+      "Name": "Proposals.Assign",
+      "ArabicName": "تعيين مقترح لفريق",
+      "Category": "Projects"
+    },
+    {
+      "Name": "Deliverables.Submit",
+      "ArabicName": "تقديم تسليم",
+      "Category": "Projects"
+    },
+    {
+      "Name": "Deliverables.Read",
+      "ArabicName": "قراءة التسليمات",
+      "Category": "Projects"
+    },
+    {
+      "Name": "Deliverables.Update",
+      "ArabicName": "تحديث تسليم",
+      "Category": "Projects"
+    },
+    {
+      "Name": "Deliverables.Evaluate",
+      "ArabicName": "تقييم تسليم",
+      "Category": "Projects"
+    },
+    {
+      "Name": "Users.Create",
+      "ArabicName": "إنشاء مستخدم",
+      "Category": "Identity"
+    },
+    {
+      "Name": "Users.Read",
+      "ArabicName": "قراءة المستخدمين",
+      "Category": "Identity"
+    },
+    {
+      "Name": "Users.Update",
+      "ArabicName": "تحديث مستخدم",
+      "Category": "Identity"
+    },
+    {
+      "Name": "Users.Delete",
+      "ArabicName": "حذف مستخدم",
+      "Category": "Identity"
+    },
+    {
+      "Name": "Users.Lock",
+      "ArabicName": "قفل مستخدم",
+      "Category": "Identity"
+    },
+    {
+      "Name": "Users.Unlock",
+      "ArabicName": "إلغاء قفل مستخدم",
+      "Category": "Identity"
+    },
+    {
+      "Name": "Users.AssignRole",
+      "ArabicName": "تعيين دور لمستخدم",
+      "Category": "Identity"
+    },
+    {
+      "Name": "Roles.Create",
+      "ArabicName": "إنشاء دور",
+      "Category": "Identity"
+    },
+    {
+      "Name": "Roles.Read",
+      "ArabicName": "قراءة الأدوار",
+      "Category": "Identity"
+    },
+    {
+      "Name": "Roles.Update",
+      "ArabicName": "تحديث دور",
+      "Category": "Identity"
+    },
+    {
+      "Name": "Roles.Delete",
+      "ArabicName": "حذف دور",
+      "Category": "Identity"
+    },
+    {
+      "Name": "Roles.AssignPermission",
+      "ArabicName": "تعيين صلاحية لدور",
+      "Category": "Identity"
+    },
+    {
+      "Name": "Notifications.Read",
+      "ArabicName": "قراءة الإشعارات",
+      "Category": "Notifications"
+    },
+    {
+      "Name": "Notifications.Send",
+      "ArabicName": "إرسال إشعار",
+      "Category": "Notifications"
+    }
+  ]
+}

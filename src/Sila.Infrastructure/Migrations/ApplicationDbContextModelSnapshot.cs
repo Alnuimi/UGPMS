@@ -703,6 +703,9 @@ namespace Sila.Infrastructure.Migrations
                     b.Property<Guid?>("ProjectProposalId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<DateTime?>("StartedDate")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasMaxLength(50)

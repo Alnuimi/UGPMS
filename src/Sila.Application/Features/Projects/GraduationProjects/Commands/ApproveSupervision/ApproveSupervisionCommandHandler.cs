@@ -3,6 +3,7 @@ using Sila.Domain.Academic.Repositories;
 using Sila.Domain.Common;
 using Sila.Domain.Common.Repositories;
 using Sila.Domain.Projects.Repositories;
+using Sila.Domain.Projects.ValueObjects;
 using Sila.Domain.SharedKernel;
 
 namespace Sila.Application.Features.Projects.GraduationProjects.Commands.ApproveSupervision;
@@ -67,10 +68,18 @@ internal sealed class ApproveSupervisionCommandHandler : IRequestHandler<Approve
         if (project.ProjectProposalId.HasValue)
         {
             var proposal = await _proposalRepository.GetByIdAsync(project.ProjectProposalId.Value, cancellationToken);
-            if (proposal != null && proposal.Status == Domain.Projects.ValueObjects.ProposalStatus.DepartmentHeadApproved)
+            if (proposal != null && proposal.Status == ProposalStatus.DepartmentHeadApproved)
             {
                 proposal.FinalApprove();
                 _proposalRepository.Update(proposal);
+
+                // Change project status to Approved after both department head and supervisor approvals
+                // This allows the project to be started
+                if (project.Status.CanTransitionTo(ProjectStatus.Approved))
+                {
+                    project.ChangeStatus(ProjectStatus.Approved);
+                    _projectRepository.Update(project);
+                }
 
                 // Send notification to team members about final approval
                 if (proposal.AssignedTeamId.HasValue)

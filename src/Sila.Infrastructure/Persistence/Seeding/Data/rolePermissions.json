@@ -1,0 +1,85 @@
+{
+  "RolePermissions": [
+    {
+      "RoleName": "Admin",
+      "PermissionNames": []
+    },
+    {
+      "RoleName": "Staff",
+      "PermissionNames": [
+        "UniversityStaff.Read",
+        "Projects.Read",
+        "Notifications.Read"
+      ]
+    },
+    {
+      "RoleName": "DepartmentHead",
+      "PermissionNames": [
+        "UniversityStaff.Read",
+        "Projects.Read",
+        "Notifications.Read",
+        "Colleges.Read",
+        "Departments.Read",
+        "Departments.Update",
+        "Students.Read",
+        "Students.Create",
+        "Students.Update",
+        "UniversityStaff.Create",
+        "UniversityStaff.Update",
+        "Projects.Create",
+        "Projects.Update",
+        "Projects.AssignSupervisor",
+        "Projects.AssignCommittee",
+        "Teams.Read",
+        "Proposals.Read",
+        "Proposals.Create",
+        "Proposals.Update",
+        "Proposals.Assign",
+        "Deliverables.Read",
+        "Deliverables.Evaluate",
+        "Users.Read",
+        "Roles.Read",
+        "Notifications.Send"
+      ]
+    },
+    {
+      "RoleName": "Supervisor",
+      "PermissionNames": [
+        "UniversityStaff.Read",
+        "Projects.Read",
+        "Notifications.Read",
+        "Projects.Update",
+        "Teams.Read",
+        "Proposals.Read",
+        "Deliverables.Read",
+        "Deliverables.Evaluate",
+        "Notifications.Send"
+      ]
+    },
+    {
+      "RoleName": "CommitteeMember",
+      "PermissionNames": [
+        "Projects.Read",
+        "Deliverables.Read",
+        "Deliverables.Evaluate",
+        "Notifications.Read"
+      ]
+    },
+    {
+      "RoleName": "Student",
+      "PermissionNames": [
+        "Projects.Read",
+        "Teams.Create",
+        "Teams.Read",
+        "Teams.Update",
+        "Teams.ManageMembers",
+        "Proposals.Read",
+        "Proposals.Create",
+        "Deliverables.Submit",
+        "Deliverables.Read",
+        "Deliverables.Update",
+        "Notifications.Read"
+      ]
+    }
+  ]
+}

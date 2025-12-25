@@ -16,12 +16,12 @@ public class TeamCreatedEvent : IDomainEvent
         Guid teamId,
         Guid? leaderId,
         string joinLink,
-        DateTime createdDate)
+        DateTime occurredOn)
     {
         TeamId = teamId;
         LeaderId = leaderId;
         JoinLink = joinLink;
-        OccurredOn = DateTime.UtcNow;
+        OccurredOn = occurredOn;
     }
 }
 

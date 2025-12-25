@@ -7,6 +7,7 @@ using Sila.Domain.Common.Repositories;
 using Sila.Domain.Identity.Repositories;
 using Sila.Domain.Projects.Repositories;
 using Sila.Infrastructure.BackgroundServices;
+using Sila.Infrastructure.FileStorage;
 using Sila.Infrastructure.Identity.Services;
 using Sila.Infrastructure.Persistence;
 using Sila.Infrastructure.Persistence.Repositories;
@@ -24,9 +25,9 @@ public static class DependencyInjection
             options.UseSqlServer(
                 configuration.GetConnectionString("DefaultConnection"),
                 b => b.MigrationsAssembly(typeof(ApplicationDbContext).Assembly.FullName)
-                      .CommandTimeout(60))
-                      .EnableSensitiveDataLogging()
-                      .LogTo(Console.WriteLine, Microsoft.Extensions.Logging.LogLevel.Information));
+                      .CommandTimeout(60)));
+                    //   .EnableSensitiveDataLogging()
+                    //   .LogTo(Console.WriteLine, Microsoft.Extensions.Logging.LogLevel.Information));
 
         // Add UnitOfWork
         services.AddScoped<IUnitOfWork, UnitOfWork>();
@@ -53,6 +54,17 @@ public static class DependencyInjection
         services.AddScoped<Application.Common.Interfaces.IJwtService, JwtService>();
         services.AddScoped<Application.Common.Interfaces.IVerificationService, VerificationService>();
         services.AddScoped<Application.Common.Interfaces.IPermissionService, PermissionService>();
+
+        // File Storage Service
+        services.Configure<FileStorageOptions>(options =>
+        {
+            var section = configuration.GetSection(FileStorageOptions.SectionName);
+            options.BasePath = section["BasePath"] ?? "uploads";
+            if (long.TryParse(section["MaxFileSizeBytes"], out var maxSize))
+                options.MaxFileSizeBytes = maxSize;
+            options.AllowedExtensions = section["AllowedExtensions"] ?? "*";
+        });
+        services.AddScoped<Application.Common.Interfaces.IFileStorageService, LocalFileStorageService>();
 
         // Background Services
         services.AddHostedService<OutboxProcessorService>();

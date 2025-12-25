@@ -4,6 +4,7 @@ using Sila.Domain.Common;
 using Sila.Domain.Common.Repositories;
 using Sila.Domain.Identity.Repositories;
 using Sila.Domain.Projects.Repositories;
+using Sila.Domain.Projects.ValueObjects;
 using Sila.Domain.SharedKernel;
 
 namespace Sila.Application.Features.Projects.ProjectProposals.Commands.SubmitProposalToDepartmentHead;
@@ -11,6 +12,7 @@ namespace Sila.Application.Features.Projects.ProjectProposals.Commands.SubmitPro
 internal sealed class SubmitProposalToDepartmentHeadCommandHandler : IRequestHandler<SubmitProposalToDepartmentHeadCommand, Result<Unit>>
 {
     private readonly IProjectProposalRepository _proposalRepository;
+    private readonly IGraduationProjectRepository _projectRepository;
     private readonly ITeamRepository _teamRepository;
     private readonly IStudentRepository _studentRepository;
     private readonly IDepartmentRepository _departmentRepository;
@@ -20,6 +22,7 @@ internal sealed class SubmitProposalToDepartmentHeadCommandHandler : IRequestHan
 
     public SubmitProposalToDepartmentHeadCommandHandler(
         IProjectProposalRepository proposalRepository,
+        IGraduationProjectRepository projectRepository,
         ITeamRepository teamRepository,
         IStudentRepository studentRepository,
         IDepartmentRepository departmentRepository,
@@ -28,6 +31,7 @@ internal sealed class SubmitProposalToDepartmentHeadCommandHandler : IRequestHan
         IUnitOfWork unitOfWork)
     {
         _proposalRepository = proposalRepository;
+        _projectRepository = projectRepository;
         _teamRepository = teamRepository;
         _studentRepository = studentRepository;
         _departmentRepository = departmentRepository;
@@ -142,6 +146,20 @@ internal sealed class SubmitProposalToDepartmentHeadCommandHandler : IRequestHan
         proposal.SubmitToDepartmentHead();
         proposal.SetUnderReview();
         _proposalRepository.Update(proposal);
+
+        // Update associated project status to Submitted after submitting proposal to department head
+        var allProjects = await _projectRepository.GetAllAsync(cancellationToken);
+        var associatedProject = allProjects.FirstOrDefault(p => p.ProjectProposalId == request.ProposalId);
+        if (associatedProject != null)
+        {
+            // Change project status to Submitted after submitting proposal
+            // This reflects that the project proposal has been submitted for review
+            if (associatedProject.Status.CanTransitionTo(ProjectStatus.Submitted))
+            {
+                associatedProject.ChangeStatus(ProjectStatus.Submitted);
+                _projectRepository.Update(associatedProject);
+            }
+        }
 
         // Get department head User.Id from StaffId
         var departmentHeadUser = await _userRepository.GetByStaffIdAsync(department.HeadId.Value, cancellationToken);

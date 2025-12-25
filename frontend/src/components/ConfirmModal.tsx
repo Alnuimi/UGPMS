@@ -19,26 +19,29 @@ export default function ConfirmModal({
   onCancel,
   variant = 'warning'
 }: ConfirmModalProps) {
-  const variantStyles = {
-    danger: {
-      header: 'bg-gradient-to-r from-red-600 via-rose-600 to-red-600',
-      button: 'bg-red-600 hover:bg-red-700 text-white'
-    },
-    warning: {
-      header: 'bg-gradient-to-r from-yellow-600 via-orange-600 to-yellow-600',
-      button: 'bg-yellow-600 hover:bg-yellow-700 text-white'
-    },
-    info: {
-      header: 'bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-600',
-      button: 'bg-blue-600 hover:bg-blue-700 text-white'
+  const getVariantStyles = (variant: 'danger' | 'warning' | 'info') => {
+    const styles = {
+      danger: {
+        header: { backgroundColor: 'var(--color-danger)' },
+        button: { backgroundColor: 'var(--color-danger)', color: 'white' }
+      },
+      warning: {
+        header: { backgroundColor: 'var(--color-warning)' },
+        button: { backgroundColor: 'var(--color-warning)', color: 'white' }
+      },
+      info: {
+        header: { backgroundColor: 'var(--color-primary)' },
+        button: { backgroundColor: 'var(--color-primary)', color: 'white' }
+      }
     }
+    return styles[variant]
   }
 
-  const style = variantStyles[variant]
+  const style = getVariantStyles(variant)
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md transform transition-all border border-gray-100">
+      <div className="card rounded-2xl shadow-2xl w-full max-w-md transform transition-all border" style={{ borderColor: 'var(--color-border)' }}>
         <div className={`${style.header} px-6 py-4 rounded-t-2xl relative overflow-hidden`}>
           <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent"></div>
           <div className="flex justify-between items-center relative z-10">
@@ -56,9 +59,9 @@ export default function ConfirmModal({
         </div>
 
         <div className="p-6 space-y-6">
-          <p className="text-gray-700">{message}</p>
+          <p style={{ color: 'var(--color-text)' }}>{message}</p>
 
-          <div className="flex justify-end space-x-2 space-x-reverse pt-4 border-t border-gray-200">
+          <div className="flex justify-end space-x-2 space-x-reverse pt-4 border-t" style={{ borderColor: 'var(--color-border)' }}>
             <button 
               onClick={onCancel}
               className="btn-secondary px-6"
@@ -67,7 +70,14 @@ export default function ConfirmModal({
             </button>
             <button
               onClick={onConfirm}
-              className={`${style.button} px-6 py-2 rounded-lg font-semibold transition-colors shadow-lg hover:shadow-xl`}
+              className="px-6 py-2 rounded-lg font-semibold transition-colors shadow-lg hover:shadow-xl"
+              style={style.button}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.opacity = '0.9'
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.opacity = '1'
+              }}
             >
               {confirmText}
             </button>

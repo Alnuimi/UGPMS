@@ -16,12 +16,12 @@ public class TeamMemberInvitedEvent : IDomainEvent
         Guid teamId,
         Guid leaderId,
         Guid invitedStudentId,
-        DateTime invitedDate)
+        DateTime occurredOn)
     {
         TeamId = teamId;
         LeaderId = leaderId;
         InvitedStudentId = invitedStudentId;
-        OccurredOn = DateTime.UtcNow;
+        OccurredOn = occurredOn;
     }
 }
 

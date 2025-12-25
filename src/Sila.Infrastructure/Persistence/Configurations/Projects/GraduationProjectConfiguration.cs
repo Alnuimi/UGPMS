@@ -47,6 +47,9 @@ public class GraduationProjectConfiguration : IEntityTypeConfiguration<Graduatio
         builder.Property(p => p.SubmissionDate)
             .IsRequired(false);
 
+        builder.Property(p => p.StartedDate)
+            .IsRequired(false);
+
         // Relationships
         builder.HasMany(p => p.Supervisors)
             .WithOne()

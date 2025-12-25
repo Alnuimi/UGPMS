@@ -80,8 +80,8 @@ export default function StudentModal({ student, onClose }: StudentModalProps) {
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md transform transition-all border border-gray-100">
-        <div className="bg-gradient-to-r from-indigo-600 via-purple-600 to-indigo-600 px-6 py-4 rounded-t-2xl relative overflow-hidden">
+      <div className="card rounded-2xl shadow-2xl w-full max-w-md transform transition-all border" style={{ borderColor: 'var(--color-border)' }}>
+        <div className="px-6 py-4 rounded-t-2xl relative overflow-hidden" style={{ backgroundColor: 'var(--color-primary)' }}>
           <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent"></div>
           <div className="flex justify-between items-center relative z-10">
             <h3 className="text-xl font-bold text-white drop-shadow-lg">
@@ -99,7 +99,7 @@ export default function StudentModal({ student, onClose }: StudentModalProps) {
         <form onSubmit={handleSubmit} className="p-6 space-y-6">
           {!student && (
             <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-2">
+              <label className="block text-sm font-semibold mb-2" style={{ color: 'var(--color-text)' }}>
                 رقم الطالب
               </label>
               <input
@@ -162,7 +162,7 @@ export default function StudentModal({ student, onClose }: StudentModalProps) {
             </select>
           </div>
 
-          <div className="flex justify-end space-x-2 space-x-reverse pt-4 border-t border-gray-200">
+          <div className="flex justify-end space-x-2 space-x-reverse pt-4 border-t" style={{ borderColor: 'var(--color-border)' }}>
             <button 
               type="button" 
               onClick={onClose} 

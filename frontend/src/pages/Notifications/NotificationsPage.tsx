@@ -41,7 +41,7 @@ export default function NotificationsPage() {
   if (!user) {
     return (
       <div className="card text-center py-12">
-        <p className="text-gray-600">يرجى تسجيل الدخول لعرض الإشعارات</p>
+        <p style={{ color: 'var(--color-muted)' }}>يرجى تسجيل الدخول لعرض الإشعارات</p>
       </div>
     )
   }
@@ -49,8 +49,8 @@ export default function NotificationsPage() {
   if (isLoading) {
     return (
       <div className="text-center py-8">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600 mx-auto"></div>
-        <p className="mt-4 text-gray-600">جاري التحميل...</p>
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 mx-auto" style={{ borderColor: 'var(--color-primary)', borderTopColor: 'transparent' }}></div>
+        <p className="mt-4" style={{ color: 'var(--color-muted)' }}>جاري التحميل...</p>
       </div>
     )
   }
@@ -59,8 +59,8 @@ export default function NotificationsPage() {
     <div className="space-y-6">
       <div className="flex justify-between items-center">
         <div>
-          <h2 className="text-3xl font-bold text-gray-900 mb-2">الإشعارات</h2>
-          <p className="text-gray-600">
+          <h2 className="text-3xl font-bold mb-2" style={{ color: 'var(--color-text)' }}>الإشعارات</h2>
+          <p style={{ color: 'var(--color-muted)' }}>
             {unreadCount > 0 ? `${unreadCount} إشعار غير مقروء` : 'لا توجد إشعارات غير مقروءة'}
           </p>
         </div>
@@ -79,9 +79,11 @@ export default function NotificationsPage() {
             <div
               key={notification.id}
               onClick={() => handleNotificationClick(notification)}
-              className={`card p-4 cursor-pointer hover:shadow-md transition-shadow ${
-                !notification.isRead ? 'bg-indigo-50 border-indigo-200' : ''
-              }`}
+              className="card p-4 cursor-pointer hover:shadow-md transition-shadow"
+              style={{
+                backgroundColor: !notification.isRead ? 'var(--color-primary-soft)' : 'var(--color-surface)',
+                borderColor: !notification.isRead ? 'var(--color-primary)' : 'var(--color-border)'
+              }}
             >
               <div className="flex items-start justify-between">
                 <div className="flex-1">
@@ -103,7 +105,14 @@ export default function NotificationsPage() {
                       e.stopPropagation()
                       handleMarkAsRead(notification.id)
                     }}
-                    className="p-2 text-indigo-600 hover:bg-indigo-100 rounded-lg transition-colors"
+                    className="p-2 rounded-lg transition-colors"
+                    style={{ color: 'var(--color-primary)' }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.backgroundColor = 'var(--color-primary-soft)'
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.backgroundColor = 'transparent'
+                    }}
                     title="تحديد كمقروء"
                   >
                     <Check className="w-5 h-5" />

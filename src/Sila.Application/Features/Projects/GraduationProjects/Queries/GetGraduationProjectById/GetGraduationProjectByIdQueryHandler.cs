@@ -10,13 +10,16 @@ internal sealed class GetGraduationProjectByIdQueryHandler : IRequestHandler<Get
 {
     private readonly IGraduationProjectRepository _projectRepository;
     private readonly IStudentRepository _studentRepository;
+    private readonly IUniversityStaffRepository _staffRepository;
 
     public GetGraduationProjectByIdQueryHandler(
         IGraduationProjectRepository projectRepository,
-        IStudentRepository studentRepository)
+        IStudentRepository studentRepository,
+        IUniversityStaffRepository staffRepository)
     {
         _projectRepository = projectRepository;
         _studentRepository = studentRepository;
+        _staffRepository = staffRepository;
     }
 
     public async Task<Result<GraduationProjectDto>> Handle(GetGraduationProjectByIdQuery request, CancellationToken cancellationToken)
@@ -42,6 +45,12 @@ internal sealed class GetGraduationProjectByIdQueryHandler : IRequestHandler<Get
             studentId = project.StudentId;
         }
 
+        // Get staff names for supervisors
+        var staffIds = project.Supervisors?.Select(s => s.StaffId).Distinct().ToList() ?? new List<Guid>();
+        var staffNames = staffIds.Any()
+            ? await _staffRepository.GetStaffNamesByIdsAsync(staffIds, cancellationToken)
+            : new Dictionary<Guid, string>();
+
         var dto = new GraduationProjectDto
         {
             Id = project.Id,
@@ -54,10 +63,12 @@ internal sealed class GetGraduationProjectByIdQueryHandler : IRequestHandler<Get
             ProjectProposalId = project.ProjectProposalId,
             CreatedDate = project.CreatedDate,
             SubmissionDate = project.SubmissionDate,
+            StartedDate = project.StartedDate,
             Supervisors = project.Supervisors?.Select(s => new SupervisorDto
             {
                 Id = s.Id,
                 StaffId = s.StaffId,
+                StaffName = staffNames.TryGetValue(s.StaffId, out var staffName) ? staffName : null,
                 Role = s.Role.ToString(),
                 AssignedDate = s.AssignedDate
             }).ToList() ?? new List<SupervisorDto>(),

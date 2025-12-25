@@ -10,13 +10,16 @@ internal sealed class GetAllGraduationProjectsQueryHandler : IRequestHandler<Get
 {
     private readonly IGraduationProjectRepository _projectRepository;
     private readonly IStudentRepository _studentRepository;
+    private readonly IUniversityStaffRepository _staffRepository;
 
     public GetAllGraduationProjectsQueryHandler(
         IGraduationProjectRepository projectRepository,
-        IStudentRepository studentRepository)
+        IStudentRepository studentRepository,
+        IUniversityStaffRepository staffRepository)
     {
         _projectRepository = projectRepository;
         _studentRepository = studentRepository;
+        _staffRepository = staffRepository;
     }
 
     public async Task<Result<List<GraduationProjectDto>>> Handle(GetAllGraduationProjectsQuery request, CancellationToken cancellationToken)
@@ -34,6 +37,18 @@ internal sealed class GetAllGraduationProjectsQueryHandler : IRequestHandler<Get
         var studentNames = studentIds.Any()
             ? await _studentRepository.GetStudentNamesByIdsAsync(studentIds, cancellationToken)
             : new Dictionary<Guid, string>();
+
+        // Get all unique staff IDs from supervisors
+        var staffIds = projects
+            .SelectMany(p => p.Supervisors ?? Enumerable.Empty<Domain.Projects.Entities.Supervisor>())
+            .Select(s => s.StaffId)
+            .Distinct()
+            .ToList();
+
+        // Get staff names in a single query
+        var staffNames = staffIds.Any()
+            ? await _staffRepository.GetStaffNamesByIdsAsync(staffIds, cancellationToken)
+            : new Dictionary<Guid, string>();
         
         var result = projects.Select(p => new GraduationProjectDto
         {
@@ -47,10 +62,12 @@ internal sealed class GetAllGraduationProjectsQueryHandler : IRequestHandler<Get
             ProjectProposalId = p.ProjectProposalId,
             CreatedDate = p.CreatedDate,
             SubmissionDate = p.SubmissionDate,
+            StartedDate = p.StartedDate,
             Supervisors = p.Supervisors?.Select(s => new SupervisorDto
             {
                 Id = s.Id,
                 StaffId = s.StaffId,
+                StaffName = staffNames.TryGetValue(s.StaffId, out var staffName) ? staffName : null,
                 Role = s.Role.ToString(),
                 AssignedDate = s.AssignedDate
             }).ToList() ?? new List<SupervisorDto>(),

@@ -12,6 +12,7 @@ public class GraduationProjectDto
     public Guid? ProjectProposalId { get; set; }
     public DateTime CreatedDate { get; set; }
     public DateTime? SubmissionDate { get; set; }
+    public DateTime? StartedDate { get; set; }
     public List<SupervisorDto> Supervisors { get; set; } = new();
     public List<DiscussionCommitteeDto> DiscussionCommittees { get; set; } = new();
 }

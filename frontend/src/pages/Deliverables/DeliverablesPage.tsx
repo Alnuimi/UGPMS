@@ -29,7 +29,11 @@ export default function DeliverablesPage({ projectId }: DeliverablesPageProps) {
   }
 
   if (isLoading) {
-    return <div className="text-center py-8">جاري التحميل...</div>
+    return (
+      <div className="text-center py-8" style={{ color: 'var(--color-muted)' }}>
+        جاري التحميل...
+      </div>
+    )
   }
 
   const getTypeLabel = (type: string) => {
@@ -40,8 +44,8 @@ export default function DeliverablesPage({ projectId }: DeliverablesPageProps) {
     <div className="space-y-6">
       <div className="flex justify-between items-center">
         <div>
-          <h2 className="text-3xl font-bold text-gray-900 mb-2">Deliverables المشروع</h2>
-          <p className="text-gray-600">عرض وتقييم Deliverables المشروع</p>
+          <h2 className="text-3xl font-bold mb-2" style={{ color: 'var(--color-text)' }}>Deliverables المشروع</h2>
+          <p style={{ color: 'var(--color-muted)' }}>عرض وتقييم Deliverables المشروع</p>
         </div>
         {projectId && (
           <button
@@ -66,33 +70,46 @@ export default function DeliverablesPage({ projectId }: DeliverablesPageProps) {
           {deliverables?.map((deliverable) => (
             <div key={deliverable.id} className="card hover:shadow-lg transition-shadow">
               <div className="flex justify-between items-start mb-3">
-                <h3 className="text-lg font-bold text-gray-900">{deliverable.title}</h3>
-                <span className="px-2 py-1 rounded-full text-xs font-semibold bg-indigo-100 text-indigo-700">
+                <h3 className="text-lg font-bold" style={{ color: 'var(--color-text)' }}>{deliverable.title}</h3>
+                <span 
+                  className="px-2 py-1 rounded-full text-xs font-semibold"
+                  style={{
+                    backgroundColor: 'var(--color-primary-soft)',
+                    color: 'var(--color-primary-dark)'
+                  }}
+                >
                   {getTypeLabel(deliverable.type)}
                 </span>
               </div>
-              <p className="text-gray-600 text-sm mb-4">{deliverable.description}</p>
+              <p className="text-sm mb-4" style={{ color: 'var(--color-muted)' }}>{deliverable.description}</p>
               <div className="flex items-center justify-between">
                 <a
                   href={deliverable.fileLink}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center space-x-2 space-x-reverse text-indigo-600 hover:text-indigo-700"
+                  className="flex items-center space-x-2 space-x-reverse transition-colors"
+                  style={{ color: 'var(--color-primary)' }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.color = 'var(--color-primary-dark)'
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.color = 'var(--color-primary)'
+                  }}
                 >
                   <ExternalLink className="w-4 h-4" />
                   <span className="text-sm">فتح الملف</span>
                 </a>
-                <span className="text-xs text-gray-500">
+                <span className="text-xs" style={{ color: 'var(--color-muted)' }}>
                   {new Date(deliverable.submittedDate).toLocaleDateString('ar-SA')}
                 </span>
               </div>
               {deliverable.evaluations && deliverable.evaluations.length > 0 && (
-                <div className="mt-4 pt-4 border-t border-gray-200">
-                  <p className="text-sm font-semibold text-gray-700 mb-2">التقييمات:</p>
+                <div className="mt-4 pt-4 border-t" style={{ borderColor: 'var(--color-border)' }}>
+                  <p className="text-sm font-semibold mb-2" style={{ color: 'var(--color-text)' }}>التقييمات:</p>
                   {deliverable.evaluations.map((evaluation) => (
-                    <div key={evaluation.id} className="text-sm text-gray-600">
+                    <div key={evaluation.id} className="text-sm" style={{ color: 'var(--color-muted)' }}>
                       <p>{evaluation.evaluatedByName}: {evaluation.score !== null ? `${evaluation.score}/10` : 'بدون تقييم'}</p>
-                      {evaluation.comments && <p className="text-xs text-gray-500 mt-1">{evaluation.comments}</p>}
+                      {evaluation.comments && <p className="text-xs mt-1" style={{ color: 'var(--color-muted)' }}>{evaluation.comments}</p>}
                     </div>
                   ))}
                 </div>

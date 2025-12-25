@@ -41,7 +41,7 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
   }
 
   return (
-    <nav className="bg-gradient-to-r from-indigo-600 via-purple-600 to-indigo-600 shadow-2xl border-b-4 border-purple-400 relative overflow-hidden">
+    <nav className="shadow-2xl relative overflow-hidden" style={{ backgroundColor: 'var(--color-primary)', borderBottom: '4px solid var(--color-accent)' }}>
       <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent animate-pulse"></div>
       <div className={`px-3 sm:px-4 lg:px-6 py-3 sm:py-4 relative z-10`}>
         <div className="flex items-center justify-between">

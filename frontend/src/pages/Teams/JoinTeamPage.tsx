@@ -89,8 +89,8 @@ export default function JoinTeamPage() {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600 mx-auto mb-4"></div>
-          <p className="text-gray-600">جاري التحميل...</p>
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 mx-auto mb-4" style={{ borderColor: 'var(--color-primary)', borderTopColor: 'transparent' }}></div>
+          <p style={{ color: 'var(--color-muted)' }}>جاري التحميل...</p>
         </div>
       </div>
     )
@@ -101,8 +101,8 @@ export default function JoinTeamPage() {
       <div className="flex items-center justify-center min-h-screen">
         <div className="text-center max-w-md">
           <XCircle className="w-16 h-16 text-red-500 mx-auto mb-4" />
-          <h2 className="text-2xl font-bold text-gray-900 mb-2">الفريق غير موجود</h2>
-          <p className="text-gray-600 mb-6">
+          <h2 className="text-2xl font-bold mb-2" style={{ color: 'var(--color-text)' }}>الفريق غير موجود</h2>
+          <p className="mb-6" style={{ color: 'var(--color-muted)' }}>
             الرابط الذي استخدمته غير صحيح أو انتهت صلاحيته
           </p>
           <button onClick={() => navigate('/teams')} className="btn-primary">
@@ -120,14 +120,14 @@ export default function JoinTeamPage() {
   const isFull = team.currentMemberCount >= team.maxMembers
 
   return (
-    <div className="min-h-screen bg-gray-50 py-8">
+    <div className="min-h-screen py-8" style={{ backgroundColor: 'var(--color-bg)' }}>
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
-        <div className="bg-white rounded-xl shadow-lg p-6 mb-6">
+        <div className="card rounded-xl shadow-lg p-6 mb-6">
           <div className="flex items-center justify-between mb-4">
             <div>
-              <h1 className="text-3xl font-bold text-gray-900 mb-2">الانضمام للفريق</h1>
-              <p className="text-gray-600">
+              <h1 className="text-3xl font-bold mb-2" style={{ color: 'var(--color-text)' }}>الانضمام للفريق</h1>
+              <p style={{ color: 'var(--color-muted)' }}>
                 {team.leaderName ? `فريق ${team.leaderName}` : 'فريق بدون قائد'}
               </p>
             </div>
@@ -172,11 +172,11 @@ export default function JoinTeamPage() {
         </div>
 
         {/* Members List */}
-        <div className="bg-white rounded-xl shadow-lg p-6 mb-6">
-          <h2 className="text-xl font-bold text-gray-900 mb-4">أعضاء الفريق</h2>
+        <div className="card rounded-xl shadow-lg p-6 mb-6">
+          <h2 className="text-xl font-bold mb-4" style={{ color: 'var(--color-text)' }}>أعضاء الفريق</h2>
           {team.members.length === 0 ? (
-            <div className="text-center py-8 text-gray-500">
-              <Users className="w-12 h-12 mx-auto mb-3 text-gray-300" />
+            <div className="text-center py-8" style={{ color: 'var(--color-muted)' }}>
+              <Users className="w-12 h-12 mx-auto mb-3" style={{ color: 'var(--color-border)' }} />
               <p>لا يوجد أعضاء في الفريق بعد</p>
             </div>
           ) : (
@@ -184,28 +184,31 @@ export default function JoinTeamPage() {
               {team.members.map((member) => (
                 <div
                   key={member.id}
-                  className={`p-4 rounded-lg border ${
-                    member.role === 'Leader'
-                      ? 'bg-yellow-50 border-yellow-200'
-                      : 'bg-gray-50 border-gray-200'
-                  }`}
+                  className="p-4 rounded-lg border"
+                  style={{
+                    backgroundColor: member.role === 'Leader' ? 'var(--color-warning)' : 'var(--color-surface-2)',
+                    borderColor: member.role === 'Leader' ? 'var(--color-warning)' : 'var(--color-border)',
+                    opacity: member.role === 'Leader' ? 0.1 : 1
+                  }}
                 >
                   <div className="flex items-center gap-3">
-                    <div className={`w-10 h-10 rounded-full flex items-center justify-center font-semibold ${
-                      member.role === 'Leader'
-                        ? 'bg-yellow-500 text-white'
-                        : 'bg-gray-300 text-gray-700'
-                    }`}>
+                    <div 
+                      className="w-10 h-10 rounded-full flex items-center justify-center font-semibold"
+                      style={{
+                        backgroundColor: member.role === 'Leader' ? 'var(--color-warning)' : 'var(--color-muted)',
+                        color: 'white'
+                      }}
+                    >
                       {member.studentName?.[0] || '?'}
                     </div>
                     <div className="flex-1">
-                      <p className="font-semibold text-gray-900">
+                      <p className="font-semibold" style={{ color: 'var(--color-text)' }}>
                         {member.studentName || 'غير محدد'}
                         {member.role === 'Leader' && (
-                          <Crown className="w-4 h-4 inline-block mr-1 text-yellow-600" />
+                          <Crown className="w-4 h-4 inline-block mr-1" style={{ color: 'var(--color-warning)' }} />
                         )}
                       </p>
-                      <p className="text-sm text-gray-600">{member.studentNumber}</p>
+                      <p className="text-sm" style={{ color: 'var(--color-muted)' }}>{member.studentNumber}</p>
                     </div>
                     {member.role === 'Leader' && (
                       <span className="px-2 py-1 bg-yellow-100 text-yellow-700 rounded-full text-xs font-semibold">
@@ -220,12 +223,12 @@ export default function JoinTeamPage() {
         </div>
 
         {/* Join Actions */}
-        <div className="bg-white rounded-xl shadow-lg p-6">
+        <div className="card rounded-xl shadow-lg p-6">
           {isMember ? (
             <div className="text-center py-8">
-              <CheckCircle className="w-16 h-16 text-green-500 mx-auto mb-4" />
-              <h3 className="text-xl font-bold text-gray-900 mb-2">أنت عضو في هذا الفريق</h3>
-              <p className="text-gray-600 mb-6">يمكنك عرض تفاصيل الفريق والبدء في العمل</p>
+              <CheckCircle className="w-16 h-16 mx-auto mb-4" style={{ color: 'var(--color-success)' }} />
+              <h3 className="text-xl font-bold mb-2" style={{ color: 'var(--color-text)' }}>أنت عضو في هذا الفريق</h3>
+              <p className="mb-6" style={{ color: 'var(--color-muted)' }}>يمكنك عرض تفاصيل الفريق والبدء في العمل</p>
               <button
                 onClick={() => navigate(`/teams/${team.id}`)}
                 className="btn-primary"
@@ -235,24 +238,24 @@ export default function JoinTeamPage() {
             </div>
           ) : hasPendingRequest ? (
             <div className="text-center py-8">
-              <AlertCircle className="w-16 h-16 text-yellow-500 mx-auto mb-4" />
-              <h3 className="text-xl font-bold text-gray-900 mb-2">طلب الانضمام قيد الانتظار</h3>
-              <p className="text-gray-600 mb-6">
+              <AlertCircle className="w-16 h-16 mx-auto mb-4" style={{ color: 'var(--color-warning)' }} />
+              <h3 className="text-xl font-bold mb-2" style={{ color: 'var(--color-text)' }}>طلب الانضمام قيد الانتظار</h3>
+              <p className="mb-6" style={{ color: 'var(--color-muted)' }}>
                 تم إرسال طلب انضمامك للفريق. في انتظار موافقة القائد
               </p>
             </div>
           ) : isFull ? (
             <div className="text-center py-8">
-              <XCircle className="w-16 h-16 text-red-500 mx-auto mb-4" />
-              <h3 className="text-xl font-bold text-gray-900 mb-2">الفريق مكتمل</h3>
-              <p className="text-gray-600 mb-6">
+              <XCircle className="w-16 h-16 mx-auto mb-4" style={{ color: 'var(--color-danger)' }} />
+              <h3 className="text-xl font-bold mb-2" style={{ color: 'var(--color-text)' }}>الفريق مكتمل</h3>
+              <p className="mb-6" style={{ color: 'var(--color-muted)' }}>
                 الفريق وصل إلى الحد الأقصى من الأعضاء ({team.maxMembers} عضو)
               </p>
             </div>
           ) : (
             <div className="space-y-4">
-              <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-                <p className="text-sm text-blue-800">
+              <div className="rounded-lg p-4 border" style={{ backgroundColor: 'var(--color-primary-soft)', borderColor: 'var(--color-primary)' }}>
+                <p className="text-sm" style={{ color: 'var(--color-primary-dark)' }}>
                   <strong>ملاحظة:</strong> سيتم إرسال طلب انضمام للفريق. يجب أن يوافق قائد الفريق على طلبك قبل أن تصبح عضواً.
                 </p>
               </div>
@@ -268,8 +271,8 @@ export default function JoinTeamPage() {
           )}
 
           {/* Join Link */}
-          <div className="mt-6 pt-6 border-t border-gray-200">
-            <label className="block text-sm font-semibold text-gray-700 mb-2">
+          <div className="mt-6 pt-6 border-t" style={{ borderColor: 'var(--color-border)' }}>
+            <label className="block text-sm font-semibold mb-2" style={{ color: 'var(--color-text)' }}>
               رابط الانضمام
             </label>
             <div className="flex items-center gap-2">
@@ -277,7 +280,8 @@ export default function JoinTeamPage() {
                 type="text"
                 value={`${window.location.origin}/teams/join/${team.joinLink}`}
                 readOnly
-                className="input-field bg-gray-50 font-mono flex-1"
+                className="input-field font-mono flex-1"
+                style={{ backgroundColor: 'var(--color-surface-2)' }}
               />
               <button
                 onClick={copyJoinLink}

@@ -16,12 +16,12 @@ public class TeamMemberRemovedEvent : IDomainEvent
         Guid teamId,
         Guid studentId,
         string role,
-        DateTime removedDate)
+        DateTime occurredOn)
     {
         TeamId = teamId;
         StudentId = studentId;
         Role = role;
-        OccurredOn = DateTime.UtcNow;
+        OccurredOn = occurredOn;
     }
 }
 

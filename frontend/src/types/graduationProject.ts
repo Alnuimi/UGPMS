@@ -9,6 +9,7 @@ export interface GraduationProjectDto {
   projectProposalId?: string
   createdDate: string
   submissionDate?: string
+  startedDate?: string
   supervisors: SupervisorDto[]
   discussionCommittees: DiscussionCommitteeDto[]
 }

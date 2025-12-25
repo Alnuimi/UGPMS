@@ -52,7 +52,7 @@ internal sealed class GetDeliverableByIdQueryHandler : IRequestHandler<GetDelive
                 Id = e.Id,
                 DeliverableId = e.DeliverableId,
                 EvaluatedBy = e.EvaluatedBy,
-                EvaluatedByName = staffNames.TryGetValue(e.EvaluatedBy, out var name) ? name : null,
+                EvaluatedByName = staffNames.TryGetValue(e.EvaluatedBy, out var name) ? name : null!,
                 Score = e.Score,
                 Comments = e.Comments,
                 EvaluationDate = e.EvaluationDate

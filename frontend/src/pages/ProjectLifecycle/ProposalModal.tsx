@@ -60,8 +60,8 @@ export default function ProposalModal({ onClose }: ProposalModalProps) {
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl transform transition-all border border-gray-100">
-        <div className="bg-gradient-to-r from-purple-600 via-indigo-600 to-purple-600 px-6 py-4 rounded-t-2xl relative overflow-hidden">
+      <div className="card rounded-2xl shadow-2xl w-full max-w-2xl transform transition-all border" style={{ borderColor: 'var(--color-border)' }}>
+        <div className="px-6 py-4 rounded-t-2xl relative overflow-hidden" style={{ backgroundColor: 'var(--color-primary)' }}>
           <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent"></div>
           <div className="flex justify-between items-center relative z-10">
             <h3 className="text-xl font-bold text-white drop-shadow-lg">إنشاء اقتراح مشروع</h3>
@@ -86,7 +86,7 @@ export default function ProposalModal({ onClose }: ProposalModalProps) {
                 className={`flex-1 px-4 py-3 rounded-lg font-medium transition-all ${
                   proposalType === 'General'
                     ? 'bg-purple-600 text-white shadow-lg'
-                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                    : ''
                 }`}
               >
                 اقتراح عام
@@ -97,7 +97,7 @@ export default function ProposalModal({ onClose }: ProposalModalProps) {
                 className={`flex-1 px-4 py-3 rounded-lg font-medium transition-all ${
                   proposalType === 'TeamSpecific'
                     ? 'bg-indigo-600 text-white shadow-lg'
-                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                    : ''
                 }`}
               >
                 اقتراح خاص بالفريق
@@ -135,7 +135,7 @@ export default function ProposalModal({ onClose }: ProposalModalProps) {
             />
           </div>
 
-          <div className="flex justify-end space-x-2 space-x-reverse pt-4 border-t border-gray-200">
+          <div className="flex justify-end space-x-2 space-x-reverse pt-4 border-t" style={{ borderColor: 'var(--color-border)' }}>
             <button 
               type="button" 
               onClick={onClose} 

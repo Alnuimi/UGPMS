@@ -105,29 +105,29 @@ export default function ProjectsPage() {
     return PROJECT_STATUSES.find(s => s.value === status) || { label: status, color: 'gray' }
   }
 
-  const getStatusBadgeClass = (status: string) => {
-    const colorMap: Record<string, string> = {
-      Draft: 'bg-gray-100 text-gray-700 border-gray-200',
-      Submitted: 'bg-blue-100 text-blue-700 border-blue-200',
-      UnderReview: 'bg-yellow-100 text-yellow-700 border-yellow-200',
-      Approved: 'bg-emerald-100 text-emerald-700 border-emerald-200',
-      Rejected: 'bg-rose-100 text-rose-700 border-rose-200',
-      Defended: 'bg-purple-100 text-purple-700 border-purple-200',
-      Completed: 'bg-indigo-100 text-indigo-700 border-indigo-200',
+  const getStatusBadgeStyle = (status: string): React.CSSProperties => {
+    const colorMap: Record<string, React.CSSProperties> = {
+      Draft: { backgroundColor: 'var(--color-surface-2)', color: 'var(--color-muted)', border: '1px solid var(--color-border)' },
+      Submitted: { backgroundColor: 'var(--color-primary-soft)', color: 'var(--color-primary-dark)', border: '1px solid var(--color-primary)' },
+      UnderReview: { backgroundColor: 'var(--color-warning)', color: 'white', border: 'none' },
+      Approved: { backgroundColor: 'var(--color-success)', color: 'white', border: 'none' },
+      Rejected: { backgroundColor: 'var(--color-danger)', color: 'white', border: 'none' },
+      Defended: { backgroundColor: 'var(--color-accent)', color: 'white', border: 'none' },
+      Completed: { backgroundColor: 'var(--color-primary)', color: 'white', border: 'none' },
     }
     return colorMap[status] || colorMap.Draft
   }
 
   if (isLoading) {
-    return <div className="text-center py-8">جاري التحميل...</div>
+    return <div className="text-center py-8" style={{ color: 'var(--color-muted)' }}>جاري التحميل...</div>
   }
 
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
         <div>
-          <h2 className="text-3xl font-bold text-gray-900 mb-2">إدارة مشاريع التخرج</h2>
-          <p className="text-gray-600">إدارة وتنظيم مشاريع التخرج للطلاب</p>
+          <h2 className="text-3xl font-bold mb-2" style={{ color: 'var(--color-text)' }}>إدارة مشاريع التخرج</h2>
+          <p style={{ color: 'var(--color-muted)' }}>إدارة وتنظيم مشاريع التخرج للطلاب</p>
         </div>
         <button 
           onClick={handleCreate} 
@@ -140,11 +140,11 @@ export default function ProjectsPage() {
 
       {projects && projects.length === 0 ? (
         <div className="card text-center py-12">
-          <div className="text-gray-400 mb-4">
+          <div className="mb-4" style={{ color: 'var(--color-border)' }}>
             <GraduationCap className="w-16 h-16 mx-auto" />
           </div>
-          <h3 className="text-xl font-semibold text-gray-700 mb-2">لا يوجد مشاريع</h3>
-          <p className="text-gray-500 mb-6">ابدأ بإضافة مشروع جديد</p>
+          <h3 className="text-xl font-semibold mb-2" style={{ color: 'var(--color-text)' }}>لا يوجد مشاريع</h3>
+          <p className="mb-6" style={{ color: 'var(--color-muted)' }}>ابدأ بإضافة مشروع جديد</p>
           <button onClick={handleCreate} className="btn-primary">
             إضافة مشروع جديد
           </button>
@@ -153,7 +153,7 @@ export default function ProjectsPage() {
         <div className="card overflow-hidden p-0">
           <div className="table-container">
             <table className="table">
-              <thead className="table-header bg-gradient-to-r from-gray-50 to-gray-100">
+              <thead className="table-header" style={{ background: 'var(--color-surface-2)' }}>
                 <tr>
                   <th className="table-header-cell">العنوان</th>
                   <th className="table-header-cell">الطالب</th>
@@ -169,27 +169,34 @@ export default function ProjectsPage() {
                   return (
                     <tr 
                       key={project.id} 
-                      className="hover:bg-gray-50 transition-colors border-b border-gray-100 last:border-0"
+                      className="transition-colors border-b last:border-0"
+                      style={{ borderBottomColor: 'var(--color-border)' }}
+                      onMouseEnter={(e) => {
+                        e.currentTarget.style.backgroundColor = 'var(--color-surface-2)'
+                      }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.style.backgroundColor = 'transparent'
+                      }}
                     >
                       <td className="table-cell">
                         <div>
-                          <div className="font-medium text-gray-900">{project.title}</div>
+                          <div className="font-medium" style={{ color: 'var(--color-text)' }}>{project.title}</div>
                           {project.description && (
-                            <div className="text-sm text-gray-500 mt-1 line-clamp-1">
+                            <div className="text-sm mt-1 line-clamp-1" style={{ color: 'var(--color-muted)' }}>
                               {project.description}
                             </div>
                           )}
                         </div>
                       </td>
                       <td className="table-cell">
-                        <span className="text-gray-700">{project.studentName || 'غير محدد'}</span>
+                        <span style={{ color: 'var(--color-text)' }}>{project.studentName || 'غير محدد'}</span>
                       </td>
                       <td className="table-cell">
-                        <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold border ${getStatusBadgeClass(project.status)}`}>
+                        <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold" style={getStatusBadgeStyle(project.status)}>
                           {statusInfo.label}
                         </span>
                       </td>
-                      <td className="table-cell text-gray-600">
+                      <td className="table-cell" style={{ color: 'var(--color-muted)' }}>
                         {new Date(project.createdDate).toLocaleDateString('ar-SA', {
                           year: 'numeric',
                           month: 'long',
@@ -197,20 +204,38 @@ export default function ProjectsPage() {
                         })}
                       </td>
                       <td className="table-cell">
-                        <span className="text-gray-700">{project.supervisors.length} مشرف</span>
+                        <span style={{ color: 'var(--color-text)' }}>{project.supervisors.length} مشرف</span>
                       </td>
                       <td className="table-cell">
                         <div className="flex items-center justify-center space-x-2 space-x-reverse">
                           <button
                             onClick={() => handleStatusChangeClick(project)}
-                            className="p-2.5 text-purple-600 hover:bg-gradient-to-r hover:from-purple-50 hover:to-indigo-50 rounded-xl transition-all duration-200 hover:scale-110 hover:shadow-md border border-transparent hover:border-purple-200"
+                            className="p-2.5 rounded-xl transition-all duration-200 hover:scale-110 hover:shadow-md border border-transparent"
+                            style={{ color: 'var(--color-accent)', backgroundColor: 'transparent' }}
+                            onMouseEnter={(e) => {
+                              e.currentTarget.style.backgroundColor = 'var(--color-primary-soft)'
+                              e.currentTarget.style.borderColor = 'var(--color-primary)'
+                            }}
+                            onMouseLeave={(e) => {
+                              e.currentTarget.style.backgroundColor = 'transparent'
+                              e.currentTarget.style.borderColor = 'transparent'
+                            }}
                             title="تغيير الحالة"
                           >
                             <ArrowUpDown className="w-5 h-5" />
                           </button>
                           <button
                             onClick={() => handleEdit(project)}
-                            className="p-2.5 text-indigo-600 hover:bg-gradient-to-r hover:from-indigo-50 hover:to-purple-50 rounded-xl transition-all duration-200 hover:scale-110 hover:shadow-md border border-transparent hover:border-indigo-200"
+                            className="p-2.5 rounded-xl transition-all duration-200 hover:scale-110 hover:shadow-md border border-transparent"
+                            style={{ color: 'var(--color-primary)', backgroundColor: 'transparent' }}
+                            onMouseEnter={(e) => {
+                              e.currentTarget.style.backgroundColor = 'var(--color-primary-soft)'
+                              e.currentTarget.style.borderColor = 'var(--color-primary)'
+                            }}
+                            onMouseLeave={(e) => {
+                              e.currentTarget.style.backgroundColor = 'transparent'
+                              e.currentTarget.style.borderColor = 'transparent'
+                            }}
                             title="تعديل"
                           >
                             <Edit className="w-5 h-5" />
@@ -218,7 +243,18 @@ export default function ProjectsPage() {
                           <button
                             onClick={() => handleDeleteClick(project)}
                             disabled={deleteMutation.isLoading}
-                            className="p-2.5 text-rose-600 hover:bg-gradient-to-r hover:from-rose-50 hover:to-pink-50 rounded-xl transition-all duration-200 hover:scale-110 hover:shadow-md border border-transparent hover:border-rose-200 disabled:opacity-50"
+                            className="p-2.5 rounded-xl transition-all duration-200 hover:scale-110 hover:shadow-md border border-transparent disabled:opacity-50"
+                            style={{ color: 'var(--color-danger)', backgroundColor: 'transparent' }}
+                            onMouseEnter={(e) => {
+                              if (!deleteMutation.isLoading) {
+                                e.currentTarget.style.backgroundColor = 'rgba(244, 63, 94, 0.1)'
+                                e.currentTarget.style.borderColor = 'var(--color-danger)'
+                              }
+                            }}
+                            onMouseLeave={(e) => {
+                              e.currentTarget.style.backgroundColor = 'transparent'
+                              e.currentTarget.style.borderColor = 'transparent'
+                            }}
                             title="حذف"
                           >
                             <Trash2 className="w-5 h-5" />
@@ -257,27 +293,27 @@ export default function ProjectsPage() {
       {/* Status Change Modal */}
       {statusChangeModal.isOpen && statusChangeModal.project && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md transform transition-all border border-gray-100">
-            <div className="bg-gradient-to-r from-purple-600 via-indigo-600 to-purple-600 px-6 py-4 rounded-t-2xl">
+          <div className="rounded-2xl shadow-2xl w-full max-w-md transform transition-all border" style={{ backgroundColor: 'var(--color-surface)', borderColor: 'var(--color-border)' }}>
+            <div className="px-6 py-4 rounded-t-2xl" style={{ backgroundColor: 'var(--color-primary)' }}>
               <h3 className="text-xl font-bold text-white">تغيير حالة المشروع</h3>
             </div>
             <div className="p-6 space-y-4">
               <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-2">
+                <label className="block text-sm font-semibold mb-2" style={{ color: 'var(--color-text)' }}>
                   الحالة الحالية
                 </label>
-                <div className="text-gray-600">
+                <div style={{ color: 'var(--color-muted)' }}>
                   {getStatusInfo(statusChangeModal.project.status).label}
                 </div>
               </div>
               <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-2">
+                <label className="block text-sm font-semibold mb-2" style={{ color: 'var(--color-text)' }}>
                   الحالة الجديدة
                 </label>
                 <select
                   value={newStatus}
                   onChange={(e) => setNewStatus(e.target.value)}
-                  className="input-field focus:ring-purple-500 focus:border-purple-500"
+                  className="input-field"
                   required
                 >
                   {PROJECT_STATUSES.map((status) => (
@@ -287,7 +323,7 @@ export default function ProjectsPage() {
                   ))}
                 </select>
               </div>
-              <div className="flex justify-end space-x-2 space-x-reverse pt-4 border-t border-gray-200">
+              <div className="flex justify-end space-x-2 space-x-reverse pt-4 border-t" style={{ borderTopColor: 'var(--color-border)' }}>
                 <button 
                   type="button" 
                   onClick={handleStatusChangeCancel} 

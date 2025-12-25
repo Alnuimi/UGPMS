@@ -81,13 +81,27 @@ internal sealed class ProposeSupervisorCommandHandler : IRequestHandler<ProposeS
         // التحقق من أن Supervisor غير موجود مسبقاً (query مباشر بدون tracking)
         var allProjects = await _projectRepository.GetAllAsync(cancellationToken);
         var projectForCheck = allProjects.FirstOrDefault(p => p.Id == request.ProjectId);
-        if (projectForCheck != null && projectForCheck.Supervisors.Any(s => s.StaffId == request.SupervisorStaffId))
+        if (projectForCheck != null)
         {
-            return Result.Failure<Unit>(Error.Conflict(
-                "Supervisor.AlreadyExists",
-                "Supervisor already proposed or assigned to this project",
-                "This supervisor has already been proposed or assigned to this project."
-            ));
+            // التحقق من أن المشرف غير موجود مسبقاً
+            if (projectForCheck.Supervisors.Any(s => s.StaffId == request.SupervisorStaffId))
+            {
+                return Result.Failure<Unit>(Error.Conflict(
+                    "Supervisor.AlreadyExists",
+                    "Supervisor already proposed or assigned to this project",
+                    "This supervisor has already been proposed or assigned to this project."
+                ));
+            }
+
+            // التحقق من أن الفريق لا يمكنه اقتراح أكثر من مشرف واحد
+            if (projectForCheck.Supervisors.Any())
+            {
+                return Result.Failure<Unit>(Error.Validation(
+                    "Supervisor.OnlyOneAllowed",
+                    "Only one supervisor can be proposed per team",
+                    "A team can only propose one supervisor. Please remove the existing supervisor before proposing a new one."
+                ));
+            }
         }
 
         // إنشاء Supervisor مباشرة وإضافته إلى DbContext

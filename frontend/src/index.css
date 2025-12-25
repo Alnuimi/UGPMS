@@ -4,54 +4,204 @@
 
 @layer base {
   body {
-    @apply bg-gray-50 text-gray-900;
+    background-color: var(--color-bg);
+    color: var(--color-text);
     font-family: 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
   }
 }
 
 @layer components {
+  /* Primary Button */
   .btn-primary {
-    @apply bg-gradient-to-r from-indigo-600 via-purple-600 to-indigo-600 text-white px-4 py-2.5 rounded-xl hover:from-indigo-700 hover:via-purple-700 hover:to-indigo-700 transition-all duration-300 font-semibold shadow-lg hover:shadow-xl transform hover:-translate-y-1 hover:scale-105;
+    background-color: var(--color-primary);
+    color: white;
+    padding: 0.625rem 1rem;
+    border-radius: 0.75rem;
+    font-weight: 600;
+    transition: all 0.2s;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
   }
   
+  .btn-primary:hover:not(:disabled) {
+    background-color: var(--color-primary-dark);
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+    transform: translateY(-1px);
+  }
+  
+  .btn-primary:focus {
+    outline: none;
+    ring: 2px;
+    ring-color: var(--color-primary);
+    ring-offset: 2px;
+  }
+  
+  .btn-primary:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  
+  /* Secondary Button */
   .btn-secondary {
-    @apply bg-gradient-to-r from-gray-50 to-gray-100 text-gray-700 px-4 py-2.5 rounded-xl hover:from-gray-100 hover:to-gray-200 transition-all duration-200 font-medium border border-gray-200 shadow-sm hover:shadow-md;
+    background-color: var(--color-primary-soft);
+    color: var(--color-primary-dark);
+    border: 1px solid var(--color-primary);
+    padding: 0.625rem 1rem;
+    border-radius: 0.75rem;
+    font-weight: 500;
+    transition: all 0.2s;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
   }
   
+  .btn-secondary:hover:not(:disabled) {
+    background-color: var(--color-primary-soft);
+    opacity: 0.9;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+  }
+  
+  .btn-secondary:focus {
+    outline: none;
+    ring: 2px;
+    ring-color: var(--color-primary);
+    ring-offset: 2px;
+  }
+  
+  /* Danger Button */
   .btn-danger {
-    @apply bg-gradient-to-r from-rose-500 to-pink-600 text-white px-4 py-2.5 rounded-xl hover:from-rose-600 hover:to-pink-700 transition-all duration-300 font-semibold shadow-lg hover:shadow-xl transform hover:-translate-y-1;
+    background-color: var(--color-danger);
+    color: white;
+    padding: 0.625rem 1rem;
+    border-radius: 0.75rem;
+    font-weight: 600;
+    transition: all 0.2s;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
   }
   
+  .btn-danger:hover:not(:disabled) {
+    background-color: #E11D48;
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+  }
+  
+  .btn-danger:focus {
+    outline: none;
+    ring: 2px;
+    ring-color: var(--color-danger);
+    ring-offset: 2px;
+  }
+  
+  /* Input Field */
   .input-field {
-    @apply w-full px-4 py-2.5 border-2 border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all duration-200 bg-white hover:border-gray-300;
+    width: 100%;
+    padding: 0.625rem 1rem;
+    border: 2px solid var(--color-border);
+    border-radius: 0.75rem;
+    background-color: var(--color-surface);
+    color: var(--color-text);
+    transition: all 0.2s;
   }
   
+  .input-field:hover {
+    border-color: var(--color-muted);
+  }
+  
+  .input-field:focus {
+    outline: none;
+    border-color: var(--color-primary);
+    ring: 2px;
+    ring-color: var(--color-primary);
+    ring-opacity: 0.2;
+  }
+  
+  /* Card */
   .card {
-    @apply bg-white rounded-2xl shadow-xl p-6 border border-gray-100 backdrop-blur-sm;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 1rem;
+    padding: 1.5rem;
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
   }
   
+  /* Table Styles */
   .table-container {
-    @apply overflow-x-auto rounded-2xl;
+    overflow-x: auto;
+    border-radius: 1rem;
   }
   
   .table {
-    @apply min-w-full divide-y divide-gray-200;
+    min-width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
   }
   
   .table-header {
-    @apply bg-gradient-to-r from-indigo-50 via-purple-50 to-indigo-50;
+    background-color: var(--color-surface-2);
   }
   
   .table-header-cell {
-    @apply px-6 py-4 text-right text-xs font-bold text-indigo-700 uppercase tracking-wider;
+    padding: 1rem 1.5rem;
+    text-align: right;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--color-primary-dark);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
   }
   
   .table-body {
-    @apply bg-white divide-y divide-gray-100;
+    background-color: var(--color-surface);
   }
   
   .table-cell {
-    @apply px-6 py-4 text-sm text-gray-900;
+    padding: 1rem 1.5rem;
+    font-size: 0.875rem;
+    color: var(--color-text);
+    border-top: 1px solid var(--color-border);
+  }
+  
+  /* Badge Styles */
+  .badge-success {
+    background-color: var(--color-success);
+    color: white;
+    padding: 0.25rem 0.75rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+  
+  .badge-warning {
+    background-color: var(--color-warning);
+    color: white;
+    padding: 0.25rem 0.75rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+  
+  .badge-danger {
+    background-color: var(--color-danger);
+    color: white;
+    padding: 0.25rem 0.75rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+  
+  .badge-pending {
+    background-color: var(--color-surface-2);
+    color: var(--color-muted);
+    border: 1px solid var(--color-border);
+    padding: 0.25rem 0.75rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+  
+  .badge-accent {
+    background-color: var(--color-accent);
+    color: white;
+    padding: 0.25rem 0.75rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 600;
   }
 }
 

@@ -2,6 +2,7 @@ using MediatR;
 using Sila.Domain.Common;
 using Sila.Domain.Common.Repositories;
 using Sila.Domain.Projects.Repositories;
+using Sila.Domain.Projects.ValueObjects;
 using Sila.Domain.SharedKernel;
 
 namespace Sila.Application.Features.Projects.ProjectProposals.Commands.ApproveProposal;
@@ -9,17 +10,20 @@ namespace Sila.Application.Features.Projects.ProjectProposals.Commands.ApprovePr
 internal sealed class ApproveProposalCommandHandler : IRequestHandler<ApproveProposalCommand, Result<Unit>>
 {
     private readonly IProjectProposalRepository _proposalRepository;
+    private readonly IGraduationProjectRepository _projectRepository;
     private readonly ITeamRepository _teamRepository;
     private readonly INotificationRepository _notificationRepository;
     private readonly IUnitOfWork _unitOfWork;
 
     public ApproveProposalCommandHandler(
         IProjectProposalRepository proposalRepository,
+        IGraduationProjectRepository projectRepository,
         ITeamRepository teamRepository,
         INotificationRepository notificationRepository,
         IUnitOfWork unitOfWork)
     {
         _proposalRepository = proposalRepository;
+        _projectRepository = projectRepository;
         _teamRepository = teamRepository;
         _notificationRepository = notificationRepository;
         _unitOfWork = unitOfWork;
@@ -51,6 +55,20 @@ internal sealed class ApproveProposalCommandHandler : IRequestHandler<ApprovePro
         // Approve proposal by department head (intermediate approval - pending supervisor)
         proposal.ApproveByDepartmentHead();
         _proposalRepository.Update(proposal);
+
+        // Update associated project status to UnderReview after department head approval
+        var allProjects = await _projectRepository.GetAllAsync(cancellationToken);
+        var associatedProject = allProjects.FirstOrDefault(p => p.ProjectProposalId == request.ProposalId);
+        if (associatedProject != null)
+        {
+            // Change project status to UnderReview after department head approval
+            // This allows transition to Approved later when supervisor approves
+            if (associatedProject.Status.CanTransitionTo(ProjectStatus.UnderReview))
+            {
+                associatedProject.ChangeStatus(ProjectStatus.UnderReview);
+                _projectRepository.Update(associatedProject);
+            }
+        }
 
         // Send notification to team members about department head approval (pending supervisor)
         if (proposal.AssignedTeamId.HasValue)

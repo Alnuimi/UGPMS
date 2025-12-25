@@ -1,0 +1,149 @@
+{
+  "AcademicData": {
+    "Colleges": [
+      {
+        "Name": "كلية علوم الحاسب والمعلومات",
+        "Code": "CS",
+        "Departments": [
+          {
+            "Name": "قسم علوم الحاسب",
+            "Code": "CS",
+            "DepartmentHead": {
+              "StaffNumber": "STAFF001",
+              "Name": "د. رئيس القسم التجريبي",
+              "Email": "depthead@university.edu",
+              "AcademicRank": "Professor"
+            },
+            
+            "Staff": [
+              {
+                "StaffNumber": "STAFF002",
+                "Name": "د. مشرف تجريبي",
+                "Email": "supervisor@university.edu",
+                "AcademicRank": "Professor"
+              },
+              {
+                "StaffNumber": "STAFF003",
+                "Name": "د. مشرف تجريبي 2",
+                "Email": "supervisor2@university.edu",
+                "AcademicRank": "Professor"
+              },
+              {
+                "StaffNumber": "STAFF004",
+                "Name": "د. مشرف تجريبي 3",
+                "Email": "supervisor3@university.edu",
+                "AcademicRank": "Professor"
+              },
+              {
+                "StaffNumber": "STAFF005",
+                "Name": "د. مشرف تجريبي 4",
+                "Email": "supervisor4@university.edu",
+                "AcademicRank": "Professor"
+              },
+              {
+                "StaffNumber": "STAFF006",
+                "Name": "د. مشرف تجريبي 5",
+                "Email": "supervisor5@university.edu",
+                "AcademicRank": "Professor"
+              },
+              {
+                "StaffNumber": "STAFF007",
+                "Name": "د. مشرف تجريبي 6",
+                "Email": "supervisor6@university.edu",
+                "AcademicRank": "Professor"
+              },
+              {
+                "StaffNumber": "STAFF008",
+                "Name": "د. مشرف تجريبي 7",
+                "Email": "supervisor7@university.edu",
+                "AcademicRank": "Professor"
+              },
+              {
+                "StaffNumber": "STAFF009",
+                "Name": "د. مشرف تجريبي 8",
+                "Email": "supervisor8@university.edu",
+                "AcademicRank": "Professor"
+              },
+              {
+                "StaffNumber": "STAFF010",
+                "Name": "د. مشرف تجريبي 9",
+                "Email": "supervisor9@university.edu",
+                "AcademicRank": "Professor"
+              },
+              {
+                "StaffNumber": "STAFF011",
+                "Name": "د. مشرف تجريبي 10",
+                "Email": "supervisor10@university.edu",
+                "AcademicRank": "Professor"
+              }
+            ],
+            "Students": [
+              {
+                "StudentNumber": "2021001",
+                "Name": "طالب تجريبي",
+                "Email": "student@university.edu"
+              },
+              {
+                "StudentNumber": "2021002",
+                "Name": "طالب تجريبي 2",
+                "Email": "student2@university.edu"
+              },
+              {
+                "StudentNumber": "2021003",
+                "Name": "طالب تجريبي 3",
+                "Email": "student3@university.edu"
+              },
+              {
+                "StudentNumber": "2021004",
+                "Name": "طالب تجريبي 4",
+                "Email": "student4@university.edu"
+              },
+              {
+                "StudentNumber": "2021005",
+                "Name": "طالب تجريبي 5",
+                "Email": "student5@university.edu"
+              },
+              {
+                "StudentNumber": "2021006",
+                "Name": "طالب تجريبي 6",
+                "Email": "student6@university.edu"
+              },
+              {
+                "StudentNumber": "2021007",
+                "Name": "طالب تجريبي 7",
+                "Email": "student7@university.edu"
+              },
+              {
+                "StudentNumber": "2021008",
+                "Name": "طالب تجريبي 8",
+                "Email": "student8@university.edu"
+              },
+              {
+                "StudentNumber": "2021009",
+                "Name": "طالب تجريبي 9",
+                "Email": "student9@university.edu"
+              },
+              {
+                "StudentNumber": "2021010",
+                "Name": "طالب تجريبي 10",
+                "Email": "student10@university.edu"
+              }
+            ]
+          },
+          {
+            "Name": "قسم هندسة البرمجيات",
+            "Code": "SE",
+            "DepartmentHead": {
+              "StaffNumber": "STAFF003",
+              "Name": "د. رئيس قسم هندسة البرمجيات",
+              "Email": "depthead2@university.edu",
+              "AcademicRank": "Professor"
+            },
+            "Staff": [],
+            "Students": []
+          }
+        ]
+      }
+    ]
+  }
+}

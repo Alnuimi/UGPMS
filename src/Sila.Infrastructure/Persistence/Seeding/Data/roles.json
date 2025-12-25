@@ -1,0 +1,34 @@
+{
+  "Roles": [
+    {
+      "Name": "Admin",
+      "Description": "مدير النظام - يمتلك جميع الصلاحيات",
+      "IsActive": true
+    },
+    {
+      "Name": "Staff",
+      "Description": "عضو هيئة تدريس - الصلاحيات الأساسية",
+      "IsActive": true
+    },
+    {
+      "Name": "DepartmentHead",
+      "Description": "رئيس قسم - إدارة القسم والمشاريع",
+      "IsActive": true
+    },
+    {
+      "Name": "Supervisor",
+      "Description": "مشرف - إدارة المشاريع المكلف بها",
+      "IsActive": true
+    },
+    {
+      "Name": "CommitteeMember",
+      "Description": "عضو لجنة مناقشة - تقييم المشاريع",
+      "IsActive": true
+    },
+    {
+      "Name": "Student",
+      "Description": "طالب - إدارة مشاريعه وفرقه",
+      "IsActive": true
+    }
+  ]
+}

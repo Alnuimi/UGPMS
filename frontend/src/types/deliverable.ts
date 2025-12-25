@@ -43,7 +43,8 @@ export interface EvaluateDeliverableRequest {
 export const DELIVERABLE_TYPES = [
   { value: 'Report', label: 'تقرير' },
   { value: 'Presentation', label: 'عرض تقديمي' },
-  { value: 'File', label: 'ملف' },
+  { value: 'Code', label: 'كود' },
+  { value: 'Documentation', label: 'وثائق' },
   { value: 'Other', label: 'أخرى' },
 ]
 
