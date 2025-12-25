@@ -17,6 +17,7 @@ internal sealed class UserRepository : IUserRepository
     public async Task<User?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
     {
         return await _context.Users
+            .Include(u => u.UserRoles) // Include UserRoles for Owned Entity support
             .FirstOrDefaultAsync(u => u.Id == id, cancellationToken);
     }
 
@@ -52,6 +53,15 @@ internal sealed class UserRepository : IUserRepository
             .FirstOrDefaultAsync(u => u.StaffId == staffId, cancellationToken);
     }
 
+    public async Task<Guid?> GetUserIdByStaffIdAsync(Guid staffId, CancellationToken cancellationToken = default)
+    {
+        return await _context.Users
+            .AsNoTracking() // No tracking to avoid conflicts
+            .Where(u => u.StaffId == staffId)
+            .Select(u => (Guid?)u.Id)
+            .FirstOrDefaultAsync(cancellationToken);
+    }
+
     public async Task<IEnumerable<User>> GetAllAsync(CancellationToken cancellationToken = default)
     {
         return await _context.Users
@@ -76,10 +86,18 @@ internal sealed class UserRepository : IUserRepository
 
     public async Task<bool> AnyAdminExistsAsync(CancellationToken cancellationToken = default)
     {
+        // UserRole is now an Owned Entity, access through User
+        var adminRole = await _context.Roles
+            .AsNoTracking()
+            .FirstOrDefaultAsync(r => r.Name == "Admin", cancellationToken);
+
+        if (adminRole == null)
+            return false;
+
         return await _context.Users
-            .Join(_context.UserRoles, u => u.Id, ur => ur.UserId, (u, ur) => new { u, ur })
-            .Join(_context.Roles, x => x.ur.RoleId, r => r.Id, (x, r) => new { x.u, r })
-            .AnyAsync(x => x.r.Name == "Admin", cancellationToken);
+            .AsNoTracking()
+            .Include(u => u.UserRoles)
+            .AnyAsync(u => u.UserRoles.Any(ur => ur.RoleId == adminRole.Id), cancellationToken);
     }
 
     public async Task<List<string>> GetUserDirectPermissionsAsync(Guid userId, CancellationToken cancellationToken = default)
@@ -93,15 +111,16 @@ internal sealed class UserRepository : IUserRepository
 
     public async Task<List<string>> GetUserRolePermissionsAsync(Guid userId, CancellationToken cancellationToken = default)
     {
-        // تحسين الاستعلام باستخدام طريقة أكثر كفاءة
-        var roleIds = await _context.UserRoles
+        // UserRole is now an Owned Entity, access through User
+        var user = await _context.Users
             .AsNoTracking()
-            .Where(ur => ur.UserId == userId)
-            .Select(ur => ur.RoleId)
-            .ToListAsync(cancellationToken);
+            .Include(u => u.UserRoles)
+            .FirstOrDefaultAsync(u => u.Id == userId, cancellationToken);
 
-        if (!roleIds.Any())
+        if (user == null || !user.UserRoles.Any())
             return new List<string>();
+
+        var roleIds = user.UserRoles.Select(ur => ur.RoleId).ToList();
 
         return await _context.RolePermissions
             .AsNoTracking()
@@ -113,22 +132,53 @@ internal sealed class UserRepository : IUserRepository
 
     public async Task<List<string>> GetUserRoleNamesAsync(Guid userId, CancellationToken cancellationToken = default)
     {
-        return await _context.UserRoles
-            .AsNoTracking() // تحسين الأداء
-            .Where(ur => ur.UserId == userId)
-            .Join(_context.Roles.AsNoTracking(), ur => ur.RoleId, r => r.Id, (ur, r) => r.Name)
+        // UserRole is now an Owned Entity, access through User
+        var user = await _context.Users
+            .AsNoTracking()
+            .Include(u => u.UserRoles)
+            .FirstOrDefaultAsync(u => u.Id == userId, cancellationToken);
+
+        if (user == null || !user.UserRoles.Any())
+            return new List<string>();
+
+        var roleIds = user.UserRoles.Select(ur => ur.RoleId).ToList();
+
+        return await _context.Roles
+            .AsNoTracking()
+            .Where(r => roleIds.Contains(r.Id))
+            .Select(r => r.Name)
             .ToListAsync(cancellationToken);
     }
 
     public async Task<Dictionary<Guid, List<string>>> GetAllUsersRoleNamesAsync(CancellationToken cancellationToken = default)
     {
-        var userRoleNames = await _context.UserRoles
-            .Join(_context.Roles, ur => ur.RoleId, r => r.Id, (ur, r) => new { ur.UserId, r.Name })
+        // UserRole is now an Owned Entity, access through User
+        var users = await _context.Users
+            .AsNoTracking()
+            .Include(u => u.UserRoles)
+            .Where(u => u.UserRoles.Any())
             .ToListAsync(cancellationToken);
 
-        return userRoleNames
-            .GroupBy(x => x.UserId)
-            .ToDictionary(g => g.Key, g => g.Select(x => x.Name).ToList());
+        var roleIds = users
+            .SelectMany(u => u.UserRoles)
+            .Select(ur => ur.RoleId)
+            .Distinct()
+            .ToList();
+
+        var roles = await _context.Roles
+            .AsNoTracking()
+            .Where(r => roleIds.Contains(r.Id))
+            .ToDictionaryAsync(r => r.Id, r => r.Name, cancellationToken);
+
+        return users
+            .Where(u => u.UserRoles.Any())
+            .ToDictionary(
+                u => u.Id,
+                u => u.UserRoles
+                    .Where(ur => roles.ContainsKey(ur.RoleId))
+                    .Select(ur => roles[ur.RoleId])
+                    .ToList()
+            );
     }
 
     public async Task AddAsync(User user, CancellationToken cancellationToken = default)
@@ -138,7 +188,30 @@ internal sealed class UserRepository : IUserRepository
 
     public void Update(User user)
     {
-        _context.Users.Update(user);
+        var entry = _context.Entry(user);
+        
+        // If User is already tracked, EF Core will detect changes automatically
+        // No need to attach or update - just ensure it's tracked
+        if (entry.State == EntityState.Detached)
+        {
+            _context.Users.Attach(user);
+        }
+        
+        // Ensure new UserRoles are marked as Added, not Modified
+        // This is critical for Owned Entities to prevent concurrency exceptions
+        // New UserRoles have CreatedAt very close to current time (within 1 second)
+        var now = DateTime.UtcNow;
+        foreach (var userRole in user.UserRoles)
+        {
+            var userRoleEntry = _context.Entry(userRole);
+            // If UserRole is tracked as Modified but was just created (within last second), mark as Added
+            if (userRoleEntry.State == EntityState.Modified && 
+                userRole.CreatedAt >= now.AddSeconds(-1))
+            {
+                // This is a new UserRole that was just created, mark it as Added
+                userRoleEntry.State = EntityState.Added;
+            }
+        }
     }
 
     public void Delete(User user)

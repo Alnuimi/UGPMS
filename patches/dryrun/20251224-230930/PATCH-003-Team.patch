@@ -1,0 +1,10 @@
+--- a/src/Sila.Domain/Projects/Entities/Team.cs
++++ b/src/Sila.Domain/Projects/Entities/Team.cs
+@@ -249,7 +249,6 @@ public class Team : AggregateRoot
+             throw new InvalidOperationException("Student is already a member of this team");
+ 
+         _joinRequests.Add(request);
+-        MarkAsUpdated();
+         AddDomainEvent(new TeamJoinRequestCreatedEvent(Id, request.Id, request.StudentId, request.RequestType.Value, DateTime.UtcNow));
+     }
+ 

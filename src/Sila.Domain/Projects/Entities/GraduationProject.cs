@@ -210,7 +210,6 @@ public class GraduationProject : AggregateRoot
             throw new InvalidOperationException("Supervisor already assigned to this project");
 
         _supervisors.Add(supervisor);
-        MarkAsUpdated();
     }
 
     public void RemoveSupervisor(Supervisor supervisor)
@@ -220,8 +219,6 @@ public class GraduationProject : AggregateRoot
 
         if (!_supervisors.Remove(supervisor))
             throw new InvalidOperationException("Supervisor not found in this project");
-
-        MarkAsUpdated();
     }
 
     public void AssignDiscussionCommittee(DiscussionCommittee committee)
@@ -233,7 +230,6 @@ public class GraduationProject : AggregateRoot
             throw new InvalidOperationException("Discussion committee already assigned to this project");
 
         _discussionCommittees.Add(committee);
-        MarkAsUpdated();
         AddDomainEvent(new CommitteeAssignedEvent(Id, committee.Id, committee.ChairpersonId, DateTime.UtcNow));
     }
 
@@ -244,8 +240,6 @@ public class GraduationProject : AggregateRoot
 
         if (!_discussionCommittees.Remove(committee))
             throw new InvalidOperationException("Discussion committee not found in this project");
-
-        MarkAsUpdated();
     }
 
     /// <summary>
@@ -280,9 +274,10 @@ public class GraduationProject : AggregateRoot
         var supervisor = _supervisors.FirstOrDefault(s => s.StaffId == staffId);
         if (supervisor == null)
             throw new InvalidOperationException("Supervisor not found in this project");
-
-        // Supervisor is already added, approval is implicit
-        // We can add domain event here if needed
+        
+        // Raise domain event for supervisor approval
+        AddDomainEvent(new SupervisorApprovedEvent(Id, staffId, Title.Value));
+        
         MarkAsUpdated();
     }
 

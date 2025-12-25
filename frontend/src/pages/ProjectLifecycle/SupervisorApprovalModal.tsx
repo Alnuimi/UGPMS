@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useMemo } from 'react'
 import { useMutation, useQueryClient, useQuery } from 'react-query'
 import toast from 'react-hot-toast'
 import { graduationProjectsService } from '../../services/graduationProjectsService'
@@ -7,6 +7,7 @@ import { projectProposalsService } from '../../services/projectProposalsService'
 import { GraduationProjectDto, PROJECT_STATUSES } from '../../types/graduationProject'
 import { ProjectProposalDto, PROPOSAL_STATUSES } from '../../types/projectProposal'
 import { X, CheckCircle, XCircle, Users, FileText, GraduationCap } from 'lucide-react'
+import { getStaffIdFromToken } from '../../utils/jwtUtils'
 
 interface SupervisorApprovalModalProps {
   project: GraduationProjectDto
@@ -18,8 +19,14 @@ export default function SupervisorApprovalModal({ project, onClose }: Supervisor
   const [reason, setReason] = useState('')
   const queryClient = useQueryClient()
 
-  // Get first supervisor (assuming only one is proposed)
-  const supervisor = project.supervisors[0]
+  // Get supervisor staff ID from JWT token (more reliable than project.supervisors[0])
+  const supervisorStaffId = useMemo(() => getStaffIdFromToken(), [])
+  
+  // Find supervisor in project.supervisors array that matches the current user's StaffId
+  const supervisor = useMemo(() => {
+    if (!supervisorStaffId || !project.supervisors) return null
+    return project.supervisors.find(s => s.staffId === supervisorStaffId) || project.supervisors[0]
+  }, [supervisorStaffId, project.supervisors])
 
   // Fetch team information
   const { data: team, isLoading: isLoadingTeam } = useQuery(
@@ -80,15 +87,20 @@ export default function SupervisorApprovalModal({ project, onClose }: Supervisor
       return
     }
 
+    if (!supervisorStaffId) {
+      toast.error('لم يتم العثور على معرف المشرف')
+      return
+    }
+
     if (action === 'approve') {
       await approveMutation.mutateAsync({
         projectId: project.id,
-        supervisorStaffId: supervisor.staffId
+        supervisorStaffId: supervisorStaffId
       })
     } else if (action === 'reject') {
       await rejectMutation.mutateAsync({
         projectId: project.id,
-        supervisorStaffId: supervisor.staffId,
+        supervisorStaffId: supervisorStaffId,
         reason: reason || undefined
       })
     }

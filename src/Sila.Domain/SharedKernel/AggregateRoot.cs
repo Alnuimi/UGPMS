@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using MediatR;
 
 namespace Sila.Domain.SharedKernel;
 
@@ -49,8 +50,9 @@ public abstract class AggregateRoot : BaseEntity
 
 /// <summary>
 /// Marker interface for domain events
+/// Inherits from MediatR.INotification to enable event publishing
 /// </summary>
-public interface IDomainEvent
+public interface IDomainEvent : INotification
 {
     DateTime OccurredOn { get; }
 }
