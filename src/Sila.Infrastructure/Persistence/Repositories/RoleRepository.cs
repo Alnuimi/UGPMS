@@ -57,7 +57,12 @@ internal sealed class RoleRepository : IRoleRepository
 
     public void Update(Role role)
     {
-        _context.Roles.Update(role);
+        var entry = _context.Entry(role);
+        
+        if (entry.State == EntityState.Detached)
+        {
+            _context.Roles.Attach(role);
+        }
     }
 
     public void Delete(Role role)

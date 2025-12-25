@@ -1,0 +1,39 @@
+--- a/src/Sila.Domain/Projects/Entities/GraduationProject.cs
++++ b/src/Sila.Domain/Projects/Entities/GraduationProject.cs
+@@ -204,14 +204,12 @@ public class GraduationProject : AggregateRoot
+         if (_supervisors.Any(s => s.Id == supervisor.Id))
+             throw new InvalidOperationException("Supervisor already assigned to this project");
+ 
+         _supervisors.Add(supervisor);
+-        MarkAsUpdated();
+     }
+ 
+     public void RemoveSupervisor(Supervisor supervisor)
+     {
+         if (supervisor == null)
+             throw new ArgumentNullException(nameof(supervisor));
+ 
+         if (!_supervisors.Remove(supervisor))
+             throw new InvalidOperationException("Supervisor not found in this project");
+ 
+-        MarkAsUpdated();
+     }
+ 
+     public void AssignDiscussionCommittee(DiscussionCommittee committee)
+@@ -223,7 +221,6 @@ public class GraduationProject : AggregateRoot
+             throw new InvalidOperationException("Discussion committee already assigned to this project");
+ 
+         _discussionCommittees.Add(committee);
+-        MarkAsUpdated();
+         AddDomainEvent(new CommitteeAssignedEvent(Id, committee.Id, committee.ChairpersonId, DateTime.UtcNow));
+     }
+ 
+@@ -235,7 +232,6 @@ public class GraduationProject : AggregateRoot
+         if (!_discussionCommittees.Remove(committee))
+             throw new InvalidOperationException("Discussion committee not found in this project");
+ 
+-        MarkAsUpdated();
+     }
+ 
+     /// <summary>
+

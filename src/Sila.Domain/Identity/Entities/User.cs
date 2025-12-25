@@ -250,7 +250,7 @@ public class User : AggregateRoot
             throw new InvalidOperationException("User already has this role");
 
         _userRoles.Add(userRole);
-        MarkAsUpdated();
+        // MarkAsUpdated();
     }
 
     public void RemoveRole(Guid roleId)
@@ -260,7 +260,7 @@ public class User : AggregateRoot
             throw new InvalidOperationException("User does not have this role");
 
         _userRoles.Remove(userRole);
-        MarkAsUpdated();
+        // MarkAsUpdated();
     }
 
     public void AddPermission(UserPermission userPermission)
@@ -272,7 +272,7 @@ public class User : AggregateRoot
             throw new InvalidOperationException("User already has this permission");
 
         _userPermissions.Add(userPermission);
-        MarkAsUpdated();
+        // MarkAsUpdated();
     }
 
     public void RemovePermission(Guid permissionId)
@@ -282,7 +282,7 @@ public class User : AggregateRoot
             throw new InvalidOperationException("User does not have this permission");
 
         _userPermissions.Remove(userPermission);
-        MarkAsUpdated();
+        // MarkAsUpdated();
     }
 
     public void AddRefreshToken(RefreshToken refreshToken)
@@ -294,7 +294,7 @@ public class User : AggregateRoot
             throw new InvalidOperationException("Refresh token does not belong to this user");
 
         _refreshTokens.Add(refreshToken);
-        MarkAsUpdated();
+        // MarkAsUpdated();
     }
 
     public void RevokeRefreshToken(string token, string? replacedByToken = null)
@@ -303,7 +303,7 @@ public class User : AggregateRoot
         if (refreshToken != null)
         {
             refreshToken.Revoke(replacedByToken);
-            MarkAsUpdated();
+            // MarkAsUpdated();
         }
     }
 
@@ -313,7 +313,7 @@ public class User : AggregateRoot
         {
             token.Revoke();
         }
-        MarkAsUpdated();
+        // MarkAsUpdated();
     }
 
     public bool IsLockedOut => IsLocked && LockedUntil.HasValue && DateTime.UtcNow < LockedUntil.Value;

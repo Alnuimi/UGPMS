@@ -68,10 +68,36 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
             .HasFilter("[StaffId] IS NOT NULL");
 
         // Relationships
-        builder.HasMany(u => u.UserRoles)
-            .WithOne()
-            .HasForeignKey("UserId")
-            .OnDelete(DeleteBehavior.Cascade);
+        // builder.HasMany(u => u.UserRoles)
+        //     .WithOne()
+        //     .HasForeignKey("UserId")
+        //     .OnDelete(DeleteBehavior.Cascade);
+        builder.OwnsMany(u => u.UserRoles, ur =>
+    {
+    ur.ToTable("UserRoles");
+
+    ur.WithOwner()
+      .HasForeignKey("UserId");
+
+    ur.HasKey(x => x.Id);
+
+    ur.Property(x => x.RoleId)
+      .IsRequired();
+
+    ur.Property(x => x.AssignedDate)
+      .IsRequired();
+
+    ur.Property(x => x.CreatedAt)
+      .IsRequired();
+
+    ur.Property(x => x.UpdatedAt);
+
+    ur.HasIndex(x => new { x.UserId, x.RoleId })
+      .IsUnique();
+
+    ur.HasIndex(x => x.RoleId);
+});
+
 
         builder.HasMany(u => u.UserPermissions)
             .WithOne()

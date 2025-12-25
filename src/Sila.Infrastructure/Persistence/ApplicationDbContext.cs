@@ -1,8 +1,11 @@
+using MediatR;
 using Microsoft.EntityFrameworkCore;
+using System.Text.Json;
 using Sila.Domain.Academic.Entities;
 using Sila.Domain.Common.Entities;
 using Sila.Domain.Identity.Entities;
 using Sila.Domain.Projects.Entities;
+using Sila.Domain.SharedKernel;
 
 namespace Sila.Infrastructure.Persistence;
 
@@ -11,9 +14,14 @@ namespace Sila.Infrastructure.Persistence;
 /// </summary>
 public class ApplicationDbContext : DbContext
 {
-    public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
+    private readonly IMediator _mediator;
+
+    public ApplicationDbContext(
+        DbContextOptions<ApplicationDbContext> options,
+        IMediator mediator)
         : base(options)
     {
+        _mediator = mediator;
     }
 
     // Academic Context
@@ -35,13 +43,15 @@ public class ApplicationDbContext : DbContext
 
     // Common Context
     public DbSet<Notification> Notifications { get; set; }
+    public DbSet<OutboxMessage> OutboxMessages { get; set; }
 
     // Identity Context
     public DbSet<User> Users { get; set; }
     public DbSet<Role> Roles { get; set; }
     public DbSet<Permission> Permissions { get; set; }
     public DbSet<RolePermission> RolePermissions { get; set; }
-    public DbSet<UserRole> UserRoles { get; set; }
+    // UserRole is now an Owned Entity (configured in UserConfiguration)
+    // No need for separate DbSet<UserRole>
     public DbSet<UserPermission> UserPermissions { get; set; }
     public DbSet<RefreshToken> RefreshTokens { get; set; }
 
@@ -55,29 +65,44 @@ public class ApplicationDbContext : DbContext
 
     public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {
-        // Publish domain events before saving
-        await PublishDomainEventsAsync(cancellationToken);
+        // Save domain events to Outbox before saving
+        PublishDomainEventsAsync(cancellationToken);
 
         return await base.SaveChangesAsync(cancellationToken);
     }
 
-    private async Task PublishDomainEventsAsync(CancellationToken cancellationToken)
+    private void PublishDomainEventsAsync(CancellationToken cancellationToken)
     {
         var aggregatesWithEvents = ChangeTracker
             .Entries()
-            .Where(e => e.Entity is Domain.SharedKernel.AggregateRoot)
-            .Select(e => e.Entity as Domain.SharedKernel.AggregateRoot)
+            .Where(e => e.Entity is AggregateRoot)
+            .Select(e => e.Entity as AggregateRoot)
             .Where(aggregate => aggregate != null && aggregate.DomainEvents.Any())
             .ToList();
 
-        // TODO: Publish domain events through mediator or event bus
-        // For now, we'll just clear them
+        // Collect all domain events from aggregates
+        var domainEvents = aggregatesWithEvents
+            .SelectMany(aggregate => aggregate!.DomainEvents)
+            .ToList();
+
+        // Save domain events to Outbox instead of publishing directly
+        // This ensures events are published after the transaction succeeds
+        foreach (var domainEvent in domainEvents)
+        {
+            var serializedEvent = JsonSerializer.Serialize(
+                domainEvent,
+                domainEvent.GetType(),
+                new JsonSerializerOptions { WriteIndented = false });
+
+            var outboxMessage = OutboxMessage.Create(domainEvent, serializedEvent);
+            OutboxMessages.Add(outboxMessage);
+        }
+
+        // Clear domain events after saving to Outbox
         foreach (var aggregate in aggregatesWithEvents)
         {
             aggregate?.ClearDomainEvents();
         }
-
-        await Task.CompletedTask;
     }
 }
 

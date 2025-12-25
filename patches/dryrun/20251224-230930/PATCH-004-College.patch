@@ -1,0 +1,18 @@
+--- a/src/Sila.Domain/Academic/Entities/College.cs
++++ b/src/Sila.Domain/Academic/Entities/College.cs
+@@ -91,7 +91,6 @@ public class College : AggregateRoot
+             throw new InvalidOperationException("Department already exists in this college");
+ 
+         _departments.Add(department);
+-        MarkAsUpdated();
+     }
+ 
+     public void RemoveDepartment(Department department)
+@@ -102,7 +101,6 @@ public class College : AggregateRoot
+         if (!_departments.Remove(department))
+             throw new InvalidOperationException("Department not found in this college");
+ 
+-        MarkAsUpdated();
+     }
+ }
+

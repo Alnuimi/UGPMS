@@ -1,4 +1,5 @@
 using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Sila.Api.Extensions;
 using Sila.Application.Features.Projects.GraduationProjects.Commands.ApproveSupervision;
@@ -36,8 +37,22 @@ public class GraduationProjectsController : ControllerBase
     }
 
     [HttpGet("pending-supervisor-approval/{supervisorStaffId}")]
+    [Authorize]
     public async Task<ActionResult<List<GraduationProjectDto>>> GetProjectsPendingSupervisorApproval(Guid supervisorStaffId)
     {
+        // استخراج StaffId من JWT Token للتحقق من الأمان
+        var staffIdClaim = User.FindFirst("StaffId")?.Value;
+        if (string.IsNullOrWhiteSpace(staffIdClaim) || !Guid.TryParse(staffIdClaim, out var staffId))
+        {
+            return BadRequest(new { message = "User is not a staff member or StaffId not found in token" });
+        }
+
+        // التحقق من أن supervisorStaffId يطابق StaffId من Token (الأمان)
+        if (supervisorStaffId != staffId)
+        {
+            return Forbid("You can only view projects pending your own approval");
+        }
+
         var result = await _mediator.Send(new GetProjectsPendingSupervisorApprovalQuery 
         { 
             SupervisorStaffId = supervisorStaffId 

@@ -61,7 +61,7 @@ internal sealed class ApproveSupervisionCommandHandler : IRequestHandler<Approve
 
         // Approve supervisor
         project.ApproveSupervisor(request.SupervisorStaffId);
-        _projectRepository.Update(project);
+        // _projectRepository.Update(project);
 
         // Update Proposal Status to Approved after supervisor approval
         if (project.ProjectProposalId.HasValue)
@@ -95,7 +95,7 @@ internal sealed class ApproveSupervisionCommandHandler : IRequestHandler<Approve
                 }
             }
         }
-
+        
         // Notify department head about supervisor approval
         if (project.TeamId.HasValue)
         {

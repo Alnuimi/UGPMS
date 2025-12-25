@@ -274,9 +274,10 @@ public class GraduationProject : AggregateRoot
         var supervisor = _supervisors.FirstOrDefault(s => s.StaffId == staffId);
         if (supervisor == null)
             throw new InvalidOperationException("Supervisor not found in this project");
-
-        // Supervisor is already added, approval is implicit
-        // We can add domain event here if needed
+        
+        // Raise domain event for supervisor approval
+        AddDomainEvent(new SupervisorApprovedEvent(Id, staffId, Title.Value));
+        
         MarkAsUpdated();
     }
 

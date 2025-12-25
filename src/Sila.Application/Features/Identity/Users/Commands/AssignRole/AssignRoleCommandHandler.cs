@@ -33,7 +33,7 @@ internal sealed class AssignRoleCommandHandler : IRequestHandler<AssignRoleComma
                 "The specified user does not exist in the system."
             ));
         }
-
+        
         var role = await _roleRepository.GetByIdAsync(request.RoleId, cancellationToken);
         if (role == null)
         {
@@ -57,7 +57,10 @@ internal sealed class AssignRoleCommandHandler : IRequestHandler<AssignRoleComma
         var userRole = UserRole.Create(user.Id, role.Id);
         user.AddRole(userRole);
 
+        // Explicitly update the user to ensure new UserRole is marked as Added
+        // This is necessary to prevent EF Core from trying to UPDATE instead of INSERT
         _userRepository.Update(user);
+        
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         return Result.Success();
