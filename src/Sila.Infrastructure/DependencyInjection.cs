@@ -48,12 +48,14 @@ public static class DependencyInjection
         services.AddScoped<IRoleRepository, RoleRepository>();
         services.AddScoped<IPermissionRepository, PermissionRepository>();
         services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
+        services.AddScoped<IAuditLogRepository, AuditLogRepository>();
 
         // Identity Services
         services.AddScoped<Application.Common.Interfaces.IPasswordHasher, PasswordHasher>();
         services.AddScoped<Application.Common.Interfaces.IJwtService, JwtService>();
         services.AddScoped<Application.Common.Interfaces.IVerificationService, VerificationService>();
         services.AddScoped<Application.Common.Interfaces.IPermissionService, PermissionService>();
+        services.AddScoped<Application.Common.Interfaces.IAuditService, AuditService>();
 
         // File Storage Service
         services.Configure<FileStorageOptions>(options =>
@@ -68,6 +70,8 @@ public static class DependencyInjection
 
         // Background Services
         services.AddHostedService<OutboxProcessorService>();
+        services.AddHttpContextAccessor();
+
 
         return services;
     }

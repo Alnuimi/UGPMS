@@ -458,13 +458,13 @@ export default function SubmitDeliverableModal({ projectId, onClose, onSuccess }
   const renderStep2 = () => (
     <div className="space-y-6">
       <div className="text-center mb-6">
-        <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-blue-100 mb-4">
-          <Upload className="w-8 h-8 text-blue-600" />
+        <div className="inline-flex items-center justify-center w-16 h-16 rounded-full mb-4" style={{ backgroundColor: 'rgba(59, 130, 246, 0.15)' }}>
+          <Upload className="w-8 h-8" style={{ color: 'var(--color-primary)' }} />
         </div>
-        <h3 className="text-xl font-bold text-gray-900 mb-2">
+        <h3 className="text-xl font-bold mb-2" style={{ color: 'var(--color-text)' }}>
           {t('deliverables.wizard.step2.title') || 'إضافة الملف'}
         </h3>
-        <p className="text-sm text-gray-600">
+        <p className="text-sm" style={{ color: 'var(--color-muted)' }}>
           {t('deliverables.wizard.step2.description') || 'اختر طريقة إضافة الملف'}
         </p>
       </div>
@@ -586,15 +586,15 @@ export default function SubmitDeliverableModal({ projectId, onClose, onSuccess }
               <label htmlFor="file-upload" className="cursor-pointer block">
                 {selectedFile ? (
                   <div className="space-y-4">
-                    <div className="flex items-center justify-center w-16 h-16 mx-auto rounded-full bg-green-100">
-                      <Check className="w-8 h-8 text-green-600" />
+                    <div className="flex items-center justify-center w-16 h-16 mx-auto rounded-full" style={{ backgroundColor: 'rgba(16, 185, 129, 0.15)' }}>
+                      <Check className="w-8 h-8" style={{ color: 'var(--color-success)' }} />
                     </div>
-                    <div className="bg-white rounded-lg p-4 border border-gray-200">
+                    <div className="rounded-lg p-4 border" style={{ backgroundColor: 'var(--color-surface)', borderColor: 'var(--color-border)' }}>
                       <div className="flex items-center gap-3 mb-2">
-                        <File className="w-5 h-5 text-gray-400" />
+                        <File className="w-5 h-5" style={{ color: 'var(--color-muted)' }} />
                         <div className="flex-1 text-right">
-                          <p className="font-medium text-gray-900 text-sm">{selectedFile.name}</p>
-                          <p className="text-xs text-gray-500">{formatFileSize(selectedFile.size)}</p>
+                          <p className="font-medium text-sm" style={{ color: 'var(--color-text)' }}>{selectedFile.name}</p>
+                          <p className="text-xs" style={{ color: 'var(--color-muted)' }}>{formatFileSize(selectedFile.size)}</p>
                         </div>
                         <button
                           type="button"
@@ -603,7 +603,14 @@ export default function SubmitDeliverableModal({ projectId, onClose, onSuccess }
                             setSelectedFile(null)
                             setErrors(prev => ({ ...prev, file: '' }))
                           }}
-                          className="p-1 text-red-600 hover:text-red-800 hover:bg-red-50 rounded transition-colors"
+                          className="p-1 rounded transition-colors"
+                          style={{ color: 'var(--color-danger)' }}
+                          onMouseEnter={(e) => {
+                            e.currentTarget.style.backgroundColor = 'rgba(244, 63, 94, 0.1)'
+                          }}
+                          onMouseLeave={(e) => {
+                            e.currentTarget.style.backgroundColor = 'transparent'
+                          }}
                           aria-label="إزالة الملف"
                         >
                           <Trash2 className="w-4 h-4" />
@@ -613,12 +620,12 @@ export default function SubmitDeliverableModal({ projectId, onClose, onSuccess }
                   </div>
                 ) : (
                   <div className="space-y-3">
-                    <Upload className={`w-12 h-12 mx-auto ${isDragging ? 'text-blue-500' : 'text-gray-400'}`} />
+                    <Upload className="w-12 h-12 mx-auto" style={{ color: isDragging ? 'var(--color-primary)' : 'var(--color-muted)' }} />
                     <div>
-                      <p className="text-sm font-medium text-gray-700 mb-1">
+                      <p className="text-sm font-medium mb-1" style={{ color: 'var(--color-text)' }}>
                         {t('deliverables.modal.dragDropText') || 'اضغط لاختيار ملف أو اسحب الملف هنا'}
                       </p>
-                      <p className="text-xs text-gray-500">
+                      <p className="text-xs" style={{ color: 'var(--color-muted)' }}>
                         جميع أنواع الملفات • الحد الأقصى: 500 MB
                       </p>
                     </div>
@@ -659,11 +666,11 @@ export default function SubmitDeliverableModal({ projectId, onClose, onSuccess }
         {/* Link Section */}
         {fileMethod === 'link' && (
           <div>
-            <label htmlFor="file-link" className="block text-sm font-semibold text-gray-700 mb-2">
-              {t('deliverables.modal.fileLinkLabel') || 'رابط الملف'} <span className="text-red-500">*</span>
+            <label htmlFor="file-link" className="block text-sm font-semibold mb-2" style={{ color: 'var(--color-text)' }}>
+              {t('deliverables.modal.fileLinkLabel') || 'رابط الملف'} <span style={{ color: 'var(--color-danger)' }}>*</span>
             </label>
             <div className={`flex items-center gap-2 ${dir === 'rtl' ? 'flex-row-reverse' : ''}`}>
-              <LinkIcon className="w-5 h-5 text-gray-400 flex-shrink-0" />
+              <LinkIcon className="w-5 h-5 flex-shrink-0" style={{ color: 'var(--color-muted)' }} />
               <input
                 id="file-link"
                 type="url"
@@ -673,20 +680,22 @@ export default function SubmitDeliverableModal({ projectId, onClose, onSuccess }
                   if (errors.fileLink) setErrors(prev => ({ ...prev, fileLink: '' }))
                 }}
                 placeholder={t('deliverables.modal.fileLinkPlaceholder') || 'https://example.com/file.pdf'}
-                className={`flex-1 px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all ${
-                  errors.fileLink ? 'border-red-500 focus:ring-red-500' : 'border-gray-300'
-                }`}
+                className="flex-1 input-field"
+                style={{
+                  borderColor: errors.fileLink ? 'var(--color-danger)' : 'var(--color-border)',
+                  '--tw-ring-color': errors.fileLink ? 'var(--color-danger)' : 'var(--color-primary)'
+                } as React.CSSProperties}
                 aria-invalid={!!errors.fileLink}
                 aria-describedby={errors.fileLink ? 'file-link-error' : 'file-link-help'}
               />
             </div>
             {errors.fileLink ? (
-              <p id="file-link-error" className="mt-1 text-xs text-red-600 flex items-center gap-1" role="alert">
+              <p id="file-link-error" className="mt-1 text-xs flex items-center gap-1" role="alert" style={{ color: 'var(--color-danger)' }}>
                 <AlertCircle className="w-3 h-3" aria-hidden="true" />
                 {errors.fileLink}
               </p>
             ) : (
-              <p id="file-link-help" className="text-xs text-gray-500 mt-1">
+              <p id="file-link-help" className="text-xs mt-1" style={{ color: 'var(--color-muted)' }}>
                 {t('deliverables.modal.fileLinkHelp') || 'يمكنك استخدام رابط Google Drive، Dropbox، أو أي خدمة تخزين سحابي أخرى'}
               </p>
             )}
@@ -700,13 +709,13 @@ export default function SubmitDeliverableModal({ projectId, onClose, onSuccess }
   const renderStep3 = () => (
     <div className="space-y-6">
       <div className="text-center mb-6">
-        <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-purple-100 mb-4">
-          <Eye className="w-8 h-8 text-purple-600" />
+        <div className="inline-flex items-center justify-center w-16 h-16 rounded-full mb-4" style={{ backgroundColor: 'rgba(167, 139, 250, 0.15)' }}>
+          <Eye className="w-8 h-8" style={{ color: 'var(--color-accent)' }} />
         </div>
-        <h3 className="text-xl font-bold text-gray-900 mb-2">
+        <h3 className="text-xl font-bold mb-2" style={{ color: 'var(--color-text)' }}>
           {t('deliverables.wizard.step3.title') || 'مراجعة وإرسال'}
         </h3>
-        <p className="text-sm text-gray-600">
+        <p className="text-sm" style={{ color: 'var(--color-muted)' }}>
           {t('deliverables.wizard.step3.description') || 'راجع المعلومات قبل الإرسال'}
         </p>
       </div>
@@ -792,7 +801,8 @@ export default function SubmitDeliverableModal({ projectId, onClose, onSuccess }
     >
       <div 
         ref={modalRef}
-        className="bg-white rounded-2xl shadow-2xl w-full max-w-3xl transform transition-all border border-gray-100 max-h-[85vh] flex flex-col"
+        className="rounded-2xl shadow-2xl w-full max-w-3xl transform transition-all border max-h-[85vh] flex flex-col"
+        style={{ backgroundColor: 'var(--color-surface)', borderColor: 'var(--color-border)' }}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -894,7 +904,7 @@ export default function SubmitDeliverableModal({ projectId, onClose, onSuccess }
         </div>
 
         {/* Footer */}
-        <div className={`border-t border-gray-200 bg-gray-50 px-6 py-4 rounded-b-2xl ${dir === 'rtl' ? 'flex-row-reverse' : ''}`}>
+        <div className={`border-t px-6 py-4 rounded-b-2xl ${dir === 'rtl' ? 'flex-row-reverse' : ''}`} style={{ borderTopColor: 'var(--color-border)', backgroundColor: 'var(--color-surface-2)' }}>
           <div className={`flex justify-between items-center gap-3 ${dir === 'rtl' ? 'flex-row-reverse' : ''}`}>
             <div className="flex gap-2">
               {currentStep > 1 && (

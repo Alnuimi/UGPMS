@@ -56,13 +56,20 @@
     "sessionExpired": "Session expired, please login again",
     "loading": "Loading...",
     "save": "Save",
+    "saving": "Saving...",
     "cancel": "Cancel",
     "delete": "Delete",
     "edit": "Edit",
     "create": "Create",
     "close": "Close",
     "success": "Success",
-    "failed": "Failed"
+    "failed": "Failed",
+    "showMore": "Show More",
+    "showLess": "Show Less",
+    "expand": "Expand",
+    "collapse": "Collapse",
+    "next": "Next",
+    "previous": "Previous"
   },
   "api": {
     "errors": {
@@ -98,6 +105,7 @@
     "menu": "Menu",
     "dashboard": "Dashboard",
     "settings": "Theme Settings",
+    "profile": "Profile",
     "colleges": "Colleges",
     "departments": "Departments",
     "students": "Students",
@@ -109,7 +117,15 @@
     "departmentHeadProposals": "Review Submitted Proposals",
     "supervisorProjects": "My Supervision Projects",
     "deliverables": "Deliverables",
-    "notifications": "Notifications"
+    "notifications": "Notifications",
+    "admin": "Roles & Permissions",
+    "groups": {
+      "dashboard": "Dashboard",
+      "projectManagement": "Project Management",
+      "deliverablesTracking": "Deliverables & Tracking",
+      "administration": "Administration",
+      "settings": "Settings"
+    }
   },
   "navbar": {
     "logoutSuccess": "Logged out successfully",
@@ -475,15 +491,199 @@
       }
     }
   },
-  "common": {
-    "showMore": "Show More",
-    "showLess": "Show Less",
-    "expand": "Expand",
-    "collapse": "Collapse",
-    "close": "Close",
-    "cancel": "Cancel",
-    "next": "Next",
-    "previous": "Previous"
+  "colleges": {
+    "title": "College Management",
+    "description":"Management and organization of colleges in the system",
+    "create": "Create College",
+    "edit": "Edit College",
+    "update": "Update College",
+    "delete": "Delete College",
+    "code": "Code",
+    "name": "Name",
+    "countDepartments": "Count of Departments",
+    "namePlaceholder": "Example: Computer Science, Information Technology, etc.",
+    "codePlaceholder": "Example: CS, IT, etc.",
+    "codeRequired": "College code is required",
+    "nameRequired": "College name is required",
+    "codeUnique": "College code must be unique",
+    "nameUnique": "College name must be unique",
+    "codeMinLength": "College code must be at least 3 characters",
+    "nameMinLength": "College name must be at least 3 characters",
+    "actions": "Actions",
+    "noColleges": "No colleges found",
+    "startCreating": "Start creating a new college",
+    "createdAt": "Created At",
+    "department": "Department",
+    "deleteConfirm": "Delete Confirm",
+    "deleteConfirmMessage": "Are you sure you want to delete this college?",
+    "college": "College",
+    "messages": {
+      "create":{
+        "success": "College created successfully",
+        "notAuthorized": "You are not authorized to create colleges",
+        "noPermission": "You do not have permission to create colleges",
+        "error": "Error occurred while creating college"
+      },
+      "edit":{
+        "success": "College updated successfully",
+        "notAuthorized": "You are not authorized to update colleges",
+        "noPermission": "You do not have permission to update colleges",
+        "error": "Error occurred while updating college"
+      },
+      "delete":{
+        "success": "College deleted successfully",
+        "notAuthorized": "You are not authorized to delete colleges",
+        "noPermission": "You do not have permission to delete colleges",
+        "error": "Error occurred while deleting college"
+      }
+    }
+  },
+  "admin": {
+    "title": "Roles & Permissions Management",
+    "description": "Manage roles, permissions, and user assignments",
+    "tabs": {
+      "roles": "Roles",
+      "permissions": "Permission Matrix",
+      "users": "Users",
+      "userPermissions": "User Permissions",
+      "audit": "Audit Log",
+      "importExport": "Import/Export"
+    },
+    "roles": {
+      "title": "Manage Roles",
+      "name": "Role Name",
+      "description": "Description",
+      "isActive": "Active",
+      "isSystemRole": "System Role",
+      "permissionCount": "permissions",
+      "actions": "Actions",
+      "edit": "Edit",
+      "editRole": "Edit Role",
+      "cannotEditSystem": "Cannot edit system roles",
+      "nameReadonly": "Role name cannot be changed",
+      "descriptionPlaceholder": "Role description...",
+      "createSuccess": "Role created successfully",
+      "createError": "Error creating role",
+      "updateSuccess": "Role updated successfully",
+      "updateError": "Error updating role"
+    },
+    "permissions": {
+      "title": "Permission Matrix",
+      "permission": "Permission",
+      "category": "Category",
+      "apply": "Apply Changes",
+      "pendingChanges": "You have {{count}} pending changes",
+      "hasPermission": "Has permission",
+      "noPermission": "No permission",
+      "pendingChange": "Pending change",
+      "assignSuccess": "Permission assigned successfully",
+      "assignError": "Error assigning permission",
+      "removeSuccess": "Permission removed successfully",
+      "removeError": "Error removing permission",
+      "applySuccess": "{{count}} changes applied successfully",
+      "applyPartialError": "{{count}} changes failed to apply",
+      "applyError": "Error applying changes"
+    },
+    "users": {
+      "title": "Assign Roles to Users",
+      "description": "Select a user to view and modify their roles",
+      "searchPlaceholder": "Search for user...",
+      "currentRoles": "Current Roles",
+      "assignRole": "Assign Role",
+      "removeRole": "Remove Role",
+      "noRoles": "No roles",
+      "noUsers": "No users found",
+      "selectUser": "Select a user from the list",
+      "assignSuccess": "Role assigned successfully",
+      "assignError": "Error assigning role",
+      "removeSuccess": "Role removed successfully",
+      "removeError": "Error removing role"
+    },
+    "userPermissions": {
+      "title": "Direct User Permissions",
+      "description": "Assign direct permissions to users (in addition to role permissions)",
+      "searchPlaceholder": "Search for user...",
+      "directPermissions": "Direct Permissions",
+      "assignPermission": "Assign Permission",
+      "removePermission": "Remove Permission",
+      "noDirectPermissions": "No direct permissions",
+      "noUsers": "No users found",
+      "selectUser": "Select a user from the list",
+      "assignSuccess": "Permission assigned successfully",
+      "assignError": "Error assigning permission",
+      "removeSuccess": "Permission removed successfully",
+      "removeError": "Error removing permission",
+      "note": "Direct permissions are added to the user's role permissions. Use this feature to grant exceptional permissions."
+    },
+    "audit": {
+      "title": "Audit Log",
+      "user": "User",
+      "action": "Action",
+      "target": "Target",
+      "before": "Before",
+      "after": "After",
+      "date": "Date",
+      "filter": "Filter",
+      "refresh": "Refresh",
+      "fromDate": "From Date",
+      "toDate": "To Date",
+      "actionType": "Action Type",
+      "allActions": "All Actions",
+      "clearFilters": "Clear Filters",
+      "noLogs": "No logs found",
+      "noLogsDescription": "No changes have been recorded yet",
+      "notAvailable": "Audit Log Not Available",
+      "notAvailableDescription": "This feature is not currently available",
+      "actions": {
+        "roleCreated": "Role Created",
+        "roleUpdated": "Role Updated",
+        "permissionAssigned": "Permission Assigned",
+        "permissionRemoved": "Permission Removed",
+        "userRoleAssigned": "User Role Assigned",
+        "userRoleRemoved": "User Role Removed",
+        "userPermissionAssigned": "User Permission Assigned",
+        "userPermissionRemoved": "User Permission Removed"
+      }
+    },
+    "confirm": {
+      "title": "Confirm Changes",
+      "message": "Are you sure you want to apply the following changes?",
+      "add": "Add",
+      "remove": "Remove",
+      "to": "to",
+      "from": "from",
+      "apply": "Apply",
+      "applying": "Applying...",
+      "totalChanges": "Total Changes",
+      "cancel": "Cancel"
+    },
+    "importExport": {
+      "title": "Import & Export",
+      "description": "Export current state or import new settings",
+      "import": "Import",
+      "export": "Export",
+      "exportCurrent": "Export Current State",
+      "exportDescription": "Download a JSON file containing roles and permissions",
+      "exportSuccess": "Data exported successfully",
+      "exportError": "Error exporting data",
+      "exporting": "Exporting...",
+      "importFile": "Import from File",
+      "importDescription": "Upload a JSON file to update settings",
+      "selectFile": "Select JSON File",
+      "validating": "Validating...",
+      "validFile": "File is valid",
+      "invalidFile": "File is invalid",
+      "rolesCount": "roles",
+      "permissionsCount": "permissions",
+      "assignmentsCount": "assignments",
+      "importWarning": "Warning: Importing will update current settings. Make sure to review changes before applying.",
+      "importNote": "Note: This feature requires backend support for actual implementation.",
+      "errors": {
+        "title": "Validation Errors",
+        "missingRolePermissions": "File does not contain rolePermissions data",
+        "invalidJson": "File is not valid JSON format"
+      }
+    }
   }
 }
 

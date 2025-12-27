@@ -54,6 +54,7 @@ public class ApplicationDbContext : DbContext
     // No need for separate DbSet<UserRole>
     public DbSet<UserPermission> UserPermissions { get; set; }
     public DbSet<RefreshToken> RefreshTokens { get; set; }
+    public DbSet<AuditLog> AuditLogs { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

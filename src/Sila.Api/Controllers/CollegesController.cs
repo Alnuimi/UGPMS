@@ -7,11 +7,13 @@ using Sila.Application.Features.Academic.Colleges.Commands.UpdateCollege;
 using Sila.Application.Features.Academic.Colleges.Dtos;
 using Sila.Application.Features.Academic.Colleges.Queries.GetAllColleges;
 using Sila.Application.Features.Academic.Colleges.Queries.GetCollegeById;
+using Microsoft.AspNetCore.Authorization;
 
 namespace Sila.Api.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorize]
 public class CollegesController : ControllerBase
 {
     private readonly IMediator _mediator;
@@ -22,6 +24,7 @@ public class CollegesController : ControllerBase
     }
 
     [HttpGet]
+    [Authorize(Policy = "Permission:Colleges.Read")]
     public async Task<ActionResult<List<CollegeDto>>> GetAll()
     {
         var result = await _mediator.Send(new GetAllCollegesQuery());
@@ -29,6 +32,7 @@ public class CollegesController : ControllerBase
     }
 
     [HttpGet("{id}")]
+    [Authorize(Policy = "Permission:Colleges.Read")]
     public async Task<ActionResult<CollegeDto>> GetById(Guid id)
     {
         var result = await _mediator.Send(new GetCollegeByIdQuery { Id = id });
@@ -36,6 +40,7 @@ public class CollegesController : ControllerBase
     }
 
     [HttpPost]
+    [Authorize(Policy = "Permission:Colleges.Create")]
     public async Task<ActionResult<Guid>> Create([FromBody] CreateCollegeCommand command)
     {
         var result = await _mediator.Send(command);
@@ -43,6 +48,7 @@ public class CollegesController : ControllerBase
     }
 
     [HttpPut("{id}")]
+    [Authorize(Policy = "Permission:Colleges.Update")]
     public async Task<IActionResult> Update(Guid id, [FromBody] UpdateCollegeCommand command)
     {
         if (id != command.Id)
@@ -55,6 +61,7 @@ public class CollegesController : ControllerBase
     }
 
     [HttpDelete("{id}")]
+    [Authorize(Policy = "Permission:Colleges.Delete")]
     public async Task<IActionResult> Delete(Guid id)
     {
         var result = await _mediator.Send(new DeleteCollegeCommand { Id = id });

@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useMutation, useQueryClient } from 'react-query'
 import toast from 'react-hot-toast'
+import { useTranslation } from '../../i18n/useTranslation'
 import { collegesService } from '../../services/collegesService'
 import { CollegeDto } from '../../types/college'
 import { X } from 'lucide-react'
@@ -11,6 +12,7 @@ interface CollegeModalProps {
 }
 
 export default function CollegeModal({ college, onClose }: CollegeModalProps) {
+  const { t } = useTranslation()
   const [name, setName] = useState('')
   const [code, setCode] = useState('')
   const queryClient = useQueryClient()
@@ -28,11 +30,15 @@ export default function CollegeModal({ college, onClose }: CollegeModalProps) {
   const createMutation = useMutation(collegesService.create, {
     onSuccess: () => {
       queryClient.invalidateQueries('colleges')
-      toast.success('تم إنشاء الكلية بنجاح')
+      toast.success(t('colleges.messages.create.success'))
       onClose()
     },
     onError: (error: any) => {
-      toast.error(error?.response?.data?.message || 'حدث خطأ أثناء إنشاء الكلية')
+      if(error?.response?.status === 403) {
+        toast.error(t('colleges.messages.create.notAuthorized'))
+        return
+      }
+      toast.error(error?.response?.data?.message || t('colleges.messages.create.error'))
     },
   })
 
@@ -42,11 +48,15 @@ export default function CollegeModal({ college, onClose }: CollegeModalProps) {
     {
       onSuccess: () => {
         queryClient.invalidateQueries('colleges')
-        toast.success('تم تحديث الكلية بنجاح')
+        toast.success(t('colleges.messages.edit.success'))
         onClose()
       },
       onError: (error: any) => {
-        toast.error(error?.response?.data?.message || 'حدث خطأ أثناء تحديث الكلية')
+        if(error?.response?.status === 403) {
+          toast.error(t('colleges.messages.edit.notAuthorized'))
+          return
+        }
+        toast.error(error?.response?.data?.message || t('colleges.messages.edit.error'))
       },
     }
   )
@@ -68,7 +78,7 @@ export default function CollegeModal({ college, onClose }: CollegeModalProps) {
           <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent"></div>
           <div className="flex justify-between items-center relative z-10">
             <h3 className="text-xl font-bold text-white drop-shadow-lg">
-              {college ? 'تعديل الكلية' : 'إضافة كلية جديدة'}
+              {college ? t('colleges.edit') : t('colleges.create')}
             </h3>
             <button 
               onClick={onClose} 
@@ -82,31 +92,31 @@ export default function CollegeModal({ college, onClose }: CollegeModalProps) {
         <form onSubmit={handleSubmit} className="p-6 space-y-6">
           <div>
             <label className="block text-sm font-semibold mb-2" style={{ color: 'var(--color-text)' }}>
-              اسم الكلية
+              {t('colleges.name')}
             </label>
             <input
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
               className="input-field focus:ring-indigo-500 focus:border-indigo-500"
-              placeholder="أدخل اسم الكلية"
+              placeholder={t('colleges.namePlaceholder')}
               required
             />
           </div>
 
           <div>
             <label className="block text-sm font-semibold mb-2" style={{ color: 'var(--color-text)' }}>
-              كود الكلية
+              {t('colleges.code')}
             </label>
             <input
               type="text"
               value={code}
               onChange={(e) => setCode(e.target.value.toUpperCase())}
               className="input-field focus:ring-indigo-500 focus:border-indigo-500 font-mono"
-              placeholder="مثال: CS"
+              placeholder={t('colleges.codePlaceholder')}
               required
             />
-            <p className="text-xs text-gray-500 mt-1">يجب أن يكون الكود فريداً</p>
+            <p className="text-xs text-gray-500 mt-1">{t('colleges.codeUnique')}</p>
           </div>
 
           <div className="flex justify-end space-x-2 space-x-reverse pt-4 border-t" style={{ borderColor: 'var(--color-border)' }}>
@@ -115,7 +125,7 @@ export default function CollegeModal({ college, onClose }: CollegeModalProps) {
               onClick={onClose} 
               className="btn-secondary px-6"
             >
-              إلغاء
+              {t('common.cancel')}
             </button>
             <button
               type="submit"
@@ -123,10 +133,10 @@ export default function CollegeModal({ college, onClose }: CollegeModalProps) {
               disabled={createMutation.isLoading || updateMutation.isLoading}
             >
               {createMutation.isLoading || updateMutation.isLoading
-                ? 'جاري الحفظ...'
+                ? t('common.saving')
                 : college
-                ? 'تحديث'
-                : 'إضافة'}
+                ? t('colleges.update')
+                : t('colleges.create')}
             </button>
           </div>
         </form>

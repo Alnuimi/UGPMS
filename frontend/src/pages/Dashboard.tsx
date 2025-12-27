@@ -121,6 +121,34 @@ export default function Dashboard() {
                    projectsLoading || proposalsLoading || teamsLoading || notificationsLoading ||
                    myProjectsLoading || supervisedProjectsLoading || deliverablesLoading
 
+  // Supervisor-specific computed values (must be at top level, not conditional)
+  const deliverablesPendingReview = useMemo(() => {
+    if (userRole !== 'supervisor' || !allSupervisedDeliverables) return []
+    return allSupervisedDeliverables.filter(d => !d.evaluations || d.evaluations.length === 0)
+  }, [userRole, allSupervisedDeliverables])
+
+  const projectsWithPendingDeliverables = useMemo(() => {
+    if (userRole !== 'supervisor' || !supervisedProjects || !allSupervisedDeliverables) return []
+    return supervisedProjects.filter(project => {
+      const projectDeliverables = allSupervisedDeliverables.filter(d => d.projectId === project.id)
+      return projectDeliverables.some(d => !d.evaluations || d.evaluations.length === 0)
+    })
+  }, [userRole, supervisedProjects, allSupervisedDeliverables])
+
+  const overdueProjects = useMemo(() => {
+    if (userRole !== 'supervisor') return []
+    return supervisedProjects?.filter(p => p.status === 'InProgress') || []
+  }, [userRole, supervisedProjects])
+
+  const thisWeekEvaluations = useMemo(() => {
+    if (userRole !== 'supervisor' || !allSupervisedDeliverables) return 0
+    const now = new Date()
+    const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000)
+    return allSupervisedDeliverables
+      .flatMap(d => d.evaluations || [])
+      .filter(e => new Date(e.evaluationDate) >= weekAgo).length
+  }, [userRole, allSupervisedDeliverables])
+
   const getStatusColor = (status: string): React.CSSProperties => {
     const statusMap: Record<string, React.CSSProperties> = {
       'Pending': { backgroundColor: 'var(--color-warning)', color: 'white' },
@@ -428,35 +456,6 @@ export default function Dashboard() {
 
   // ========== SUPERVISOR DASHBOARD ==========
   if (userRole === 'supervisor') {
-    // Deliverables pending evaluation (deliverables without evaluations)
-    const deliverablesPendingReview = useMemo(() => {
-      if (!allSupervisedDeliverables) return []
-      return allSupervisedDeliverables.filter(d => !d.evaluations || d.evaluations.length === 0)
-    }, [allSupervisedDeliverables])
-
-    // Projects with pending deliverables
-    const projectsWithPendingDeliverables = useMemo(() => {
-      if (!supervisedProjects || !allSupervisedDeliverables) return []
-      return supervisedProjects.filter(project => {
-        const projectDeliverables = allSupervisedDeliverables.filter(d => d.projectId === project.id)
-        return projectDeliverables.some(d => !d.evaluations || d.evaluations.length === 0)
-      })
-    }, [supervisedProjects, allSupervisedDeliverables])
-
-    const overdueProjects = useMemo(() => {
-      // Projects that are overdue (simplified logic - can be enhanced with actual deadline dates)
-      return supervisedProjects?.filter(p => p.status === 'InProgress') || []
-    }, [supervisedProjects])
-
-    // Calculate evaluations this week from deliverables
-    const thisWeekEvaluations = useMemo(() => {
-      if (!allSupervisedDeliverables) return 0
-      const now = new Date()
-      const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000)
-      return allSupervisedDeliverables
-        .flatMap(d => d.evaluations || [])
-        .filter(e => new Date(e.evaluationDate) >= weekAgo).length
-    }, [allSupervisedDeliverables])
 
     const supervisorKPIs = [
       {

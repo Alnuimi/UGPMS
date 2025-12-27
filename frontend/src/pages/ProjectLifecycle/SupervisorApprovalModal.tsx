@@ -166,29 +166,29 @@ export default function SupervisorApprovalModal({ project, onClose }: Supervisor
 
           {/* Team Information Section */}
           {project.teamId && (
-            <div className="bg-teal-50 border border-teal-200 rounded-lg p-4">
+            <div className="rounded-lg p-4 border" style={{ backgroundColor: 'rgba(45, 212, 191, 0.1)', borderColor: 'var(--color-accent-2)' }}>
               <div className={`flex items-center mb-3 ${dir === 'rtl' ? 'space-x-reverse space-x-2' : 'space-x-2'}`}>
-                <Users className="w-5 h-5 text-teal-600 flex-shrink-0" />
-                <h4 className="text-sm font-semibold text-teal-700">{t('supervisorApproval.teamInfo')}</h4>
+                <Users className="w-5 h-5 flex-shrink-0" style={{ color: 'var(--color-accent-2)' }} />
+                <h4 className="text-sm font-semibold" style={{ color: 'var(--color-accent-2)' }}>{t('supervisorApproval.teamInfo')}</h4>
               </div>
               {isLoadingTeam ? (
-                <div className="text-sm text-gray-600">{t('supervisorApproval.loading')}</div>
+                <div className="text-sm" style={{ color: 'var(--color-muted)' }}>{t('supervisorApproval.loading')}</div>
               ) : team ? (
                 <div className="space-y-2">
                   {team.leaderName && (
                     <div className="flex flex-wrap items-center gap-1">
-                      <span className="text-xs font-semibold text-gray-600">{t('supervisorApproval.leader')}: </span>
-                      <span className="text-sm text-gray-700 break-words">{team.leaderName}</span>
+                      <span className="text-xs font-semibold" style={{ color: 'var(--color-muted)' }}>{t('supervisorApproval.leader')}: </span>
+                      <span className="text-sm break-words" style={{ color: 'var(--color-text)' }}>{team.leaderName}</span>
                     </div>
                   )}
                   <div className="flex flex-wrap items-center gap-1">
-                    <span className="text-xs font-semibold text-gray-600">{t('supervisorApproval.members')}: </span>
-                    <span className="text-sm text-gray-700">{team.currentMemberCount} / {team.maxMembers}</span>
+                    <span className="text-xs font-semibold" style={{ color: 'var(--color-muted)' }}>{t('supervisorApproval.members')}: </span>
+                    <span className="text-sm" style={{ color: 'var(--color-text)' }}>{team.currentMemberCount} / {team.maxMembers}</span>
                   </div>
                   {team.members && team.members.length > 0 && (
                     <div className="mt-2">
-                      <p className="text-xs font-semibold text-gray-600 mb-1">{t('supervisorApproval.memberList')}:</p>
-                      <ul className={`list-disc space-y-1 text-sm text-gray-700 ${dir === 'rtl' ? 'list-inside' : 'list-inside'}`}>
+                      <p className="text-xs font-semibold mb-1" style={{ color: 'var(--color-muted)' }}>{t('supervisorApproval.memberList')}:</p>
+                      <ul className={`list-disc space-y-1 text-sm ${dir === 'rtl' ? 'list-inside' : 'list-inside'}`} style={{ color: 'var(--color-text)' }}>
                         {team.members.map((member) => (
                           <li key={member.id} className="break-words">
                             {member.studentName || member.studentNumber || (dir === 'rtl' ? 'عضو' : 'Member')} 
@@ -207,7 +207,7 @@ export default function SupervisorApprovalModal({ project, onClose }: Supervisor
 
           {/* Proposal Information Section */}
           {project.projectProposalId && (
-            <div className="rounded-lg p-4 border" style={{ backgroundColor: 'var(--color-accent)', opacity: 0.1, borderColor: 'var(--color-accent)' }}>
+            <div className="rounded-lg p-4 border" style={{ backgroundColor: 'rgba(167, 139, 250, 0.1)', borderColor: 'var(--color-accent)' }}>
               <div className={`flex items-center mb-3 ${dir === 'rtl' ? 'space-x-reverse space-x-2' : 'space-x-2'}`}>
                 <FileText className="w-5 h-5 flex-shrink-0" style={{ color: 'var(--color-accent)' }} />
                 <h4 className="text-sm font-semibold" style={{ color: 'var(--color-accent)' }}>{t('supervisorApproval.proposalInfo')}</h4>
@@ -222,9 +222,8 @@ export default function SupervisorApprovalModal({ project, onClose }: Supervisor
                     <span 
                       className="px-2 py-1 rounded-full text-xs font-semibold"
                       style={{
-                        backgroundColor: proposal.proposalType === 'General' ? 'var(--color-accent)' : 'var(--color-primary-soft)',
-                        color: proposal.proposalType === 'General' ? 'white' : 'var(--color-primary-dark)',
-                        opacity: proposal.proposalType === 'General' ? 0.1 : 1
+                        backgroundColor: proposal.proposalType === 'General' ? 'rgba(167, 139, 250, 0.15)' : 'var(--color-primary-soft)',
+                        color: proposal.proposalType === 'General' ? 'var(--color-accent)' : 'var(--color-primary-dark)'
                       }}
                     >
                       {proposal.proposalType === 'General' ? t('supervisorApproval.general') : t('supervisorApproval.teamSpecific')}
@@ -240,7 +239,7 @@ export default function SupervisorApprovalModal({ project, onClose }: Supervisor
                   </div>
                 </div>
               ) : (
-                <div className="text-sm text-gray-600">{t('supervisorApproval.noProposalInfo')}</div>
+                <div className="text-sm" style={{ color: 'var(--color-muted)' }}>{t('supervisorApproval.noProposalInfo')}</div>
               )}
             </div>
           )}
@@ -314,13 +313,13 @@ export default function SupervisorApprovalModal({ project, onClose }: Supervisor
 
           {action === 'reject' && (
             <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-2">
+              <label className="block text-sm font-semibold mb-2" style={{ color: 'var(--color-text)' }}>
                 {t('supervisorApproval.rejectReason')}
               </label>
               <textarea
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
-                className="input-field focus:ring-red-500 focus:border-red-500 min-h-[100px] resize-none w-full"
+                className="input-field min-h-[100px] resize-none w-full"
                 placeholder={t('supervisorApproval.rejectReasonPlaceholder')}
               />
             </div>

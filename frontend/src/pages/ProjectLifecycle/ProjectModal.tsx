@@ -83,13 +83,23 @@ export default function ProjectModal({ proposal, team, onClose }: ProjectModalPr
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
       <div className="card rounded-2xl shadow-2xl w-full max-w-2xl transform transition-all border" style={{ borderColor: 'var(--color-border)' }}>
-        <div className="bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-600 px-6 py-4 rounded-t-2xl relative overflow-hidden">
+        <div className="px-6 py-4 rounded-t-2xl relative overflow-hidden" style={{ backgroundColor: 'var(--color-primary)' }}>
           <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent"></div>
           <div className="flex justify-between items-center relative z-10">
             <h3 className="text-xl font-bold text-white drop-shadow-lg">إنشاء مشروع من الاقتراح</h3>
             <button 
               onClick={onClose} 
-              className="text-white hover:bg-white/20 rounded-xl p-2 transition-all duration-200 hover:scale-110 backdrop-blur-sm border border-white/30"
+              className="text-white rounded-xl p-2 transition-all duration-200 hover:scale-110 backdrop-blur-sm border"
+              style={{
+                backgroundColor: 'rgba(255, 255, 255, 0.2)',
+                borderColor: 'rgba(255, 255, 255, 0.3)'
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.3)'
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.2)'
+              }}
             >
               <X className="w-5 h-5" />
             </button>
@@ -98,9 +108,9 @@ export default function ProjectModal({ proposal, team, onClose }: ProjectModalPr
 
         <form onSubmit={handleSubmit} className="p-6 space-y-6">
           {proposal && (
-            <div className="bg-purple-50 border border-purple-200 rounded-lg p-4">
-              <p className="text-sm font-semibold text-purple-700 mb-2">الاقتراح المحدد:</p>
-              <p className="text-gray-700">{proposal.title}</p>
+            <div className="rounded-lg p-4 border" style={{ backgroundColor: 'rgba(45, 212, 191, 0.1)', borderColor: 'var(--color-accent-2)' }}>
+              <p className="text-sm font-semibold mb-2" style={{ color: 'var(--color-accent-2)' }}>الاقتراح المحدد:</p>
+              <p style={{ color: 'var(--color-text)' }}>{proposal.title}</p>
             </div>
           )}
 
@@ -111,7 +121,7 @@ export default function ProjectModal({ proposal, team, onClose }: ProjectModalPr
             <select
               value={teamId}
               onChange={(e) => setTeamId(e.target.value)}
-              className="input-field focus:ring-blue-500 focus:border-blue-500"
+              className="input-field"
               required
             >
               <option value="">اختر الفريق</option>
@@ -131,7 +141,7 @@ export default function ProjectModal({ proposal, team, onClose }: ProjectModalPr
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="input-field focus:ring-blue-500 focus:border-blue-500"
+              className="input-field"
               placeholder="أدخل عنوان المشروع"
               required
               minLength={5}
@@ -146,7 +156,7 @@ export default function ProjectModal({ proposal, team, onClose }: ProjectModalPr
             <textarea
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="input-field focus:ring-blue-500 focus:border-blue-500 min-h-[120px] resize-none"
+              className="input-field min-h-[120px] resize-none"
               placeholder="أدخل وصف المشروع"
               required
             />

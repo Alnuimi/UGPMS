@@ -25,6 +25,7 @@ import SubmittedProposalsPage from './pages/DepartmentHead/SubmittedProposalsPag
 import SupervisorProjectsPage from './pages/Supervisor/SupervisorProjectsPage'
 import SupervisorProjectDetailsPage from './pages/Supervisor/SupervisorProjectDetailsPage'
 import SettingsPage from './pages/Settings/SettingsPage'
+import AdminPage from './pages/Admin/AdminPage'
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -214,6 +215,16 @@ function App() {
                 <ProtectedRoute requiredPermission="UniversityStaff.Read">
                   <Layout>
                     <SupervisorProjectDetailsPage />
+                  </Layout>
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin"
+              element={
+                <ProtectedRoute requiredPermission="Roles.Read">
+                  <Layout>
+                    <AdminPage />
                   </Layout>
                 </ProtectedRoute>
               }

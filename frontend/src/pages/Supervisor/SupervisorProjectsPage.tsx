@@ -106,8 +106,8 @@ export default function SupervisorProjectsPage() {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600 mx-auto mb-4"></div>
-          <p className="text-gray-600">جاري التحميل...</p>
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 mx-auto mb-4" style={{ borderColor: 'var(--color-primary)', borderTopColor: 'transparent' }}></div>
+          <p style={{ color: 'var(--color-muted)' }}>جاري التحميل...</p>
         </div>
       </div>
     )
@@ -146,7 +146,7 @@ export default function SupervisorProjectsPage() {
       </div>
 
       {/* Tabs */}
-      <div className="bg-white border border-gray-200 rounded-lg p-1 shadow-sm">
+      <div className="card rounded-lg p-1 shadow-sm border" style={{ borderColor: 'var(--color-border)' }}>
         <div className={`flex ${dir === 'rtl' ? 'space-x-reverse' : ''} space-x-1 overflow-x-auto`} role="tablist" aria-label={t('supervisor.projectTabs') || 'تصنيف المشاريع'}>
           {[
             { id: 'all' as ProjectTab, label: t('supervisor.allProjects') || 'جميع المشاريع', icon: GraduationCap, count: allCount },
@@ -202,9 +202,9 @@ export default function SupervisorProjectsPage() {
 
       {/* Projects List */}
       {!filteredProjects || filteredProjects.length === 0 ? (
-        <div className="text-center py-12 bg-gradient-to-br from-teal-50 to-cyan-50 rounded-xl border-2 border-dashed border-teal-200">
-          <GraduationCap className="w-16 h-16 mx-auto text-teal-400 mb-4" />
-          <h4 className="text-xl font-semibold text-gray-700 mb-2">
+        <div className="text-center py-12 rounded-xl border-2 border-dashed" style={{ backgroundColor: 'var(--color-accent-2)', opacity: 0.1, borderColor: 'var(--color-accent-2)' }}>
+          <GraduationCap className="w-16 h-16 mx-auto mb-4" style={{ color: 'var(--color-accent-2)' }} />
+          <h4 className="text-xl font-semibold mb-2" style={{ color: 'var(--color-text)' }}>
             {activeTab === 'pending' ? (t('supervisor.noPendingProjects') || 'لا توجد مشاريع معلقة') :
              activeTab === 'inProgress' ? (t('supervisor.noInProgressProjects') || 'لا توجد مشاريع قيد التنفيذ') :
              activeTab === 'completed' ? (t('supervisor.noCompletedProjects') || 'لا توجد مشاريع مكتملة') :

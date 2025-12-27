@@ -92,13 +92,23 @@ export default function ScheduleDiscussionModal({ project, staff, onClose }: Sch
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4 overflow-y-auto">
       <div className="card rounded-2xl shadow-2xl w-full max-w-3xl transform transition-all border my-8" style={{ borderColor: 'var(--color-border)' }}>
-        <div className="bg-gradient-to-r from-purple-600 via-indigo-600 to-purple-600 px-6 py-4 rounded-t-2xl relative overflow-hidden">
+        <div className="px-6 py-4 rounded-t-2xl relative overflow-hidden" style={{ backgroundColor: 'var(--color-accent)' }}>
           <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent"></div>
           <div className="flex justify-between items-center relative z-10">
             <h3 className="text-xl font-bold text-white drop-shadow-lg">تحديد موعد المناقشة</h3>
             <button 
               onClick={onClose} 
-              className="text-white hover:bg-white/20 rounded-xl p-2 transition-all duration-200 hover:scale-110 backdrop-blur-sm border border-white/30"
+              className="text-white rounded-xl p-2 transition-all duration-200 hover:scale-110 backdrop-blur-sm border"
+              style={{
+                backgroundColor: 'rgba(255, 255, 255, 0.2)',
+                borderColor: 'rgba(255, 255, 255, 0.3)'
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.3)'
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.2)'
+              }}
             >
               <X className="w-5 h-5" />
             </button>
@@ -147,7 +157,7 @@ export default function ScheduleDiscussionModal({ project, staff, onClose }: Sch
           <div>
             <label className="block text-sm font-semibold mb-2" style={{ color: 'var(--color-text)' }}>
               <User className="w-4 h-4 inline ml-1" />
-              رئيس اللجنة <span className="text-red-500">*</span>
+              رئيس اللجنة <span style={{ color: 'var(--color-danger)' }}>*</span>
             </label>
             <select
               value={chairpersonId}
@@ -168,12 +178,12 @@ export default function ScheduleDiscussionModal({ project, staff, onClose }: Sch
           <div>
             <label className="block text-sm font-semibold mb-2" style={{ color: 'var(--color-text)' }}>
               <Users className="w-4 h-4 inline ml-1" />
-              أعضاء اللجنة ({selectedMemberIds.length}/5) <span className="text-red-500">*</span>
-              <span className="text-xs text-gray-500 mr-2">(اختر عضوين على الأقل)</span>
+              أعضاء اللجنة ({selectedMemberIds.length}/5) <span style={{ color: 'var(--color-danger)' }}>*</span>
+              <span className="text-xs mr-2" style={{ color: 'var(--color-muted)' }}>(اختر عضوين على الأقل)</span>
             </label>
-            <div className="border border-gray-200 rounded-lg p-4 max-h-64 overflow-y-auto">
+            <div className="border rounded-lg p-4 max-h-64 overflow-y-auto" style={{ borderColor: 'var(--color-border)' }}>
               {availableStaff.length === 0 ? (
-                <p className="text-gray-500 text-sm">لا يوجد أعضاء متاحين</p>
+                <p className="text-sm" style={{ color: 'var(--color-muted)' }}>لا يوجد أعضاء متاحين</p>
               ) : (
                 <div className="space-y-2">
                   {availableStaff
@@ -181,22 +191,33 @@ export default function ScheduleDiscussionModal({ project, staff, onClose }: Sch
                     .map((person) => (
                       <label
                         key={person.id}
-                        className={`flex items-center p-3 rounded-lg border cursor-pointer transition-all ${
-                          selectedMemberIds.includes(person.id)
-                            ? 'bg-indigo-50 border-indigo-300'
-                            : 'bg-white border-gray-200 hover:bg-gray-50'
-                        }`}
+                        className="flex items-center p-3 rounded-lg border cursor-pointer transition-all"
+                        style={{
+                          backgroundColor: selectedMemberIds.includes(person.id) ? 'var(--color-primary-soft)' : 'var(--color-surface)',
+                          borderColor: selectedMemberIds.includes(person.id) ? 'var(--color-primary)' : 'var(--color-border)'
+                        }}
+                        onMouseEnter={(e) => {
+                          if (!selectedMemberIds.includes(person.id)) {
+                            e.currentTarget.style.backgroundColor = 'var(--color-surface-2)'
+                          }
+                        }}
+                        onMouseLeave={(e) => {
+                          if (!selectedMemberIds.includes(person.id)) {
+                            e.currentTarget.style.backgroundColor = 'var(--color-surface)'
+                          }
+                        }}
                       >
                         <input
                           type="checkbox"
                           checked={selectedMemberIds.includes(person.id)}
                           onChange={() => handleMemberToggle(person.id)}
-                          className="w-4 h-4 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500 ml-3"
+                          className="w-4 h-4 border-gray-300 rounded focus:ring-2 ml-3"
+                          style={{ accentColor: 'var(--color-primary)', focusRingColor: 'var(--color-primary)' }}
                         />
                         <div className="flex-1">
-                          <p className="font-medium text-gray-900">{person.name}</p>
+                          <p className="font-medium" style={{ color: 'var(--color-text)' }}>{person.name}</p>
                           {person.email && (
-                            <p className="text-sm text-gray-500">{person.email}</p>
+                            <p className="text-sm" style={{ color: 'var(--color-muted)' }}>{person.email}</p>
                           )}
                         </div>
                       </label>
@@ -206,7 +227,7 @@ export default function ScheduleDiscussionModal({ project, staff, onClose }: Sch
             </div>
           </div>
 
-          <div className="flex justify-end space-x-2 space-x-reverse pt-4 border-t border-gray-200">
+          <div className="flex justify-end space-x-2 space-x-reverse pt-4 border-t" style={{ borderColor: 'var(--color-border)' }}>
             <button 
               type="button" 
               onClick={onClose} 
@@ -216,7 +237,20 @@ export default function ScheduleDiscussionModal({ project, staff, onClose }: Sch
             </button>
             <button
               type="submit"
-              className="px-6 py-2.5 bg-purple-600 hover:bg-purple-700 text-white rounded-lg font-medium shadow-lg hover:shadow-xl transition-shadow disabled:opacity-50 disabled:cursor-not-allowed"
+              className="px-6 py-2.5 text-white rounded-lg font-medium shadow-lg hover:shadow-xl transition-shadow disabled:opacity-50 disabled:cursor-not-allowed"
+              style={{ backgroundColor: 'var(--color-accent)' }}
+              onMouseEnter={(e) => {
+                if (!scheduleMutation.isLoading) {
+                  e.currentTarget.style.backgroundColor = 'var(--color-accent)'
+                  e.currentTarget.style.opacity = '0.9'
+                }
+              }}
+              onMouseLeave={(e) => {
+                if (!scheduleMutation.isLoading) {
+                  e.currentTarget.style.backgroundColor = 'var(--color-accent)'
+                  e.currentTarget.style.opacity = '1'
+                }
+              }}
               disabled={scheduleMutation.isLoading}
             >
               {scheduleMutation.isLoading ? 'جاري المعالجة...' : 'تحديد الموعد'}

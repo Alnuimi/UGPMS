@@ -17,11 +17,13 @@ using Sila.Application.Features.Projects.GraduationProjects.Queries.GetGraduatio
 using Sila.Application.Features.Projects.GraduationProjects.Queries.GetProjectsByTeam;
 using Sila.Application.Features.Projects.GraduationProjects.Queries.GetProjectsPendingSupervisorApproval;
 using Sila.Application.Features.Projects.GraduationProjects.Queries.GetSupervisedProjects;
+using Microsoft.AspNetCore.Authorization;
 
 namespace Sila.Api.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorize]
 public class GraduationProjectsController : ControllerBase
 {
     private readonly IMediator _mediator;
@@ -32,6 +34,7 @@ public class GraduationProjectsController : ControllerBase
     }
 
     [HttpGet]
+    [Authorize(Policy = "Permission:Projects.Read")]
     public async Task<ActionResult<List<GraduationProjectDto>>> GetAll()
     {
         var result = await _mediator.Send(new GetAllGraduationProjectsQuery());
@@ -39,7 +42,7 @@ public class GraduationProjectsController : ControllerBase
     }
 
     [HttpGet("by-team/{teamId}")]
-    [Authorize]
+    [Authorize(Policy = "Permission:Projects.Read")]
     public async Task<ActionResult<List<GraduationProjectDto>>> GetProjectsByTeam(Guid teamId)
     {
         // استخراج StudentId من JWT Token للتحقق من الأمان
@@ -60,7 +63,7 @@ public class GraduationProjectsController : ControllerBase
     }
 
     [HttpGet("pending-supervisor-approval/{supervisorStaffId}")]
-    [Authorize]
+    [Authorize(Policy = "Permission:Projects.Read")]
     public async Task<ActionResult<List<GraduationProjectDto>>> GetProjectsPendingSupervisorApproval(Guid supervisorStaffId)
     {
         // استخراج StaffId من JWT Token للتحقق من الأمان
@@ -84,7 +87,7 @@ public class GraduationProjectsController : ControllerBase
     }
 
     [HttpGet("supervised/{supervisorStaffId}")]
-    [Authorize]
+    [Authorize(Policy = "Permission:Projects.Read")]
     public async Task<ActionResult<List<GraduationProjectDto>>> GetSupervisedProjects(Guid supervisorStaffId)
     {
         // استخراج StaffId من JWT Token للتحقق من الأمان
@@ -108,6 +111,7 @@ public class GraduationProjectsController : ControllerBase
     }
 
     [HttpGet("{id}")]
+    [Authorize(Policy = "Permission:Projects.Read")]
     public async Task<ActionResult<GraduationProjectDto>> GetById(Guid id)
     {
         var result = await _mediator.Send(new GetGraduationProjectByIdQuery { Id = id });
@@ -115,6 +119,7 @@ public class GraduationProjectsController : ControllerBase
     }
 
     [HttpPost]
+    [Authorize(Policy = "Permission:Projects.Create")]
     public async Task<ActionResult<Guid>> Create([FromBody] CreateGraduationProjectCommand command)
     {
         var result = await _mediator.Send(command);
@@ -122,6 +127,7 @@ public class GraduationProjectsController : ControllerBase
     }
 
     [HttpPut("{id}")]
+    [Authorize(Policy = "Permission:Projects.Update")]
     public async Task<IActionResult> Update(Guid id, [FromBody] UpdateGraduationProjectCommand command)
     {
         if (id != command.Id)
@@ -134,6 +140,7 @@ public class GraduationProjectsController : ControllerBase
     }
 
     [HttpPut("{id}/status")]
+    [Authorize(Policy = "Permission:Projects.Update")]
     public async Task<IActionResult> ChangeStatus(Guid id, [FromBody] ChangeProjectStatusCommand command)
     {
         if (id != command.ProjectId)
@@ -146,6 +153,7 @@ public class GraduationProjectsController : ControllerBase
     }
 
     [HttpDelete("{id}")]
+    [Authorize(Policy = "Permission:Projects.Delete")]
     public async Task<IActionResult> Delete(Guid id)
     {
         var result = await _mediator.Send(new DeleteGraduationProjectCommand { Id = id });
@@ -153,6 +161,7 @@ public class GraduationProjectsController : ControllerBase
     }
 
     [HttpPost("{id}/propose-supervisor")]
+    [Authorize(Policy = "Permission:Projects.ProposeSupervisor")]
     public async Task<IActionResult> ProposeSupervisor(Guid id, [FromBody] ProposeSupervisorCommand command)
     {
         if (id != command.ProjectId)
@@ -165,6 +174,7 @@ public class GraduationProjectsController : ControllerBase
     }
 
     [HttpPost("{id}/approve-supervision")]
+    [Authorize(Policy = "Permission:Projects.ApproveSupervision")]
     public async Task<IActionResult> ApproveSupervision(Guid id, [FromBody] ApproveSupervisionCommand command)
     {
         if (id != command.ProjectId)
@@ -177,6 +187,7 @@ public class GraduationProjectsController : ControllerBase
     }
 
     [HttpPost("{id}/reject-supervision")]
+    [Authorize(Policy = "Permission:Projects.RejectSupervision")]
     public async Task<IActionResult> RejectSupervision(Guid id, [FromBody] RejectSupervisionCommand command)
     {
         if (id != command.ProjectId)
@@ -189,6 +200,7 @@ public class GraduationProjectsController : ControllerBase
     }
 
     [HttpPost("{id}/start")]
+    [Authorize(Policy = "Permission:Projects.Start")]
     public async Task<IActionResult> Start(Guid id, [FromBody] StartProjectCommand command)
     {
         if (id != command.ProjectId)
@@ -201,6 +213,7 @@ public class GraduationProjectsController : ControllerBase
     }
 
     [HttpPost("{id}/schedule-discussion")]
+    [Authorize(Policy = "Permission:Projects.ScheduleDiscussion")]
     public async Task<IActionResult> ScheduleDiscussion(Guid id, [FromBody] ScheduleDiscussionCommand command)
     {
         if (id != command.ProjectId)

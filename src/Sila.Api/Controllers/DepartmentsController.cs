@@ -7,11 +7,13 @@ using Sila.Application.Features.Academic.Departments.Commands.UpdateDepartment;
 using Sila.Application.Features.Academic.Departments.Dtos;
 using Sila.Application.Features.Academic.Departments.Queries.GetAllDepartments;
 using Sila.Application.Features.Academic.Departments.Queries.GetDepartmentById;
+using Microsoft.AspNetCore.Authorization;
 
 namespace Sila.Api.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorize]
 public class DepartmentsController : ControllerBase
 {
     private readonly IMediator _mediator;
@@ -22,6 +24,7 @@ public class DepartmentsController : ControllerBase
     }
 
     [HttpGet]
+    [Authorize(Policy = "Permission:Departments.Read")]
     public async Task<ActionResult<List<DepartmentDto>>> GetAll()
     {
         var result = await _mediator.Send(new GetAllDepartmentsQuery());
@@ -29,6 +32,7 @@ public class DepartmentsController : ControllerBase
     }
 
     [HttpGet("{id}")]
+    [Authorize(Policy = "Permission:Departments.Read")]
     public async Task<ActionResult<DepartmentDto>> GetById(Guid id)
     {
         var result = await _mediator.Send(new GetDepartmentByIdQuery { Id = id });
@@ -36,6 +40,7 @@ public class DepartmentsController : ControllerBase
     }
 
     [HttpPost]
+    [Authorize(Policy = "Permission:Departments.Create")]
     public async Task<ActionResult<Guid>> Create([FromBody] CreateDepartmentCommand command)
     {
         var result = await _mediator.Send(command);
@@ -43,6 +48,7 @@ public class DepartmentsController : ControllerBase
     }
 
     [HttpPut("{id}")]
+    [Authorize(Policy = "Permission:Departments.Update")]
     public async Task<IActionResult> Update(Guid id, [FromBody] UpdateDepartmentCommand command)
     {
         if (id != command.Id)
@@ -55,6 +61,7 @@ public class DepartmentsController : ControllerBase
     }
 
     [HttpDelete("{id}")]
+    [Authorize(Policy = "Permission:Departments.Delete")]
     public async Task<IActionResult> Delete(Guid id)
     {
         var result = await _mediator.Send(new DeleteDepartmentCommand { Id = id });

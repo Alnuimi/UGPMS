@@ -106,6 +106,31 @@
       "Category": "Projects"
     },
     {
+      "Name": "Projects.ProposeSupervisor",
+      "ArabicName": "اقتراح مشرف",
+      "Category": "Projects"
+    },
+    {
+      "Name": "Projects.ScheduleDiscussion",
+      "ArabicName": "تحديد موعد المناقشة",
+      "Category": "Projects"
+    },
+    {
+      "Name": "Projects.ApproveSupervision",
+      "ArabicName": "موافقة المشرف",
+      "Category": "Projects"
+    },
+    {
+      "Name": "Projects.Start",
+      "ArabicName": "بدء المشروع",
+      "Category": "Projects"
+    },
+    {
+      "Name": "Projects.RejectSupervision",
+      "ArabicName": "رفض المشرف",
+      "Category": "Projects"
+    },
+    {
       "Name": "Projects.AssignCommittee",
       "ArabicName": "تعيين لجنة مناقشة",
       "Category": "Projects"
@@ -136,6 +161,51 @@
       "Category": "Projects"
     },
     {
+      "Name": "Teams.AssignLeader",
+      "ArabicName": "تعيين قائد لفريق",
+      "Category": "Projects"
+    },
+    {
+      "Name": "Teams.InviteMembers",
+      "ArabicName": "دعوة طلاب لفريق",
+      "Category": "Projects"
+    },
+    {
+      "Name": "Teams.JoinRequest",
+      "ArabicName": "طلب انضمام لفريق",
+      "Category": "Projects"
+    },
+    {
+      "Name": "Teams.ApproveJoinRequest",
+      "ArabicName": "موافقة على طلب انضمام لفريق",
+      "Category": "Projects"
+    },
+    {
+      "Name": "Teams.RejectJoinRequest",
+      "ArabicName": "رفض طلب انضمام لفريق",
+      "Category": "Projects"
+    },
+    {
+      "Name": "Teams.AcceptInvitation",
+      "ArabicName": "قبول دعوة انضمام لفريق",
+      "Category": "Projects"
+    },
+    {
+      "Name": "Teams.LeaveTeam",
+      "ArabicName": "مغادرة فريق",
+      "Category": "Projects"
+    },
+    {
+      "Name": "Teams.AssignProject",
+      "ArabicName": "تعيين مشروع لفريق",
+      "Category": "Projects"
+    },
+    {
+      "Name": "Teams.RejectInvitation",
+      "ArabicName": "رفض دعوة انضمام لفريق",
+      "Category": "Projects"
+    },
+    {
       "Name": "Proposals.Create",
       "ArabicName": "إنشاء مقترح مشروع",
       "Category": "Projects"
@@ -158,6 +228,26 @@
     {
       "Name": "Proposals.Assign",
       "ArabicName": "تعيين مقترح لفريق",
+      "Category": "Projects"
+    },
+    {
+      "Name": "Proposals.Select",
+      "ArabicName": "اختيار مقترح",
+      "Category": "Projects"
+    },
+    {
+      "Name":"Proposals.SubmitToDepartmentHead",
+      "ArabicName": "تقديم مقترح لرئيس القسم",
+      "Category": "Projects"
+    },
+    {
+      "Name": "Proposals.Approve",
+      "ArabicName": "موافقة على مقترح",
+      "Category": "Projects"
+    },
+    {
+      "Name": "Proposals.Reject",
+      "ArabicName": "رفض مقترح",
       "Category": "Projects"
     },
     {
@@ -216,6 +306,21 @@
       "Category": "Identity"
     },
     {
+      "Name": "Users.RemoveRole",
+      "ArabicName": "إزالة دور من مستخدم",
+      "Category": "Identity"
+    },
+    {
+      "Name": "Users.AssignPermission",
+      "ArabicName": "تعيين صلاحية لمستخدم",
+      "Category": "Identity"
+    },
+    {
+      "Name": "Users.RemovePermission",
+      "ArabicName": "إزالة صلاحية من مستخدم",
+      "Category": "Identity"
+    },
+    {
       "Name": "Roles.Create",
       "ArabicName": "إنشاء دور",
       "Category": "Identity"
@@ -241,6 +346,11 @@
       "Category": "Identity"
     },
     {
+      "Name": "Roles.RemovePermission",
+      "ArabicName": "إزالة صلاحية من دور",
+      "Category": "Identity"
+    },
+    {
       "Name": "Notifications.Read",
       "ArabicName": "قراءة الإشعارات",
       "Category": "Notifications"
@@ -249,6 +359,11 @@
       "Name": "Notifications.Send",
       "ArabicName": "إرسال إشعار",
       "Category": "Notifications"
+    },
+    {
+      "Name": "AuditLog.Read",
+      "ArabicName": "قراءة سجل التغييرات",
+      "Category": "Identity"
     }
   ]
 }
