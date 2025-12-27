@@ -18,13 +18,13 @@ public class TeamJoinRequestCreatedEvent : IDomainEvent
         Guid requestId,
         Guid studentId,
         string requestType,
-        DateTime createdDate)
+        DateTime occurredOn)
     {
         TeamId = teamId;
         RequestId = requestId;
         StudentId = studentId;
         RequestType = requestType;
-        OccurredOn = DateTime.UtcNow;
+        OccurredOn = occurredOn;
     }
 }
 

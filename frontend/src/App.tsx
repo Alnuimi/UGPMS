@@ -23,6 +23,8 @@ import ProjectLifecyclePage from './pages/ProjectLifecycle/ProjectLifecyclePage'
 import NotificationsPage from './pages/Notifications/NotificationsPage'
 import SubmittedProposalsPage from './pages/DepartmentHead/SubmittedProposalsPage'
 import SupervisorProjectsPage from './pages/Supervisor/SupervisorProjectsPage'
+import SupervisorProjectDetailsPage from './pages/Supervisor/SupervisorProjectDetailsPage'
+import SettingsPage from './pages/Settings/SettingsPage'
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -206,6 +208,26 @@ function App() {
                 </ProtectedRoute>
               }
             />
+            <Route
+              path="/supervisor/projects/:id"
+              element={
+                <ProtectedRoute requiredPermission="UniversityStaff.Read">
+                  <Layout>
+                    <SupervisorProjectDetailsPage />
+                  </Layout>
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/settings"
+              element={
+                <ProtectedRoute>
+                  <Layout>
+                    <SettingsPage />
+                  </Layout>
+                </ProtectedRoute>
+              }
+            />
           </Routes>
           <Toaster
           position="top-center"
@@ -217,35 +239,35 @@ function App() {
             className: '',
             duration: 4000,
             style: {
-              background: '#fff',
-              color: '#1e293b',
+              background: 'var(--color-surface)',
+              color: 'var(--color-text)',
               borderRadius: '16px',
-              boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)',
+              boxShadow: 'var(--shadow-xl)',
               padding: '16px',
               fontSize: '14px',
               fontFamily: 'inherit',
-              border: '1px solid rgba(99, 102, 241, 0.1)',
+              border: '1px solid var(--color-border)',
             },
             success: {
               duration: 3000,
               iconTheme: {
-                primary: '#10b981',
+                primary: 'var(--color-success)',
                 secondary: '#fff',
               },
               style: {
-                borderLeft: '4px solid #10b981',
-                background: 'linear-gradient(to right, #ecfdf5, #fff)',
+                borderLeft: '4px solid var(--color-success)',
+                background: 'var(--color-surface)',
               },
             },
             error: {
               duration: 4000,
               iconTheme: {
-                primary: '#ef4444',
+                primary: 'var(--color-danger)',
                 secondary: '#fff',
               },
               style: {
-                borderLeft: '4px solid #ef4444',
-                background: 'linear-gradient(to right, #fef2f2, #fff)',
+                borderLeft: '4px solid var(--color-danger)',
+                background: 'var(--color-surface)',
               },
             },
           }}

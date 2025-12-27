@@ -28,15 +28,26 @@ export default function ProjectTimeline({
             <div key={step.id} className="flex items-center">
               {/* Step */}
               <div className="flex flex-col items-center min-w-[120px]">
-                <div className={`relative flex items-center justify-center w-12 h-12 rounded-full border-2 transition-all ${
-                  step.status === 'completed'
-                    ? 'bg-green-500 border-green-500 text-white'
-                    : step.status === 'current'
-                    ? 'bg-indigo-500 border-indigo-500 text-white animate-pulse'
-                    : step.status === 'failed'
-                    ? 'bg-red-500 border-red-500 text-white'
-                    : 'bg-gray-200 border-gray-300 text-gray-400'
-                }`}>
+                <div 
+                  className="relative flex items-center justify-center w-12 h-12 rounded-full border-2 transition-all"
+                  style={{
+                    backgroundColor: step.status === 'completed' 
+                      ? 'var(--color-success)' 
+                      : step.status === 'current'
+                      ? 'var(--color-primary)'
+                      : step.status === 'failed'
+                      ? 'var(--color-danger)'
+                      : 'var(--color-border)',
+                    borderColor: step.status === 'completed' 
+                      ? 'var(--color-success)' 
+                      : step.status === 'current'
+                      ? 'var(--color-primary)'
+                      : step.status === 'failed'
+                      ? 'var(--color-danger)'
+                      : 'var(--color-border)',
+                    color: step.status === 'upcoming' ? 'var(--color-muted)' : 'white'
+                  }}
+                >
                   {step.status === 'completed' ? (
                     <CheckCircle className="w-6 h-6" />
                   ) : step.status === 'failed' ? (
@@ -54,20 +65,16 @@ export default function ProjectTimeline({
                   )}
                 </div>
                 <div className="mt-2 text-center">
-                  <p className={`text-sm font-semibold ${
-                    step.status === 'completed' || step.status === 'current'
-                      ? 'text-gray-900'
-                      : 'text-gray-500'
-                  }`}>
+                  <p className="text-sm font-semibold" style={{ color: (step.status === 'completed' || step.status === 'current') ? 'var(--color-text)' : 'var(--color-muted)' }}>
                     {step.title}
                   </p>
                   {step.description && (
-                    <p className="text-xs text-gray-500 mt-1 max-w-[100px] truncate">
+                    <p className="text-xs mt-1 max-w-[100px] truncate" style={{ color: 'var(--color-muted)' }}>
                       {step.description}
                     </p>
                   )}
                   {showDates && step.date && (
-                    <p className="text-xs text-gray-400 mt-1">
+                    <p className="text-xs mt-1" style={{ color: 'var(--color-muted)' }}>
                       {step.date.toLocaleDateString('ar-SA', { month: 'short', day: 'numeric' })}
                     </p>
                   )}
@@ -76,9 +83,12 @@ export default function ProjectTimeline({
 
               {/* Connector */}
               {index < steps.length - 1 && (
-                <div className={`w-16 h-0.5 mx-2 ${
-                  step.status === 'completed' ? 'bg-green-500' : 'bg-gray-300'
-                }`} />
+                <div 
+                  className="w-16 h-0.5 mx-2"
+                  style={{
+                    backgroundColor: step.status === 'completed' ? 'var(--color-success)' : 'var(--color-border)'
+                  }}
+                />
               )}
             </div>
           ))}
@@ -91,21 +101,21 @@ export default function ProjectTimeline({
   return (
     <div className="relative">
       {/* Timeline line */}
-      <div className="absolute left-6 top-0 bottom-0 w-0.5 bg-gray-200" />
+      <div className="absolute left-6 top-0 bottom-0 w-0.5" style={{ backgroundColor: 'var(--color-border)' }} />
 
       <div className="space-y-8">
         {steps.map((step, index) => (
           <div key={step.id} className="relative flex items-start gap-4">
             {/* Timeline dot */}
-            <div className={`relative z-10 flex items-center justify-center w-12 h-12 rounded-full border-2 transition-all ${
-              step.status === 'completed'
-                ? 'bg-green-500 border-green-500 text-white shadow-lg'
-                : step.status === 'current'
-                ? 'bg-indigo-500 border-indigo-500 text-white shadow-lg animate-pulse'
-                : step.status === 'failed'
-                ? 'bg-red-500 border-red-500 text-white shadow-lg'
-                : 'bg-white border-gray-300 text-gray-400'
-            }`}>
+            <div 
+              className="relative z-10 flex items-center justify-center w-12 h-12 rounded-full border-2 transition-all"
+              style={{
+                backgroundColor: step.status === 'completed' ? 'var(--color-success)' : step.status === 'current' ? 'var(--color-primary)' : step.status === 'failed' ? 'var(--color-danger)' : 'var(--color-surface)',
+                borderColor: step.status === 'completed' ? 'var(--color-success)' : step.status === 'current' ? 'var(--color-primary)' : step.status === 'failed' ? 'var(--color-danger)' : 'var(--color-border)',
+                color: step.status === 'upcoming' ? 'var(--color-muted)' : 'white',
+                boxShadow: (step.status === 'completed' || step.status === 'current' || step.status === 'failed') ? 'var(--shadow-lg)' : 'none'
+              }}
+            >
               {step.status === 'completed' ? (
                 <CheckCircle className="w-6 h-6" />
               ) : step.status === 'failed' ? (
@@ -125,36 +135,53 @@ export default function ProjectTimeline({
 
             {/* Content */}
             <div className="flex-1 pt-1">
-              <div className={`p-4 rounded-lg border-2 transition-all ${
-                step.status === 'completed'
-                  ? 'bg-green-50 border-green-200'
-                  : step.status === 'current'
-                  ? 'bg-indigo-50 border-indigo-200 shadow-md'
-                  : step.status === 'failed'
-                  ? 'bg-red-50 border-red-200'
-                  : 'bg-gray-50 border-gray-200'
-              }`}>
+              <div 
+                className="p-4 rounded-lg border-2 transition-all"
+                style={{
+                  backgroundColor: step.status === 'completed'
+                    ? 'rgba(16, 185, 129, 0.1)'
+                    : step.status === 'current'
+                    ? 'var(--color-primary-soft)'
+                    : step.status === 'failed'
+                    ? 'rgba(244, 63, 94, 0.1)'
+                    : 'var(--color-surface-2)',
+                  borderColor: step.status === 'completed'
+                    ? 'var(--color-success)'
+                    : step.status === 'current'
+                    ? 'var(--color-primary)'
+                    : step.status === 'failed'
+                    ? 'var(--color-danger)'
+                    : 'var(--color-border)',
+                  boxShadow: step.status === 'current' ? 'var(--shadow-md)' : 'none'
+                }}
+              >
                 <div className="flex items-start justify-between">
                   <div className="flex-1">
-                    <h3 className={`text-lg font-bold mb-1 ${
-                      step.status === 'completed' || step.status === 'current'
-                        ? 'text-gray-900'
-                        : 'text-gray-500'
-                    }`}>
+                    <h3 
+                      className="text-lg font-bold mb-1"
+                      style={{
+                        color: step.status === 'completed' || step.status === 'current'
+                          ? 'var(--color-text)'
+                          : 'var(--color-muted)'
+                      }}
+                    >
                       {step.title}
                     </h3>
                     {step.description && (
-                      <p className={`text-sm ${
-                        step.status === 'completed' || step.status === 'current'
-                          ? 'text-gray-700'
-                          : 'text-gray-500'
-                      }`}>
+                      <p 
+                        className="text-sm"
+                        style={{
+                          color: step.status === 'completed' || step.status === 'current'
+                            ? 'var(--color-text)'
+                            : 'var(--color-muted)'
+                        }}
+                      >
                         {step.description}
                       </p>
                     )}
                   </div>
                   {showDates && step.date && (
-                    <div className="text-xs text-gray-500 whitespace-nowrap mr-4">
+                    <div className="text-xs whitespace-nowrap mr-4" style={{ color: 'var(--color-muted)' }}>
                       {step.date.toLocaleDateString('ar-SA', {
                         year: 'numeric',
                         month: 'long',

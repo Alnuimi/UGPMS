@@ -19,6 +19,20 @@ export const graduationProjectsService = {
     return response.data
   },
 
+  getSupervisedProjects: async (supervisorStaffId: string): Promise<GraduationProjectDto[]> => {
+    const response = await api.get<GraduationProjectDto[]>(
+      `/GraduationProjects/supervised/${supervisorStaffId}`
+    )
+    return response.data
+  },
+
+  getProjectsByTeam: async (teamId: string): Promise<GraduationProjectDto[]> => {
+    const response = await api.get<GraduationProjectDto[]>(
+      `/GraduationProjects/by-team/${teamId}`
+    )
+    return response.data
+  },
+
   create: async (data: { title: string; description: string; studentId?: string; teamId?: string; projectProposalId?: string }): Promise<string> => {
     const response = await api.post<string>('/GraduationProjects', data)
     return response.data

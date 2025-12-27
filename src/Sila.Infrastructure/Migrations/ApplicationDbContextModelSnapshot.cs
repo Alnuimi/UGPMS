@@ -239,6 +239,47 @@ namespace Sila.Infrastructure.Migrations
                     b.ToTable("Notifications", (string)null);
                 });
 
+            modelBuilder.Entity("Sila.Domain.Common.Entities.OutboxMessage", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Error")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<DateTime>("OccurredOn")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("ProcessedOn")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OccurredOn");
+
+                    b.HasIndex("ProcessedOn")
+                        .HasFilter("[ProcessedOn] IS NULL");
+
+                    b.ToTable("OutboxMessages", (string)null);
+                });
+
             modelBuilder.Entity("Sila.Domain.Identity.Entities.Permission", b =>
                 {
                     b.Property<Guid>("Id")
@@ -527,39 +568,6 @@ namespace Sila.Infrastructure.Migrations
                     b.ToTable("UserPermissions", (string)null);
                 });
 
-            modelBuilder.Entity("Sila.Domain.Identity.Entities.UserRole", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<DateTime>("AssignedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("datetime2");
-
-                    b.Property<Guid>("RoleId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<DateTime?>("UpdatedAt")
-                        .HasColumnType("datetime2");
-
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("RoleId");
-
-                    b.HasIndex("UserId");
-
-                    b.HasIndex("UserId", "RoleId")
-                        .IsUnique();
-
-                    b.ToTable("UserRoles", (string)null);
-                });
-
             modelBuilder.Entity("Sila.Domain.Projects.Entities.Deliverable", b =>
                 {
                     b.Property<Guid>("Id")
@@ -694,6 +702,9 @@ namespace Sila.Infrastructure.Migrations
 
                     b.Property<Guid?>("ProjectProposalId")
                         .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("StartedDate")
+                        .HasColumnType("datetime2");
 
                     b.Property<string>("Status")
                         .IsRequired()
@@ -972,19 +983,49 @@ namespace Sila.Infrastructure.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Sila.Domain.Identity.Entities.User", b =>
+                {
+                    b.OwnsMany("Sila.Domain.Identity.Entities.UserRole", "UserRoles", b1 =>
+                        {
+                            b1.Property<Guid>("Id")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("uniqueidentifier");
+
+                            b1.Property<DateTime>("AssignedDate")
+                                .HasColumnType("datetime2");
+
+                            b1.Property<DateTime>("CreatedAt")
+                                .HasColumnType("datetime2");
+
+                            b1.Property<Guid>("RoleId")
+                                .HasColumnType("uniqueidentifier");
+
+                            b1.Property<DateTime?>("UpdatedAt")
+                                .HasColumnType("datetime2");
+
+                            b1.Property<Guid>("UserId")
+                                .HasColumnType("uniqueidentifier");
+
+                            b1.HasKey("Id");
+
+                            b1.HasIndex("RoleId");
+
+                            b1.HasIndex("UserId", "RoleId")
+                                .IsUnique();
+
+                            b1.ToTable("UserRoles", (string)null);
+
+                            b1.WithOwner()
+                                .HasForeignKey("UserId");
+                        });
+
+                    b.Navigation("UserRoles");
+                });
+
             modelBuilder.Entity("Sila.Domain.Identity.Entities.UserPermission", b =>
                 {
                     b.HasOne("Sila.Domain.Identity.Entities.User", null)
                         .WithMany("UserPermissions")
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-                });
-
-            modelBuilder.Entity("Sila.Domain.Identity.Entities.UserRole", b =>
-                {
-                    b.HasOne("Sila.Domain.Identity.Entities.User", null)
-                        .WithMany("UserRoles")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -1055,8 +1096,6 @@ namespace Sila.Infrastructure.Migrations
                     b.Navigation("RefreshTokens");
 
                     b.Navigation("UserPermissions");
-
-                    b.Navigation("UserRoles");
                 });
 
             modelBuilder.Entity("Sila.Domain.Projects.Entities.Deliverable", b =>

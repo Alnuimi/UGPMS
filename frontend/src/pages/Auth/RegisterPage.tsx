@@ -83,17 +83,26 @@ export default function RegisterPage() {
   const isRTL = dir === 'rtl'
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-indigo-50 via-purple-50 to-pink-50 py-4 px-4 sm:py-6 sm:px-6 lg:px-8">
+    <div 
+      className="min-h-screen flex items-center justify-center py-4 px-4 sm:py-6 sm:px-6 lg:px-8"
+      style={{ backgroundColor: 'var(--color-bg)' }}
+    >
       {/* Language Switcher */}
       <div className={`fixed top-4 ${isRTL ? 'left-4' : 'right-4'} z-50`}>
         <LanguageSwitcher variant="light" />
       </div>
 
-      <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto bg-white rounded-xl sm:rounded-2xl shadow-xl border border-gray-100">
+      <div 
+        className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-xl sm:rounded-2xl shadow-xl border"
+        style={{
+          backgroundColor: 'var(--color-surface)',
+          borderColor: 'var(--color-border)'
+        }}
+      >
         <div className="p-4 sm:p-6">
           <div className="text-center mb-4">
-            <h2 className="text-xl sm:text-2xl font-bold text-gray-900">{t('auth.register.title')}</h2>
-            <p className="mt-1 text-xs sm:text-sm text-gray-600">{t('auth.register.subtitle')}</p>
+            <h2 className="text-xl sm:text-2xl font-bold" style={{ color: 'var(--color-text)' }}>{t('auth.register.title')}</h2>
+            <p className="mt-1 text-xs sm:text-sm" style={{ color: 'var(--color-muted)' }}>{t('auth.register.subtitle')}</p>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-3">
@@ -108,7 +117,7 @@ export default function RegisterPage() {
                   name="userType"
                   value={formData.userType}
                   onChange={handleChange}
-                  className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all"
+                  className="w-full px-3 py-2 text-sm input-field transition-all"
                   required
                   disabled={isLoading}
                 >
@@ -126,7 +135,7 @@ export default function RegisterPage() {
                   name="verificationMethod"
                   value={formData.verificationMethod}
                   onChange={handleChange}
-                  className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all"
+                  className="w-full px-3 py-2 text-sm input-field transition-all"
                   required
                   disabled={isLoading}
                 >
@@ -150,7 +159,7 @@ export default function RegisterPage() {
                     type="text"
                     value={formData.studentNumber}
                     onChange={handleChange}
-                    className={`w-full ${isRTL ? 'pr-9 pl-3' : 'pl-9 pr-3'} py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all`}
+                    className={`w-full input-field ${isRTL ? 'pr-9 pl-3' : 'pl-9 pr-3'} py-2 text-sm transition-all`}
                     placeholder={t('auth.register.studentNumber')}
                     required
                     disabled={isLoading}
@@ -173,7 +182,7 @@ export default function RegisterPage() {
                     type="text"
                     value={formData.staffNumber}
                     onChange={handleChange}
-                    className={`w-full ${isRTL ? 'pr-9 pl-3' : 'pl-9 pr-3'} py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all`}
+                    className={`w-full input-field ${isRTL ? 'pr-9 pl-3' : 'pl-9 pr-3'} py-2 text-sm transition-all`}
                     placeholder={t('auth.register.staffNumber')}
                     required
                     disabled={isLoading}
@@ -190,14 +199,14 @@ export default function RegisterPage() {
                   {t('auth.register.username')}
                 </label>
                 <div className="relative">
-                  <User className={`absolute ${isRTL ? 'right-2.5' : 'left-2.5'} top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4`} />
+                  <User className={`absolute ${isRTL ? 'right-2.5' : 'left-2.5'} top-1/2 transform -translate-y-1/2 w-4 h-4`} style={{ color: 'var(--color-muted)' }} />
                   <input
                     id="username"
                     name="username"
                     type="text"
                     value={formData.username}
                     onChange={handleChange}
-                    className={`w-full ${isRTL ? 'pr-9 pl-3' : 'pl-9 pr-3'} py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all`}
+                    className={`w-full input-field ${isRTL ? 'pr-9 pl-3' : 'pl-9 pr-3'} py-2 text-sm transition-all`}
                     placeholder={t('auth.register.username')}
                     required
                     disabled={isLoading}
@@ -211,14 +220,14 @@ export default function RegisterPage() {
                   {t('auth.register.email')}
                 </label>
                 <div className="relative">
-                  <Mail className={`absolute ${isRTL ? 'right-2.5' : 'left-2.5'} top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4`} />
+                  <Mail className={`absolute ${isRTL ? 'right-2.5' : 'left-2.5'} top-1/2 transform -translate-y-1/2 w-4 h-4`} style={{ color: 'var(--color-muted)' }} />
                   <input
                     id="email"
                     name="email"
                     type="email"
                     value={formData.email}
                     onChange={handleChange}
-                    className={`w-full ${isRTL ? 'pr-9 pl-3' : 'pl-9 pr-3'} py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all`}
+                    className={`w-full input-field ${isRTL ? 'pr-9 pl-3' : 'pl-9 pr-3'} py-2 text-sm transition-all`}
                     placeholder={t('auth.register.email')}
                     required
                     disabled={isLoading}
@@ -235,7 +244,7 @@ export default function RegisterPage() {
                 {formData.verificationMethod === 'Email' && <span className="text-gray-400 text-xs">({t('auth.register.optional')})</span>}
               </label>
               <div className="relative">
-                <Phone className={`absolute ${isRTL ? 'right-2.5' : 'left-2.5'} top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4`} />
+                <Phone className={`absolute ${isRTL ? 'right-2.5' : 'left-2.5'} top-1/2 transform -translate-y-1/2 w-4 h-4`} style={{ color: 'var(--color-muted)' }} />
                 <input
                   id="phoneNumber"
                   name="phoneNumber"
@@ -274,7 +283,14 @@ export default function RegisterPage() {
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className={`absolute ${isRTL ? 'left-2.5' : 'right-2.5'} top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors`}
+                    className={`absolute ${isRTL ? 'left-2.5' : 'right-2.5'} top-1/2 transform -translate-y-1/2 transition-colors`}
+                    style={{ color: 'var(--color-muted)' }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.color = 'var(--color-text)'
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.color = 'var(--color-muted)'
+                    }}
                     disabled={isLoading}
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -303,7 +319,14 @@ export default function RegisterPage() {
                   <button
                     type="button"
                     onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                    className={`absolute ${isRTL ? 'left-2.5' : 'right-2.5'} top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors`}
+                    className={`absolute ${isRTL ? 'left-2.5' : 'right-2.5'} top-1/2 transform -translate-y-1/2 transition-colors`}
+                    style={{ color: 'var(--color-muted)' }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.color = 'var(--color-text)'
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.color = 'var(--color-muted)'
+                    }}
                     disabled={isLoading}
                   >
                     {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -332,9 +355,19 @@ export default function RegisterPage() {
             </button>
           </form>
 
-          <p className="text-center text-xs text-gray-600 mt-4">
+          <p className="text-center text-xs mt-4" style={{ color: 'var(--color-muted)' }}>
             {t('auth.register.hasAccount')}{' '}
-            <Link to="/login" className="text-indigo-600 hover:text-indigo-500 font-medium transition-colors">
+            <Link 
+              to="/login" 
+              className="font-medium transition-colors"
+              style={{ color: 'var(--color-primary)' }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.color = 'var(--color-primary-dark)'
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.color = 'var(--color-primary)'
+              }}
+            >
               {t('auth.register.signIn')}
             </Link>
           </p>

@@ -92,7 +92,6 @@ public class College : AggregateRoot
             throw new InvalidOperationException("Department already exists in this college");
 
         _departments.Add(department);
-        MarkAsUpdated();
     }
 
     public void RemoveDepartment(Department department)
@@ -102,8 +101,6 @@ public class College : AggregateRoot
 
         if (!_departments.Remove(department))
             throw new InvalidOperationException("Department not found in this college");
-
-        MarkAsUpdated();
     }
 }
 

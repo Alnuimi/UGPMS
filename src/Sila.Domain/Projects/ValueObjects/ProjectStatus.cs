@@ -52,7 +52,7 @@ public class ProjectStatus : ValueObject
     {
         return Value switch
         {
-            "Draft" => newStatus.Value is "Submitted" or "Draft",
+            "Draft" => newStatus.Value is "Submitted" or "UnderReview" or "Draft",
             "Submitted" => newStatus.Value is "UnderReview" or "Rejected" or "Submitted",
             "UnderReview" => newStatus.Value is "Approved" or "Rejected" or "UnderReview",
             "Approved" => newStatus.Value is "InProgress" or "Approved",

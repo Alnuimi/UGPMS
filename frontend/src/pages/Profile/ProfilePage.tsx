@@ -1,11 +1,13 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useQuery, useMutation, useQueryClient } from 'react-query'
 import toast from 'react-hot-toast'
 import { useAuth } from '../../auth/useAuth'
 import { useNavigate } from 'react-router-dom'
-import { User, Mail, Phone, Hash, Users, FileText, Lock, Save, Edit2, X } from 'lucide-react'
+import { User, Mail, Phone, Hash, Users, FileText, Lock, Save, Edit2, X, Palette } from 'lucide-react'
 import { teamsService } from '../../services/teamsService'
 import { graduationProjectsService } from '../../services/graduationProjectsService'
+
+type Theme = 'themeH' | 'light' | 'dark'
 
 export default function ProfilePage() {
   const { user, refreshUser } = useAuth()
@@ -17,6 +19,21 @@ export default function ProfilePage() {
     newPassword: '',
     confirmPassword: ''
   })
+  const [currentTheme, setCurrentTheme] = useState<Theme>('themeH')
+
+  // Load theme from localStorage on mount
+  useEffect(() => {
+    const savedTheme = (localStorage.getItem('app-theme') || 'themeH') as Theme
+    setCurrentTheme(savedTheme)
+    document.documentElement.setAttribute('data-theme', savedTheme)
+  }, [])
+
+  const handleThemeChange = (theme: Theme) => {
+    setCurrentTheme(theme)
+    document.documentElement.setAttribute('data-theme', theme)
+    localStorage.setItem('app-theme', theme)
+    toast.success('تم تغيير الثيم بنجاح')
+  }
 
   // Get user's team
   const { data: teams } = useQuery(
@@ -58,25 +75,25 @@ export default function ProfilePage() {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <div className="text-center">
-          <p className="text-gray-600">يرجى تسجيل الدخول لعرض الملف الشخصي</p>
+          <p style={{ color: 'var(--color-muted)' }}>يرجى تسجيل الدخول لعرض الملف الشخصي</p>
         </div>
       </div>
     )
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 py-8">
+    <div className="min-h-screen py-8" style={{ backgroundColor: 'var(--color-bg)' }}>
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
-        <div className="bg-white rounded-xl shadow-lg p-6 mb-6">
+        <div className="card mb-6">
           <div className="flex items-center gap-4">
-            <div className="bg-gradient-to-r from-indigo-600 to-purple-600 rounded-full p-4">
+            <div className="rounded-full p-4" style={{ backgroundColor: 'var(--color-primary)' }}>
               <User className="w-12 h-12 text-white" />
             </div>
             <div>
-              <h1 className="text-3xl font-bold text-gray-900">{user.username}</h1>
-              <p className="text-gray-600">{user.email}</p>
-              <span className="inline-block mt-2 px-3 py-1 bg-indigo-100 text-indigo-700 rounded-full text-sm font-semibold">
+              <h1 className="text-3xl font-bold" style={{ color: 'var(--color-text)' }}>{user.username}</h1>
+              <p style={{ color: 'var(--color-muted)' }}>{user.email}</p>
+              <span className="inline-block mt-2 px-3 py-1 rounded-full text-sm font-semibold" style={{ backgroundColor: 'var(--color-primary-soft)', color: 'var(--color-primary-dark)' }}>
                 {user.userType === 'Student' ? 'طالب' : user.userType === 'Staff' ? 'موظف' : 'مدير'}
               </span>
             </div>
@@ -87,9 +104,9 @@ export default function ProfilePage() {
           {/* Main Content */}
           <div className="lg:col-span-2 space-y-6">
             {/* Personal Information */}
-            <div className="bg-white rounded-xl shadow-lg p-6">
+            <div className="card rounded-xl shadow-lg p-6">
               <div className="flex items-center justify-between mb-4">
-                <h2 className="text-xl font-bold text-gray-900">المعلومات الشخصية</h2>
+                <h2 className="text-xl font-bold" style={{ color: 'var(--color-text)' }}>المعلومات الشخصية</h2>
                 <button
                   onClick={() => setIsEditing(!isEditing)}
                   className="btn-secondary flex items-center gap-2"
@@ -110,7 +127,7 @@ export default function ProfilePage() {
 
               <div className="space-y-4">
                 <div>
-                  <label className="block text-sm font-semibold text-gray-700 mb-2">
+                  <label className="block text-sm font-semibold mb-2" style={{ color: 'var(--color-text)' }}>
                     <Mail className="w-4 h-4 inline-block mr-2" />
                     البريد الإلكتروني
                   </label>
@@ -124,7 +141,7 @@ export default function ProfilePage() {
 
                 {user.phoneNumber && (
                   <div>
-                    <label className="block text-sm font-semibold text-gray-700 mb-2">
+                    <label className="block text-sm font-semibold mb-2" style={{ color: 'var(--color-text)' }}>
                       <Phone className="w-4 h-4 inline-block mr-2" />
                       رقم الهاتف
                     </label>
@@ -139,7 +156,7 @@ export default function ProfilePage() {
 
                 {user.studentId && (
                   <div>
-                    <label className="block text-sm font-semibold text-gray-700 mb-2">
+                    <label className="block text-sm font-semibold mb-2" style={{ color: 'var(--color-text)' }}>
                       <Hash className="w-4 h-4 inline-block mr-2" />
                       رقم الطالب
                     </label>
@@ -147,7 +164,8 @@ export default function ProfilePage() {
                       type="text"
                       value={user.studentId}
                       readOnly
-                      className="input-field bg-gray-50"
+                      className="input-field"
+                      style={{ backgroundColor: 'var(--color-surface-2)' }}
                     />
                   </div>
                 )}
@@ -158,6 +176,44 @@ export default function ProfilePage() {
                     حفظ التغييرات
                   </button>
                 )}
+              </div>
+            </div>
+
+            {/* Theme Settings */}
+            <div className="card">
+              <h2 className="text-xl font-bold mb-4 flex items-center gap-2" style={{ color: 'var(--color-text)' }}>
+                <Palette className="w-5 h-5" />
+                إعدادات الثيم
+              </h2>
+              <div className="space-y-3">
+                <label className="block text-sm font-semibold mb-2" style={{ color: 'var(--color-text)' }}>
+                  اختر الثيم
+                </label>
+                <div className="grid grid-cols-3 gap-3">
+                  {[
+                    { value: 'themeH' as Theme, label: 'Theme H', description: 'Neo Pastel' },
+                    { value: 'light' as Theme, label: 'فاتح', description: 'Light' },
+                    { value: 'dark' as Theme, label: 'داكن', description: 'Dark' }
+                  ].map((theme) => (
+                    <button
+                      key={theme.value}
+                      type="button"
+                      onClick={() => handleThemeChange(theme.value)}
+                      className={`p-4 rounded-xl border-2 transition-all text-center ${
+                        currentTheme === theme.value
+                          ? 'border-primary bg-primary-soft shadow-md'
+                          : 'border-gray-200 hover:border-gray-300 bg-white'
+                      }`}
+                      style={{
+                        borderColor: currentTheme === theme.value ? 'var(--color-primary)' : 'var(--color-border)',
+                        backgroundColor: currentTheme === theme.value ? 'var(--color-primary-soft)' : 'var(--color-surface)'
+                      }}
+                    >
+                      <div className="font-semibold mb-1" style={{ color: 'var(--color-text)' }}>{theme.label}</div>
+                      <div className="text-xs" style={{ color: 'var(--color-muted)' }}>{theme.description}</div>
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
 
@@ -183,7 +239,7 @@ export default function ProfilePage() {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-semibold text-gray-700 mb-2">
+                  <label className="block text-sm font-semibold mb-2" style={{ color: 'var(--color-text)' }}>
                     كلمة المرور الجديدة
                   </label>
                   <input
@@ -197,7 +253,7 @@ export default function ProfilePage() {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-semibold text-gray-700 mb-2">
+                  <label className="block text-sm font-semibold mb-2" style={{ color: 'var(--color-text)' }}>
                     تأكيد كلمة المرور الجديدة
                   </label>
                   <input
@@ -222,17 +278,17 @@ export default function ProfilePage() {
           <div className="space-y-6">
             {/* Current Team */}
             {currentTeam && (
-              <div className="bg-white rounded-xl shadow-lg p-6">
-                <h3 className="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
+              <div className="card rounded-xl shadow-lg p-6">
+                <h3 className="text-lg font-bold mb-4 flex items-center gap-2" style={{ color: 'var(--color-text)' }}>
                   <Users className="w-5 h-5" />
                   الفريق الحالي
                 </h3>
                 <div className="space-y-2">
-                  <p className="text-sm text-gray-600">
+                  <p className="text-sm" style={{ color: 'var(--color-muted)' }}>
                     <span className="font-semibold">عدد الأعضاء:</span> {currentTeam.currentMemberCount} / {currentTeam.maxMembers}
                   </p>
                   {currentTeam.leaderName && (
-                    <p className="text-sm text-gray-600">
+                    <p className="text-sm" style={{ color: 'var(--color-muted)' }}>
                       <span className="font-semibold">القائد:</span> {currentTeam.leaderName}
                     </p>
                   )}
@@ -248,14 +304,14 @@ export default function ProfilePage() {
 
             {/* Current Project */}
             {currentProject && (
-              <div className="bg-white rounded-xl shadow-lg p-6">
-                <h3 className="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
+              <div className="card">
+                <h3 className="text-lg font-bold mb-4 flex items-center gap-2" style={{ color: 'var(--color-text)' }}>
                   <FileText className="w-5 h-5" />
                   المشروع الحالي
                 </h3>
                 <div className="space-y-2">
-                  <p className="text-sm font-semibold text-gray-900">{currentProject.title}</p>
-                  <p className="text-xs text-gray-500">
+                  <p className="text-sm font-semibold" style={{ color: 'var(--color-text)' }}>{currentProject.title}</p>
+                  <p className="text-xs" style={{ color: 'var(--color-muted)' }}>
                     الحالة: {currentProject.status}
                   </p>
                   <button
@@ -269,18 +325,18 @@ export default function ProfilePage() {
             )}
 
             {/* Quick Stats */}
-            <div className="bg-white rounded-xl shadow-lg p-6">
-              <h3 className="text-lg font-bold text-gray-900 mb-4">إحصائيات سريعة</h3>
+            <div className="card rounded-xl shadow-lg p-6">
+              <h3 className="text-lg font-bold mb-4" style={{ color: 'var(--color-text)' }}>إحصائيات سريعة</h3>
               <div className="space-y-3">
                 <div className="flex justify-between items-center">
-                  <span className="text-sm text-gray-600">الفريق</span>
-                  <span className="font-semibold text-gray-900">
+                  <span className="text-sm" style={{ color: 'var(--color-muted)' }}>الفريق</span>
+                  <span className="font-semibold" style={{ color: 'var(--color-text)' }}>
                     {currentTeam ? 'نعم' : 'لا'}
                   </span>
                 </div>
                 <div className="flex justify-between items-center">
-                  <span className="text-sm text-gray-600">المشروع</span>
-                  <span className="font-semibold text-gray-900">
+                  <span className="text-sm" style={{ color: 'var(--color-muted)' }}>المشروع</span>
+                  <span className="font-semibold" style={{ color: 'var(--color-text)' }}>
                     {currentProject ? 'نعم' : 'لا'}
                   </span>
                 </div>

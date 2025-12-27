@@ -111,8 +111,8 @@ export default function DepartmentHeadApprovalModal({ proposal, onClose }: Depar
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl transform transition-all border border-gray-100">
-        <div className="bg-gradient-to-r from-green-600 via-emerald-600 to-green-600 px-6 py-4 rounded-t-2xl relative overflow-hidden">
+      <div className="card rounded-2xl shadow-2xl w-full max-w-2xl transform transition-all border" style={{ borderColor: 'var(--color-border)' }}>
+        <div className="px-6 py-4 rounded-t-2xl relative overflow-hidden" style={{ backgroundColor: 'var(--color-primary)' }}>
           <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent"></div>
           <div className="flex justify-between items-center relative z-10">
             <h3 className="text-xl font-bold text-white drop-shadow-lg">مراجعة وموافقة/رفض الفكرة</h3>
@@ -127,33 +127,33 @@ export default function DepartmentHeadApprovalModal({ proposal, onClose }: Depar
 
         <form onSubmit={handleSubmit} className="p-6 space-y-6">
           {/* Proposal Information */}
-          <div className="bg-purple-50 border border-purple-200 rounded-lg p-4">
-            <p className="text-sm font-semibold text-purple-700 mb-2">الاقتراح:</p>
-            <p className="text-gray-700 font-medium">{proposal.title}</p>
-            <p className="text-gray-600 text-sm mt-2">{proposal.description}</p>
+          <div className="rounded-lg p-4 border" style={{ backgroundColor: 'var(--color-accent)', borderColor: 'var(--color-accent)', opacity: 0.1 }}>
+            <p className="text-sm font-semibold mb-2" style={{ color: 'var(--color-accent)' }}>الاقتراح:</p>
+            <p className="font-medium" style={{ color: 'var(--color-text)' }}>{proposal.title}</p>
+            <p className="text-sm mt-2" style={{ color: 'var(--color-muted)' }}>{proposal.description}</p>
           </div>
 
           {/* Team Information */}
           {teamLoading ? (
             <div className="flex items-center justify-center py-4">
-              <Loader2 className="w-5 h-5 animate-spin text-gray-400" />
-              <span className="text-sm text-gray-500 mr-2">جاري تحميل معلومات الفريق...</span>
+              <Loader2 className="w-5 h-5 animate-spin" style={{ color: 'var(--color-muted)' }} />
+              <span className="text-sm mr-2" style={{ color: 'var(--color-muted)' }}>جاري تحميل معلومات الفريق...</span>
             </div>
           ) : team ? (
-            <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+            <div className="rounded-lg p-4 border" style={{ backgroundColor: 'var(--color-primary-soft)', borderColor: 'var(--color-primary)' }}>
               <div className="flex items-center space-x-2 space-x-reverse mb-3">
-                <Users className="w-5 h-5 text-blue-600" />
-                <p className="text-sm font-semibold text-blue-700">معلومات الفريق:</p>
+                <Users className="w-5 h-5" style={{ color: 'var(--color-primary)' }} />
+                <p className="text-sm font-semibold" style={{ color: 'var(--color-primary-dark)' }}>معلومات الفريق:</p>
               </div>
               {team.leaderName && (
-                <p className="text-sm text-gray-700 mb-2">
+                <p className="text-sm mb-2" style={{ color: 'var(--color-text)' }}>
                   <span className="font-semibold">القائد:</span> {team.leaderName}
                 </p>
               )}
               {team.members && team.members.length > 0 && (
                 <div className="mt-2">
-                  <p className="text-sm font-semibold text-gray-700 mb-1">الأعضاء ({team.members.length}):</p>
-                  <ul className="list-disc list-inside text-sm text-gray-600 space-y-1">
+                  <p className="text-sm font-semibold mb-1" style={{ color: 'var(--color-text)' }}>الأعضاء ({team.members.length}):</p>
+                  <ul className="list-disc list-inside text-sm space-y-1" style={{ color: 'var(--color-muted)' }}>
                     {team.members.map((member) => (
                       <li key={member.id}>
                         {member.studentName || 'غير محدد'} {member.studentNumber && `(${member.studentNumber})`}
@@ -167,26 +167,26 @@ export default function DepartmentHeadApprovalModal({ proposal, onClose }: Depar
 
           {/* Supervisor Information */}
           {project && project.supervisors && project.supervisors.length > 0 ? (
-            <div className="bg-orange-50 border border-orange-200 rounded-lg p-4">
+            <div className="rounded-lg p-4 border" style={{ backgroundColor: 'var(--color-warning)', borderColor: 'var(--color-warning)', opacity: 0.1 }}>
               <div className="flex items-center space-x-2 space-x-reverse mb-3">
-                <UserCheck className="w-5 h-5 text-orange-600" />
-                <p className="text-sm font-semibold text-orange-700">المشرف المقترح:</p>
+                <UserCheck className="w-5 h-5" style={{ color: 'var(--color-warning)' }} />
+                <p className="text-sm font-semibold" style={{ color: 'var(--color-warning)' }}>المشرف المقترح:</p>
               </div>
               {project.supervisors.map((supervisor) => (
-                <div key={supervisor.id} className="text-sm text-gray-700">
+                <div key={supervisor.id} className="text-sm" style={{ color: 'var(--color-text)' }}>
                   <p className="font-medium">{supervisor.staffName || 'غير محدد'}</p>
-                  <p className="text-xs text-gray-500 mt-1">
+                  <p className="text-xs mt-1" style={{ color: 'var(--color-muted)' }}>
                     تم الاقتراح في {new Date(supervisor.assignedDate).toLocaleDateString('ar-SA')}
                   </p>
                 </div>
               ))}
             </div>
           ) : (
-            <div className="bg-gray-50 border border-gray-200 rounded-lg p-4">
+            <div className="rounded-lg p-4 border" style={{ backgroundColor: 'var(--color-surface-2)', borderColor: 'var(--color-border)' }}>
               <div className="flex items-center justify-between">
                 <div className="flex items-center space-x-2 space-x-reverse">
-                  <UserCheck className="w-5 h-5 text-gray-400" />
-                  <p className="text-sm text-gray-600">لا يوجد مشرف مقترح حالياً</p>
+                  <UserCheck className="w-5 h-5" style={{ color: 'var(--color-muted)' }} />
+                  <p className="text-sm" style={{ color: 'var(--color-muted)' }}>لا يوجد مشرف مقترح حالياً</p>
                 </div>
                 {project && (
                   <button
@@ -202,7 +202,7 @@ export default function DepartmentHeadApprovalModal({ proposal, onClose }: Depar
           )}
 
           <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-2">
+            <label className="block text-sm font-semibold mb-2" style={{ color: 'var(--color-text)' }}>
               الإجراء
             </label>
             <div className="flex space-x-4 space-x-reverse">
@@ -235,7 +235,7 @@ export default function DepartmentHeadApprovalModal({ proposal, onClose }: Depar
 
           {action === 'reject' && (
             <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-2">
+              <label className="block text-sm font-semibold mb-2" style={{ color: 'var(--color-text)' }}>
                 سبب الرفض (اختياري)
               </label>
               <textarea

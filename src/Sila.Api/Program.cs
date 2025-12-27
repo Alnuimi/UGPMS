@@ -96,6 +96,24 @@ if (!app.Environment.IsDevelopment())
     app.UseHttpsRedirection();
 }
 
+// Add Static Files for uploaded files
+var uploadsPath = Path.Combine(app.Environment.ContentRootPath, "uploads");
+if (!Directory.Exists(uploadsPath))
+{
+    Directory.CreateDirectory(uploadsPath);
+}
+
+app.UseStaticFiles(new Microsoft.AspNetCore.Builder.StaticFileOptions
+{
+    FileProvider = new Microsoft.Extensions.FileProviders.PhysicalFileProvider(uploadsPath),
+    RequestPath = "/uploads",
+    OnPrepareResponse = ctx =>
+    {
+        // Add security headers
+        ctx.Context.Response.Headers.Append("Cache-Control", "public, max-age=31536000");
+    }
+});
+
 // Add Authentication & Authorization
 app.UseAuthentication();
 app.UseAuthorization();
@@ -144,7 +162,7 @@ using (var scope = app.Services.CreateScope())
         if (canConnect)
         {
             logger.LogInformation("Seeding database...");
-            await DbSeeder.SeedAsync(context);
+            await DbSeeder.SeedAsync(context, logger);
             logger.LogInformation("Database seeded successfully.");
         }
     }

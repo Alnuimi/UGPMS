@@ -170,22 +170,22 @@ export default function TeamsPage() {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600 mx-auto mb-4"></div>
-          <p className="text-gray-600">جاري التحميل...</p>
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 mx-auto mb-4" style={{ borderColor: 'var(--color-primary)', borderTopColor: 'transparent' }}></div>
+          <p style={{ color: 'var(--color-muted)' }}>جاري التحميل...</p>
         </div>
       </div>
     )
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 py-8">
+    <div className="min-h-screen py-8" style={{ backgroundColor: 'var(--color-bg)' }}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
-        <div className="bg-white rounded-xl shadow-lg p-6 mb-6">
+        <div className="card rounded-xl p-6 mb-6">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div>
-              <h1 className="text-3xl font-bold text-gray-900 mb-2">إدارة الفرق</h1>
-              <p className="text-gray-600">عرض وإدارة فرقك ومشاريع التخرج</p>
+              <h1 className="text-3xl font-bold mb-2" style={{ color: 'var(--color-text)' }}>إدارة الفرق</h1>
+              <p style={{ color: 'var(--color-muted)' }}>عرض وإدارة فرقك ومشاريع التخرج</p>
             </div>
             <div className="flex items-center gap-3">
               <InvitationsDropdown
@@ -206,7 +206,7 @@ export default function TeamsPage() {
         </div>
 
         {/* Join by Link Section */}
-        <div className="bg-gradient-to-r from-indigo-500 to-purple-600 rounded-xl shadow-lg p-6 mb-6 text-white">
+        <div className="rounded-xl shadow-lg p-6 mb-6 text-white" style={{ backgroundColor: 'var(--color-primary)' }}>
           <h2 className="text-xl font-bold mb-4 flex items-center gap-2">
             <UserPlus className="w-5 h-5" />
             الانضمام لفريق برابط
@@ -217,11 +217,19 @@ export default function TeamsPage() {
               value={joinLink}
               onChange={(e) => setJoinLink(e.target.value)}
               placeholder="أدخل رابط الانضمام..."
-              className="flex-1 px-4 py-2 rounded-lg text-gray-900 placeholder-gray-500"
+              className="flex-1 px-4 py-2 rounded-lg input-field"
+              style={{ backgroundColor: 'var(--color-surface)', color: 'var(--color-text)' }}
             />
             <button
               onClick={handleJoinByLink}
-              className="bg-white text-indigo-600 px-6 py-2 rounded-lg font-semibold hover:bg-gray-100 transition-colors"
+              className="px-6 py-2 rounded-lg font-semibold transition-colors"
+              style={{ backgroundColor: 'var(--color-surface)', color: 'var(--color-primary)' }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.backgroundColor = 'var(--color-surface-2)'
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.backgroundColor = 'var(--color-surface)'
+              }}
             >
               انضم للفريق
             </button>
@@ -230,9 +238,9 @@ export default function TeamsPage() {
 
         {/* Search and Filter */}
         {myTeams && myTeams.length > 0 && (
-          <div className="bg-white rounded-xl shadow-lg p-4 mb-6">
+          <div className="card rounded-xl p-4 mb-6">
             <div className="flex items-center gap-2">
-              <Search className="w-5 h-5 text-gray-400" />
+              <Search className="w-5 h-5" style={{ color: 'var(--color-muted)' }} />
               <input
                 type="text"
                 value={searchTerm}
@@ -246,12 +254,12 @@ export default function TeamsPage() {
 
         {/* Teams List */}
         {!myTeams || myTeams.length === 0 ? (
-          <div className="bg-white rounded-xl shadow-lg p-12 text-center">
-            <div className="text-gray-400 mb-4">
+          <div className="card rounded-xl p-12 text-center">
+            <div className="mb-4" style={{ color: 'var(--color-border)' }}>
               <Users className="w-20 h-20 mx-auto" />
             </div>
-            <h3 className="text-2xl font-semibold text-gray-700 mb-2">لا توجد فرق</h3>
-            <p className="text-gray-500 mb-6">
+            <h3 className="text-2xl font-semibold mb-2" style={{ color: 'var(--color-text)' }}>لا توجد فرق</h3>
+            <p className="mb-6" style={{ color: 'var(--color-muted)' }}>
               لم تنضم إلى أي فريق بعد. يمكنك إنشاء فريق جديد أو الانضمام لفريق موجود برابط.
             </p>
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
@@ -265,31 +273,31 @@ export default function TeamsPage() {
             </div>
           </div>
         ) : filteredTeams.length === 0 ? (
-          <div className="bg-white rounded-xl shadow-lg p-12 text-center">
-            <AlertCircle className="w-16 h-16 mx-auto text-gray-400 mb-4" />
-            <h3 className="text-xl font-semibold text-gray-700 mb-2">لا توجد نتائج</h3>
-            <p className="text-gray-500">لم يتم العثور على فرق تطابق البحث</p>
+          <div className="card rounded-xl p-12 text-center">
+            <AlertCircle className="w-16 h-16 mx-auto mb-4" style={{ color: 'var(--color-border)' }} />
+            <h3 className="text-xl font-semibold mb-2" style={{ color: 'var(--color-text)' }}>لا توجد نتائج</h3>
+            <p style={{ color: 'var(--color-muted)' }}>لم يتم العثور على فرق تطابق البحث</p>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {filteredTeams.map((team) => (
               <div
                 key={team.id}
-                className="bg-white rounded-xl shadow-lg hover:shadow-xl transition-shadow border border-gray-200 overflow-hidden"
+                className="card rounded-xl hover:shadow-xl transition-shadow border overflow-hidden"
               >
                 {/* Team Header */}
-                <div className="bg-gradient-to-r from-indigo-500 to-purple-600 px-6 py-4">
+                <div className="px-6 py-4" style={{ backgroundColor: 'var(--color-primary)' }}>
                   <div className="flex items-start justify-between">
                     <div className="flex-1">
                       <h3 className="text-lg font-bold text-white mb-1">
                         {team.leaderName ? `فريق ${team.leaderName}` : 'فريق بدون قائد'}
                       </h3>
                       {team.projectTitle && (
-                        <p className="text-indigo-100 text-sm truncate">{team.projectTitle}</p>
+                        <p className="text-sm truncate" style={{ color: 'rgba(255, 255, 255, 0.9)' }}>{team.projectTitle}</p>
                       )}
                     </div>
                     {!team.leaderId && (
-                      <span className="px-2 py-1 bg-yellow-400 text-yellow-900 rounded-full text-xs font-semibold">
+                      <span className="px-2 py-1 rounded-full text-xs font-semibold" style={{ backgroundColor: 'var(--color-warning)', color: 'white' }}>
                         بدون قائد
                       </span>
                     )}
@@ -300,21 +308,21 @@ export default function TeamsPage() {
                 <div className="p-6 space-y-4">
                   {/* Stats */}
                   <div className="grid grid-cols-2 gap-4">
-                    <div className="bg-gray-50 rounded-lg p-3">
-                      <div className="flex items-center gap-2 text-gray-600 mb-1">
+                    <div className="rounded-lg p-3" style={{ backgroundColor: 'var(--color-surface-2)' }}>
+                      <div className="flex items-center gap-2 mb-1" style={{ color: 'var(--color-muted)' }}>
                         <Users className="w-4 h-4" />
                         <span className="text-xs font-semibold">الأعضاء</span>
                       </div>
-                      <p className="text-lg font-bold text-gray-900">
+                      <p className="text-lg font-bold" style={{ color: 'var(--color-text)' }}>
                         {team.currentMemberCount} / {team.maxMembers}
                       </p>
                     </div>
-                    <div className="bg-gray-50 rounded-lg p-3">
-                      <div className="flex items-center gap-2 text-gray-600 mb-1">
+                    <div className="rounded-lg p-3" style={{ backgroundColor: 'var(--color-surface-2)' }}>
+                      <div className="flex items-center gap-2 mb-1" style={{ color: 'var(--color-muted)' }}>
                         <Calendar className="w-4 h-4" />
                         <span className="text-xs font-semibold">تاريخ الإنشاء</span>
                       </div>
-                      <p className="text-xs font-semibold text-gray-900">
+                      <p className="text-xs font-semibold" style={{ color: 'var(--color-text)' }}>
                         {new Date(team.createdAt).toLocaleDateString('ar-SA', {
                           month: 'short',
                           day: 'numeric'
@@ -326,16 +334,16 @@ export default function TeamsPage() {
                   {/* Members Preview */}
                   {team.members.length > 0 && (
                     <div>
-                      <p className="text-xs font-semibold text-gray-700 mb-2">الأعضاء:</p>
+                      <p className="text-xs font-semibold mb-2" style={{ color: 'var(--color-text)' }}>الأعضاء:</p>
                       <div className="flex flex-wrap gap-2">
                         {team.members.slice(0, 3).map((member) => (
                           <div
                             key={member.id}
-                            className={`px-2 py-1 rounded-full text-xs font-medium ${
-                              member.role === 'Leader'
-                                ? 'bg-yellow-100 text-yellow-700'
-                                : 'bg-gray-100 text-gray-700'
-                            }`}
+                            className="px-2 py-1 rounded-full text-xs font-medium"
+                            style={member.role === 'Leader' 
+                              ? { backgroundColor: 'var(--color-warning)', color: 'white' }
+                              : { backgroundColor: 'var(--color-surface-2)', color: 'var(--color-text)' }
+                            }
                           >
                             {member.studentName || member.studentNumber}
                             {member.role === 'Leader' && (
@@ -344,7 +352,7 @@ export default function TeamsPage() {
                           </div>
                         ))}
                         {team.members.length > 3 && (
-                          <span className="px-2 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-700">
+                          <span className="px-2 py-1 rounded-full text-xs font-medium" style={{ backgroundColor: 'var(--color-surface-2)', color: 'var(--color-text)' }}>
                             +{team.members.length - 3}
                           </span>
                         )}
@@ -353,17 +361,24 @@ export default function TeamsPage() {
                   )}
 
                   {/* Join Link */}
-                  <div className="bg-gray-50 rounded-lg p-3">
+                  <div className="rounded-lg p-3" style={{ backgroundColor: 'var(--color-surface-2)' }}>
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex-1 min-w-0">
-                        <p className="text-xs font-semibold text-gray-700 mb-1">رابط الانضمام</p>
-                        <p className="text-xs text-gray-600 truncate font-mono">
+                        <p className="text-xs font-semibold mb-1" style={{ color: 'var(--color-text)' }}>رابط الانضمام</p>
+                        <p className="text-xs truncate font-mono" style={{ color: 'var(--color-muted)' }}>
                           {team.joinLink}
                         </p>
                       </div>
                       <button
                         onClick={() => copyTeamLink(team.joinLink)}
-                        className="flex-shrink-0 p-2 text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors"
+                        className="flex-shrink-0 p-2 rounded-lg transition-colors"
+                        style={{ color: 'var(--color-primary)', backgroundColor: 'transparent' }}
+                        onMouseEnter={(e) => {
+                          e.currentTarget.style.backgroundColor = 'var(--color-primary-soft)'
+                        }}
+                        onMouseLeave={(e) => {
+                          e.currentTarget.style.backgroundColor = 'transparent'
+                        }}
                         title="نسخ الرابط"
                       >
                         {copied ? (
@@ -376,7 +391,7 @@ export default function TeamsPage() {
                   </div>
 
                   {/* Actions */}
-                  <div className="flex gap-2 pt-2 border-t border-gray-200">
+                  <div className="flex gap-2 pt-2 border-t" style={{ borderTopColor: 'var(--color-border)' }}>
                     <button
                       onClick={() => navigate(`/teams/${team.id}`)}
                       className="flex-1 btn-primary text-sm py-2 flex items-center justify-center gap-2"

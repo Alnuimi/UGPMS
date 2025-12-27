@@ -30,12 +30,30 @@ export default function SubmittedProposalsPage() {
     queryClient.invalidateQueries('proposals')
   }
 
+  const getStatusBadgeStyle = (status: string): React.CSSProperties => {
+    const statusMap: Record<string, React.CSSProperties> = {
+      'Submitted': { backgroundColor: 'var(--color-warning)', color: 'white', border: 'none' },
+      'UnderReview': { backgroundColor: 'var(--color-warning)', color: 'white', border: 'none' },
+      'DepartmentHeadApproved': { backgroundColor: 'var(--color-success)', color: 'white', border: 'none' },
+      'Approved': { backgroundColor: 'var(--color-success)', color: 'white', border: 'none' },
+      'Rejected': { backgroundColor: 'var(--color-danger)', color: 'white', border: 'none' },
+      'Draft': { backgroundColor: 'var(--color-surface-2)', color: 'var(--color-muted)', border: '1px solid var(--color-border)' },
+    }
+    return statusMap[status] || { backgroundColor: 'var(--color-surface-2)', color: 'var(--color-muted)', border: '1px solid var(--color-border)' }
+  }
+
+  const getTypeBadgeStyle = (type: string): React.CSSProperties => {
+    return type === 'General'
+      ? { backgroundColor: 'var(--color-accent)', opacity: 0.1, color: 'var(--color-accent)', border: '1px solid var(--color-accent)' }
+      : { backgroundColor: 'var(--color-primary-soft)', color: 'var(--color-primary-dark)', border: '1px solid var(--color-primary)' }
+  }
+
   if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600 mx-auto mb-4"></div>
-          <p className="text-gray-600">جاري التحميل...</p>
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 mx-auto mb-4" style={{ borderColor: 'var(--color-primary)', borderTopColor: 'transparent' }}></div>
+          <p style={{ color: 'var(--color-muted)' }}>جاري التحميل...</p>
         </div>
       </div>
     )
@@ -46,17 +64,17 @@ export default function SubmittedProposalsPage() {
       {/* Header */}
       <div className="flex justify-between items-center">
         <div>
-          <h2 className="text-3xl font-bold text-gray-900 mb-2">المشاريع المقدمة للمراجعة</h2>
-          <p className="text-gray-600">مراجعة وموافقة/رفض المشاريع المقدمة من قبل الطلاب</p>
+          <h2 className="text-3xl font-bold mb-2" style={{ color: 'var(--color-text)' }}>المشاريع المقدمة للمراجعة</h2>
+          <p style={{ color: 'var(--color-muted)' }}>مراجعة وموافقة/رفض المشاريع المقدمة من قبل الطلاب</p>
         </div>
       </div>
 
       {/* Proposals List */}
       {!proposals || proposals.length === 0 ? (
-        <div className="text-center py-12 bg-gradient-to-br from-blue-50 to-cyan-50 rounded-xl border-2 border-dashed border-blue-200">
-          <FileText className="w-16 h-16 mx-auto text-blue-400 mb-4" />
-          <h4 className="text-xl font-semibold text-gray-700 mb-2">لا توجد مشاريع مقدمة</h4>
-          <p className="text-gray-500">لا توجد مشاريع في انتظار المراجعة حالياً</p>
+        <div className="text-center py-12 card rounded-xl border-2 border-dashed" style={{ borderColor: 'var(--color-border)' }}>
+          <FileText className="w-16 h-16 mx-auto mb-4" style={{ color: 'var(--color-muted)' }} />
+          <h4 className="text-xl font-semibold mb-2" style={{ color: 'var(--color-text)' }}>لا توجد مشاريع مقدمة</h4>
+          <p style={{ color: 'var(--color-muted)' }}>لا توجد مشاريع في انتظار المراجعة حالياً</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -68,29 +86,27 @@ export default function SubmittedProposalsPage() {
                 className="card hover:shadow-lg transition-all border-2 hover:border-indigo-300"
               >
                 <div className="flex justify-between items-start mb-3">
-                  <h4 className="text-lg font-bold text-gray-900 flex-1">{proposal.title}</h4>
-                  <span className={`px-2 py-1 rounded-full text-xs font-semibold ml-2 ${
-                    proposal.status === 'Submitted' ? 'bg-yellow-100 text-yellow-700' :
-                    proposal.status === 'UnderReview' ? 'bg-orange-100 text-orange-700' :
-                    'bg-gray-100 text-gray-700'
-                  }`}>
+                  <h4 className="text-lg font-bold flex-1" style={{ color: 'var(--color-text)' }}>{proposal.title}</h4>
+                  <span 
+                    className="px-2 py-1 rounded-full text-xs font-semibold ml-2"
+                    style={getStatusBadgeStyle(proposal.status)}
+                  >
                     {statusInfo?.label || proposal.status}
                   </span>
                 </div>
                 
-                <p className="text-gray-600 text-sm mb-4 line-clamp-3">{proposal.description}</p>
+                <p className="text-sm mb-4 line-clamp-3" style={{ color: 'var(--color-muted)' }}>{proposal.description}</p>
                 
-                <div className="flex items-center justify-between text-xs text-gray-500 mb-4">
+                <div className="flex items-center justify-between text-xs mb-4" style={{ color: 'var(--color-muted)' }}>
                   <span>{proposal.proposedByStaffName || proposal.proposedByName || 'غير محدد'}</span>
                   <span>{new Date(proposal.createdDate).toLocaleDateString('ar-SA')}</span>
                 </div>
 
-                <div className="flex items-center justify-between pt-4 border-t border-gray-200">
-                  <span className={`px-2 py-1 rounded-full text-xs font-semibold ${
-                    proposal.proposalType === 'General'
-                      ? 'bg-purple-100 text-purple-700'
-                      : 'bg-indigo-100 text-indigo-700'
-                  }`}>
+                <div className="flex items-center justify-between pt-4 border-t" style={{ borderColor: 'var(--color-border)' }}>
+                  <span 
+                    className="px-2 py-1 rounded-full text-xs font-semibold"
+                    style={getTypeBadgeStyle(proposal.proposalType)}
+                  >
                     {proposal.proposalType === 'General' ? 'عام' : 'خاص بالفريق'}
                   </span>
                   

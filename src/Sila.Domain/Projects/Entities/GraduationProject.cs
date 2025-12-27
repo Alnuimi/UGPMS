@@ -22,6 +22,7 @@ public class GraduationProject : AggregateRoot
     public Guid? ProjectProposalId { get; private set; }
     public DateTime CreatedDate { get; private set; }
     public DateTime? SubmissionDate { get; private set; }
+    public DateTime? StartedDate { get; private set; }
 
     public IReadOnlyCollection<Supervisor> Supervisors => _supervisors.AsReadOnly();
     public IReadOnlyCollection<DiscussionCommittee> DiscussionCommittees => _discussionCommittees.AsReadOnly();
@@ -64,7 +65,7 @@ public class GraduationProject : AggregateRoot
     }
 
     // Private constructor for EF Core reconstruction
-    private GraduationProject(Guid id, ProjectTitle title, string description, ProjectStatus status, Guid? teamId, Guid? studentId, DateTime createdDate, Guid? projectProposalId = null) : base(id)
+    private GraduationProject(Guid id, ProjectTitle title, string description, ProjectStatus status, Guid? teamId, Guid? studentId, DateTime createdDate, Guid? projectProposalId = null, DateTime? startedDate = null) : base(id)
     {
         if (title == null)
             throw new ArgumentNullException(nameof(title));
@@ -85,6 +86,7 @@ public class GraduationProject : AggregateRoot
         StudentId = studentId;
         ProjectProposalId = projectProposalId;
         CreatedDate = createdDate;
+        StartedDate = startedDate;
     }
 
     /// <summary>
@@ -137,9 +139,10 @@ public class GraduationProject : AggregateRoot
         Guid? teamId,
         Guid? studentId,
         DateTime createdDate,
-        Guid? projectProposalId = null)
+        Guid? projectProposalId = null,
+        DateTime? startedDate = null)
     {
-        return new GraduationProject(id, title, description, status, teamId, studentId, createdDate, projectProposalId);
+        return new GraduationProject(id, title, description, status, teamId, studentId, createdDate, projectProposalId, startedDate);
     }
 
     public void AssignTeam(Guid teamId)
@@ -210,7 +213,6 @@ public class GraduationProject : AggregateRoot
             throw new InvalidOperationException("Supervisor already assigned to this project");
 
         _supervisors.Add(supervisor);
-        MarkAsUpdated();
     }
 
     public void RemoveSupervisor(Supervisor supervisor)
@@ -220,8 +222,6 @@ public class GraduationProject : AggregateRoot
 
         if (!_supervisors.Remove(supervisor))
             throw new InvalidOperationException("Supervisor not found in this project");
-
-        MarkAsUpdated();
     }
 
     public void AssignDiscussionCommittee(DiscussionCommittee committee)
@@ -233,7 +233,6 @@ public class GraduationProject : AggregateRoot
             throw new InvalidOperationException("Discussion committee already assigned to this project");
 
         _discussionCommittees.Add(committee);
-        MarkAsUpdated();
         AddDomainEvent(new CommitteeAssignedEvent(Id, committee.Id, committee.ChairpersonId, DateTime.UtcNow));
     }
 
@@ -244,8 +243,6 @@ public class GraduationProject : AggregateRoot
 
         if (!_discussionCommittees.Remove(committee))
             throw new InvalidOperationException("Discussion committee not found in this project");
-
-        MarkAsUpdated();
     }
 
     /// <summary>
@@ -280,9 +277,10 @@ public class GraduationProject : AggregateRoot
         var supervisor = _supervisors.FirstOrDefault(s => s.StaffId == staffId);
         if (supervisor == null)
             throw new InvalidOperationException("Supervisor not found in this project");
-
-        // Supervisor is already added, approval is implicit
-        // We can add domain event here if needed
+        
+        // Raise domain event for supervisor approval
+        AddDomainEvent(new SupervisorApprovedEvent(Id, staffId, Title.Value));
+        
         MarkAsUpdated();
     }
 
@@ -313,7 +311,23 @@ public class GraduationProject : AggregateRoot
         if (!_supervisors.Any())
             throw new InvalidOperationException("Cannot start project without an approved supervisor");
 
+        var startedDate = DateTime.UtcNow;
         Status = ProjectStatus.InProgress;
+        StartedDate = startedDate;
+        
+        // Get first supervisor (primary supervisor)
+        var primarySupervisor = _supervisors.FirstOrDefault();
+        var supervisorStaffId = primarySupervisor?.StaffId;
+
+        // Raise domain event
+        AddDomainEvent(new ProjectStartedEvent(
+            Id,
+            Title.Value,
+            TeamId,
+            supervisorStaffId,
+            startedDate,
+            DateTime.UtcNow));
+
         MarkAsUpdated();
     }
 

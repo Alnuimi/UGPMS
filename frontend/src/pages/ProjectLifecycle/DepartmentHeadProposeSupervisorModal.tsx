@@ -85,7 +85,7 @@ export default function DepartmentHeadProposeSupervisorModal({
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-3xl max-h-[90vh] transform transition-all border border-gray-100 flex flex-col">
+      <div className="card rounded-2xl shadow-2xl w-full max-w-3xl max-h-[90vh] transform transition-all border flex flex-col" style={{ borderColor: 'var(--color-border)' }}>
         <div className="bg-gradient-to-r from-orange-600 via-yellow-600 to-orange-600 px-6 py-4 rounded-t-2xl relative overflow-hidden flex-shrink-0">
           <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent"></div>
           <div className="flex justify-between items-center relative z-10">
@@ -101,10 +101,10 @@ export default function DepartmentHeadProposeSupervisorModal({
 
         <div className="p-6 space-y-4 flex-1 overflow-y-auto">
           {/* Project Info */}
-          <div className="bg-indigo-50 border border-indigo-200 rounded-lg p-4">
-            <p className="text-sm font-semibold text-indigo-700 mb-2">المشروع:</p>
-            <p className="text-gray-700 font-medium">{project.title}</p>
-            <p className="text-gray-600 text-sm mt-1">{project.description}</p>
+          <div className="rounded-lg p-4 border" style={{ backgroundColor: 'var(--color-primary-soft)', borderColor: 'var(--color-primary)' }}>
+            <p className="text-sm font-semibold mb-2" style={{ color: 'var(--color-primary-dark)' }}>المشروع:</p>
+            <p className="font-medium" style={{ color: 'var(--color-text)' }}>{project.title}</p>
+            <p className="text-sm mt-1" style={{ color: 'var(--color-muted)' }}>{project.description}</p>
           </div>
 
           {/* Search */}
@@ -122,11 +122,11 @@ export default function DepartmentHeadProposeSupervisorModal({
           {/* Staff List */}
           {staffLoading ? (
             <div className="flex items-center justify-center py-12">
-              <Loader2 className="w-8 h-8 animate-spin text-gray-400" />
-              <span className="text-sm text-gray-500 mr-2">جاري تحميل الأكاديميين...</span>
+              <Loader2 className="w-8 h-8 animate-spin" style={{ color: 'var(--color-muted)' }} />
+              <span className="text-sm mr-2" style={{ color: 'var(--color-muted)' }}>جاري تحميل الأكاديميين...</span>
             </div>
           ) : filteredStaff.length === 0 ? (
-            <div className="text-center py-12 bg-gray-50 rounded-lg border-2 border-dashed border-gray-200">
+            <div className="text-center py-12 rounded-lg border-2 border-dashed" style={{ backgroundColor: 'var(--color-surface-2)', borderColor: 'var(--color-border)' }}>
               <UserCheck className="w-16 h-16 mx-auto text-gray-400 mb-4" />
               <h4 className="text-lg font-semibold text-gray-700 mb-2">
                 {searchTerm ? 'لم يتم العثور على أكاديميين' : 'لا يوجد أكاديميين في القسم'}

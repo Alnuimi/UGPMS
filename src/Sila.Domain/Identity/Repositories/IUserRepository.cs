@@ -13,6 +13,7 @@ public interface IUserRepository
     Task<User?> GetByEmailAsync(string email, CancellationToken cancellationToken = default);
     Task<User?> GetByStudentIdAsync(Guid studentId, CancellationToken cancellationToken = default);
     Task<User?> GetByStaffIdAsync(Guid staffId, CancellationToken cancellationToken = default);
+    Task<Guid?> GetUserIdByStaffIdAsync(Guid staffId, CancellationToken cancellationToken = default);
     Task<IEnumerable<User>> GetAllAsync(CancellationToken cancellationToken = default);
     Task<bool> ExistsAsync(Guid id, CancellationToken cancellationToken = default);
     Task<bool> UsernameExistsAsync(string username, CancellationToken cancellationToken = default);

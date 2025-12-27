@@ -62,15 +62,19 @@ export default function DepartmentsPage() {
   }
 
   if (isLoading) {
-    return <div className="text-center py-8">جاري التحميل...</div>
+    return (
+      <div className="text-center py-8" style={{ color: 'var(--color-muted)' }}>
+        جاري التحميل...
+      </div>
+    )
   }
 
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
         <div>
-          <h2 className="text-3xl font-bold text-gray-900 mb-2">إدارة الأقسام</h2>
-          <p className="text-gray-600">إدارة وتنظيم الأقسام في الكليات</p>
+          <h2 className="text-3xl font-bold mb-2" style={{ color: 'var(--color-text)' }}>إدارة الأقسام</h2>
+          <p style={{ color: 'var(--color-muted)' }}>إدارة وتنظيم الأقسام في الكليات</p>
         </div>
         <button 
           onClick={handleCreate} 
@@ -83,11 +87,11 @@ export default function DepartmentsPage() {
 
       {departments && departments.length === 0 ? (
         <div className="card text-center py-12">
-          <div className="text-gray-400 mb-4">
+          <div className="mb-4" style={{ color: 'var(--color-muted)' }}>
             <Building2 className="w-16 h-16 mx-auto" />
           </div>
-          <h3 className="text-xl font-semibold text-gray-700 mb-2">لا توجد أقسام</h3>
-          <p className="text-gray-500 mb-6">ابدأ بإضافة قسم جديد</p>
+          <h3 className="text-xl font-semibold mb-2" style={{ color: 'var(--color-text)' }}>لا توجد أقسام</h3>
+          <p className="mb-6" style={{ color: 'var(--color-muted)' }}>ابدأ بإضافة قسم جديد</p>
           <button onClick={handleCreate} className="btn-primary">
             إضافة قسم جديد
           </button>
@@ -96,7 +100,7 @@ export default function DepartmentsPage() {
         <div className="card overflow-hidden p-0">
           <div className="table-container">
             <table className="table">
-              <thead className="table-header bg-gradient-to-r from-gray-50 to-gray-100">
+              <thead className="table-header" style={{ backgroundColor: 'var(--color-surface-2)' }}>
                 <tr>
                   <th className="table-header-cell">الكود</th>
                   <th className="table-header-cell">الاسم</th>
@@ -110,23 +114,45 @@ export default function DepartmentsPage() {
                 {departments?.map((department) => (
                   <tr 
                     key={department.id} 
-                    className="hover:bg-gray-50 transition-colors border-b border-gray-100 last:border-0"
+                    className="transition-colors border-b last:border-0"
+                    style={{ borderColor: 'var(--color-border)' }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.backgroundColor = 'var(--color-surface-2)'
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.backgroundColor = 'transparent'
+                    }}
                   >
                     <td className="table-cell">
-                      <span className="font-semibold text-indigo-700 bg-gradient-to-r from-indigo-50 to-purple-50 px-3 py-1.5 rounded-full text-sm border border-indigo-200">
+                      <span 
+                        className="font-semibold px-3 py-1.5 rounded-full text-sm border"
+                        style={{
+                          color: 'var(--color-primary-dark)',
+                          backgroundColor: 'var(--color-primary-soft)',
+                          borderColor: 'var(--color-primary)'
+                        }}
+                      >
                         {department.code}
                       </span>
                     </td>
-                    <td className="table-cell font-medium text-gray-900">{department.name}</td>
+                    <td className="table-cell font-medium" style={{ color: 'var(--color-text)' }}>{department.name}</td>
                     <td className="table-cell">
-                      <span className="text-gray-700">{department.collegeName || 'غير محدد'}</span>
+                      <span style={{ color: 'var(--color-text)' }}>{department.collegeName || 'غير محدد'}</span>
                     </td>
                     <td className="table-cell">
-                      <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-gradient-to-r from-emerald-100 to-teal-100 text-emerald-700 border border-emerald-200">
+                      <span 
+                        className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold border"
+                        style={{
+                          backgroundColor: 'var(--color-success)',
+                          color: 'white',
+                          borderColor: 'var(--color-success)',
+                          opacity: 0.1
+                        }}
+                      >
                         {department.studentCount} طالب
                       </span>
                     </td>
-                    <td className="table-cell text-gray-600">
+                    <td className="table-cell" style={{ color: 'var(--color-muted)' }}>
                       {new Date(department.createdAt).toLocaleDateString('ar-SA', {
                         year: 'numeric',
                         month: 'long',
@@ -137,7 +163,16 @@ export default function DepartmentsPage() {
                       <div className="flex items-center justify-center space-x-2 space-x-reverse">
                         <button
                           onClick={() => handleEdit(department)}
-                          className="p-2.5 text-indigo-600 hover:bg-gradient-to-r hover:from-indigo-50 hover:to-purple-50 rounded-xl transition-all duration-200 hover:scale-110 hover:shadow-md border border-transparent hover:border-indigo-200"
+                          className="p-2.5 rounded-xl transition-all duration-200 hover:scale-110 hover:shadow-md border border-transparent"
+                          style={{ color: 'var(--color-primary)' }}
+                          onMouseEnter={(e) => {
+                            e.currentTarget.style.backgroundColor = 'var(--color-primary-soft)'
+                            e.currentTarget.style.borderColor = 'var(--color-primary)'
+                          }}
+                          onMouseLeave={(e) => {
+                            e.currentTarget.style.backgroundColor = 'transparent'
+                            e.currentTarget.style.borderColor = 'transparent'
+                          }}
                           title="تعديل"
                         >
                           <Edit className="w-5 h-5" />
@@ -145,7 +180,18 @@ export default function DepartmentsPage() {
                         <button
                           onClick={() => handleDeleteClick(department)}
                           disabled={deleteMutation.isLoading}
-                          className="p-2.5 text-rose-600 hover:bg-gradient-to-r hover:from-rose-50 hover:to-pink-50 rounded-xl transition-all duration-200 hover:scale-110 hover:shadow-md border border-transparent hover:border-rose-200 disabled:opacity-50"
+                          className="p-2.5 rounded-xl transition-all duration-200 hover:scale-110 hover:shadow-md border border-transparent disabled:opacity-50"
+                          style={{ color: 'var(--color-danger)' }}
+                          onMouseEnter={(e) => {
+                            if (!deleteMutation.isLoading) {
+                              e.currentTarget.style.backgroundColor = 'var(--color-danger)'
+                              e.currentTarget.style.opacity = '0.1'
+                            }
+                          }}
+                          onMouseLeave={(e) => {
+                            e.currentTarget.style.backgroundColor = 'transparent'
+                            e.currentTarget.style.opacity = '1'
+                          }}
                           title="حذف"
                         >
                           <Trash2 className="w-5 h-5" />

@@ -23,9 +23,9 @@ export default function DeleteConfirmModal({
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center z-50 p-4 backdrop-blur-sm">
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md transform transition-all scale-100 animate-in fade-in zoom-in-95">
+      <div className="card rounded-2xl shadow-2xl w-full max-w-md transform transition-all scale-100 animate-in fade-in zoom-in-95">
         {/* Header with warning icon */}
-        <div className="bg-gradient-to-r from-red-500 via-rose-500 to-pink-500 px-6 py-5 rounded-t-2xl relative overflow-hidden">
+        <div className="px-6 py-5 rounded-t-2xl relative overflow-hidden" style={{ backgroundColor: 'var(--color-danger)' }}>
           <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent"></div>
           <div className="flex items-start justify-between relative z-10">
             <div className="flex items-center space-x-3 space-x-reverse">
@@ -50,16 +50,16 @@ export default function DeleteConfirmModal({
         {/* Content */}
         <div className="px-6 py-6">
           {itemName && (
-            <div className="bg-gray-50 rounded-xl p-4 mb-4 border border-gray-200">
-              <p className="text-sm text-gray-600 mb-1">سيتم حذف:</p>
-              <p className="text-base font-semibold text-gray-900">{itemName}</p>
+            <div className="rounded-xl p-4 mb-4 border" style={{ backgroundColor: 'var(--color-surface-2)', borderColor: 'var(--color-border)' }}>
+              <p className="text-sm mb-1" style={{ color: 'var(--color-muted)' }}>سيتم حذف:</p>
+              <p className="text-base font-semibold" style={{ color: 'var(--color-text)' }}>{itemName}</p>
             </div>
           )}
           
-          <div className="bg-gradient-to-r from-red-50 via-rose-50 to-pink-50 border-r-4 border-red-400 rounded-xl p-4 shadow-sm">
+          <div className="rounded-xl p-4 shadow-sm border-r-4" style={{ backgroundColor: 'var(--color-danger)', opacity: 0.1, borderColor: 'var(--color-danger)' }}>
             <div className="flex items-start space-x-2 space-x-reverse">
-              <AlertTriangle className="w-5 h-5 text-red-500 mt-0.5 flex-shrink-0" />
-              <p className="text-sm text-red-800 leading-relaxed">
+              <AlertTriangle className="w-5 h-5 mt-0.5 flex-shrink-0" style={{ color: 'var(--color-danger)' }} />
+              <p className="text-sm leading-relaxed" style={{ color: 'var(--color-danger)' }}>
                 <strong className="font-bold">تحذير:</strong> هذا الإجراء لا يمكن التراجع عنه. سيتم حذف جميع البيانات المرتبطة بشكل دائم.
               </p>
             </div>
@@ -67,19 +67,34 @@ export default function DeleteConfirmModal({
         </div>
 
         {/* Footer with actions */}
-        <div className="px-6 py-4 bg-gray-50 rounded-b-2xl border-t border-gray-200">
+        <div className="px-6 py-4 rounded-b-2xl border-t" style={{ backgroundColor: 'var(--color-surface-2)', borderColor: 'var(--color-border)' }}>
           <div className="flex justify-end space-x-3 space-x-reverse">
             <button
               onClick={onCancel}
               disabled={isLoading}
-              className="px-6 py-2.5 bg-white text-gray-700 rounded-xl hover:bg-gray-100 transition-all duration-200 font-medium border border-gray-300 shadow-sm hover:shadow-md disabled:opacity-50 disabled:cursor-not-allowed"
+              className="btn-secondary px-6 py-2.5 rounded-xl transition-all duration-200 font-medium shadow-sm hover:shadow-md disabled:opacity-50 disabled:cursor-not-allowed"
             >
               إلغاء
             </button>
             <button
               onClick={onConfirm}
               disabled={isLoading}
-              className="px-6 py-2.5 bg-gradient-to-r from-red-500 via-rose-500 to-pink-500 text-white rounded-xl hover:from-red-600 hover:via-rose-600 hover:to-pink-600 transition-all duration-300 font-bold shadow-xl hover:shadow-2xl transform hover:-translate-y-1 hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none flex items-center space-x-2 space-x-reverse border-2 border-white/20"
+              className="px-6 py-2.5 text-white rounded-xl transition-all duration-300 font-bold shadow-xl hover:shadow-2xl transform hover:-translate-y-1 hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none flex items-center space-x-2 space-x-reverse border-2"
+              style={{
+                backgroundColor: 'var(--color-danger)',
+                borderColor: 'var(--color-danger)',
+                opacity: 0.9
+              }}
+              onMouseEnter={(e) => {
+                if (!isLoading) {
+                  e.currentTarget.style.opacity = '1'
+                }
+              }}
+              onMouseLeave={(e) => {
+                if (!isLoading) {
+                  e.currentTarget.style.opacity = '0.9'
+                }
+              }}
             >
               {isLoading ? (
                 <>

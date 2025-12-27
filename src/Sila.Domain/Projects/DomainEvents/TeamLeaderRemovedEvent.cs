@@ -14,11 +14,11 @@ public class TeamLeaderRemovedEvent : IDomainEvent
     public TeamLeaderRemovedEvent(
         Guid teamId,
         Guid leaderId,
-        DateTime removedDate)
+        DateTime occurredOn)
     {
         TeamId = teamId;
         LeaderId = leaderId;
-        OccurredOn = DateTime.UtcNow;
+        OccurredOn = occurredOn;
     }
 }
 

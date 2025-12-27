@@ -16,12 +16,12 @@ public class TeamJoinRequestApprovedEvent : IDomainEvent
         Guid teamId,
         Guid requestId,
         Guid studentId,
-        DateTime approvedDate)
+        DateTime occurredOn)
     {
         TeamId = teamId;
         RequestId = requestId;
         StudentId = studentId;
-        OccurredOn = DateTime.UtcNow;
+        OccurredOn = occurredOn;
     }
 }
 

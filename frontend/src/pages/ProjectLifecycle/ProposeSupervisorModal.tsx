@@ -1,9 +1,9 @@
-import { useState } from 'react'
+import { useState, useMemo } from 'react'
 import { useMutation, useQueryClient } from 'react-query'
 import toast from 'react-hot-toast'
 import { graduationProjectsService } from '../../services/graduationProjectsService'
 import { GraduationProjectDto } from '../../types/graduationProject'
-import { X } from 'lucide-react'
+import { X, Search } from 'lucide-react'
 
 interface ProposeSupervisorModalProps {
   project: GraduationProjectDto
@@ -13,7 +13,35 @@ interface ProposeSupervisorModalProps {
 
 export default function ProposeSupervisorModal({ project, staff, onClose }: ProposeSupervisorModalProps) {
   const [supervisorStaffId, setSupervisorStaffId] = useState('')
+  const [searchQuery, setSearchQuery] = useState('')
+  const [showAll, setShowAll] = useState(false)
   const queryClient = useQueryClient()
+
+  // Filter out already proposed supervisors
+  const proposedSupervisorIds = project.supervisors?.map(s => s.staffId) || []
+  const availableStaff = staff?.filter(s => !proposedSupervisorIds.includes(s.id)) || []
+
+  // Filter staff by search query
+  const filteredStaff = useMemo(() => {
+    if (!searchQuery.trim()) {
+      return availableStaff
+    }
+    const query = searchQuery.toLowerCase()
+    return availableStaff.filter(s => 
+      s.name?.toLowerCase().includes(query) ||
+      s.departmentName?.toLowerCase().includes(query) ||
+      s.academicRank?.toLowerCase().includes(query) ||
+      s.staffNumber?.toLowerCase().includes(query)
+    )
+  }, [availableStaff, searchQuery])
+
+  // Show first 5 or all based on showAll state
+  const displayedStaff = useMemo(() => {
+    if (showAll || filteredStaff.length <= 5) {
+      return filteredStaff
+    }
+    return filteredStaff.slice(0, 5)
+  }, [filteredStaff, showAll])
 
   const proposeMutation = useMutation(
     ({ projectId, supervisorStaffId }: { projectId: string; supervisorStaffId: string }) =>
@@ -21,6 +49,8 @@ export default function ProposeSupervisorModal({ project, staff, onClose }: Prop
     {
       onSuccess: () => {
         queryClient.invalidateQueries('graduationProjects')
+        queryClient.invalidateQueries(['teamProjects', project.teamId])
+        queryClient.invalidateQueries('proposals')
         toast.success('تم اقتراح المشرف بنجاح')
         onClose()
       },
@@ -47,8 +77,8 @@ export default function ProposeSupervisorModal({ project, staff, onClose }: Prop
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md transform transition-all border border-gray-100">
-        <div className="bg-gradient-to-r from-orange-600 via-yellow-600 to-orange-600 px-6 py-4 rounded-t-2xl relative overflow-hidden">
+      <div className="card rounded-2xl shadow-2xl w-full max-w-md transform transition-all border" style={{ borderColor: 'var(--color-border)' }}>
+        <div className="px-6 py-4 rounded-t-2xl relative overflow-hidden" style={{ backgroundColor: 'var(--color-primary)' }}>
           <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent"></div>
           <div className="flex justify-between items-center relative z-10">
             <h3 className="text-xl font-bold text-white drop-shadow-lg">اقتراح مشرف</h3>
@@ -62,31 +92,132 @@ export default function ProposeSupervisorModal({ project, staff, onClose }: Prop
         </div>
 
         <form onSubmit={handleSubmit} className="p-6 space-y-6">
-          <div className="bg-indigo-50 border border-indigo-200 rounded-lg p-4">
-            <p className="text-sm font-semibold text-indigo-700 mb-2">المشروع:</p>
-            <p className="text-gray-700">{project.title}</p>
+          <div className="rounded-lg p-4 border" style={{ backgroundColor: 'var(--color-primary-soft)', borderColor: 'var(--color-primary)' }}>
+            <p className="text-sm font-semibold mb-2" style={{ color: 'var(--color-primary-dark)' }}>المشروع:</p>
+            <p style={{ color: 'var(--color-text)' }}>{project.title}</p>
           </div>
 
           <div>
             <label className="block text-sm font-semibold text-gray-700 mb-2">
               المشرف
             </label>
-            <select
-              value={supervisorStaffId}
-              onChange={(e) => setSupervisorStaffId(e.target.value)}
-              className="input-field focus:ring-orange-500 focus:border-orange-500"
-              required
-            >
-              <option value="">اختر المشرف</option>
-              {staff?.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.name} - {s.departmentName} ({s.academicRank})
-                </option>
-              ))}
-            </select>
+            {availableStaff.length === 0 ? (
+              <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4 text-center">
+                <p className="text-sm text-yellow-700">
+                  جميع المشرفين المتاحين تم اقتراحهم مسبقاً لهذا المشروع
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {/* Search input */}
+                <div className="relative">
+                  <Search className="absolute right-3 top-1/2 transform -translate-y-1/2 w-5 h-5" style={{ color: 'var(--color-muted)' }} />
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => {
+                      setSearchQuery(e.target.value)
+                      setShowAll(false)
+                    }}
+                    placeholder="ابحث عن المشرف (الاسم، القسم، الرتبة، الرقم)"
+                    className="input-field pr-10 focus:ring-orange-500 focus:border-orange-500"
+                  />
+                </div>
+
+                {/* Staff list */}
+                {filteredStaff.length === 0 ? (
+                  <div className="bg-gray-50 border border-gray-200 rounded-lg p-4 text-center">
+                    <p className="text-sm" style={{ color: 'var(--color-muted)' }}>لم يتم العثور على مشرفين</p>
+                  </div>
+                ) : (
+                  <div className="space-y-2 max-h-64 overflow-y-auto border border-gray-200 rounded-lg p-2">
+                    {displayedStaff.map((s) => (
+                      <label
+                        key={s.id}
+                        className={`flex items-center p-3 rounded-lg cursor-pointer transition-all ${
+                          supervisorStaffId === s.id
+                            ? 'bg-orange-50 border-2 border-orange-500'
+                            : 'bg-white border-2 border-transparent hover:bg-gray-50'
+                        }`}
+                      >
+                        <input
+                          type="radio"
+                          name="supervisor"
+                          value={s.id}
+                          checked={supervisorStaffId === s.id}
+                          onChange={(e) => setSupervisorStaffId(e.target.value)}
+                          className="ml-3 w-4 h-4 text-orange-600 focus:ring-orange-500"
+                        />
+                        <div className="flex-1">
+                          <p className="font-semibold" style={{ color: 'var(--color-text)' }}>{s.name}</p>
+                          <p className="text-sm" style={{ color: 'var(--color-muted)' }}>
+                            {s.departmentName || 'غير محدد'} - {s.academicRank || 'غير محدد'}
+                            {s.staffNumber && ` (${s.staffNumber})`}
+                          </p>
+                        </div>
+                      </label>
+                    ))}
+                    
+                    {/* Show more button */}
+                    {!showAll && filteredStaff.length > 5 && (
+                      <button
+                        type="button"
+                        onClick={() => setShowAll(true)}
+                        className="w-full py-2 text-sm text-orange-600 hover:text-orange-700 font-semibold border-t border-gray-200 pt-2"
+                      >
+                        عرض المزيد ({filteredStaff.length - 5} مشرف إضافي)
+                      </button>
+                    )}
+                    
+                    {showAll && filteredStaff.length > 5 && (
+                      <button
+                        type="button"
+                        onClick={() => setShowAll(false)}
+                        className="w-full py-2 text-sm font-semibold border-t pt-2"
+                        style={{ 
+                          color: 'var(--color-muted)',
+                          borderColor: 'var(--color-border)'
+                        }}
+                        onMouseEnter={(e) => {
+                          e.currentTarget.style.color = 'var(--color-text)'
+                        }}
+                        onMouseLeave={(e) => {
+                          e.currentTarget.style.color = 'var(--color-muted)'
+                        }}
+                      >
+                        إخفاء
+                      </button>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
           </div>
 
-          <div className="flex justify-end space-x-2 space-x-reverse pt-4 border-t border-gray-200">
+          {project.supervisors && project.supervisors.length > 0 && (
+            <div className="rounded-lg p-4 border" style={{ backgroundColor: 'var(--color-surface-2)', borderColor: 'var(--color-border)' }}>
+              <p className="text-sm font-semibold mb-2" style={{ color: 'var(--color-text)' }}>المشرفون المقترحون مسبقاً:</p>
+              <div className="space-y-2">
+                {project.supervisors.map((supervisor) => (
+                  <div key={supervisor.id} className="flex items-center justify-between text-sm">
+                    <span style={{ color: 'var(--color-text)' }}>{supervisor.staffName || 'غير محدد'}</span>
+                    <span 
+                      className="px-2 py-1 rounded-full text-xs"
+                      style={{
+                        backgroundColor: 'var(--color-warning)',
+                        color: 'white',
+                        opacity: 0.1
+                      }}
+                    >
+                      في انتظار الموافقة
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <div className="flex justify-end space-x-2 space-x-reverse pt-4 border-t" style={{ borderColor: 'var(--color-border)' }}>
             <button 
               type="button" 
               onClick={onClose} 

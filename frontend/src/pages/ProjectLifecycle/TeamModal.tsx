@@ -30,7 +30,7 @@ export default function TeamModal({ onClose }: TeamModalProps) {
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md transform transition-all border border-gray-100">
+      <div className="card rounded-2xl shadow-2xl w-full max-w-md transform transition-all border" style={{ borderColor: 'var(--color-border)' }}>
         <div className="bg-gradient-to-r from-indigo-600 via-purple-600 to-indigo-600 px-6 py-4 rounded-t-2xl relative overflow-hidden">
           <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent"></div>
           <div className="flex justify-between items-center relative z-10">
@@ -52,7 +52,7 @@ export default function TeamModal({ onClose }: TeamModalProps) {
             <p className="text-xs text-blue-600 mt-2">سيتم إنشاء رابط انضمام تلقائياً</p>
           </div>
 
-          <div className="flex justify-end space-x-2 space-x-reverse pt-4 border-t border-gray-200">
+          <div className="flex justify-end space-x-2 space-x-reverse pt-4 border-t" style={{ borderColor: 'var(--color-border)' }}>
             <button 
               type="button" 
               onClick={onClose} 

@@ -1,4 +1,5 @@
 using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Sila.Api.Extensions;
 using Sila.Application.Features.Projects.GraduationProjects.Commands.ApproveSupervision;
@@ -13,7 +14,9 @@ using Sila.Application.Features.Projects.GraduationProjects.Commands.UpdateGradu
 using Sila.Application.Features.Projects.GraduationProjects.Dtos;
 using Sila.Application.Features.Projects.GraduationProjects.Queries.GetAllGraduationProjects;
 using Sila.Application.Features.Projects.GraduationProjects.Queries.GetGraduationProjectById;
+using Sila.Application.Features.Projects.GraduationProjects.Queries.GetProjectsByTeam;
 using Sila.Application.Features.Projects.GraduationProjects.Queries.GetProjectsPendingSupervisorApproval;
+using Sila.Application.Features.Projects.GraduationProjects.Queries.GetSupervisedProjects;
 
 namespace Sila.Api.Controllers;
 
@@ -35,12 +38,71 @@ public class GraduationProjectsController : ControllerBase
         return result.ToActionResult();
     }
 
+    [HttpGet("by-team/{teamId}")]
+    [Authorize]
+    public async Task<ActionResult<List<GraduationProjectDto>>> GetProjectsByTeam(Guid teamId)
+    {
+        // استخراج StudentId من JWT Token للتحقق من الأمان
+        var studentIdClaim = User.FindFirst("StudentId")?.Value;
+        if (string.IsNullOrWhiteSpace(studentIdClaim) || !Guid.TryParse(studentIdClaim, out var studentId))
+        {
+            return Unauthorized(new { message = "Student ID not found in token. Only students can view team projects." });
+        }
+
+        // التحقق من أن المستخدم هو عضو في الفريق يتم في Handler
+        // تمرير StudentId للتحقق في Handler
+        var result = await _mediator.Send(new GetProjectsByTeamQuery 
+        { 
+            TeamId = teamId,
+            StudentId = studentId // Pass StudentId for security verification
+        });
+        return result.ToActionResult();
+    }
+
     [HttpGet("pending-supervisor-approval/{supervisorStaffId}")]
+    [Authorize]
     public async Task<ActionResult<List<GraduationProjectDto>>> GetProjectsPendingSupervisorApproval(Guid supervisorStaffId)
     {
+        // استخراج StaffId من JWT Token للتحقق من الأمان
+        var staffIdClaim = User.FindFirst("StaffId")?.Value;
+        if (string.IsNullOrWhiteSpace(staffIdClaim) || !Guid.TryParse(staffIdClaim, out var staffId))
+        {
+            return BadRequest(new { message = "User is not a staff member or StaffId not found in token" });
+        }
+
+        // التحقق من أن supervisorStaffId يطابق StaffId من Token (الأمان)
+        if (supervisorStaffId != staffId)
+        {
+            return Forbid("You can only view projects pending your own approval");
+        }
+
         var result = await _mediator.Send(new GetProjectsPendingSupervisorApprovalQuery 
         { 
             SupervisorStaffId = supervisorStaffId 
+        });
+        return result.ToActionResult();
+    }
+
+    [HttpGet("supervised/{supervisorStaffId}")]
+    [Authorize]
+    public async Task<ActionResult<List<GraduationProjectDto>>> GetSupervisedProjects(Guid supervisorStaffId)
+    {
+        // استخراج StaffId من JWT Token للتحقق من الأمان
+        var staffIdClaim = User.FindFirst("StaffId")?.Value;
+        if (string.IsNullOrWhiteSpace(staffIdClaim) || !Guid.TryParse(staffIdClaim, out var staffId))
+        {
+            return BadRequest(new { message = "User is not a staff member or StaffId not found in token" });
+        }
+
+        // التحقق من أن supervisorStaffId يطابق StaffId من Token (الأمان)
+        if (supervisorStaffId != staffId)
+        {
+            return Forbid("You can only view projects you supervise");
+        }
+
+        var result = await _mediator.Send(new GetSupervisedProjectsQuery
+        {
+            SupervisorStaffId = supervisorStaffId
         });
         return result.ToActionResult();
     }

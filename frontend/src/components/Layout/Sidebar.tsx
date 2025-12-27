@@ -1,6 +1,6 @@
 import { NavLink } from 'react-router-dom'
 import { useTranslation } from '../../i18n/useTranslation'
-import { LayoutDashboard, Building2, Users, GraduationCap, UserCheck, UsersRound, FileText, Package, Bell, Workflow, X, ClipboardCheck } from 'lucide-react'
+import { LayoutDashboard, Building2, Users, GraduationCap, UserCheck, UsersRound, FileText, Package, Bell, Workflow, X, ClipboardCheck, Palette } from 'lucide-react'
 import { useAuth } from '../../auth/useAuth'
 
 interface MenuItem {
@@ -31,6 +31,7 @@ const menuItems: MenuItem[] = [
   { path: '/supervisor/projects', labelKey: 'sidebar.supervisorProjects', icon: UserCheck, permission: 'UniversityStaff.Read' },
   { path: '/deliverables', labelKey: 'sidebar.deliverables', icon: Package, permission: 'Deliverables.Read' },
   { path: '/notifications', labelKey: 'sidebar.notifications', icon: Bell, permission: 'Notifications.Read' },
+  { path: '/settings', labelKey: 'sidebar.settings', icon: Palette },
 ]
 
 export default function Sidebar({ onClose }: SidebarProps) {
@@ -68,14 +69,24 @@ export default function Sidebar({ onClose }: SidebarProps) {
   })
 
   return (
-    <aside className="w-64 h-full bg-white shadow-md lg:shadow-lg overflow-y-auto">
+    <aside className="w-64 h-full shadow-md lg:shadow-lg overflow-y-auto" style={{ backgroundColor: 'var(--color-surface)' }}>
       {/* Close button for mobile */}
       {onClose && (
-        <div className="lg:hidden flex items-center justify-between p-4 border-b">
-          <h2 className="font-bold text-gray-900">{t('sidebar.menu') || 'Menu'}</h2>
+        <div className="lg:hidden flex items-center justify-between p-4 border-b" style={{ borderBottomColor: 'var(--color-border)' }}>
+          <h2 className="font-bold" style={{ color: 'var(--color-text)' }}>{t('sidebar.menu') || 'Menu'}</h2>
           <button
             onClick={onClose}
-            className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+            className="p-2 rounded-lg transition-colors"
+            style={{ 
+              color: 'var(--color-text)',
+              backgroundColor: 'transparent'
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.backgroundColor = 'var(--color-surface-2)'
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.backgroundColor = 'transparent'
+            }}
             aria-label="Close menu"
           >
             <X className="w-5 h-5" />
@@ -93,12 +104,25 @@ export default function Sidebar({ onClose }: SidebarProps) {
                   to={item.path}
                   onClick={() => onClose?.()} // Close sidebar on mobile when clicking a link
                   className={({ isActive }) =>
-                    `flex items-center ${isRTL ? 'space-x-reverse' : 'space-x-3'} px-4 py-3 rounded-lg transition-colors ${
-                      isActive
-                        ? 'bg-indigo-50 text-indigo-700 font-medium'
-                        : 'text-gray-700 hover:bg-gray-100'
-                    }`
+                    `flex items-center ${isRTL ? 'space-x-reverse' : 'space-x-3'} px-4 py-3 rounded-lg transition-colors`
                   }
+                  style={({ isActive }) => ({
+                    backgroundColor: isActive ? 'var(--color-primary-soft)' : 'transparent',
+                    color: isActive ? 'var(--color-primary-dark)' : 'var(--color-text)',
+                    fontWeight: isActive ? 600 : 400
+                  })}
+                  onMouseEnter={(e) => {
+                    const isActive = e.currentTarget.getAttribute('aria-current') === 'page'
+                    if (!isActive) {
+                      e.currentTarget.style.backgroundColor = 'var(--color-surface-2)'
+                    }
+                  }}
+                  onMouseLeave={(e) => {
+                    const isActive = e.currentTarget.getAttribute('aria-current') === 'page'
+                    if (!isActive) {
+                      e.currentTarget.style.backgroundColor = 'transparent'
+                    }
+                  }}
                 >
                   <Icon className="w-5 h-5 flex-shrink-0" />
                   <span className="truncate">{t(item.labelKey)}</span>

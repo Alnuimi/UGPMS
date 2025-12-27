@@ -91,7 +91,7 @@ export default function ScheduleDiscussionModal({ project, staff, onClose }: Sch
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4 overflow-y-auto">
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-3xl transform transition-all border border-gray-100 my-8">
+      <div className="card rounded-2xl shadow-2xl w-full max-w-3xl transform transition-all border my-8" style={{ borderColor: 'var(--color-border)' }}>
         <div className="bg-gradient-to-r from-purple-600 via-indigo-600 to-purple-600 px-6 py-4 rounded-t-2xl relative overflow-hidden">
           <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent"></div>
           <div className="flex justify-between items-center relative z-10">
@@ -106,16 +106,16 @@ export default function ScheduleDiscussionModal({ project, staff, onClose }: Sch
         </div>
 
         <form onSubmit={handleSubmit} className="p-6 space-y-6">
-          <div className="bg-indigo-50 border border-indigo-200 rounded-lg p-4">
-            <p className="text-sm font-semibold text-indigo-700 mb-2">المشروع:</p>
-            <p className="text-gray-700 font-medium">{project.title}</p>
-            <p className="text-gray-600 text-sm mt-2">{project.description}</p>
+          <div className="rounded-lg p-4 border" style={{ backgroundColor: 'var(--color-primary-soft)', borderColor: 'var(--color-primary)' }}>
+            <p className="text-sm font-semibold mb-2" style={{ color: 'var(--color-primary-dark)' }}>المشروع:</p>
+            <p className="font-medium" style={{ color: 'var(--color-text)' }}>{project.title}</p>
+            <p className="text-sm mt-2" style={{ color: 'var(--color-muted)' }}>{project.description}</p>
           </div>
 
           {/* Date and Time */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-2">
+              <label className="block text-sm font-semibold mb-2" style={{ color: 'var(--color-text)' }}>
                 <Clock className="w-4 h-4 inline ml-1" />
                 تاريخ المناقشة
               </label>
@@ -129,7 +129,7 @@ export default function ScheduleDiscussionModal({ project, staff, onClose }: Sch
               />
             </div>
             <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-2">
+              <label className="block text-sm font-semibold mb-2" style={{ color: 'var(--color-text)' }}>
                 <Clock className="w-4 h-4 inline ml-1" />
                 وقت المناقشة
               </label>
@@ -145,7 +145,7 @@ export default function ScheduleDiscussionModal({ project, staff, onClose }: Sch
 
           {/* Chairperson */}
           <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-2">
+            <label className="block text-sm font-semibold mb-2" style={{ color: 'var(--color-text)' }}>
               <User className="w-4 h-4 inline ml-1" />
               رئيس اللجنة <span className="text-red-500">*</span>
             </label>
@@ -166,7 +166,7 @@ export default function ScheduleDiscussionModal({ project, staff, onClose }: Sch
 
           {/* Committee Members */}
           <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-2">
+            <label className="block text-sm font-semibold mb-2" style={{ color: 'var(--color-text)' }}>
               <Users className="w-4 h-4 inline ml-1" />
               أعضاء اللجنة ({selectedMemberIds.length}/5) <span className="text-red-500">*</span>
               <span className="text-xs text-gray-500 mr-2">(اختر عضوين على الأقل)</span>

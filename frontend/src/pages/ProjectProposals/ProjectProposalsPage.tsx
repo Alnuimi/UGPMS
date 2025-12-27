@@ -44,8 +44,8 @@ export default function ProjectProposalsPage() {
     <div className="space-y-6">
       <div className="flex justify-between items-center">
         <div>
-          <h2 className="text-3xl font-bold text-gray-900 mb-2">مقترحات المشاريع</h2>
-          <p className="text-gray-600">إدارة مقترحات مشاريع التخرج</p>
+          <h2 className="text-3xl font-bold mb-2" style={{ color: 'var(--color-text)' }}>مقترحات المشاريع</h2>
+          <p style={{ color: 'var(--color-muted)' }}>إدارة مقترحات مشاريع التخرج</p>
         </div>
       </div>
 
@@ -62,11 +62,21 @@ export default function ProjectProposalsPage() {
         </button>
         <button
           onClick={() => setFilter('general')}
-          className={`px-4 py-2 rounded-lg font-medium transition-colors ${
-            filter === 'general'
-              ? 'bg-indigo-600 text-white'
-              : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-          }`}
+          className="px-4 py-2 rounded-lg font-medium transition-colors"
+          style={{
+            backgroundColor: filter === 'general' ? 'var(--color-primary)' : 'var(--color-surface-2)',
+            color: filter === 'general' ? 'white' : 'var(--color-text)'
+          }}
+          onMouseEnter={(e) => {
+            if (filter !== 'general') {
+              e.currentTarget.style.backgroundColor = 'var(--color-surface)'
+            }
+          }}
+          onMouseLeave={(e) => {
+            if (filter !== 'general') {
+              e.currentTarget.style.backgroundColor = 'var(--color-surface-2)'
+            }
+          }}
         >
           المقترحات العامة
         </button>
@@ -87,18 +97,18 @@ export default function ProjectProposalsPage() {
             return (
               <div key={proposal.id} className="card hover:shadow-lg transition-shadow">
                 <div className="flex justify-between items-start mb-3">
-                  <h3 className="text-lg font-bold text-gray-900">{proposal.title}</h3>
-                  <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-semibold border ${typeInfo.class}`}>
+                  <h3 className="text-lg font-bold" style={{ color: 'var(--color-text)' }}>{proposal.title}</h3>
+                  <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-semibold border" style={typeInfo.style}>
                     {typeInfo.label}
                   </span>
                 </div>
-                <p className="text-gray-600 text-sm mb-4 line-clamp-3">{proposal.description}</p>
+                <p className="text-sm mb-4 line-clamp-3" style={{ color: 'var(--color-muted)' }}>{proposal.description}</p>
                 <div className="flex items-center justify-between">
-                  <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-semibold border ${statusInfo.class}`}>
+                  <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-semibold border" style={statusInfo.style}>
                     {statusInfo.label}
                   </span>
                   {proposal.proposedByStaffName && (
-                    <p className="text-xs text-gray-500">من: {proposal.proposedByStaffName}</p>
+                    <p className="text-xs" style={{ color: 'var(--color-muted)' }}>من: {proposal.proposedByStaffName}</p>
                   )}
                 </div>
               </div>

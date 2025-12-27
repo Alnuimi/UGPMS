@@ -16,12 +16,12 @@ public class TeamMemberAddedEvent : IDomainEvent
         Guid teamId,
         Guid studentId,
         string role,
-        DateTime addedDate)
+        DateTime occurredOn)
     {
         TeamId = teamId;
         StudentId = studentId;
         Role = role;
-        OccurredOn = DateTime.UtcNow;
+        OccurredOn = occurredOn;
     }
 }
 
