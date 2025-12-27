@@ -1,4 +1,5 @@
 using MediatR;
+using Sila.Application.Common.Interfaces;
 using Sila.Domain.Common;
 using Sila.Domain.Identity.Entities;
 using Sila.Domain.Identity.Repositories;
@@ -11,15 +12,18 @@ internal sealed class AssignRoleCommandHandler : IRequestHandler<AssignRoleComma
     private readonly IUserRepository _userRepository;
     private readonly IRoleRepository _roleRepository;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly IAuditService _auditService;
 
     public AssignRoleCommandHandler(
         IUserRepository userRepository,
         IRoleRepository roleRepository,
-        IUnitOfWork unitOfWork)
+        IUnitOfWork unitOfWork,
+        IAuditService auditService)
     {
         _userRepository = userRepository;
         _roleRepository = roleRepository;
         _unitOfWork = unitOfWork;
+        _auditService = auditService;
     }
 
     public async Task<Result> Handle(AssignRoleCommand request, CancellationToken cancellationToken)
@@ -58,12 +62,19 @@ internal sealed class AssignRoleCommandHandler : IRequestHandler<AssignRoleComma
         user.AddRole(userRole);
 
         // Explicitly update the user to ensure new UserRole is marked as Added
-        // This is necessary to prevent EF Core from trying to UPDATE instead of INSERT
         _userRepository.Update(user);
         
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
+        // Log audit entry
+        await _auditService.LogAsync(
+            action: AuditActions.UserRoleAssigned,
+            targetType: AuditTargetTypes.User,
+            targetId: user.Id,
+            targetName: user.Username,
+            after: new { RoleName = role.Name, RoleId = role.Id },
+            cancellationToken: cancellationToken);
+
         return Result.Success();
     }
 }
-

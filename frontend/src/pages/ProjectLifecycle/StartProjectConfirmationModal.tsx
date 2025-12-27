@@ -222,7 +222,7 @@ export default function StartProjectConfirmationModal({
             </div>
 
             {!canStart && (
-              <div className="mb-3 p-2.5 rounded-lg border" style={{ backgroundColor: 'var(--color-warning)', opacity: 0.1, borderColor: 'var(--color-warning)' }}>
+              <div className="mb-3 p-2.5 rounded-lg border" style={{ backgroundColor: 'rgba(249, 115, 22, 0.1)', borderColor: 'var(--color-warning)' }}>
                 <div className="flex items-start gap-2">
                   <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5" style={{ color: 'var(--color-warning)' }} aria-hidden="true" />
                   <p className="text-xs font-medium" style={{ color: 'var(--color-warning)' }}>

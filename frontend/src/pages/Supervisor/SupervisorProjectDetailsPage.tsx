@@ -10,11 +10,11 @@ import { ProjectProposalDto } from '../../types/projectProposal'
 import { PROPOSAL_STATUSES } from '../../types/projectProposal'
 import { DeliverableDto } from '../../types/deliverable'
 import { 
-  GraduationCap, Users, FileText, Calendar, ArrowRight, 
-  Package, CheckCircle, Clock, UserCheck, AlertCircle, 
-  Star, ExternalLink, Eye, X, TrendingUp, Search,
-  Filter, CheckCircle2, XCircle, RefreshCw, MessageSquare,
-  ChevronDown, ChevronUp, Award, BarChart3
+  GraduationCap, Users, Calendar, ArrowRight, 
+  Package, CheckCircle, Clock, AlertCircle, 
+  Star, ExternalLink, X, TrendingUp, Search,
+  Filter, CheckCircle2, XCircle, RefreshCw,
+  ChevronDown, ChevronUp
 } from 'lucide-react'
 import { useTranslation } from '../../i18n/useTranslation'
 import { useState, useMemo } from 'react'
@@ -27,6 +27,7 @@ export default function SupervisorProjectDetailsPage() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
   const { t, dir } = useTranslation()
+  const isRTL = dir === 'rtl'
   const queryClient = useQueryClient()
   const [expandedDescriptions, setExpandedDescriptions] = useState<{ [key: string]: boolean }>({})
   const [selectedDeliverable, setSelectedDeliverable] = useState<DeliverableDto | null>(null)
@@ -117,7 +118,7 @@ export default function SupervisorProjectDetailsPage() {
     (data: { deliverableId: string; score: number; comments: string; action: 'accept' | 'requestChanges' | 'reject' }) => 
       deliverablesService.evaluate(data.deliverableId, {
         deliverableId: data.deliverableId,
-        evaluatedByStaffId: staffId,
+        evaluatedByStaffId: staffId || '',
         score: data.action === 'accept' ? data.score : undefined,
         comments: data.comments
       }),
@@ -193,8 +194,8 @@ export default function SupervisorProjectDetailsPage() {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600 mx-auto mb-4"></div>
-          <p className="text-gray-600">{t('supervisor.loading') || 'جاري التحميل...'}</p>
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 mx-auto mb-4" style={{ borderColor: 'var(--color-primary)', borderTopColor: 'transparent' }}></div>
+          <p style={{ color: 'var(--color-muted)' }}>{t('supervisor.loading') || 'جاري التحميل...'}</p>
         </div>
       </div>
     )
@@ -203,10 +204,10 @@ export default function SupervisorProjectDetailsPage() {
   if (!project) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <div className="text-center bg-white p-8 rounded-xl shadow-lg max-w-md">
-          <AlertCircle className="w-16 h-16 mx-auto text-red-400 mb-4" />
-          <h3 className="text-xl font-bold text-gray-900 mb-2">{t('supervisor.projectNotFound') || 'المشروع غير موجود'}</h3>
-          <p className="text-gray-600 mb-4">{t('supervisor.projectNotFoundDescription') || 'المشروع المطلوب غير موجود أو لا يمكن الوصول إليه'}</p>
+        <div className="text-center card p-8 rounded-xl shadow-lg max-w-md">
+          <AlertCircle className="w-16 h-16 mx-auto mb-4" style={{ color: 'var(--color-danger)' }} />
+          <h3 className="text-xl font-bold mb-2" style={{ color: 'var(--color-text)' }}>{t('supervisor.projectNotFound') || 'المشروع غير موجود'}</h3>
+          <p className="mb-4" style={{ color: 'var(--color-muted)' }}>{t('supervisor.projectNotFoundDescription') || 'المشروع المطلوب غير موجود أو لا يمكن الوصول إليه'}</p>
           <button
             onClick={() => navigate('/supervisor/projects')}
             className="btn-primary"
@@ -220,42 +221,51 @@ export default function SupervisorProjectDetailsPage() {
 
   const statusInfo = PROJECT_STATUSES.find(s => s.value === project.status)
   const proposalStatusInfo = proposal ? PROPOSAL_STATUSES.find(s => s.value === proposal.status) : null
-  const primarySupervisor = project.supervisors && project.supervisors.length > 0 ? project.supervisors[0] : null
   const teamLeader = team?.members?.find(m => m.role === 'Leader')
 
   return (
     <div className="space-y-6">
       {/* Supervisor Dashboard Header */}
-      <div className="bg-gradient-to-r from-indigo-600 via-purple-600 to-indigo-600 rounded-xl p-6 text-white">
+      <div className="rounded-xl p-6 text-white" style={{ backgroundColor: 'var(--color-primary)' }}>
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
           <div className="flex-1">
             <div className="flex items-center gap-3 mb-2">
               <button
                 onClick={() => navigate('/supervisor/projects')}
-                className="p-2 hover:bg-white/20 rounded-lg transition-colors"
+                className="p-2 rounded-lg transition-colors"
+                style={{ backgroundColor: 'rgba(255, 255, 255, 0.2)' }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.3)'
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.2)'
+                }}
                 aria-label={t('supervisor.backToProjects') || 'العودة'}
               >
-                <ArrowRight className={`w-5 h-5 ${dir === 'rtl' ? 'rotate-180' : ''}`} />
+                <ArrowRight className={`w-5 h-5 ${isRTL ? 'rotate-180' : ''}`} />
               </button>
               <h1 className="text-2xl sm:text-3xl font-bold">{t('supervisor.dashboard.title') || 'لوحة متابعة المشروع'}</h1>
             </div>
-            <p className="text-indigo-100 text-sm sm:text-base">{project.title}</p>
+            <p className="text-sm sm:text-base" style={{ color: 'rgba(255, 255, 255, 0.9)' }}>{project.title}</p>
           </div>
-          <div className={`flex items-center gap-3 flex-wrap ${dir === 'rtl' ? 'flex-row-reverse' : ''}`}>
+          <div className={`flex items-center gap-3 flex-wrap ${isRTL ? 'flex-row-reverse' : ''}`}>
             {statusInfo && (
-              <span className={`px-3 py-1.5 rounded-full text-sm font-semibold bg-white/20 backdrop-blur-sm ${
-                statusInfo.value === 'InProgress' ? 'bg-white/30' : ''
-              }`}>
+              <span 
+                className="px-3 py-1.5 rounded-full text-sm font-semibold backdrop-blur-sm"
+                style={{
+                  backgroundColor: statusInfo.value === 'InProgress' ? 'rgba(255, 255, 255, 0.3)' : 'rgba(255, 255, 255, 0.2)'
+                }}
+              >
                 {statusInfo.label}
               </span>
             )}
             {project.status === 'InProgress' || project.status === 'Completed' ? (
               <>
-                <span className="px-3 py-1.5 rounded-full text-sm font-semibold bg-white/20 backdrop-blur-sm">
+                <span className="px-3 py-1.5 rounded-full text-sm font-semibold backdrop-blur-sm" style={{ backgroundColor: 'rgba(255, 255, 255, 0.2)' }}>
                   {t('supervisor.dashboard.totalDeliverables') || 'التسليمات'}: {totalDeliverables}
                 </span>
                 {pendingCount > 0 && (
-                  <span className="px-3 py-1.5 rounded-full text-sm font-semibold bg-yellow-500 text-white animate-pulse">
+                  <span className="px-3 py-1.5 rounded-full text-sm font-semibold text-white animate-pulse" style={{ backgroundColor: 'var(--color-warning)' }}>
                     {t('supervisor.dashboard.pendingReview') || 'بانتظار المراجعة'}: {pendingCount}
                   </span>
                 )}
@@ -268,45 +278,45 @@ export default function SupervisorProjectDetailsPage() {
       {/* KPI Summary Cards */}
       {(project.status === 'InProgress' || project.status === 'Completed') && (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <div className="bg-white border border-gray-200 rounded-lg p-4">
+          <div className="card rounded-lg p-4 border" style={{ borderColor: 'var(--color-border)' }}>
             <div className="flex items-center gap-3">
-              <TrendingUp className="w-5 h-5 text-indigo-600 flex-shrink-0" />
+              <TrendingUp className="w-5 h-5 flex-shrink-0" style={{ color: 'var(--color-primary)' }} />
               <div>
-                <p className="text-xs text-gray-500">{t('supervisor.dashboard.kpi.progress') || 'التقدم'}</p>
-                <p className="text-lg font-bold text-gray-900">
+                <p className="text-xs" style={{ color: 'var(--color-muted)' }}>{t('supervisor.dashboard.kpi.progress') || 'التقدم'}</p>
+                <p className="text-lg font-bold" style={{ color: 'var(--color-text)' }}>
                   {project.status === 'Completed' ? '100%' : project.status === 'InProgress' ? '75%' : '50%'}
                 </p>
               </div>
             </div>
           </div>
-          <div className="bg-white border border-gray-200 rounded-lg p-4">
+          <div className="card rounded-lg p-4 border" style={{ borderColor: 'var(--color-border)' }}>
             <div className="flex items-center gap-3">
-              <Package className="w-5 h-5 text-blue-600 flex-shrink-0" />
+              <Package className="w-5 h-5 flex-shrink-0" style={{ color: 'var(--color-primary)' }} />
               <div>
-                <p className="text-xs text-gray-500">{t('supervisor.dashboard.kpi.deliverables') || 'التسليمات'}</p>
-                <p className="text-lg font-bold text-gray-900">
+                <p className="text-xs" style={{ color: 'var(--color-muted)' }}>{t('supervisor.dashboard.kpi.deliverables') || 'التسليمات'}</p>
+                <p className="text-lg font-bold" style={{ color: 'var(--color-text)' }}>
                   {evaluatedDeliverables.length} / {totalDeliverables}
                 </p>
               </div>
             </div>
           </div>
-          <div className="bg-white border border-gray-200 rounded-lg p-4">
+          <div className="card rounded-lg p-4 border" style={{ borderColor: 'var(--color-border)' }}>
             <div className="flex items-center gap-3">
-              <Clock className="w-5 h-5 text-yellow-600 flex-shrink-0" />
+              <Clock className="w-5 h-5 flex-shrink-0" style={{ color: 'var(--color-warning)' }} />
               <div>
-                <p className="text-xs text-gray-500">{t('supervisor.dashboard.kpi.pendingReview') || 'قيد المراجعة'}</p>
-                <p className={`text-lg font-bold ${pendingCount > 0 ? 'text-yellow-600' : 'text-gray-900'}`}>
+                <p className="text-xs" style={{ color: 'var(--color-muted)' }}>{t('supervisor.dashboard.kpi.pendingReview') || 'قيد المراجعة'}</p>
+                <p className="text-lg font-bold" style={{ color: pendingCount > 0 ? 'var(--color-warning)' : 'var(--color-text)' }}>
                   {pendingCount}
                 </p>
               </div>
             </div>
           </div>
-          <div className="bg-white border border-gray-200 rounded-lg p-4">
+          <div className="card rounded-lg p-4 border" style={{ borderColor: 'var(--color-border)' }}>
             <div className="flex items-center gap-3">
-              <Calendar className="w-5 h-5 text-purple-600 flex-shrink-0" />
+              <Calendar className="w-5 h-5 flex-shrink-0" style={{ color: 'var(--color-accent)' }} />
               <div>
-                <p className="text-xs text-gray-500">{t('supervisor.dashboard.kpi.lastActivity') || 'آخر نشاط'}</p>
-                <p className="text-sm font-semibold text-gray-900">
+                <p className="text-xs" style={{ color: 'var(--color-muted)' }}>{t('supervisor.dashboard.kpi.lastActivity') || 'آخر نشاط'}</p>
+                <p className="text-sm font-semibold" style={{ color: 'var(--color-text)' }}>
                   {lastActivity 
                     ? new Date(lastActivity).toLocaleDateString('ar-SA', { day: 'numeric', month: 'short' })
                     : (t('supervisor.dashboard.kpi.noActivity') || 'لا يوجد')}
@@ -318,8 +328,8 @@ export default function SupervisorProjectDetailsPage() {
       )}
 
       {/* Tabs Navigation - Desktop */}
-      <div className="hidden md:block bg-white border border-gray-200 rounded-lg p-1">
-        <div className={`flex ${dir === 'rtl' ? 'flex-row-reverse' : ''} overflow-x-auto`} role="tablist">
+      <div className="hidden md:block card rounded-lg p-1 border" style={{ borderColor: 'var(--color-border)' }}>
+        <div className="flex overflow-x-auto" role="tablist" dir={dir} style={isRTL ? { direction: 'rtl' } : { direction: 'ltr' }}>
           {[
             { id: 'review' as TabType, label: t('supervisor.dashboard.tabs.review') || 'مراجعة التسليمات', icon: Clock, count: pendingCount, highlight: pendingCount > 0 },
             { id: 'all' as TabType, label: t('supervisor.dashboard.tabs.all') || 'التسليمات (الكل)', icon: Package, count: totalDeliverables },
@@ -334,22 +344,60 @@ export default function SupervisorProjectDetailsPage() {
                 onClick={() => setActiveTab(tab.id)}
                 role="tab"
                 aria-selected={isActive}
-                className={`px-4 py-3 text-sm font-medium border-b-2 transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500 rounded-t-lg flex items-center gap-2 ${
-                  isActive
-                    ? 'border-indigo-600 text-indigo-600 bg-indigo-50'
-                    : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
-                } ${tab.highlight ? 'relative' : ''}`}
+                className="px-4 py-3 text-sm font-medium border-b-2 transition-colors focus:outline-none focus:ring-2 rounded-t-lg flex items-center gap-2"
+                dir={dir}
+                style={{
+                  borderColor: isActive ? 'var(--color-primary)' : 'transparent',
+                  color: isActive ? 'var(--color-primary-dark)' : 'var(--color-muted)',
+                  backgroundColor: isActive ? 'var(--color-primary-soft)' : 'transparent'
+                }}
+                onMouseEnter={(e) => {
+                  if (!isActive) {
+                    e.currentTarget.style.color = 'var(--color-text)'
+                    e.currentTarget.style.borderColor = 'var(--color-border)'
+                  }
+                }}
+                onMouseLeave={(e) => {
+                  if (!isActive) {
+                    e.currentTarget.style.color = 'var(--color-muted)'
+                    e.currentTarget.style.borderColor = 'transparent'
+                  }
+                }}
               >
-                <Icon className="w-4 h-4" aria-hidden="true" />
-                <span>{tab.label}</span>
-                {tab.count !== undefined && tab.count > 0 && (
-                  <span className={`px-2 py-0.5 rounded-full text-xs font-semibold ${
-                    isActive 
-                      ? (tab.highlight ? 'bg-yellow-500 text-white' : 'bg-indigo-100 text-indigo-700')
-                      : (tab.highlight ? 'bg-yellow-100 text-yellow-700' : 'bg-gray-100 text-gray-600')
-                  }`}>
-                    {tab.count}
-                  </span>
+                {isRTL ? (
+                  <>
+                    <Icon className="w-4 h-4" style={{ color: isActive ? 'var(--color-primary)' : 'var(--color-muted)' }} aria-hidden="true" />
+                    <span>{tab.label}</span>
+                    {tab.count !== undefined && tab.count > 0 && (
+                      <span 
+                        className="px-2 py-0.5 rounded-full text-xs font-semibold"
+                        style={
+                          isActive 
+                            ? (tab.highlight ? { backgroundColor: 'var(--color-warning)', color: 'white' } : { backgroundColor: 'var(--color-primary-soft)', color: 'var(--color-primary-dark)' })
+                            : (tab.highlight ? { backgroundColor: 'rgba(249, 115, 22, 0.1)', color: 'var(--color-warning)' } : { backgroundColor: 'var(--color-surface-2)', color: 'var(--color-muted)' })
+                        }
+                      >
+                        {tab.count}
+                      </span>
+                    )}
+                  </>
+                ) : (
+                  <>
+                    <Icon className="w-4 h-4" style={{ color: isActive ? 'var(--color-primary)' : 'var(--color-muted)' }} aria-hidden="true" />
+                    <span>{tab.label}</span>
+                    {tab.count !== undefined && tab.count > 0 && (
+                      <span 
+                        className="px-2 py-0.5 rounded-full text-xs font-semibold"
+                        style={
+                          isActive 
+                            ? (tab.highlight ? { backgroundColor: 'var(--color-warning)', color: 'white' } : { backgroundColor: 'var(--color-primary-soft)', color: 'var(--color-primary-dark)' })
+                            : (tab.highlight ? { backgroundColor: 'rgba(249, 115, 22, 0.1)', color: 'var(--color-warning)' } : { backgroundColor: 'var(--color-surface-2)', color: 'var(--color-muted)' })
+                        }
+                      >
+                        {tab.count}
+                      </span>
+                    )}
+                  </>
                 )}
               </button>
             )
@@ -368,26 +416,59 @@ export default function SupervisorProjectDetailsPage() {
           const Icon = tab.icon
           const isExpanded = expandedAccordion === tab.id
           return (
-            <div key={tab.id} className="bg-white border border-gray-200 rounded-lg">
+            <div key={tab.id} className="card rounded-lg border" style={{ borderColor: 'var(--color-border)' }}>
               <button
                 onClick={() => setExpandedAccordion(isExpanded ? '' : tab.id)}
-                className="w-full flex items-center justify-between p-4 text-left"
+                className={`w-full flex items-center justify-between p-4 transition-colors ${isRTL ? 'flex-row-reverse text-right' : 'text-left'}`}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.backgroundColor = 'var(--color-surface-2)'
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.backgroundColor = 'transparent'
+                }}
+                dir={dir}
               >
-                <div className="flex items-center gap-3">
-                  <Icon className="w-5 h-5 text-indigo-600" />
-                  <span className="font-semibold text-gray-900">{tab.label}</span>
-                  {tab.count !== undefined && tab.count > 0 && (
-                    <span className={`px-2 py-0.5 rounded-full text-xs font-semibold ${
-                      tab.highlight ? 'bg-yellow-100 text-yellow-700' : 'bg-gray-100 text-gray-600'
-                    }`}>
-                      {tab.count}
-                    </span>
+                <div className={`flex items-center gap-3 ${isRTL ? 'flex-row-reverse' : ''}`}>
+                  {isRTL ? (
+                    <>
+                      {tab.count !== undefined && tab.count > 0 && (
+                        <span 
+                          className="px-2 py-0.5 rounded-full text-xs font-semibold"
+                          style={
+                            tab.highlight 
+                              ? { backgroundColor: 'rgba(249, 115, 22, 0.1)', color: 'var(--color-warning)' }
+                              : { backgroundColor: 'var(--color-surface-2)', color: 'var(--color-muted)' }
+                          }
+                        >
+                          {tab.count}
+                        </span>
+                      )}
+                      <span className="font-semibold" style={{ color: 'var(--color-text)' }}>{tab.label}</span>
+                      <Icon className="w-5 h-5" style={{ color: 'var(--color-primary)' }} />
+                    </>
+                  ) : (
+                    <>
+                      <Icon className="w-5 h-5" style={{ color: 'var(--color-primary)' }} />
+                      <span className="font-semibold" style={{ color: 'var(--color-text)' }}>{tab.label}</span>
+                      {tab.count !== undefined && tab.count > 0 && (
+                        <span 
+                          className="px-2 py-0.5 rounded-full text-xs font-semibold"
+                          style={
+                            tab.highlight 
+                              ? { backgroundColor: 'rgba(249, 115, 22, 0.1)', color: 'var(--color-warning)' }
+                              : { backgroundColor: 'var(--color-surface-2)', color: 'var(--color-muted)' }
+                          }
+                        >
+                          {tab.count}
+                        </span>
+                      )}
+                    </>
                   )}
                 </div>
                 {isExpanded ? (
-                  <ChevronUp className="w-5 h-5 text-gray-500" />
+                  <ChevronUp className="w-5 h-5" style={{ color: 'var(--color-muted)' }} />
                 ) : (
-                  <ChevronDown className="w-5 h-5 text-gray-500" />
+                  <ChevronDown className="w-5 h-5" style={{ color: 'var(--color-muted)' }} />
                 )}
               </button>
               {isExpanded && (
@@ -395,7 +476,7 @@ export default function SupervisorProjectDetailsPage() {
                   {tab.id === 'review' && <ReviewQueueTab deliverables={pendingDeliverables} onEvaluate={handleEvaluateClick} t={t} dir={dir} getTypeLabel={getTypeLabel} />}
                   {tab.id === 'all' && <AllDeliverablesTab deliverables={filteredDeliverables} searchQuery={searchQuery} onSearchChange={setSearchQuery} filter={deliverableFilter} onFilterChange={setDeliverableFilter} onEvaluate={handleEvaluateClick} isLoading={isLoadingDeliverables} t={t} dir={dir} getTypeLabel={getTypeLabel} />}
                   {tab.id === 'team' && <TeamTab team={team} isLoading={isLoadingTeam} teamLeader={teamLeader} t={t} dir={dir} />}
-                  {tab.id === 'project' && <ProjectInfoTab project={project} proposal={proposal} proposalStatusInfo={proposalStatusInfo} isLoadingProposal={isLoadingProposal} expandedDescriptions={expandedDescriptions} toggleDescription={toggleDescription} statusInfo={statusInfo} t={t} dir={dir} />}
+                  {tab.id === 'project' && <ProjectInfoTab project={project} proposal={proposal} proposalStatusInfo={proposalStatusInfo} isLoadingProposal={isLoadingProposal} expandedDescriptions={expandedDescriptions} toggleDescription={toggleDescription} statusInfo={statusInfo} t={t} />}
                 </div>
               )}
             </div>
@@ -415,7 +496,7 @@ export default function SupervisorProjectDetailsPage() {
           <TeamTab team={team} isLoading={isLoadingTeam} teamLeader={teamLeader} t={t} dir={dir} />
         )}
         {activeTab === 'project' && (
-          <ProjectInfoTab project={project} proposal={proposal} proposalStatusInfo={proposalStatusInfo} isLoadingProposal={isLoadingProposal} expandedDescriptions={expandedDescriptions} toggleDescription={toggleDescription} statusInfo={statusInfo} t={t} dir={dir} />
+          <ProjectInfoTab project={project} proposal={proposal} proposalStatusInfo={proposalStatusInfo} isLoadingProposal={isLoadingProposal} expandedDescriptions={expandedDescriptions} toggleDescription={toggleDescription} statusInfo={statusInfo} t={t} />
         )}
       </div>
 
@@ -461,69 +542,135 @@ function ReviewQueueTab({
   dir: string
   getTypeLabel: (type: string) => string
 }) {
+  const isRTL = dir === 'rtl'
   if (deliverables.length === 0) {
     return (
-      <div className="bg-white border border-gray-200 rounded-lg p-12 text-center">
-        <CheckCircle2 className="w-16 h-16 mx-auto text-green-400 mb-4" />
-        <h3 className="text-xl font-bold text-gray-900 mb-2">{t('supervisor.dashboard.reviewQueue.empty') || 'لا توجد تسليمات بانتظار المراجعة'}</h3>
-        <p className="text-gray-600">{t('supervisor.dashboard.reviewQueue.emptyDescription') || 'جميع التسليمات تم تقييمها'}</p>
+      <div className="card rounded-lg p-12 text-center border" style={{ borderColor: 'var(--color-border)' }}>
+        <CheckCircle2 className="w-16 h-16 mx-auto mb-4" style={{ color: 'var(--color-success)' }} />
+        <h3 className="text-xl font-bold mb-2" style={{ color: 'var(--color-text)' }}>{t('supervisor.dashboard.reviewQueue.empty') || 'لا توجد تسليمات بانتظار المراجعة'}</h3>
+        <p style={{ color: 'var(--color-muted)' }}>{t('supervisor.dashboard.reviewQueue.emptyDescription') || 'جميع التسليمات تم تقييمها'}</p>
       </div>
     )
   }
 
   return (
-    <div className="bg-white border border-gray-200 rounded-lg p-6">
+    <div className="card rounded-lg p-6 border" style={{ borderColor: 'var(--color-border)' }}>
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h2 className="text-xl font-bold text-gray-900">{t('supervisor.dashboard.reviewQueue.title') || 'قائمة المراجعة'}</h2>
-          <p className="text-sm text-gray-600 mt-1">{t('supervisor.dashboard.reviewQueue.description') || 'التسليمات التي تحتاج إلى مراجعة وتقييم'}</p>
+          <h2 className="text-xl font-bold" style={{ color: 'var(--color-text)' }}>{t('supervisor.dashboard.reviewQueue.title') || 'قائمة المراجعة'}</h2>
+          <p className="text-sm mt-1" style={{ color: 'var(--color-muted)' }}>{t('supervisor.dashboard.reviewQueue.description') || 'التسليمات التي تحتاج إلى مراجعة وتقييم'}</p>
         </div>
-        <span className="px-3 py-1 rounded-full text-sm font-semibold bg-yellow-100 text-yellow-700">
+        <span className="px-3 py-1 rounded-full text-sm font-semibold" style={{ backgroundColor: 'var(--color-warning)', color: 'white' }}>
           {deliverables.length} {t('supervisor.dashboard.reviewQueue.pending') || 'معلق'}
         </span>
       </div>
 
       <div className="space-y-4">
         {deliverables.map((deliverable) => (
-          <div key={deliverable.id} className="border-2 border-yellow-200 bg-yellow-50 rounded-lg p-4 hover:shadow-md transition-all">
-            <div className="flex items-start justify-between gap-4 mb-3">
+          <div 
+            key={deliverable.id} 
+            className="border-2 rounded-lg p-4 transition-all" 
+            style={{ 
+              backgroundColor: 'rgba(249, 115, 22, 0.1)', 
+              borderColor: 'var(--color-warning)'
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.backgroundColor = 'rgba(249, 115, 22, 0.15)'
+              e.currentTarget.style.boxShadow = 'var(--shadow-md)'
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.backgroundColor = 'rgba(249, 115, 22, 0.1)'
+              e.currentTarget.style.boxShadow = 'none'
+            }}
+          >
+            <div className={`flex items-start justify-between gap-4 mb-3 ${isRTL ? 'flex-row-reverse' : ''}`}>
               <div className="flex-1">
-                <h4 className="text-base font-bold text-gray-900 mb-1">{deliverable.title}</h4>
+                <h4 className="text-base font-bold mb-1" style={{ color: 'var(--color-text)' }}>{deliverable.title}</h4>
                 {deliverable.description && (
-                  <p className="text-sm text-gray-600 line-clamp-2">{deliverable.description}</p>
+                  <p className="text-sm line-clamp-2" style={{ color: 'var(--color-muted)' }}>{deliverable.description}</p>
                 )}
               </div>
-              <div className="flex items-center gap-2 flex-shrink-0">
-                <span className="px-2 py-1 rounded-full text-xs font-semibold bg-indigo-100 text-indigo-700">
+              <div className={`flex items-center gap-2 flex-shrink-0 ${isRTL ? 'flex-row-reverse' : ''}`}>
+                <span className="px-2 py-1 rounded-full text-xs font-semibold" style={{ backgroundColor: 'var(--color-primary-soft)', color: 'var(--color-primary-dark)' }}>
                   {getTypeLabel(deliverable.type)}
                 </span>
-                <span className="px-2 py-1 rounded-full text-xs font-semibold bg-yellow-200 text-yellow-800">
+                <span className="px-2 py-1 rounded-full text-xs font-semibold" style={{ backgroundColor: 'var(--color-warning)', color: 'white' }}>
                   {t('supervisor.dashboard.reviewQueue.pending') || 'معلق'}
                 </span>
               </div>
             </div>
             
-            <div className="flex items-center justify-between text-xs text-gray-500 mb-3">
+            <div className={`flex items-center justify-between text-xs mb-3 ${isRTL ? 'flex-row-reverse' : ''}`} style={{ color: 'var(--color-muted)' }}>
               <span>{t('supervisor.dashboard.reviewQueue.submitted') || 'تم الرفع'}: {new Date(deliverable.submittedDate).toLocaleDateString('ar-SA')}</span>
             </div>
 
-            <div className={`flex items-center gap-2 pt-3 border-t border-yellow-300 ${dir === 'rtl' ? 'flex-row-reverse' : ''}`}>
-              <a
-                href={deliverable.fileLink}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-2 px-4 py-2 text-sm border border-gray-300 rounded-lg hover:bg-white transition-colors bg-white"
-              >
-                <ExternalLink className="w-4 h-4" />
-                <span>{t('supervisor.dashboard.reviewQueue.viewFile') || 'عرض الملف'}</span>
-              </a>
-              <button
-                onClick={() => onEvaluate(deliverable)}
-                className="flex items-center gap-2 px-4 py-2 text-sm bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors font-semibold"
-              >
-                <Star className="w-4 h-4" />
-                <span>{t('supervisor.dashboard.reviewQueue.evaluateNow') || 'تقييم الآن'}</span>
-              </button>
+            <div className={`flex items-center gap-2 pt-3 border-t ${isRTL ? 'flex-row-reverse' : ''}`} style={{ borderColor: 'var(--color-warning)' }}>
+              {isRTL ? (
+                <>
+                  <button
+                    onClick={() => onEvaluate(deliverable)}
+                    className="flex items-center gap-2 px-4 py-2 text-sm text-white rounded-lg transition-colors font-semibold flex-row-reverse"
+                    style={{ backgroundColor: 'var(--color-primary)' }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.backgroundColor = 'var(--color-primary-dark)'
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.backgroundColor = 'var(--color-primary)'
+                    }}
+                  >
+                    <span>{t('supervisor.dashboard.reviewQueue.evaluateNow') || 'تقييم الآن'}</span>
+                    <Star className="w-4 h-4" />
+                  </button>
+                  <a
+                    href={deliverable.fileLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-2 px-4 py-2 text-sm border rounded-lg transition-colors btn-secondary flex-row-reverse"
+                  >
+                    <span>{t('supervisor.dashboard.reviewQueue.viewFile') || 'عرض الملف'}</span>
+                    <ExternalLink className="w-4 h-4" />
+                  </a>
+                </>
+              ) : (
+                <>
+                  <a
+                    href={deliverable.fileLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-2 px-4 py-2 text-sm border rounded-lg transition-colors font-medium"
+                    style={{ 
+                      backgroundColor: 'var(--color-primary-soft)', 
+                      color: 'var(--color-primary-dark)',
+                      borderColor: 'var(--color-primary)'
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.backgroundColor = 'var(--color-primary-soft)'
+                      e.currentTarget.style.opacity = '0.9'
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.backgroundColor = 'var(--color-primary-soft)'
+                      e.currentTarget.style.opacity = '1'
+                    }}
+                  >
+                    <ExternalLink className="w-4 h-4" style={{ color: 'var(--color-primary-dark)' }} />
+                    <span>{t('supervisor.dashboard.reviewQueue.viewFile') || 'عرض الملف'}</span>
+                  </a>
+                  <button
+                    onClick={() => onEvaluate(deliverable)}
+                    className="flex items-center gap-2 px-4 py-2 text-sm text-white rounded-lg transition-colors font-semibold"
+                    style={{ backgroundColor: 'var(--color-primary)' }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.backgroundColor = 'var(--color-primary-dark)'
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.backgroundColor = 'var(--color-primary)'
+                    }}
+                  >
+                    <Star className="w-4 h-4" />
+                    <span>{t('supervisor.dashboard.reviewQueue.evaluateNow') || 'تقييم الآن'}</span>
+                  </button>
+                </>
+              )}
             </div>
           </div>
         ))}
@@ -556,49 +703,88 @@ function AllDeliverablesTab({
   dir: string
   getTypeLabel: (type: string) => string
 }) {
+  const isRTL = dir === 'rtl'
   if (isLoading) {
     return (
-      <div className="bg-white border border-gray-200 rounded-lg p-12 text-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600 mx-auto mb-4"></div>
-        <p className="text-gray-600">{t('supervisor.loading') || 'جاري التحميل...'}</p>
+      <div className="card rounded-lg p-12 text-center border" style={{ borderColor: 'var(--color-border)' }}>
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 mx-auto mb-4" style={{ borderColor: 'var(--color-primary)', borderTopColor: 'transparent' }}></div>
+        <p style={{ color: 'var(--color-muted)' }}>{t('supervisor.loading') || 'جاري التحميل...'}</p>
       </div>
     )
   }
 
   if (deliverables.length === 0) {
     return (
-      <div className="bg-white border border-gray-200 rounded-lg p-12 text-center">
-        <Package className="w-16 h-16 mx-auto text-gray-400 mb-4" />
-        <h3 className="text-xl font-bold text-gray-900 mb-2">{t('supervisor.dashboard.allDeliverables.empty') || 'لا توجد تسليمات'}</h3>
-        <p className="text-gray-600">{t('supervisor.dashboard.allDeliverables.emptyDescription') || 'لم يتم تقديم أي تسليمات بعد'}</p>
+      <div className="card rounded-lg p-12 text-center border" style={{ borderColor: 'var(--color-border)' }}>
+        <Package className="w-16 h-16 mx-auto mb-4" style={{ color: 'var(--color-border)' }} />
+        <h3 className="text-xl font-bold mb-2" style={{ color: 'var(--color-text)' }}>{t('supervisor.dashboard.allDeliverables.empty') || 'لا توجد تسليمات'}</h3>
+        <p style={{ color: 'var(--color-muted)' }}>{t('supervisor.dashboard.allDeliverables.emptyDescription') || 'لم يتم تقديم أي تسليمات بعد'}</p>
       </div>
     )
   }
 
   return (
-    <div className="bg-white border border-gray-200 rounded-lg p-6">
-      <div className="flex flex-col sm:flex-row gap-4 mb-6">
+    <div className="card rounded-lg p-6 border" style={{ borderColor: 'var(--color-border)' }}>
+      <div className={`flex flex-col sm:flex-row gap-4 mb-6 ${isRTL ? 'sm:flex-row-reverse' : ''}`}>
         <div className="flex-1 relative">
-          <Search className={`absolute ${dir === 'rtl' ? 'right-3' : 'left-3'} top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400`} />
+          <Search 
+            className={`absolute ${isRTL ? 'right-3' : 'left-3'} top-1/2 transform -translate-y-1/2 w-5 h-5`} 
+            style={{ color: 'var(--color-muted)' }} 
+          />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder={t('supervisor.dashboard.allDeliverables.searchPlaceholder') || 'بحث في التسليمات...'}
-            className={`w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 ${dir === 'rtl' ? 'pr-10 pl-4' : ''}`}
+            className={`w-full py-2 border rounded-lg focus:ring-2 input-field ${isRTL ? '!pr-10 !pl-4' : '!pl-10 !pr-4'}`}
+            style={{ 
+              borderColor: 'var(--color-border)',
+              backgroundColor: 'var(--color-surface)',
+              color: 'var(--color-text)'
+            }}
+            dir={dir}
           />
         </div>
-        <div className={`flex items-center gap-2 ${dir === 'rtl' ? 'flex-row-reverse' : ''}`}>
-          <Filter className="w-5 h-5 text-gray-400" />
-          <select
-            value={filter}
-            onChange={(e) => onFilterChange(e.target.value as 'all' | 'pending' | 'evaluated')}
-            className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
-          >
-            <option value="all">{t('supervisor.dashboard.allDeliverables.filterAll') || 'الكل'}</option>
-            <option value="pending">{t('supervisor.dashboard.allDeliverables.filterPending') || 'بانتظار التقييم'}</option>
-            <option value="evaluated">{t('supervisor.dashboard.allDeliverables.filterEvaluated') || 'تم التقييم'}</option>
-          </select>
+        <div className={`flex items-center gap-2 ${isRTL ? 'flex-row-reverse' : ''}`}>
+          {isRTL ? (
+            <>
+              <select
+                value={filter}
+                onChange={(e) => onFilterChange(e.target.value as 'all' | 'pending' | 'evaluated')}
+                className="px-3 py-2 border rounded-lg focus:ring-2 input-field"
+                style={{ 
+                  borderColor: 'var(--color-border)',
+                  backgroundColor: 'var(--color-surface)',
+                  color: 'var(--color-text)'
+                }}
+                dir={dir}
+              >
+                <option value="all">{t('supervisor.dashboard.allDeliverables.filterAll') || 'الكل'}</option>
+                <option value="pending">{t('supervisor.dashboard.allDeliverables.filterPending') || 'بانتظار التقييم'}</option>
+                <option value="evaluated">{t('supervisor.dashboard.allDeliverables.filterEvaluated') || 'تم التقييم'}</option>
+              </select>
+              <Filter className="w-5 h-5 flex-shrink-0" style={{ color: 'var(--color-muted)' }} />
+            </>
+          ) : (
+            <>
+              <Filter className="w-5 h-5 flex-shrink-0" style={{ color: 'var(--color-muted)' }} />
+              <select
+                value={filter}
+                onChange={(e) => onFilterChange(e.target.value as 'all' | 'pending' | 'evaluated')}
+                className="px-3 py-2 border rounded-lg focus:ring-2 input-field"
+                style={{ 
+                  borderColor: 'var(--color-border)',
+                  backgroundColor: 'var(--color-surface)',
+                  color: 'var(--color-text)'
+                }}
+                dir={dir}
+              >
+                <option value="all">{t('supervisor.dashboard.allDeliverables.filterAll') || 'الكل'}</option>
+                <option value="pending">{t('supervisor.dashboard.allDeliverables.filterPending') || 'بانتظار التقييم'}</option>
+                <option value="evaluated">{t('supervisor.dashboard.allDeliverables.filterEvaluated') || 'تم التقييم'}</option>
+              </select>
+            </>
+          )}
         </div>
       </div>
 
@@ -610,65 +796,104 @@ function AllDeliverablesTab({
           const isEvaluated = latestEvaluation && latestEvaluation.score !== null && latestEvaluation.score !== undefined
           
           return (
-            <div key={deliverable.id} className="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-all">
+            <div key={deliverable.id} className="border rounded-lg p-4 hover:shadow-md transition-all" style={{ borderColor: 'var(--color-border)' }} onMouseEnter={(e) => { e.currentTarget.style.borderColor = 'var(--color-primary)' }} onMouseLeave={(e) => { e.currentTarget.style.borderColor = 'var(--color-border)' }}>
               <div className="flex items-start justify-between gap-4 mb-3">
                 <div className="flex-1">
-                  <h4 className="text-base font-bold text-gray-900 mb-1">{deliverable.title}</h4>
+                  <h4 className="text-base font-bold mb-1" style={{ color: 'var(--color-text)' }}>{deliverable.title}</h4>
                   {deliverable.description && (
-                    <p className="text-sm text-gray-600 line-clamp-2">{deliverable.description}</p>
+                    <p className="text-sm line-clamp-2" style={{ color: 'var(--color-muted)' }}>{deliverable.description}</p>
                   )}
                 </div>
                 <div className="flex items-center gap-2 flex-shrink-0">
-                  <span className="px-2 py-1 rounded-full text-xs font-semibold bg-indigo-100 text-indigo-700">
+                  <span className="px-2 py-1 rounded-full text-xs font-semibold" style={{ backgroundColor: 'var(--color-primary-soft)', color: 'var(--color-primary-dark)' }}>
                     {getTypeLabel(deliverable.type)}
                   </span>
                   {isEvaluated ? (
-                    <span className="px-2 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-700">
+                    <span className="px-2 py-1 rounded-full text-xs font-semibold" style={{ backgroundColor: 'var(--color-success)', color: 'white' }}>
                       {t('supervisor.dashboard.allDeliverables.evaluated') || 'تم التقييم'}
                     </span>
                   ) : (
-                    <span className="px-2 py-1 rounded-full text-xs font-semibold bg-yellow-100 text-yellow-700">
+                    <span className="px-2 py-1 rounded-full text-xs font-semibold" style={{ backgroundColor: 'var(--color-warning)', color: 'white' }}>
                       {t('supervisor.dashboard.allDeliverables.pending') || 'بانتظار التقييم'}
                     </span>
                   )}
                 </div>
               </div>
               
-              <div className="flex items-center justify-between text-xs text-gray-500 mb-3">
+              <div className={`flex items-center justify-between text-xs mb-3 ${isRTL ? 'flex-row-reverse' : ''}`} style={{ color: 'var(--color-muted)' }}>
                 <span>{new Date(deliverable.submittedDate).toLocaleDateString('ar-SA')}</span>
                 {isEvaluated && latestEvaluation && (
-                  <div className="flex items-center gap-2">
-                    <Star className="w-4 h-4 text-yellow-500 fill-yellow-500" />
-                    <span className="font-semibold text-indigo-600">{latestEvaluation.score}/10</span>
+                  <div className={`flex items-center gap-2 ${isRTL ? 'flex-row-reverse' : ''}`}>
+                    <Star className="w-4 h-4" style={{ color: 'var(--color-warning)', fill: 'var(--color-warning)' }} />
+                    <span className="font-semibold" style={{ color: 'var(--color-primary)' }}>{latestEvaluation.score}/10</span>
                   </div>
                 )}
               </div>
 
               {latestEvaluation && latestEvaluation.comments && (
-                <div className="mb-3 p-2 bg-gray-50 rounded text-xs text-gray-700">
-                  <p className="font-semibold mb-1">{t('supervisor.deliverables.comments') || 'التعليقات:'}</p>
-                  <p>{latestEvaluation.comments}</p>
+                <div className="mb-3 p-2 rounded text-xs" style={{ backgroundColor: 'var(--color-surface-2)' }}>
+                  <p className="font-semibold mb-1" style={{ color: 'var(--color-text)' }}>{t('supervisor.deliverables.comments') || 'التعليقات:'}</p>
+                  <p style={{ color: 'var(--color-muted)' }}>{latestEvaluation.comments}</p>
                 </div>
               )}
 
-              <div className={`flex items-center gap-2 pt-3 border-t border-gray-200 ${dir === 'rtl' ? 'flex-row-reverse' : ''}`}>
-                <a
-                  href={deliverable.fileLink}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-2 px-3 py-2 text-sm border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
-                >
-                  <ExternalLink className="w-4 h-4" />
-                  <span>{t('supervisor.deliverables.viewFile') || 'عرض الملف'}</span>
-                </a>
-                {!isEvaluated && (
-                  <button
-                    onClick={() => onEvaluate(deliverable)}
-                    className="flex items-center gap-2 px-3 py-2 text-sm bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors"
-                  >
-                    <Star className="w-4 h-4" />
-                    <span>{t('supervisor.deliverables.evaluate') || 'تقييم'}</span>
-                  </button>
+              <div className={`flex items-center gap-2 pt-3 border-t ${isRTL ? 'flex-row-reverse' : ''}`} style={{ borderColor: 'var(--color-border)' }}>
+                {isRTL ? (
+                  <>
+                    {!isEvaluated && (
+                      <button
+                        onClick={() => onEvaluate(deliverable)}
+                        className="flex items-center gap-2 px-3 py-2 text-sm text-white rounded-lg transition-colors"
+                        style={{ backgroundColor: 'var(--color-primary)' }}
+                        onMouseEnter={(e) => {
+                          e.currentTarget.style.backgroundColor = 'var(--color-primary-dark)'
+                        }}
+                        onMouseLeave={(e) => {
+                          e.currentTarget.style.backgroundColor = 'var(--color-primary)'
+                        }}
+                      >
+                        <span>{t('supervisor.deliverables.evaluate') || 'تقييم'}</span>
+                        <Star className="w-4 h-4" />
+                      </button>
+                    )}
+                    <a
+                      href={deliverable.fileLink}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center gap-2 px-3 py-2 text-sm border rounded-lg transition-colors btn-secondary"
+                    >
+                      <span>{t('supervisor.deliverables.viewFile') || 'عرض الملف'}</span>
+                      <ExternalLink className="w-4 h-4" />
+                    </a>
+                  </>
+                ) : (
+                  <>
+                    <a
+                      href={deliverable.fileLink}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center gap-2 px-3 py-2 text-sm border rounded-lg transition-colors btn-secondary"
+                    >
+                      <ExternalLink className="w-4 h-4" />
+                      <span>{t('supervisor.deliverables.viewFile') || 'عرض الملف'}</span>
+                    </a>
+                    {!isEvaluated && (
+                      <button
+                        onClick={() => onEvaluate(deliverable)}
+                        className="flex items-center gap-2 px-3 py-2 text-sm text-white rounded-lg transition-colors"
+                        style={{ backgroundColor: 'var(--color-primary)' }}
+                        onMouseEnter={(e) => {
+                          e.currentTarget.style.backgroundColor = 'var(--color-primary-dark)'
+                        }}
+                        onMouseLeave={(e) => {
+                          e.currentTarget.style.backgroundColor = 'var(--color-primary)'
+                        }}
+                      >
+                        <Star className="w-4 h-4" />
+                        <span>{t('supervisor.deliverables.evaluate') || 'تقييم'}</span>
+                      </button>
+                    )}
+                  </>
                 )}
               </div>
             </div>
@@ -693,45 +918,46 @@ function TeamTab({
   t: any
   dir: string
 }) {
+  const isRTL = dir === 'rtl'
   if (isLoading) {
     return (
-      <div className="bg-white border border-gray-200 rounded-lg p-12 text-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600 mx-auto mb-4"></div>
-        <p className="text-gray-600">{t('supervisor.loading') || 'جاري التحميل...'}</p>
+      <div className="card rounded-lg p-12 text-center border" style={{ borderColor: 'var(--color-border)' }}>
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 mx-auto mb-4" style={{ borderColor: 'var(--color-primary)', borderTopColor: 'transparent' }}></div>
+        <p style={{ color: 'var(--color-muted)' }}>{t('supervisor.loading') || 'جاري التحميل...'}</p>
       </div>
     )
   }
 
   if (!team) {
     return (
-      <div className="bg-white border border-gray-200 rounded-lg p-12 text-center">
-        <Users className="w-16 h-16 mx-auto text-gray-400 mb-4" />
-        <h3 className="text-xl font-bold text-gray-900 mb-2">{t('supervisor.dashboard.team.noTeam') || 'لا توجد معلومات عن الفريق'}</h3>
-        <p className="text-gray-600">{t('supervisor.dashboard.team.noTeamDescription') || 'لم يتم ربط فريق بهذا المشروع'}</p>
+      <div className="card rounded-lg p-12 text-center border" style={{ borderColor: 'var(--color-border)' }}>
+        <Users className="w-16 h-16 mx-auto mb-4" style={{ color: 'var(--color-border)' }} />
+        <h3 className="text-xl font-bold mb-2" style={{ color: 'var(--color-text)' }}>{t('supervisor.dashboard.team.noTeam') || 'لا توجد معلومات عن الفريق'}</h3>
+        <p style={{ color: 'var(--color-muted)' }}>{t('supervisor.dashboard.team.noTeamDescription') || 'لم يتم ربط فريق بهذا المشروع'}</p>
       </div>
     )
   }
 
   return (
-    <div className="bg-white border border-gray-200 rounded-lg p-6">
-      <h2 className="text-xl font-bold text-gray-900 mb-6">{t('supervisor.dashboard.team.title') || 'معلومات الفريق'}</h2>
+    <div className="card rounded-lg p-6 border" style={{ borderColor: 'var(--color-border)' }}>
+      <h2 className="text-xl font-bold mb-6" style={{ color: 'var(--color-text)' }}>{t('supervisor.dashboard.team.title') || 'معلومات الفريق'}</h2>
       
       {/* Team Leader Card */}
       {teamLeader && (
-        <div className="bg-gradient-to-r from-indigo-50 to-purple-50 border-2 border-indigo-200 rounded-lg p-4 mb-6">
+        <div className="border-2 rounded-lg p-4 mb-6" style={{ backgroundColor: 'var(--color-primary-soft)', borderColor: 'var(--color-primary)' }}>
           <div className="flex items-center gap-4">
-            <div className="w-12 h-12 rounded-full bg-indigo-600 flex items-center justify-center text-white font-bold text-lg">
+            <div className="w-12 h-12 rounded-full flex items-center justify-center text-white font-bold text-lg" style={{ backgroundColor: 'var(--color-primary)' }}>
               {teamLeader.studentName?.[0] || 'L'}
             </div>
             <div className="flex-1">
               <div className="flex items-center gap-2 mb-1">
-                <h4 className="text-base font-bold text-gray-900">{teamLeader.studentName || teamLeader.studentNumber}</h4>
-                <span className="px-2 py-1 rounded-full text-xs font-semibold bg-indigo-600 text-white">
+                <h4 className="text-base font-bold" style={{ color: 'var(--color-text)' }}>{teamLeader.studentName || teamLeader.studentNumber}</h4>
+                <span className="px-2 py-1 rounded-full text-xs font-semibold text-white" style={{ backgroundColor: 'var(--color-primary)' }}>
                   {t('supervisor.leader') || 'قائد'}
                 </span>
               </div>
               {teamLeader.studentNumber && (
-                <p className="text-sm text-gray-600">{teamLeader.studentNumber}</p>
+                <p className="text-sm" style={{ color: 'var(--color-muted)' }}>{teamLeader.studentNumber}</p>
               )}
             </div>
           </div>
@@ -741,10 +967,15 @@ function TeamTab({
       {/* Team Members Table */}
       <div>
         <div className="flex items-center justify-between mb-4">
-          <h3 className="text-lg font-semibold text-gray-900">{t('supervisor.dashboard.team.members') || 'أعضاء الفريق'}</h3>
-          <span className={`px-3 py-1 rounded-full text-sm font-semibold ${
-            team.currentMemberCount === team.maxMembers ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700'
-          }`}>
+          <h3 className="text-lg font-semibold" style={{ color: 'var(--color-text)' }}>{t('supervisor.dashboard.team.members') || 'أعضاء الفريق'}</h3>
+          <span 
+            className="px-3 py-1 rounded-full text-sm font-semibold"
+            style={
+              team.currentMemberCount === team.maxMembers 
+                ? { backgroundColor: 'var(--color-success)', color: 'white' }
+                : { backgroundColor: 'var(--color-warning)', color: 'white' }
+            }
+          >
             {team.currentMemberCount} / {team.maxMembers}
           </span>
         </div>
@@ -752,32 +983,37 @@ function TeamTab({
         {team.members && team.members.length > 0 ? (
           <div className="overflow-x-auto">
             <table className="w-full">
-              <thead className="bg-gray-50 border-b border-gray-200">
+              <thead className="border-b" style={{ backgroundColor: 'var(--color-surface-2)', borderColor: 'var(--color-border)' }}>
                 <tr>
-                  <th className={`px-4 py-3 text-right text-xs font-semibold text-gray-700 uppercase tracking-wider ${dir === 'rtl' ? 'text-right' : 'text-left'}`}>
+                  <th className={`px-4 py-3 text-xs font-semibold uppercase tracking-wider ${isRTL ? 'text-right' : 'text-left'}`} style={{ color: 'var(--color-text)' }}>
                     {t('supervisor.dashboard.team.memberName') || 'الاسم'}
                   </th>
-                  <th className={`px-4 py-3 text-right text-xs font-semibold text-gray-700 uppercase tracking-wider ${dir === 'rtl' ? 'text-right' : 'text-left'}`}>
+                  <th className={`px-4 py-3 text-xs font-semibold uppercase tracking-wider ${isRTL ? 'text-right' : 'text-left'}`} style={{ color: 'var(--color-text)' }}>
                     {t('supervisor.dashboard.team.studentNumber') || 'الرقم الجامعي'}
                   </th>
-                  <th className={`px-4 py-3 text-right text-xs font-semibold text-gray-700 uppercase tracking-wider ${dir === 'rtl' ? 'text-right' : 'text-left'}`}>
+                  <th className={`px-4 py-3 text-xs font-semibold uppercase tracking-wider ${isRTL ? 'text-right' : 'text-left'}`} style={{ color: 'var(--color-text)' }}>
                     {t('supervisor.dashboard.team.role') || 'الدور'}
                   </th>
                 </tr>
               </thead>
-              <tbody className="bg-white divide-y divide-gray-200">
+              <tbody className="divide-y" style={{ borderColor: 'var(--color-border)' }}>
                 {team.members.map((member) => (
-                  <tr key={member.id} className="hover:bg-gray-50">
-                    <td className="px-4 py-3 text-sm text-gray-900">
+                  <tr key={member.id} className="transition-colors" onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = 'var(--color-surface-2)' }} onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'transparent' }}>
+                    <td className="px-4 py-3 text-sm" style={{ color: 'var(--color-text)' }}>
                       {member.studentName || (t('supervisor.member') || 'عضو')}
                     </td>
-                    <td className="px-4 py-3 text-sm text-gray-600">
+                    <td className="px-4 py-3 text-sm" style={{ color: 'var(--color-muted)' }}>
                       {member.studentNumber || '-'}
                     </td>
                     <td className="px-4 py-3">
-                      <span className={`px-2 py-1 rounded-full text-xs font-semibold ${
-                        member.role === 'Leader' ? 'bg-indigo-100 text-indigo-700' : 'bg-gray-100 text-gray-700'
-                      }`}>
+                      <span 
+                        className="px-2 py-1 rounded-full text-xs font-semibold"
+                        style={
+                          member.role === 'Leader' 
+                            ? { backgroundColor: 'var(--color-primary-soft)', color: 'var(--color-primary-dark)' }
+                            : { backgroundColor: 'var(--color-surface-2)', color: 'var(--color-muted)', border: '1px solid var(--color-border)' }
+                        }
+                      >
                         {member.role === 'Leader' ? (t('supervisor.leader') || 'قائد') : (t('supervisor.member') || 'عضو')}
                       </span>
                     </td>
@@ -787,8 +1023,8 @@ function TeamTab({
             </table>
           </div>
         ) : (
-          <div className="text-center py-8 text-gray-500">
-            <Users className="w-12 h-12 mx-auto mb-2 text-gray-400" />
+          <div className="text-center py-8" style={{ color: 'var(--color-muted)' }}>
+            <Users className="w-12 h-12 mx-auto mb-2" style={{ color: 'var(--color-border)' }} />
             <p className="text-sm">{t('supervisor.dashboard.team.noMembers') || 'لا يوجد أعضاء'}</p>
           </div>
         )}
@@ -806,8 +1042,7 @@ function ProjectInfoTab({
   expandedDescriptions,
   toggleDescription,
   statusInfo,
-  t,
-  dir
+  t
 }: {
   project: GraduationProjectDto
   proposal: ProjectProposalDto | null | undefined
@@ -817,29 +1052,35 @@ function ProjectInfoTab({
   toggleDescription: (key: string) => void
   statusInfo: any
   t: any
-  dir: string
 }) {
   return (
-    <div className="bg-white border border-gray-200 rounded-lg p-6 space-y-6">
+    <div className="card rounded-lg p-6 space-y-6 border" style={{ borderColor: 'var(--color-border)' }}>
       {/* Project Information */}
       <div>
-        <h2 className="text-xl font-bold text-gray-900 mb-4">{t('supervisor.dashboard.projectInfo.title') || 'معلومات المشروع'}</h2>
+        <h2 className="text-xl font-bold mb-4" style={{ color: 'var(--color-text)' }}>{t('supervisor.dashboard.projectInfo.title') || 'معلومات المشروع'}</h2>
         <div className="space-y-4">
           <div>
-            <p className="text-sm font-semibold text-gray-600 mb-1">{t('supervisor.projectTitle') || 'عنوان المشروع'}</p>
-            <p className="text-base text-gray-900">{project.title}</p>
+            <p className="text-sm font-semibold mb-1" style={{ color: 'var(--color-muted)' }}>{t('supervisor.projectTitle') || 'عنوان المشروع'}</p>
+            <p className="text-base" style={{ color: 'var(--color-text)' }}>{project.title}</p>
           </div>
           {project.description && (
             <div>
-              <p className="text-sm font-semibold text-gray-600 mb-1">{t('supervisor.projectDescription') || 'وصف المشروع'}</p>
+              <p className="text-sm font-semibold mb-1" style={{ color: 'var(--color-muted)' }}>{t('supervisor.projectDescription') || 'وصف المشروع'}</p>
               <div>
-                <p className={`text-sm text-gray-700 ${expandedDescriptions.project ? '' : 'line-clamp-3'}`}>
+                <p className={`text-sm ${expandedDescriptions.project ? '' : 'line-clamp-3'}`} style={{ color: 'var(--color-text)' }}>
                   {project.description}
                 </p>
                 {project.description.length > 150 && (
                   <button
                     onClick={() => toggleDescription('project')}
-                    className="text-xs text-indigo-600 hover:text-indigo-700 mt-2 focus:outline-none"
+                    className="text-xs mt-2 focus:outline-none transition-colors"
+                    style={{ color: 'var(--color-primary)' }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.color = 'var(--color-primary-dark)'
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.color = 'var(--color-primary)'
+                    }}
                   >
                     {expandedDescriptions.project ? (t('common.showLess') || 'عرض أقل') : (t('common.showMore') || 'عرض المزيد')}
                   </button>
@@ -849,16 +1090,25 @@ function ProjectInfoTab({
           )}
           {statusInfo && (
             <div>
-              <p className="text-sm font-semibold text-gray-600 mb-1">{t('supervisor.dashboard.projectInfo.status') || 'حالة المشروع'}</p>
-              <span className={`px-3 py-1 rounded-full text-sm font-semibold ${
-                statusInfo.value === 'Draft' ? 'bg-gray-100 text-gray-700' :
-                statusInfo.value === 'Submitted' ? 'bg-blue-100 text-blue-700' :
-                statusInfo.value === 'UnderReview' ? 'bg-yellow-100 text-yellow-700' :
-                statusInfo.value === 'Approved' ? 'bg-green-100 text-green-700' :
-                statusInfo.value === 'InProgress' ? 'bg-indigo-100 text-indigo-700' :
-                statusInfo.value === 'Completed' ? 'bg-emerald-100 text-emerald-700' :
-                'bg-gray-100 text-gray-700'
-              }`}>
+              <p className="text-sm font-semibold mb-1" style={{ color: 'var(--color-muted)' }}>{t('supervisor.dashboard.projectInfo.status') || 'حالة المشروع'}</p>
+              <span 
+                className="px-3 py-1 rounded-full text-sm font-semibold"
+                style={
+                  statusInfo.value === 'Draft' 
+                    ? { backgroundColor: 'var(--color-surface-2)', color: 'var(--color-muted)', border: '1px solid var(--color-border)' }
+                    : statusInfo.value === 'Submitted'
+                    ? { backgroundColor: 'var(--color-primary-soft)', color: 'var(--color-primary-dark)' }
+                    : statusInfo.value === 'UnderReview'
+                    ? { backgroundColor: 'var(--color-warning)', color: 'white' }
+                    : statusInfo.value === 'Approved'
+                    ? { backgroundColor: 'var(--color-success)', color: 'white' }
+                    : statusInfo.value === 'InProgress'
+                    ? { backgroundColor: 'var(--color-primary)', color: 'white' }
+                    : statusInfo.value === 'Completed'
+                    ? { backgroundColor: 'var(--color-success)', color: 'white' }
+                    : { backgroundColor: 'var(--color-surface-2)', color: 'var(--color-muted)', border: '1px solid var(--color-border)' }
+                }
+              >
                 {statusInfo.label}
               </span>
             </div>
@@ -868,30 +1118,30 @@ function ProjectInfoTab({
 
       {/* Project Timeline */}
       <div>
-        <h3 className="text-lg font-semibold text-gray-900 mb-4">{t('supervisor.projectTimeline') || 'مسار المشروع'}</h3>
+        <h3 className="text-lg font-semibold mb-4" style={{ color: 'var(--color-text)' }}>{t('supervisor.projectTimeline') || 'مسار المشروع'}</h3>
         <div className="space-y-3">
           <div className="flex items-center gap-3">
-            <CheckCircle className="w-5 h-5 text-green-500" />
+            <CheckCircle className="w-5 h-5" style={{ color: 'var(--color-success)' }} />
             <div>
-              <p className="text-sm font-semibold text-gray-900">{t('supervisor.created') || 'تم الإنشاء'}</p>
-              <p className="text-xs text-gray-500">{new Date(project.createdDate).toLocaleDateString('ar-SA')}</p>
+              <p className="text-sm font-semibold" style={{ color: 'var(--color-text)' }}>{t('supervisor.created') || 'تم الإنشاء'}</p>
+              <p className="text-xs" style={{ color: 'var(--color-muted)' }}>{new Date(project.createdDate).toLocaleDateString('ar-SA')}</p>
             </div>
           </div>
           {project.submissionDate && (
             <div className="flex items-center gap-3">
-              <CheckCircle className="w-5 h-5 text-green-500" />
+              <CheckCircle className="w-5 h-5" style={{ color: 'var(--color-success)' }} />
               <div>
-                <p className="text-sm font-semibold text-gray-900">{t('supervisor.submitted') || 'تم التقديم'}</p>
-                <p className="text-xs text-gray-500">{new Date(project.submissionDate).toLocaleDateString('ar-SA')}</p>
+                <p className="text-sm font-semibold" style={{ color: 'var(--color-text)' }}>{t('supervisor.submitted') || 'تم التقديم'}</p>
+                <p className="text-xs" style={{ color: 'var(--color-muted)' }}>{new Date(project.submissionDate).toLocaleDateString('ar-SA')}</p>
               </div>
             </div>
           )}
           {project.startedDate && (
             <div className="flex items-center gap-3">
-              <CheckCircle className="w-5 h-5 text-green-500" />
+              <CheckCircle className="w-5 h-5" style={{ color: 'var(--color-success)' }} />
               <div>
-                <p className="text-sm font-semibold text-gray-900">{t('supervisor.started') || 'تم البدء'}</p>
-                <p className="text-xs text-gray-500">{new Date(project.startedDate).toLocaleDateString('ar-SA')}</p>
+                <p className="text-sm font-semibold" style={{ color: 'var(--color-text)' }}>{t('supervisor.started') || 'تم البدء'}</p>
+                <p className="text-xs" style={{ color: 'var(--color-muted)' }}>{new Date(project.startedDate).toLocaleDateString('ar-SA')}</p>
               </div>
             </div>
           )}
@@ -901,26 +1151,33 @@ function ProjectInfoTab({
       {/* Proposal Information */}
       {project.projectProposalId && (
         <div>
-          <h3 className="text-lg font-semibold text-gray-900 mb-4">{t('supervisor.proposalInformation') || 'معلومات الاقتراح'}</h3>
+          <h3 className="text-lg font-semibold mb-4" style={{ color: 'var(--color-text)' }}>{t('supervisor.proposalInformation') || 'معلومات الاقتراح'}</h3>
           {isLoadingProposal ? (
-            <div className="text-sm text-gray-600">{t('supervisor.loading') || 'جاري التحميل...'}</div>
+            <div className="text-sm" style={{ color: 'var(--color-muted)' }}>{t('supervisor.loading') || 'جاري التحميل...'}</div>
           ) : proposal ? (
             <div className="space-y-4">
               <div>
-                <p className="text-sm font-semibold text-gray-600 mb-1">{t('supervisor.proposalTitle') || 'عنوان الاقتراح'}</p>
-                <p className="text-sm text-gray-900">{proposal.title}</p>
+                <p className="text-sm font-semibold mb-1" style={{ color: 'var(--color-muted)' }}>{t('supervisor.proposalTitle') || 'عنوان الاقتراح'}</p>
+                <p className="text-sm" style={{ color: 'var(--color-text)' }}>{proposal.title}</p>
               </div>
               {proposal.description && (
                 <div>
-                  <p className="text-sm font-semibold text-gray-600 mb-1">{t('supervisor.proposalDescription') || 'وصف الاقتراح'}</p>
+                  <p className="text-sm font-semibold mb-1" style={{ color: 'var(--color-muted)' }}>{t('supervisor.proposalDescription') || 'وصف الاقتراح'}</p>
                   <div>
-                    <p className={`text-sm text-gray-700 ${expandedDescriptions.proposal ? '' : 'line-clamp-2'}`}>
+                    <p className={`text-sm ${expandedDescriptions.proposal ? '' : 'line-clamp-2'}`} style={{ color: 'var(--color-text)' }}>
                       {proposal.description}
                     </p>
                     {proposal.description.length > 100 && (
                       <button
                         onClick={() => toggleDescription('proposal')}
-                        className="text-xs text-indigo-600 hover:text-indigo-700 mt-2 focus:outline-none"
+                        className="text-xs mt-2 focus:outline-none transition-colors"
+                        style={{ color: 'var(--color-primary)' }}
+                        onMouseEnter={(e) => {
+                          e.currentTarget.style.color = 'var(--color-primary-dark)'
+                        }}
+                        onMouseLeave={(e) => {
+                          e.currentTarget.style.color = 'var(--color-primary)'
+                        }}
                       >
                         {expandedDescriptions.proposal ? (t('common.showLess') || 'عرض أقل') : (t('common.showMore') || 'عرض المزيد')}
                       </button>
@@ -930,19 +1187,24 @@ function ProjectInfoTab({
               )}
               {proposalStatusInfo && (
                 <div>
-                  <p className="text-sm font-semibold text-gray-600 mb-1">{t('supervisor.proposalStatus') || 'حالة الاقتراح'}</p>
-                  <span className={`px-2 py-1 rounded-full text-xs font-semibold ${
-                    proposalStatusInfo.value === 'Approved' ? 'bg-green-100 text-green-700' :
-                    proposalStatusInfo.value === 'Rejected' ? 'bg-red-100 text-red-700' :
-                    'bg-yellow-100 text-yellow-700'
-                  }`}>
+                  <p className="text-sm font-semibold mb-1" style={{ color: 'var(--color-muted)' }}>{t('supervisor.proposalStatus') || 'حالة الاقتراح'}</p>
+                  <span 
+                    className="px-2 py-1 rounded-full text-xs font-semibold"
+                    style={
+                      proposalStatusInfo.value === 'Approved' 
+                        ? { backgroundColor: 'var(--color-success)', color: 'white' }
+                        : proposalStatusInfo.value === 'Rejected'
+                        ? { backgroundColor: 'var(--color-danger)', color: 'white' }
+                        : { backgroundColor: 'var(--color-warning)', color: 'white' }
+                    }
+                  >
                     {proposalStatusInfo.label}
                   </span>
                 </div>
               )}
             </div>
           ) : (
-            <div className="text-sm text-gray-600">{t('supervisor.noProposalInfo') || 'لا توجد معلومات عن الاقتراح'}</div>
+            <div className="text-sm" style={{ color: 'var(--color-muted)' }}>{t('supervisor.noProposalInfo') || 'لا توجد معلومات عن الاقتراح'}</div>
           )}
         </div>
       )}
@@ -980,24 +1242,40 @@ function EvaluationDrawer({
   dir: string
   getTypeLabel: (type: string) => string
 }) {
+  const isRTL = dir === 'rtl'
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-end sm:items-center sm:justify-center">
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center sm:justify-center" style={{ backgroundColor: 'rgba(0, 0, 0, 0.5)' }}>
       <div 
-        className={`bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl w-full sm:w-full sm:max-w-2xl max-h-[90vh] overflow-y-auto transform transition-all ${
-          dir === 'rtl' ? 'sm:rounded-tl-2xl sm:rounded-tr-2xl' : ''
-        }`}
+        className="card rounded-t-2xl sm:rounded-2xl shadow-2xl w-full sm:w-full sm:max-w-2xl max-h-[90vh] overflow-y-auto transform transition-all border"
+        style={{ borderColor: 'var(--color-border)' }}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Drawer Header */}
-        <div className="bg-gradient-to-r from-indigo-600 via-purple-600 to-indigo-600 px-6 py-4 rounded-t-2xl sticky top-0 z-10">
-          <div className={`flex justify-between items-center ${dir === 'rtl' ? 'flex-row-reverse' : ''}`}>
-            <div className="flex items-center gap-2">
-              <Star className="w-5 h-5 text-white" />
-              <h3 className="text-xl font-bold text-white">{t('supervisor.dashboard.evaluation.title') || 'تقييم التسليم'}</h3>
+        <div className="px-6 py-4 rounded-t-2xl sticky top-0 z-10" style={{ backgroundColor: 'var(--color-primary)' }}>
+          <div className={`flex justify-between items-center ${isRTL ? 'flex-row-reverse' : ''}`}>
+            <div className={`flex items-center gap-2 ${isRTL ? 'flex-row-reverse' : ''}`}>
+              {isRTL ? (
+                <>
+                  <h3 className="text-xl font-bold text-white">{t('supervisor.dashboard.evaluation.title') || 'تقييم التسليم'}</h3>
+                  <Star className="w-5 h-5 text-white" />
+                </>
+              ) : (
+                <>
+                  <Star className="w-5 h-5 text-white" />
+                  <h3 className="text-xl font-bold text-white">{t('supervisor.dashboard.evaluation.title') || 'تقييم التسليم'}</h3>
+                </>
+              )}
             </div>
             <button
               onClick={onClose}
-              className="text-white hover:bg-white/20 rounded-xl p-2 transition-all"
+              className="text-white rounded-xl p-2 transition-all"
+              style={{ backgroundColor: 'rgba(255, 255, 255, 0.2)' }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.3)'
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.2)'
+              }}
               aria-label={t('common.close') || 'إغلاق'}
             >
               <X className="w-5 h-5" />
@@ -1007,38 +1285,54 @@ function EvaluationDrawer({
 
         <div className="p-6 space-y-6">
           {/* Deliverable Info */}
-          <div className="bg-gray-50 rounded-lg p-4">
+          <div className="rounded-lg p-4" style={{ backgroundColor: 'var(--color-surface-2)' }}>
             <div className="flex items-start justify-between gap-4 mb-2">
               <div className="flex-1">
-                <h4 className="text-base font-bold text-gray-900">{deliverable.title}</h4>
+                <h4 className="text-base font-bold" style={{ color: 'var(--color-text)' }}>{deliverable.title}</h4>
                 {deliverable.description && (
-                  <p className="text-sm text-gray-600 mt-1 line-clamp-2">{deliverable.description}</p>
+                  <p className="text-sm mt-1 line-clamp-2" style={{ color: 'var(--color-muted)' }}>{deliverable.description}</p>
                 )}
               </div>
-              <span className="px-2 py-1 rounded-full text-xs font-semibold bg-indigo-100 text-indigo-700 flex-shrink-0">
+              <span className="px-2 py-1 rounded-full text-xs font-semibold flex-shrink-0" style={{ backgroundColor: 'var(--color-primary-soft)', color: 'var(--color-primary-dark)' }}>
                 {getTypeLabel(deliverable.type)}
               </span>
             </div>
-            <div className="flex items-center gap-4 text-xs text-gray-500 mt-3">
+            <div className={`flex items-center gap-4 text-xs mt-3 ${isRTL ? 'flex-row-reverse' : ''}`} style={{ color: 'var(--color-muted)' }}>
               <span>{t('supervisor.dashboard.evaluation.submitted') || 'تم الرفع'}: {new Date(deliverable.submittedDate).toLocaleDateString('ar-SA')}</span>
               <a
                 href={deliverable.fileLink}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-1 text-indigo-600 hover:text-indigo-700"
+                className={`flex items-center gap-1 transition-colors ${isRTL ? 'flex-row-reverse' : ''}`}
+                style={{ color: 'var(--color-primary)' }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.color = 'var(--color-primary-dark)'
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.color = 'var(--color-primary)'
+                }}
               >
-                <ExternalLink className="w-3 h-3" />
-                <span>{t('supervisor.dashboard.evaluation.viewFile') || 'عرض الملف'}</span>
+                {isRTL ? (
+                  <>
+                    <span>{t('supervisor.dashboard.evaluation.viewFile') || 'عرض الملف'}</span>
+                    <ExternalLink className="w-3 h-3" />
+                  </>
+                ) : (
+                  <>
+                    <ExternalLink className="w-3 h-3" />
+                    <span>{t('supervisor.dashboard.evaluation.viewFile') || 'عرض الملف'}</span>
+                  </>
+                )}
               </a>
             </div>
           </div>
 
           {/* Score (only for accept) */}
           <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-2">
-              {t('supervisor.dashboard.evaluation.score') || 'الدرجة'} {action === 'accept' && <span className="text-red-500">*</span>}
+            <label className="block text-sm font-semibold mb-2" style={{ color: 'var(--color-text)' }}>
+              {t('supervisor.dashboard.evaluation.score') || 'الدرجة'} {action === 'accept' && <span style={{ color: 'var(--color-danger)' }}>*</span>}
             </label>
-            <div className="flex items-center gap-4">
+            <div className={`flex items-center gap-4 ${isRTL ? 'flex-row-reverse' : ''}`}>
               <input
                 type="range"
                 min="0"
@@ -1048,64 +1342,107 @@ function EvaluationDrawer({
                 onChange={(e) => onScoreChange(parseFloat(e.target.value))}
                 className="flex-1"
                 disabled={action !== 'accept'}
+                style={{ accentColor: 'var(--color-primary)' }}
               />
-              <span className="text-2xl font-bold text-indigo-600 w-20 text-center">{score}/10</span>
+              <span className="text-2xl font-bold w-20 text-center" style={{ color: 'var(--color-primary)' }}>{score}/10</span>
             </div>
             {action !== 'accept' && (
-              <p className="text-xs text-gray-500 mt-1">{t('supervisor.dashboard.evaluation.scoreOnlyForAccept') || 'الدرجة مطلوبة فقط عند الاعتماد'}</p>
+              <p className="text-xs mt-1" style={{ color: 'var(--color-muted)' }}>{t('supervisor.dashboard.evaluation.scoreOnlyForAccept') || 'الدرجة مطلوبة فقط عند الاعتماد'}</p>
             )}
           </div>
 
           {/* Comments */}
           <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-2">
-              {t('supervisor.dashboard.evaluation.comments') || 'التعليقات'} <span className="text-red-500">*</span>
+            <label className="block text-sm font-semibold mb-2" style={{ color: 'var(--color-text)' }}>
+              {t('supervisor.dashboard.evaluation.comments') || 'التعليقات'} <span style={{ color: 'var(--color-danger)' }}>*</span>
             </label>
             <textarea
               value={comments}
               onChange={(e) => onCommentsChange(e.target.value)}
               placeholder={t('supervisor.dashboard.evaluation.commentsPlaceholder') || 'أدخل تعليقاتك على التسليم...'}
               rows={4}
-              className="input-field resize-none w-full"
+              className="input-field resize-none w-full px-4 py-2"
+              style={{
+                borderColor: 'var(--color-border)',
+                backgroundColor: 'var(--color-surface)',
+                color: 'var(--color-text)'
+              }}
+              dir={dir}
               required
             />
           </div>
 
           {/* Action Buttons */}
           <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-3">
-              {t('supervisor.dashboard.evaluation.action') || 'الإجراء'} <span className="text-red-500">*</span>
+            <label className="block text-sm font-semibold mb-3" style={{ color: 'var(--color-text)' }}>
+              {t('supervisor.dashboard.evaluation.action') || 'الإجراء'} <span style={{ color: 'var(--color-danger)' }}>*</span>
             </label>
-            <div className={`grid grid-cols-1 sm:grid-cols-3 gap-3 ${dir === 'rtl' ? 'sm:grid-cols-3' : ''}`}>
+            <div className={`grid grid-cols-1 sm:grid-cols-3 gap-3 ${isRTL ? 'sm:grid-cols-3' : ''}`}>
               <button
                 onClick={() => onActionChange('accept')}
-                className={`p-4 rounded-lg border-2 transition-all flex flex-col items-center gap-2 ${
-                  action === 'accept'
-                    ? 'border-green-500 bg-green-50 text-green-700'
-                    : 'border-gray-200 text-gray-600 hover:border-green-300'
-                }`}
+                className="p-4 rounded-lg border-2 transition-all flex flex-col items-center gap-2"
+                style={{
+                  borderColor: action === 'accept' ? 'var(--color-success)' : 'var(--color-border)',
+                  backgroundColor: action === 'accept' ? 'var(--color-success)' : 'transparent',
+                  color: action === 'accept' ? 'white' : 'var(--color-muted)',
+                  opacity: action === 'accept' ? 0.1 : 1
+                }}
+                onMouseEnter={(e) => {
+                  if (action !== 'accept') {
+                    e.currentTarget.style.borderColor = 'var(--color-success)'
+                  }
+                }}
+                onMouseLeave={(e) => {
+                  if (action !== 'accept') {
+                    e.currentTarget.style.borderColor = 'var(--color-border)'
+                  }
+                }}
               >
                 <CheckCircle2 className="w-6 h-6" />
                 <span className="text-sm font-medium">{t('supervisor.dashboard.evaluation.accept') || 'اعتماد'}</span>
               </button>
               <button
                 onClick={() => onActionChange('requestChanges')}
-                className={`p-4 rounded-lg border-2 transition-all flex flex-col items-center gap-2 ${
-                  action === 'requestChanges'
-                    ? 'border-yellow-500 bg-yellow-50 text-yellow-700'
-                    : 'border-gray-200 text-gray-600 hover:border-yellow-300'
-                }`}
+                className="p-4 rounded-lg border-2 transition-all flex flex-col items-center gap-2"
+                style={{
+                  borderColor: action === 'requestChanges' ? 'var(--color-warning)' : 'var(--color-border)',
+                  backgroundColor: action === 'requestChanges' ? 'var(--color-warning)' : 'transparent',
+                  color: action === 'requestChanges' ? 'white' : 'var(--color-muted)',
+                  opacity: action === 'requestChanges' ? 0.1 : 1
+                }}
+                onMouseEnter={(e) => {
+                  if (action !== 'requestChanges') {
+                    e.currentTarget.style.borderColor = 'var(--color-warning)'
+                  }
+                }}
+                onMouseLeave={(e) => {
+                  if (action !== 'requestChanges') {
+                    e.currentTarget.style.borderColor = 'var(--color-border)'
+                  }
+                }}
               >
                 <RefreshCw className="w-6 h-6" />
                 <span className="text-sm font-medium">{t('supervisor.dashboard.evaluation.requestChanges') || 'طلب تعديل'}</span>
               </button>
               <button
                 onClick={() => onActionChange('reject')}
-                className={`p-4 rounded-lg border-2 transition-all flex flex-col items-center gap-2 ${
-                  action === 'reject'
-                    ? 'border-red-500 bg-red-50 text-red-700'
-                    : 'border-gray-200 text-gray-600 hover:border-red-300'
-                }`}
+                className="p-4 rounded-lg border-2 transition-all flex flex-col items-center gap-2"
+                style={{
+                  borderColor: action === 'reject' ? 'var(--color-danger)' : 'var(--color-border)',
+                  backgroundColor: action === 'reject' ? 'var(--color-danger)' : 'transparent',
+                  color: action === 'reject' ? 'white' : 'var(--color-muted)',
+                  opacity: action === 'reject' ? 0.1 : 1
+                }}
+                onMouseEnter={(e) => {
+                  if (action !== 'reject') {
+                    e.currentTarget.style.borderColor = 'var(--color-danger)'
+                  }
+                }}
+                onMouseLeave={(e) => {
+                  if (action !== 'reject') {
+                    e.currentTarget.style.borderColor = 'var(--color-border)'
+                  }
+                }}
               >
                 <XCircle className="w-6 h-6" />
                 <span className="text-sm font-medium">{t('supervisor.dashboard.evaluation.reject') || 'رفض'}</span>
@@ -1114,7 +1451,7 @@ function EvaluationDrawer({
           </div>
 
           {/* Submit Button */}
-          <div className={`flex justify-end gap-2 pt-4 border-t border-gray-200 ${dir === 'rtl' ? 'flex-row-reverse' : ''}`}>
+          <div className={`flex justify-end gap-2 pt-4 border-t ${isRTL ? 'flex-row-reverse' : ''}`} style={{ borderColor: 'var(--color-border)' }}>
             <button
               onClick={onClose}
               className="btn-secondary px-6"
@@ -1125,12 +1462,23 @@ function EvaluationDrawer({
             <button
               onClick={onSubmit}
               disabled={isLoading || !action || !comments.trim() || (action === 'accept' && score === 0)}
-              className="btn-primary px-6 flex items-center gap-2"
+              className={`btn-primary px-6 flex items-center gap-2 ${isRTL ? 'flex-row-reverse' : ''}`}
             >
-              <Star className="w-4 h-4" />
-              {isLoading 
-                ? (t('supervisor.dashboard.evaluation.submitting') || 'جاري الإرسال...')
-                : (t('supervisor.dashboard.evaluation.submit') || 'تقديم التقييم')}
+              {isRTL ? (
+                <>
+                  {isLoading 
+                    ? (t('supervisor.dashboard.evaluation.submitting') || 'جاري الإرسال...')
+                    : (t('supervisor.dashboard.evaluation.submit') || 'تقديم التقييم')}
+                  <Star className="w-4 h-4" />
+                </>
+              ) : (
+                <>
+                  <Star className="w-4 h-4" />
+                  {isLoading 
+                    ? (t('supervisor.dashboard.evaluation.submitting') || 'جاري الإرسال...')
+                    : (t('supervisor.dashboard.evaluation.submit') || 'تقديم التقييم')}
+                </>
+              )}
             </button>
           </div>
         </div>

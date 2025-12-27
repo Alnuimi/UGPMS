@@ -7,11 +7,13 @@ using Sila.Application.Features.Academic.UniversityStaff.Commands.UpdateUniversi
 using Sila.Application.Features.Academic.UniversityStaff.Dtos;
 using Sila.Application.Features.Academic.UniversityStaff.Queries.GetAllUniversityStaff;
 using Sila.Application.Features.Academic.UniversityStaff.Queries.GetUniversityStaffById;
+using Microsoft.AspNetCore.Authorization;
 
 namespace Sila.Api.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorize]
 public class UniversityStaffController : ControllerBase
 {
     private readonly IMediator _mediator;
@@ -22,6 +24,7 @@ public class UniversityStaffController : ControllerBase
     }
 
     [HttpGet]
+    [Authorize(Policy = "Permission:UniversityStaff.Read")]
     public async Task<ActionResult<List<UniversityStaffDto>>> GetAll()
     {
         var result = await _mediator.Send(new GetAllUniversityStaffQuery());
@@ -29,6 +32,7 @@ public class UniversityStaffController : ControllerBase
     }
 
     [HttpGet("{id}")]
+    [Authorize(Policy = "Permission:UniversityStaff.Read")]
     public async Task<ActionResult<UniversityStaffDto>> GetById(Guid id)
     {
         var result = await _mediator.Send(new GetUniversityStaffByIdQuery { Id = id });
@@ -36,6 +40,7 @@ public class UniversityStaffController : ControllerBase
     }
 
     [HttpPost]
+    [Authorize(Policy = "Permission:UniversityStaff.Create")]
     public async Task<ActionResult<Guid>> Create([FromBody] CreateUniversityStaffCommand command)
     {
         var result = await _mediator.Send(command);
@@ -43,6 +48,7 @@ public class UniversityStaffController : ControllerBase
     }
 
     [HttpPut("{id}")]
+    [Authorize(Policy = "Permission:UniversityStaff.Update")]
     public async Task<IActionResult> Update(Guid id, [FromBody] UpdateUniversityStaffCommand command)
     {
         if (id != command.Id)
@@ -55,6 +61,7 @@ public class UniversityStaffController : ControllerBase
     }
 
     [HttpDelete("{id}")]
+    [Authorize(Policy = "Permission:UniversityStaff.Delete")]
     public async Task<IActionResult> Delete(Guid id)
     {
         var result = await _mediator.Send(new DeleteUniversityStaffCommand { Id = id });

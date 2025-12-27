@@ -59,14 +59,24 @@ export default function InviteMemberModal({ team, onClose }: InviteMemberModalPr
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md transform transition-all border border-gray-100">
-        <div className="bg-gradient-to-r from-indigo-600 via-purple-600 to-indigo-600 px-6 py-4 rounded-t-2xl relative overflow-hidden">
+      <div className="card rounded-2xl shadow-2xl w-full max-w-md transform transition-all border" style={{ borderColor: 'var(--color-border)' }}>
+        <div className="px-6 py-4 rounded-t-2xl relative overflow-hidden" style={{ backgroundColor: 'var(--color-primary)' }}>
           <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent"></div>
           <div className="flex justify-between items-center relative z-10">
             <h3 className="text-xl font-bold text-white drop-shadow-lg">دعوة عضو جديد</h3>
             <button 
               onClick={onClose} 
-              className="text-white hover:bg-white/20 rounded-xl p-2 transition-all duration-200 hover:scale-110 backdrop-blur-sm border border-white/30"
+              className="text-white rounded-xl p-2 transition-all duration-200 hover:scale-110 backdrop-blur-sm border"
+              style={{
+                backgroundColor: 'rgba(255, 255, 255, 0.2)',
+                borderColor: 'rgba(255, 255, 255, 0.3)'
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.3)'
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.2)'
+              }}
             >
               <X className="w-5 h-5" />
             </button>
@@ -76,18 +86,29 @@ export default function InviteMemberModal({ team, onClose }: InviteMemberModalPr
         <form onSubmit={handleSubmit} className="p-6 space-y-6">
           {/* Invite Method Selection */}
           <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-3">
+            <label className="block text-sm font-semibold mb-3" style={{ color: 'var(--color-text)' }}>
               طريقة الدعوة
             </label>
             <div className="grid grid-cols-3 gap-2">
               <button
                 type="button"
                 onClick={() => setInviteMethod('studentNumber')}
-                className={`p-3 rounded-lg border-2 transition-all ${
-                  inviteMethod === 'studentNumber'
-                    ? 'border-indigo-500 bg-indigo-50 text-indigo-700'
-                    : 'border-gray-200 text-gray-600 hover:border-gray-300'
-                }`}
+                className="p-3 rounded-lg border-2 transition-all"
+                style={{
+                  borderColor: inviteMethod === 'studentNumber' ? 'var(--color-primary)' : 'var(--color-border)',
+                  backgroundColor: inviteMethod === 'studentNumber' ? 'var(--color-primary-soft)' : 'transparent',
+                  color: inviteMethod === 'studentNumber' ? 'var(--color-primary-dark)' : 'var(--color-muted)'
+                }}
+                onMouseEnter={(e) => {
+                  if (inviteMethod !== 'studentNumber') {
+                    e.currentTarget.style.borderColor = 'var(--color-border)'
+                  }
+                }}
+                onMouseLeave={(e) => {
+                  if (inviteMethod !== 'studentNumber') {
+                    e.currentTarget.style.borderColor = 'var(--color-border)'
+                  }
+                }}
               >
                 <Hash className="w-5 h-5 mx-auto mb-1" />
                 <span className="text-xs font-medium">الرقم الجامعي</span>
@@ -95,11 +116,22 @@ export default function InviteMemberModal({ team, onClose }: InviteMemberModalPr
               <button
                 type="button"
                 onClick={() => setInviteMethod('email')}
-                className={`p-3 rounded-lg border-2 transition-all ${
-                  inviteMethod === 'email'
-                    ? 'border-indigo-500 bg-indigo-50 text-indigo-700'
-                    : 'border-gray-200 text-gray-600 hover:border-gray-300'
-                }`}
+                className="p-3 rounded-lg border-2 transition-all"
+                style={{
+                  borderColor: inviteMethod === 'email' ? 'var(--color-primary)' : 'var(--color-border)',
+                  backgroundColor: inviteMethod === 'email' ? 'var(--color-primary-soft)' : 'transparent',
+                  color: inviteMethod === 'email' ? 'var(--color-primary-dark)' : 'var(--color-muted)'
+                }}
+                onMouseEnter={(e) => {
+                  if (inviteMethod !== 'email') {
+                    e.currentTarget.style.borderColor = 'var(--color-border)'
+                  }
+                }}
+                onMouseLeave={(e) => {
+                  if (inviteMethod !== 'email') {
+                    e.currentTarget.style.borderColor = 'var(--color-border)'
+                  }
+                }}
               >
                 <Mail className="w-5 h-5 mx-auto mb-1" />
                 <span className="text-xs font-medium">البريد</span>
@@ -107,11 +139,22 @@ export default function InviteMemberModal({ team, onClose }: InviteMemberModalPr
               <button
                 type="button"
                 onClick={() => setInviteMethod('phoneNumber')}
-                className={`p-3 rounded-lg border-2 transition-all ${
-                  inviteMethod === 'phoneNumber'
-                    ? 'border-indigo-500 bg-indigo-50 text-indigo-700'
-                    : 'border-gray-200 text-gray-600 hover:border-gray-300'
-                }`}
+                className="p-3 rounded-lg border-2 transition-all"
+                style={{
+                  borderColor: inviteMethod === 'phoneNumber' ? 'var(--color-primary)' : 'var(--color-border)',
+                  backgroundColor: inviteMethod === 'phoneNumber' ? 'var(--color-primary-soft)' : 'transparent',
+                  color: inviteMethod === 'phoneNumber' ? 'var(--color-primary-dark)' : 'var(--color-muted)'
+                }}
+                onMouseEnter={(e) => {
+                  if (inviteMethod !== 'phoneNumber') {
+                    e.currentTarget.style.borderColor = 'var(--color-border)'
+                  }
+                }}
+                onMouseLeave={(e) => {
+                  if (inviteMethod !== 'phoneNumber') {
+                    e.currentTarget.style.borderColor = 'var(--color-border)'
+                  }
+                }}
               >
                 <Phone className="w-5 h-5 mx-auto mb-1" />
                 <span className="text-xs font-medium">الهاتف</span>
@@ -121,7 +164,7 @@ export default function InviteMemberModal({ team, onClose }: InviteMemberModalPr
 
           {/* Input Field */}
           <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-2">
+            <label className="block text-sm font-semibold mb-2" style={{ color: 'var(--color-text)' }}>
               {inviteMethod === 'studentNumber' && 'الرقم الجامعي'}
               {inviteMethod === 'email' && 'البريد الإلكتروني'}
               {inviteMethod === 'phoneNumber' && 'رقم الهاتف'}
@@ -159,14 +202,14 @@ export default function InviteMemberModal({ team, onClose }: InviteMemberModalPr
           </div>
 
           {/* Info */}
-          <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-            <p className="text-sm text-blue-800">
+          <div className="rounded-lg p-4 border" style={{ backgroundColor: 'var(--color-primary-soft)', borderColor: 'var(--color-primary)' }}>
+            <p className="text-sm" style={{ color: 'var(--color-primary-dark)' }}>
               سيتم إرسال دعوة للطالب للانضمام إلى الفريق. يمكنه قبول أو رفض الدعوة من صفحة الإشعارات.
             </p>
           </div>
 
           {/* Actions */}
-          <div className="flex justify-end space-x-2 space-x-reverse pt-4 border-t border-gray-200">
+          <div className="flex justify-end space-x-2 space-x-reverse pt-4 border-t" style={{ borderColor: 'var(--color-border)' }}>
             <button 
               type="button" 
               onClick={onClose} 

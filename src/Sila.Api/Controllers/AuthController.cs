@@ -14,6 +14,7 @@ using Sila.Application.Features.Identity.Auth.Commands.VerifyWhatsApp;
 using Sila.Application.Features.Identity.Auth.Dtos;
 using Sila.Application.Features.Identity.Auth.Queries.GetCurrentUser;
 using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
 
 namespace Sila.Api.Controllers;
 
@@ -121,6 +122,7 @@ public class AuthController : ControllerBase
     }
 
     [HttpGet("me")]
+    [Authorize]
     public async Task<ActionResult<AuthUserDto>> GetCurrentUser()
     {
         var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;

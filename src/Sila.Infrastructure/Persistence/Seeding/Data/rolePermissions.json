@@ -17,6 +17,8 @@
       "PermissionNames": [
         "UniversityStaff.Read",
         "Projects.Read",
+        "Projects.ProposeSupervisor",
+        
         "Notifications.Read",
         "Colleges.Read",
         "Departments.Read",
@@ -35,6 +37,8 @@
         "Proposals.Create",
         "Proposals.Update",
         "Proposals.Assign",
+        "Proposals.Approve",
+        "Proposals.Reject",
         "Deliverables.Read",
         "Deliverables.Evaluate",
         "Users.Read",
@@ -47,6 +51,9 @@
       "PermissionNames": [
         "UniversityStaff.Read",
         "Projects.Read",
+        "Projects.ApproveSupervision",
+        "Projects.RejectSupervision",
+        "Projects.ScheduleDiscussion",
         "Notifications.Read",
         "Projects.Update",
         "Teams.Read",
@@ -69,16 +76,31 @@
       "RoleName": "Student",
       "PermissionNames": [
         "Projects.Read",
+        "Projects.ProposeSupervisor",
+        "Projects.Start",
+        "Projects.ScheduleDiscussion",
         "Teams.Create",
         "Teams.Read",
         "Teams.Update",
         "Teams.ManageMembers",
+        "Teams.AssignLeader",
+        "Teams.InviteMembers",
+        "Teams.JoinRequest",
+        "Teams.ApproveJoinRequest",
+        "Teams.RejectJoinRequest",
+        "Teams.AcceptInvitation",
+        "Teams.LeaveTeam",
+        "Teams.AssignProject",
+        "Teams.RejectInvitation",
         "Proposals.Read",
         "Proposals.Create",
+        "Proposals.Select",
+        "Proposals.SubmitToDepartmentHead",
         "Deliverables.Submit",
         "Deliverables.Read",
         "Deliverables.Update",
-        "Notifications.Read"
+        "Notifications.Read",
+        "Notifications.Send"
       ]
     }
   ]

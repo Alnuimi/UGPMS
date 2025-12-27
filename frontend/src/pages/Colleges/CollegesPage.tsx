@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from 'react-query'
 import toast from 'react-hot-toast'
+import { useTranslation } from '../../i18n/useTranslation'
 import { collegesService } from '../../services/collegesService'
 import { CollegeDto, CreateCollegeRequest } from '../../types/college'
 import CollegeModal from './CollegeModal'
@@ -8,6 +9,7 @@ import DeleteConfirmModal from '../../components/Common/DeleteConfirmModal'
 import { Plus, Edit, Trash2 } from 'lucide-react'
 
 export default function CollegesPage() {
+  const { t } = useTranslation()
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [selectedCollege, setSelectedCollege] = useState<CollegeDto | null>(null)
   const [deleteModal, setDeleteModal] = useState<{ isOpen: boolean; college: CollegeDto | null }>({
@@ -18,17 +20,25 @@ export default function CollegesPage() {
 
   const { data: colleges, isLoading } = useQuery('colleges', collegesService.getAll, {
     onError: (error: any) => {
-      toast.error(error?.response?.data?.message || 'حدث خطأ أثناء تحميل الكليات')
+      if(error?.response?.status === 403) {
+        toast.error(t('colleges.messages.notAuthorized'))
+        return
+      }
+      toast.error(error?.response?.data?.message || t('colleges.messages.error'))
     },
   })
 
   const deleteMutation = useMutation(collegesService.delete, {
     onSuccess: () => {
       queryClient.invalidateQueries('colleges')
-      toast.success('تم حذف الكلية بنجاح')
+      toast.success(t('colleges.messages.delete.success'))
     },
     onError: (error: any) => {
-      toast.error(error?.response?.data?.message || 'حدث خطأ أثناء حذف الكلية')
+      if(error?.response?.status === 403) {
+        toast.error(t('colleges.messages.delete.notAuthorized'))
+        return
+      }
+      toast.error(error?.response?.data?.message || t('colleges.messages.delete.error'))
     },
   })
 
@@ -64,7 +74,7 @@ export default function CollegesPage() {
   if (isLoading) {
     return (
       <div className="text-center py-8" style={{ color: 'var(--color-muted)' }}>
-        جاري التحميل...
+        {t('common.loading')}
       </div>
     )
   }
@@ -73,15 +83,15 @@ export default function CollegesPage() {
     <div className="space-y-6">
       <div className="flex justify-between items-center">
         <div>
-          <h2 className="text-3xl font-bold mb-2" style={{ color: 'var(--color-text)' }}>إدارة الكليات</h2>
-          <p style={{ color: 'var(--color-muted)' }}>إدارة وتنظيم الكليات في النظام</p>
+          <h2 className="text-3xl font-bold mb-2" style={{ color: 'var(--color-text)' }}>{t('colleges.title')}</h2>
+          <p style={{ color: 'var(--color-muted)' }}>{t('colleges.description')}</p>
         </div>
         <button 
           onClick={handleCreate} 
           className="btn-primary flex items-center space-x-2 space-x-reverse shadow-lg hover:shadow-xl transition-shadow"
         >
           <Plus className="w-5 h-5" />
-          <span>إضافة كلية جديدة</span>
+          <span>{t('colleges.create')}</span>
         </button>
       </div>
 
@@ -90,10 +100,10 @@ export default function CollegesPage() {
           <div className="mb-4" style={{ color: 'var(--color-muted)' }}>
             <Plus className="w-16 h-16 mx-auto" />
           </div>
-          <h3 className="text-xl font-semibold mb-2" style={{ color: 'var(--color-text)' }}>لا توجد كليات</h3>
-          <p className="mb-6" style={{ color: 'var(--color-muted)' }}>ابدأ بإضافة كلية جديدة</p>
+          <h3 className="text-xl font-semibold mb-2" style={{ color: 'var(--color-text)' }}>{t('colleges.noColleges')}</h3>
+          <p className="mb-6" style={{ color: 'var(--color-muted)' }}>{t('colleges.startCreating')}</p>
           <button onClick={handleCreate} className="btn-primary">
-            إضافة كلية جديدة
+            {t('colleges.create')}
           </button>
         </div>
       ) : (
@@ -102,11 +112,11 @@ export default function CollegesPage() {
             <table className="table">
               <thead className="table-header" style={{ backgroundColor: 'var(--color-surface-2)' }}>
                 <tr>
-                  <th className="table-header-cell">الكود</th>
-                  <th className="table-header-cell">الاسم</th>
-                  <th className="table-header-cell">عدد الأقسام</th>
-                  <th className="table-header-cell">تاريخ الإنشاء</th>
-                  <th className="table-header-cell text-center">الإجراءات</th>
+                  <th className="table-header-cell">{t('colleges.code')}</th>
+                  <th className="table-header-cell">{t('colleges.name')}</th>
+                  <th className="table-header-cell">{t('colleges.countDepartments')}</th>
+                  <th className="table-header-cell">{t('colleges.createdAt')}</th>
+                  <th className="table-header-cell text-center">{t('colleges.actions')}</th>
                 </tr>
               </thead>
               <tbody className="table-body">
@@ -145,7 +155,7 @@ export default function CollegesPage() {
                           opacity: 0.1
                         }}
                       >
-                        {college.departmentCount} قسم
+                        {college.departmentCount} {t('colleges.department')}
                       </span>
                     </td>
                     <td className="table-cell" style={{ color: 'var(--color-muted)' }}>
@@ -169,7 +179,7 @@ export default function CollegesPage() {
                             e.currentTarget.style.backgroundColor = 'transparent'
                             e.currentTarget.style.borderColor = 'transparent'
                           }}
-                          title="تعديل"
+                          title={t('colleges.edit')}
                         >
                           <Edit className="w-5 h-5" />
                         </button>
@@ -188,7 +198,7 @@ export default function CollegesPage() {
                             e.currentTarget.style.backgroundColor = 'transparent'
                             e.currentTarget.style.opacity = '1'
                           }}
-                          title="حذف"
+                          title={t('colleges.delete')}
                         >
                           <Trash2 className="w-5 h-5" />
                         </button>
@@ -214,9 +224,9 @@ export default function CollegesPage() {
 
       <DeleteConfirmModal
         isOpen={deleteModal.isOpen}
-        title="تأكيد الحذف"
-        message="هل أنت متأكد من حذف هذه الكلية؟"
-        itemName={deleteModal.college ? `الكلية: ${deleteModal.college.name}` : undefined}
+        title={t('colleges.deleteConfirm')}
+        message={t('colleges.deleteConfirmMessage')}
+        itemName={deleteModal.college ? `${t('colleges.college')}: ${deleteModal.college.name}` : undefined}
         onConfirm={handleDeleteConfirm}
         onCancel={handleDeleteCancel}
         isLoading={deleteMutation.isLoading}

@@ -92,6 +92,7 @@
   .input-field {
     width: 100%;
     padding: 0.625rem 1rem;
+    /* padding removed - must be applied via className for RTL/LTR support */
     border: 2px solid var(--color-border);
     border-radius: 0.75rem;
     background-color: var(--color-surface);

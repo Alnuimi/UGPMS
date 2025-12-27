@@ -1,4 +1,5 @@
 using MediatR;
+using Sila.Application.Common.Interfaces;
 using Sila.Domain.Common;
 using Sila.Domain.Identity.Entities;
 using Sila.Domain.Identity.Repositories;
@@ -11,15 +12,18 @@ internal sealed class AssignPermissionCommandHandler : IRequestHandler<AssignPer
     private readonly IRoleRepository _roleRepository;
     private readonly IPermissionRepository _permissionRepository;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly IAuditService _auditService;
 
     public AssignPermissionCommandHandler(
         IRoleRepository roleRepository,
         IPermissionRepository permissionRepository,
-        IUnitOfWork unitOfWork)
+        IUnitOfWork unitOfWork,
+        IAuditService auditService)
     {
         _roleRepository = roleRepository;
         _permissionRepository = permissionRepository;
         _unitOfWork = unitOfWork;
+        _auditService = auditService;
     }
 
     public async Task<Result> Handle(AssignPermissionCommand request, CancellationToken cancellationToken)
@@ -60,7 +64,15 @@ internal sealed class AssignPermissionCommandHandler : IRequestHandler<AssignPer
         _roleRepository.Update(role);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
+        // Log audit entry
+        await _auditService.LogAsync(
+            action: AuditActions.PermissionAssigned,
+            targetType: AuditTargetTypes.Role,
+            targetId: role.Id,
+            targetName: role.Name,
+            after: new { PermissionName = permission.Name, PermissionId = permission.Id },
+            cancellationToken: cancellationToken);
+
         return Result.Success();
     }
 }
-

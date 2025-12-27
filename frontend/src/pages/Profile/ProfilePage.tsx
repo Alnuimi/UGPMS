@@ -199,11 +199,7 @@ export default function ProfilePage() {
                       key={theme.value}
                       type="button"
                       onClick={() => handleThemeChange(theme.value)}
-                      className={`p-4 rounded-xl border-2 transition-all text-center ${
-                        currentTheme === theme.value
-                          ? 'border-primary bg-primary-soft shadow-md'
-                          : 'border-gray-200 hover:border-gray-300 bg-white'
-                      }`}
+                      className="p-4 rounded-xl border-2 transition-all text-center"
                       style={{
                         borderColor: currentTheme === theme.value ? 'var(--color-primary)' : 'var(--color-border)',
                         backgroundColor: currentTheme === theme.value ? 'var(--color-primary-soft)' : 'var(--color-surface)'
@@ -218,15 +214,15 @@ export default function ProfilePage() {
             </div>
 
             {/* Change Password */}
-            <div className="bg-white rounded-xl shadow-lg p-6">
-              <h2 className="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
+            <div className="card rounded-xl shadow-lg p-6">
+              <h2 className="text-xl font-bold mb-4 flex items-center gap-2" style={{ color: 'var(--color-text)' }}>
                 <Lock className="w-5 h-5" />
                 تغيير كلمة المرور
               </h2>
 
               <form onSubmit={handlePasswordChange} className="space-y-4">
                 <div>
-                  <label className="block text-sm font-semibold text-gray-700 mb-2">
+                  <label className="block text-sm font-semibold mb-2" style={{ color: 'var(--color-text)' }}>
                     كلمة المرور الحالية
                   </label>
                   <input

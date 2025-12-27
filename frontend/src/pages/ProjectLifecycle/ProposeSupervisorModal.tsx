@@ -98,12 +98,12 @@ export default function ProposeSupervisorModal({ project, staff, onClose }: Prop
           </div>
 
           <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-2">
+            <label className="block text-sm font-semibold mb-2" style={{ color: 'var(--color-text)' }}>
               المشرف
             </label>
             {availableStaff.length === 0 ? (
-              <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4 text-center">
-                <p className="text-sm text-yellow-700">
+              <div className="rounded-lg p-4 text-center border" style={{ backgroundColor: 'rgba(249, 115, 22, 0.1)', borderColor: 'var(--color-warning)' }}>
+                <p className="text-sm" style={{ color: 'var(--color-warning)' }}>
                   جميع المشرفين المتاحين تم اقتراحهم مسبقاً لهذا المشروع
                 </p>
               </div>
@@ -120,25 +120,35 @@ export default function ProposeSupervisorModal({ project, staff, onClose }: Prop
                       setShowAll(false)
                     }}
                     placeholder="ابحث عن المشرف (الاسم، القسم، الرتبة، الرقم)"
-                    className="input-field pr-10 focus:ring-orange-500 focus:border-orange-500"
+                    className="input-field pr-10"
                   />
                 </div>
 
                 {/* Staff list */}
                 {filteredStaff.length === 0 ? (
-                  <div className="bg-gray-50 border border-gray-200 rounded-lg p-4 text-center">
+                  <div className="rounded-lg p-4 text-center border" style={{ backgroundColor: 'var(--color-surface-2)', borderColor: 'var(--color-border)' }}>
                     <p className="text-sm" style={{ color: 'var(--color-muted)' }}>لم يتم العثور على مشرفين</p>
                   </div>
                 ) : (
-                  <div className="space-y-2 max-h-64 overflow-y-auto border border-gray-200 rounded-lg p-2">
+                  <div className="space-y-2 max-h-64 overflow-y-auto border rounded-lg p-2" style={{ borderColor: 'var(--color-border)' }}>
                     {displayedStaff.map((s) => (
                       <label
                         key={s.id}
-                        className={`flex items-center p-3 rounded-lg cursor-pointer transition-all ${
-                          supervisorStaffId === s.id
-                            ? 'bg-orange-50 border-2 border-orange-500'
-                            : 'bg-white border-2 border-transparent hover:bg-gray-50'
-                        }`}
+                        className="flex items-center p-3 rounded-lg cursor-pointer transition-all"
+                        style={{
+                          backgroundColor: supervisorStaffId === s.id ? 'var(--color-primary-soft)' : 'var(--color-surface)',
+                          border: `2px solid ${supervisorStaffId === s.id ? 'var(--color-primary)' : 'transparent'}`
+                        }}
+                        onMouseEnter={(e) => {
+                          if (supervisorStaffId !== s.id) {
+                            e.currentTarget.style.backgroundColor = 'var(--color-surface-2)'
+                          }
+                        }}
+                        onMouseLeave={(e) => {
+                          if (supervisorStaffId !== s.id) {
+                            e.currentTarget.style.backgroundColor = 'var(--color-surface)'
+                          }
+                        }}
                       >
                         <input
                           type="radio"
@@ -146,7 +156,8 @@ export default function ProposeSupervisorModal({ project, staff, onClose }: Prop
                           value={s.id}
                           checked={supervisorStaffId === s.id}
                           onChange={(e) => setSupervisorStaffId(e.target.value)}
-                          className="ml-3 w-4 h-4 text-orange-600 focus:ring-orange-500"
+                          className="ml-3 w-4 h-4"
+                          style={{ accentColor: 'var(--color-primary)' }}
                         />
                         <div className="flex-1">
                           <p className="font-semibold" style={{ color: 'var(--color-text)' }}>{s.name}</p>
@@ -163,7 +174,14 @@ export default function ProposeSupervisorModal({ project, staff, onClose }: Prop
                       <button
                         type="button"
                         onClick={() => setShowAll(true)}
-                        className="w-full py-2 text-sm text-orange-600 hover:text-orange-700 font-semibold border-t border-gray-200 pt-2"
+                        className="w-full py-2 text-sm font-semibold border-t pt-2"
+                        style={{ color: 'var(--color-primary)', borderColor: 'var(--color-border)' }}
+                        onMouseEnter={(e) => {
+                          e.currentTarget.style.color = 'var(--color-primary-dark)'
+                        }}
+                        onMouseLeave={(e) => {
+                          e.currentTarget.style.color = 'var(--color-primary)'
+                        }}
                       >
                         عرض المزيد ({filteredStaff.length - 5} مشرف إضافي)
                       </button>
@@ -202,11 +220,10 @@ export default function ProposeSupervisorModal({ project, staff, onClose }: Prop
                   <div key={supervisor.id} className="flex items-center justify-between text-sm">
                     <span style={{ color: 'var(--color-text)' }}>{supervisor.staffName || 'غير محدد'}</span>
                     <span 
-                      className="px-2 py-1 rounded-full text-xs"
+                      className="px-2 py-1 rounded-full text-xs font-semibold"
                       style={{
-                        backgroundColor: 'var(--color-warning)',
-                        color: 'white',
-                        opacity: 0.1
+                        backgroundColor: 'rgba(249, 115, 22, 0.15)',
+                        color: 'var(--color-warning)'
                       }}
                     >
                       في انتظار الموافقة

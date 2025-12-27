@@ -40,19 +40,29 @@ public static class DbSeeder
 
     private static async Task SeedPermissionsAsync(ApplicationDbContext context, ILogger logger)
     {
-        if (await context.Permissions.AnyAsync())
-            return;
+        // if (await context.Permissions.AnyAsync())
+        //     return;
 
         var config = await LoadConfigFromJson<PermissionsJsonWrapper>("permissions.json", logger);
         if (config?.Permissions == null)
             return;
-
-        var permissions = config.Permissions.Select(p => 
-            Permission.Create(p.Name, p.ArabicName, p.Category)
-        ).ToList();
-
+        logger.LogInformation("Seeding Permissions...");
+        var permissions = new List<Permission>();
+        foreach (var permissionConfig in config.Permissions)
+        {
+            if (!await context.Permissions.AnyAsync(p => p.Name == permissionConfig.Name))
+            {
+                permissions.Add(Permission.Create(permissionConfig.Name, permissionConfig.ArabicName, permissionConfig.Category));
+            }
+        }
+        // var permissions = config.Permissions.Select(p => 
+        //     Permission.Create(p.Name, p.ArabicName, p.Category)
+        // ).ToList();
+        if (permissions.Any())
+        {
         await context.Permissions.AddRangeAsync(permissions);
         await context.SaveChangesAsync();
+        }
     }
 
     private static async Task SeedRolesAsync(ApplicationDbContext context, ILogger logger)
@@ -86,21 +96,33 @@ public static class DbSeeder
 
         var adminRole = await context.Roles.FirstOrDefaultAsync(r => r.Name == "Admin");
         if (adminRole != null)
-        {
-            // Admin gets all permissions (only if not already assigned)
-            var existingAdminPerms = await context.RolePermissions
-                .Where(rp => rp.RoleId == adminRole.Id)
-                .Select(rp => rp.PermissionId)
-                .ToListAsync();
+{
+    // Get existing admin permissions
+    var existingAdminPermIds = await context.RolePermissions
+        .Where(rp => rp.RoleId == adminRole.Id)
+        .Select(rp => rp.PermissionId)
+        .ToListAsync();
 
-            if (existingAdminPerms.Count == 0)
-            {
-                var allPermissions = await context.Permissions.ToListAsync();
-                var rolePermissions = allPermissions.Select(p => RolePermission.Create(adminRole.Id, p.Id)).ToList();
-                await context.RolePermissions.AddRangeAsync(rolePermissions);
-                await context.SaveChangesAsync();
-            }
-        }
+    // Get all permissions
+    var allPermissions = await context.Permissions.ToListAsync();
+
+    // Find missing permissions (permissions not yet assigned to Admin)
+    var missingPermissions = allPermissions
+        .Where(p => !existingAdminPermIds.Contains(p.Id))
+        .ToList();
+
+    if (missingPermissions.Any())
+    {
+        var newRolePermissions = missingPermissions
+            .Select(p => RolePermission.Create(adminRole.Id, p.Id))
+            .ToList();
+            
+        await context.RolePermissions.AddRangeAsync(newRolePermissions);
+        await context.SaveChangesAsync();
+        
+        logger.LogInformation("Added {Count} missing permissions to Admin role", missingPermissions.Count);
+    }
+}
 
         foreach (var rolePermissionConfig in config.RolePermissions)
         {

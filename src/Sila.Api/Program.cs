@@ -7,6 +7,8 @@ using Sila.Application;
 using Sila.Infrastructure;
 using Sila.Infrastructure.Persistence;
 using Sila.Infrastructure.Persistence.Seeding;
+using Sila.Api.Authorization;
+using Microsoft.AspNetCore.Authorization;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -49,6 +51,8 @@ builder.Services.AddAuthentication(options =>
     };
 });
 
+builder.Services.AddSingleton<IAuthorizationPolicyProvider, PermissionPolicyProvider>();
+builder.Services.AddScoped<IAuthorizationHandler, PermissionAuthorizationHandler>(); 
 // Add CORS for frontend
 builder.Services.AddCors(options =>
 {

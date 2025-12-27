@@ -8,11 +8,13 @@ using Sila.Application.Features.Projects.Deliverables.Commands.UpdateDeliverable
 using Sila.Application.Features.Projects.Deliverables.Dtos;
 using Sila.Application.Features.Projects.Deliverables.Queries.GetDeliverableById;
 using Sila.Application.Features.Projects.Deliverables.Queries.GetProjectDeliverables;
+using Microsoft.AspNetCore.Authorization;
 
 namespace Sila.Api.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorize]
 public class DeliverablesController : ControllerBase
 {
     private readonly IMediator _mediator;
@@ -23,6 +25,7 @@ public class DeliverablesController : ControllerBase
     }
 
     [HttpGet("project/{projectId}")]
+    [Authorize(Policy = "Permission:Deliverables.Read")]
     public async Task<ActionResult<List<DeliverableDto>>> GetByProject(Guid projectId)
     {
         var result = await _mediator.Send(new GetProjectDeliverablesQuery { ProjectId = projectId });
@@ -30,6 +33,7 @@ public class DeliverablesController : ControllerBase
     }
 
     [HttpGet("{id}")]
+    [Authorize(Policy = "Permission:Deliverables.Read")]
     public async Task<ActionResult<DeliverableDto>> GetById(Guid id)
     {
         var result = await _mediator.Send(new GetDeliverableByIdQuery { Id = id });
@@ -37,6 +41,7 @@ public class DeliverablesController : ControllerBase
     }
 
     [HttpPost]
+    [Authorize(Policy = "Permission:Deliverables.Create")]
     public async Task<ActionResult<Guid>> Submit([FromBody] SubmitDeliverableCommand command)
     {
         var result = await _mediator.Send(command);
@@ -44,6 +49,7 @@ public class DeliverablesController : ControllerBase
     }
 
     [HttpPost("upload")]
+    [Authorize(Policy = "Permission:Deliverables.Create")]
     [RequestSizeLimit(524288000)] // 500 MB
     [RequestFormLimits(MultipartBodyLengthLimit = 524288000)]
     public async Task<ActionResult<Guid>> UploadFile([FromForm] IFormFile file, [FromForm] Guid projectId, [FromForm] string title, [FromForm] string description, [FromForm] string type)
@@ -86,6 +92,7 @@ public class DeliverablesController : ControllerBase
     }
 
     [HttpPut("{id}")]
+    [Authorize(Policy = "Permission:Deliverables.Update")]
     public async Task<IActionResult> Update(Guid id, [FromBody] UpdateDeliverableCommand command)
     {
         if (id != command.Id)
@@ -98,6 +105,7 @@ public class DeliverablesController : ControllerBase
     }
 
     [HttpPut("{id}/evaluate")]
+    [Authorize(Policy = "Permission:Deliverables.Evaluate")]
     public async Task<ActionResult<Guid>> Evaluate(Guid id, [FromBody] EvaluateDeliverableCommand command)
     {
         if (id != command.DeliverableId)

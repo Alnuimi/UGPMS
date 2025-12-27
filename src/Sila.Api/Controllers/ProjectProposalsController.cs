@@ -15,11 +15,13 @@ using Sila.Application.Features.Projects.ProjectProposals.Queries.GetAllProposal
 using Sila.Application.Features.Projects.ProjectProposals.Queries.GetGeneralProposals;
 using Sila.Application.Features.Projects.ProjectProposals.Queries.GetProposalById;
 using Sila.Application.Features.Projects.ProjectProposals.Queries.GetSubmittedProposalsForDepartmentHead;
+using Microsoft.AspNetCore.Authorization;
 
 namespace Sila.Api.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorize]
 public class ProjectProposalsController : ControllerBase
 {
     private readonly IMediator _mediator;
@@ -30,7 +32,7 @@ public class ProjectProposalsController : ControllerBase
     }
 
     [HttpGet]
-    [Authorize] // Required to extract StudentId/StaffId from JWT token (if user is authenticated)
+    [Authorize(Policy = "Permission:Proposals.Read")] // Required to extract StudentId/StaffId from JWT token (if user is authenticated)
     public async Task<ActionResult<List<ProjectProposalDto>>> GetAll()
     {
         var query = new GetAllProposalsQuery();
@@ -56,6 +58,7 @@ public class ProjectProposalsController : ControllerBase
     }
 
     [HttpGet("general")]
+    [Authorize(Policy = "Permission:Proposals.Read")]
     public async Task<ActionResult<List<ProjectProposalDto>>> GetGeneral()
     {
         var result = await _mediator.Send(new GetGeneralProposalsQuery());
@@ -70,7 +73,7 @@ public class ProjectProposalsController : ControllerBase
     }
 
     [HttpPost("general")]
-    [Authorize]
+    [Authorize(Policy = "Permission:Proposals.Create")]
     public async Task<ActionResult<Guid>> CreateGeneral([FromBody] CreateGeneralProposalCommand command)
     {
         // استخراج StaffId من JWT Token
@@ -88,7 +91,7 @@ public class ProjectProposalsController : ControllerBase
     }
 
     [HttpPost("team")]
-    [Authorize]
+    [Authorize(Policy = "Permission:Proposals.Create")]
     public async Task<ActionResult<Guid>> CreateTeam([FromBody] CreateTeamProposalCommand command)
     {
         // استخراج StudentId من JWT Token
@@ -106,6 +109,7 @@ public class ProjectProposalsController : ControllerBase
     }
 
     [HttpPut("{id}")]
+    [Authorize(Policy = "Permission:Proposals.Update")]
     public async Task<IActionResult> Update(Guid id, [FromBody] UpdateProposalCommand command)
     {
         if (id != command.Id)
@@ -118,6 +122,7 @@ public class ProjectProposalsController : ControllerBase
     }
 
     [HttpPut("{id}/assign")]
+    [Authorize(Policy = "Permission:Proposals.Assign")]
     public async Task<IActionResult> AssignToTeam(Guid id, [FromBody] AssignProposalToTeamCommand command)
     {
         if (id != command.ProposalId)
@@ -130,6 +135,7 @@ public class ProjectProposalsController : ControllerBase
     }
 
     [HttpPut("{id}/select")]
+    [Authorize(Policy = "Permission:Proposals.Select")]
     public async Task<IActionResult> Select(Guid id, [FromBody] SelectProposalCommand command)
     {
         if (id != command.ProposalId)
@@ -142,6 +148,7 @@ public class ProjectProposalsController : ControllerBase
     }
 
     [HttpPost("{id}/submit")]
+    [Authorize(Policy = "Permission:Proposals.SubmitToDepartmentHead")]
     public async Task<IActionResult> SubmitToDepartmentHead(Guid id)
     {
         var result = await _mediator.Send(new SubmitProposalToDepartmentHeadCommand { ProposalId = id });
@@ -149,7 +156,7 @@ public class ProjectProposalsController : ControllerBase
     }
 
     [HttpPost("{id}/approve")]
-    [Authorize]
+    [Authorize(Policy = "Permission:Proposals.Approve")]
     public async Task<IActionResult> Approve(Guid id, [FromBody] ApproveProposalCommand command)
     {
         if (id != command.ProposalId)
@@ -172,7 +179,7 @@ public class ProjectProposalsController : ControllerBase
     }
 
     [HttpPost("{id}/reject")]
-    [Authorize]
+    [Authorize(Policy = "Permission:Proposals.Reject")]
     public async Task<IActionResult> Reject(Guid id, [FromBody] RejectProposalCommand command)
     {
         if (id != command.ProposalId)
@@ -195,7 +202,7 @@ public class ProjectProposalsController : ControllerBase
     }
 
     [HttpGet("submitted-for-department-head")]
-    [Authorize]
+    [Authorize(Policy = "Permission:Proposals.Read")]
     public async Task<ActionResult<List<ProjectProposalDto>>> GetSubmittedForDepartmentHead()
     {
         // استخراج StaffId من JWT Token

@@ -127,7 +127,7 @@ export default function DepartmentHeadApprovalModal({ proposal, onClose }: Depar
 
         <form onSubmit={handleSubmit} className="p-6 space-y-6">
           {/* Proposal Information */}
-          <div className="rounded-lg p-4 border" style={{ backgroundColor: 'var(--color-accent)', borderColor: 'var(--color-accent)', opacity: 0.1 }}>
+          <div className="rounded-lg p-4 border" style={{ backgroundColor: 'rgba(167, 139, 250, 0.1)', borderColor: 'var(--color-accent)' }}>
             <p className="text-sm font-semibold mb-2" style={{ color: 'var(--color-accent)' }}>الاقتراح:</p>
             <p className="font-medium" style={{ color: 'var(--color-text)' }}>{proposal.title}</p>
             <p className="text-sm mt-2" style={{ color: 'var(--color-muted)' }}>{proposal.description}</p>
@@ -167,7 +167,7 @@ export default function DepartmentHeadApprovalModal({ proposal, onClose }: Depar
 
           {/* Supervisor Information */}
           {project && project.supervisors && project.supervisors.length > 0 ? (
-            <div className="rounded-lg p-4 border" style={{ backgroundColor: 'var(--color-warning)', borderColor: 'var(--color-warning)', opacity: 0.1 }}>
+            <div className="rounded-lg p-4 border" style={{ backgroundColor: 'rgba(249, 115, 22, 0.1)', borderColor: 'var(--color-warning)' }}>
               <div className="flex items-center space-x-2 space-x-reverse mb-3">
                 <UserCheck className="w-5 h-5" style={{ color: 'var(--color-warning)' }} />
                 <p className="text-sm font-semibold" style={{ color: 'var(--color-warning)' }}>المشرف المقترح:</p>
@@ -209,11 +209,25 @@ export default function DepartmentHeadApprovalModal({ proposal, onClose }: Depar
               <button
                 type="button"
                 onClick={() => setAction('approve')}
-                className={`flex-1 px-4 py-3 rounded-lg font-medium transition-all flex items-center justify-center space-x-2 space-x-reverse ${
-                  action === 'approve'
-                    ? 'bg-green-600 text-white shadow-lg'
-                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                }`}
+                className="flex-1 px-4 py-3 rounded-lg font-medium transition-all flex items-center justify-center space-x-2 space-x-reverse"
+                style={{
+                  backgroundColor: action === 'approve' ? 'var(--color-success)' : 'var(--color-surface)',
+                  color: action === 'approve' ? 'white' : 'var(--color-text)',
+                  border: `2px solid ${action === 'approve' ? 'var(--color-success)' : 'var(--color-border)'}`,
+                  boxShadow: action === 'approve' ? 'var(--shadow-lg)' : 'none'
+                }}
+                onMouseEnter={(e) => {
+                  if (action !== 'approve') {
+                    e.currentTarget.style.borderColor = 'var(--color-success)'
+                    e.currentTarget.style.backgroundColor = 'var(--color-surface-2)'
+                  }
+                }}
+                onMouseLeave={(e) => {
+                  if (action !== 'approve') {
+                    e.currentTarget.style.borderColor = 'var(--color-border)'
+                    e.currentTarget.style.backgroundColor = 'var(--color-surface)'
+                  }
+                }}
               >
                 <CheckCircle className="w-5 h-5" />
                 <span>موافقة</span>
@@ -221,11 +235,25 @@ export default function DepartmentHeadApprovalModal({ proposal, onClose }: Depar
               <button
                 type="button"
                 onClick={() => setAction('reject')}
-                className={`flex-1 px-4 py-3 rounded-lg font-medium transition-all flex items-center justify-center space-x-2 space-x-reverse ${
-                  action === 'reject'
-                    ? 'bg-red-600 text-white shadow-lg'
-                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                }`}
+                className="flex-1 px-4 py-3 rounded-lg font-medium transition-all flex items-center justify-center space-x-2 space-x-reverse"
+                style={{
+                  backgroundColor: action === 'reject' ? 'var(--color-danger)' : 'var(--color-surface)',
+                  color: action === 'reject' ? 'white' : 'var(--color-text)',
+                  border: `2px solid ${action === 'reject' ? 'var(--color-danger)' : 'var(--color-border)'}`,
+                  boxShadow: action === 'reject' ? 'var(--shadow-lg)' : 'none'
+                }}
+                onMouseEnter={(e) => {
+                  if (action !== 'reject') {
+                    e.currentTarget.style.borderColor = 'var(--color-danger)'
+                    e.currentTarget.style.backgroundColor = 'var(--color-surface-2)'
+                  }
+                }}
+                onMouseLeave={(e) => {
+                  if (action !== 'reject') {
+                    e.currentTarget.style.borderColor = 'var(--color-border)'
+                    e.currentTarget.style.backgroundColor = 'var(--color-surface)'
+                  }
+                }}
               >
                 <XCircle className="w-5 h-5" />
                 <span>رفض</span>
@@ -247,7 +275,7 @@ export default function DepartmentHeadApprovalModal({ proposal, onClose }: Depar
             </div>
           )}
 
-          <div className="flex justify-end space-x-2 space-x-reverse pt-4 border-t border-gray-200">
+          <div className="flex justify-end space-x-2 space-x-reverse pt-4 border-t" style={{ borderColor: 'var(--color-border)' }}>
             <button 
               type="button" 
               onClick={onClose} 
@@ -257,13 +285,13 @@ export default function DepartmentHeadApprovalModal({ proposal, onClose }: Depar
             </button>
             <button
               type="submit"
-              className={`px-6 shadow-lg hover:shadow-xl transition-shadow ${
-                action === 'approve'
-                  ? 'bg-green-600 hover:bg-green-700 text-white'
-                  : action === 'reject'
-                  ? 'bg-red-600 hover:bg-red-700 text-white'
-                  : 'bg-gray-400 text-white cursor-not-allowed'
-              }`}
+              className="px-6 py-2.5 rounded-lg font-medium shadow-lg hover:shadow-xl transition-shadow"
+              style={{
+                backgroundColor: action === 'approve' ? 'var(--color-success)' : action === 'reject' ? 'var(--color-danger)' : 'var(--color-muted)',
+                color: 'white',
+                cursor: !action ? 'not-allowed' : 'pointer',
+                opacity: !action || approveMutation.isLoading || rejectMutation.isLoading ? 0.5 : 1
+              }}
               disabled={!action || approveMutation.isLoading || rejectMutation.isLoading}
             >
               {approveMutation.isLoading || rejectMutation.isLoading

@@ -23,8 +23,9 @@ internal sealed class UserRepository : IUserRepository
 
     public async Task<User?> GetByIdWithRolesAndPermissionsAsync(Guid id, CancellationToken cancellationToken = default)
     {
-        // Just return the user - we'll use separate queries for roles and permissions
         return await _context.Users
+            .Include(u => u.UserRoles)
+            .Include(u => u.UserPermissions)
             .FirstOrDefaultAsync(u => u.Id == id, cancellationToken);
     }
 
@@ -217,6 +218,23 @@ internal sealed class UserRepository : IUserRepository
     public void Delete(User user)
     {
         _context.Users.Remove(user);
+    }
+
+    // UserPermission operations
+    public async Task<bool> HasDirectPermissionAsync(Guid userId, Guid permissionId, CancellationToken cancellationToken = default)
+    {
+        return await _context.UserPermissions
+            .AnyAsync(up => up.UserId == userId && up.PermissionId == permissionId, cancellationToken);
+    }
+
+    public async Task AddUserPermissionAsync(UserPermission userPermission, CancellationToken cancellationToken = default)
+    {
+        await _context.UserPermissions.AddAsync(userPermission, cancellationToken);
+    }
+
+    public void RemoveUserPermission(UserPermission userPermission)
+    {
+        _context.UserPermissions.Remove(userPermission);
     }
 }
 

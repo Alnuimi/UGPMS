@@ -76,29 +76,57 @@ export default function ProposalModal({ onClose }: ProposalModalProps) {
 
         <form onSubmit={handleSubmit} className="p-6 space-y-6">
           <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-2">
+            <label className="block text-sm font-semibold mb-2" style={{ color: 'var(--color-text)' }}>
               نوع الاقتراح
             </label>
             <div className="flex space-x-4 space-x-reverse">
               <button
                 type="button"
                 onClick={() => setProposalType('General')}
-                className={`flex-1 px-4 py-3 rounded-lg font-medium transition-all ${
-                  proposalType === 'General'
-                    ? 'bg-purple-600 text-white shadow-lg'
-                    : ''
-                }`}
+                className="flex-1 px-4 py-3 rounded-lg font-medium transition-all"
+                style={{
+                  backgroundColor: proposalType === 'General' ? 'var(--color-accent)' : 'var(--color-surface)',
+                  color: proposalType === 'General' ? 'white' : 'var(--color-text)',
+                  border: `2px solid ${proposalType === 'General' ? 'var(--color-accent)' : 'var(--color-border)'}`,
+                  boxShadow: proposalType === 'General' ? 'var(--shadow-lg)' : 'none'
+                }}
+                onMouseEnter={(e) => {
+                  if (proposalType !== 'General') {
+                    e.currentTarget.style.borderColor = 'var(--color-accent)'
+                    e.currentTarget.style.backgroundColor = 'var(--color-surface-2)'
+                  }
+                }}
+                onMouseLeave={(e) => {
+                  if (proposalType !== 'General') {
+                    e.currentTarget.style.borderColor = 'var(--color-border)'
+                    e.currentTarget.style.backgroundColor = 'var(--color-surface)'
+                  }
+                }}
               >
                 اقتراح عام
               </button>
               <button
                 type="button"
                 onClick={() => setProposalType('TeamSpecific')}
-                className={`flex-1 px-4 py-3 rounded-lg font-medium transition-all ${
-                  proposalType === 'TeamSpecific'
-                    ? 'bg-indigo-600 text-white shadow-lg'
-                    : ''
-                }`}
+                className="flex-1 px-4 py-3 rounded-lg font-medium transition-all"
+                style={{
+                  backgroundColor: proposalType === 'TeamSpecific' ? 'var(--color-primary)' : 'var(--color-surface)',
+                  color: proposalType === 'TeamSpecific' ? 'white' : 'var(--color-text)',
+                  border: `2px solid ${proposalType === 'TeamSpecific' ? 'var(--color-primary)' : 'var(--color-border)'}`,
+                  boxShadow: proposalType === 'TeamSpecific' ? 'var(--shadow-lg)' : 'none'
+                }}
+                onMouseEnter={(e) => {
+                  if (proposalType !== 'TeamSpecific') {
+                    e.currentTarget.style.borderColor = 'var(--color-primary)'
+                    e.currentTarget.style.backgroundColor = 'var(--color-surface-2)'
+                  }
+                }}
+                onMouseLeave={(e) => {
+                  if (proposalType !== 'TeamSpecific') {
+                    e.currentTarget.style.borderColor = 'var(--color-border)'
+                    e.currentTarget.style.backgroundColor = 'var(--color-surface)'
+                  }
+                }}
               >
                 اقتراح خاص بالفريق
               </button>
@@ -107,14 +135,14 @@ export default function ProposalModal({ onClose }: ProposalModalProps) {
 
 
           <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-2">
+            <label className="block text-sm font-semibold mb-2" style={{ color: 'var(--color-text)' }}>
               عنوان الاقتراح
             </label>
             <input
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="input-field focus:ring-purple-500 focus:border-purple-500"
+              className="input-field"
               placeholder="أدخل عنوان الاقتراح"
               required
               minLength={5}
@@ -123,13 +151,13 @@ export default function ProposalModal({ onClose }: ProposalModalProps) {
           </div>
 
           <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-2">
+            <label className="block text-sm font-semibold mb-2" style={{ color: 'var(--color-text)' }}>
               وصف الاقتراح
             </label>
             <textarea
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="input-field focus:ring-purple-500 focus:border-purple-500 min-h-[120px] resize-none"
+              className="input-field min-h-[120px] resize-none"
               placeholder="أدخل وصف الاقتراح"
               required
             />

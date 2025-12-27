@@ -26,5 +26,10 @@ public interface IUserRepository
     Task AddAsync(User user, CancellationToken cancellationToken = default);
     void Update(User user);
     void Delete(User user);
+    
+    // UserPermission operations
+    Task<bool> HasDirectPermissionAsync(Guid userId, Guid permissionId, CancellationToken cancellationToken = default);
+    Task AddUserPermissionAsync(UserPermission userPermission, CancellationToken cancellationToken = default);
+    void RemoveUserPermission(UserPermission userPermission);
 }
 

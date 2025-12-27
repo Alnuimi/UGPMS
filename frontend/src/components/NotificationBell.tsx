@@ -11,7 +11,11 @@ import toast from 'react-hot-toast'
 import ConfirmModal from './ConfirmModal'
 import { useTranslation } from '../i18n/useTranslation'
 
-export default function NotificationBell() {
+interface NotificationBellProps {
+  variant?: 'navbar' | 'sidebar'
+}
+
+export default function NotificationBell({ variant = 'navbar' }: NotificationBellProps) {
   const { user } = useAuth()
   const { notifications, unreadCount } = useNotifications()
   const { t, dir } = useTranslation()
@@ -19,11 +23,13 @@ export default function NotificationBell() {
   const [showAcceptConfirm, setShowAcceptConfirm] = useState(false)
   const [showRejectConfirm, setShowRejectConfirm] = useState(false)
   const [selectedInvitation, setSelectedInvitation] = useState<{ id: string; teamId: string; teamName?: string } | null>(null)
-  const [dropdownPosition, setDropdownPosition] = useState<{ top: number; right: number; width: number; maxHeight: number } | null>(null)
+  const [dropdownPosition, setDropdownPosition] = useState<{ top: number; right: number; left: number; width: number; maxHeight: number } | null>(null)
   const dropdownRef = useRef<HTMLDivElement>(null)
   const buttonRef = useRef<HTMLButtonElement>(null)
   const navigate = useNavigate()
   const queryClient = useQueryClient()
+  const isRTL = dir === 'rtl'
+  const isSidebar = variant === 'sidebar'
 
   const markAsReadMutation = useMutation(notificationsService.markAsRead, {
     onSuccess: () => {
@@ -65,7 +71,6 @@ export default function NotificationBell() {
   const handleAcceptInvitation = async (e: React.MouseEvent, notification: NotificationDto) => {
     e.stopPropagation()
     try {
-      // جلب الدعوات للعثور على invitationId
       const invitations = await teamsService.getMyInvitations()
       const invitation = invitations.find(inv => inv.teamId === notification.relatedEntityId)
       if (invitation) {
@@ -87,7 +92,6 @@ export default function NotificationBell() {
   const handleRejectInvitation = async (e: React.MouseEvent, notification: NotificationDto) => {
     e.stopPropagation()
     try {
-      // جلب الدعوات للعثور على invitationId
       const invitations = await teamsService.getMyInvitations()
       const invitation = invitations.find(inv => inv.teamId === notification.relatedEntityId)
       if (invitation) {
@@ -129,7 +133,6 @@ export default function NotificationBell() {
     }
   }
 
-  // Update dropdown position when window resizes
   useEffect(() => {
     const updatePosition = () => {
       if (isOpen) {
@@ -152,7 +155,6 @@ export default function NotificationBell() {
     }
   }, [isOpen])
 
-  // Close dropdown when clicking outside
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node) &&
@@ -176,9 +178,7 @@ export default function NotificationBell() {
       await markAsReadMutation.mutateAsync(notification.id)
     }
     
-    // Navigate based on notification type
     if (notification.type === 'TeamInvitation') {
-      // Navigate to team details page - it will show invitation accept/reject interface
       navigate(`/teams/${notification.relatedEntityId}`)
     } else if (notification.relatedEntityType === 'Team') {
       navigate(`/teams/${notification.relatedEntityId}`)
@@ -203,50 +203,57 @@ export default function NotificationBell() {
     const viewportWidth = window.innerWidth
     const viewportHeight = window.innerHeight
     
-    // Responsive widths based on breakpoints
-    const isMobile = viewportWidth < 640 // sm
-    const isTablet = viewportWidth >= 640 && viewportWidth < 768 // md
-    const dropdownWidth = isMobile ? viewportWidth - 16 : isTablet ? 320 : 384 // w-80 = 320px, w-96 = 384px
+    const isMobile = viewportWidth < 640
+    const isTablet = viewportWidth >= 640 && viewportWidth < 768
+    const dropdownWidth = isMobile ? viewportWidth - 16 : isTablet ? 320 : 384
     
-    // Calculate right position
-    let right = viewportWidth - rect.right
-    
-    // On mobile, use full width with padding
-    if (isMobile) {
-      right = 8 // 8px padding from right edge
-    } else {
-      // On tablet and desktop, align to button but prevent overflow
-      const spaceOnRight = viewportWidth - rect.right
-      const spaceOnLeft = rect.left
-      
-      // If dropdown would overflow on the right, align to right edge
-      if (spaceOnRight < dropdownWidth) {
-        right = 8
-      } 
-      // If dropdown would overflow on the left, align to left edge
-      else if (spaceOnLeft < dropdownWidth) {
-        right = viewportWidth - dropdownWidth - 8
+    let left = 0
+    let right = 0
+    let top = rect.bottom + 8
+
+    if (isSidebar) {
+      // For sidebar variant, position to the right/left of the button
+      if (isRTL) {
+        right = viewportWidth - rect.left + 8
+        left = 0
+      } else {
+        left = rect.right + 8
+        right = 0
       }
-      // Otherwise, align to button (default behavior)
+      top = rect.top
+    } else {
+      if (isMobile) {
+        left = 8
+        right = 8
+      } else {
+        right = viewportWidth - rect.right
+        left = 0
+        
+        const spaceOnRight = viewportWidth - rect.right
+        if (spaceOnRight < dropdownWidth) {
+          right = 8
+        }
+      }
     }
     
-    // Calculate top position and ensure it doesn't go below viewport
-    let top = rect.bottom + 8
     const maxHeight = isMobile ? viewportHeight - top - 8 : 500
     const estimatedHeight = Math.min(maxHeight, 500)
     
-    // If dropdown would overflow bottom, show above button
     if (top + estimatedHeight > viewportHeight) {
-      top = rect.top - estimatedHeight - 8
-      // If still doesn't fit, align to top
-      if (top < 8) {
-        top = 8
+      if (isSidebar) {
+        top = Math.max(8, viewportHeight - estimatedHeight - 8)
+      } else {
+        top = rect.top - estimatedHeight - 8
+        if (top < 8) {
+          top = 8
+        }
       }
     }
     
     return {
       top: Math.max(8, top),
-      right: Math.max(8, Math.min(right, viewportWidth - dropdownWidth - 8)),
+      right: Math.max(0, right),
+      left: Math.max(0, left),
       width: dropdownWidth,
       maxHeight: isMobile ? viewportHeight - Math.max(8, top) - 8 : 500
     }
@@ -262,21 +269,54 @@ export default function NotificationBell() {
     setIsOpen(!isOpen)
   }
 
-  const recentNotifications = notifications.slice(0, 5) // Show only 5 most recent
+  const recentNotifications = notifications.slice(0, 5)
   const hasUnread = unreadCount > 0
+
+  // Sidebar variant button style
+  const sidebarButtonStyle = {
+    backgroundColor: isOpen ? 'var(--color-primary-soft)' : 'transparent',
+    color: 'var(--color-text)',
+    border: '1px solid var(--color-border)'
+  }
+
+  // Navbar variant button style  
+  const navbarButtonStyle = {}
 
   return (
     <div className="relative" ref={dropdownRef}>
       <button
         ref={buttonRef}
         onClick={handleToggleDropdown}
-        className="relative p-2 text-white hover:bg-white/20 rounded-lg transition-all duration-200"
+        className={`relative p-2 rounded-lg transition-all duration-200 ${
+          isSidebar 
+            ? 'hover:bg-[var(--color-surface-2)]' 
+            : 'text-white hover:bg-white/20'
+        }`}
+        style={isSidebar ? sidebarButtonStyle : navbarButtonStyle}
         title={t('navbar.notifications')}
         aria-label={t('navbar.notifications')}
+        onMouseEnter={(e) => {
+          if (isSidebar && !isOpen) {
+            e.currentTarget.style.backgroundColor = 'var(--color-surface-2)'
+          }
+        }}
+        onMouseLeave={(e) => {
+          if (isSidebar && !isOpen) {
+            e.currentTarget.style.backgroundColor = 'transparent'
+          }
+        }}
       >
         <Bell className="w-4 h-4 sm:w-5 sm:h-5" />
         {hasUnread && (
-          <span className="absolute top-0 right-0 bg-red-500 text-white text-[10px] sm:text-xs font-bold rounded-full min-w-[18px] h-[18px] sm:min-w-[20px] sm:h-[20px] flex items-center justify-center border-2 border-indigo-600 leading-none px-0.5 sm:px-1 transform translate-x-1/2 -translate-y-1/2">
+          <span 
+            className="absolute top-0 text-white text-[10px] sm:text-xs font-bold rounded-full min-w-[18px] h-[18px] sm:min-w-[20px] sm:h-[20px] flex items-center justify-center leading-none px-0.5 sm:px-1 transform translate-x-1/2 -translate-y-1/2"
+            style={{ 
+              backgroundColor: 'var(--color-danger)',
+              borderWidth: '2px',
+              borderColor: isSidebar ? 'var(--color-surface)' : 'var(--color-primary)',
+              [isRTL ? 'left' : 'right']: 0
+            }}
+          >
             {unreadCount > 9 ? '9+' : unreadCount}
           </span>
         )}
@@ -284,11 +324,13 @@ export default function NotificationBell() {
 
       {isOpen && dropdownPosition && (
         <div 
+          ref={dropdownRef}
           className="fixed card rounded-xl shadow-2xl border z-[9999] overflow-hidden flex flex-col"
-          style={{ borderColor: 'var(--color-border)' }}
           style={{ 
+            borderColor: 'var(--color-border)',
             top: `${dropdownPosition.top}px`,
-            right: `${dropdownPosition.right}px`,
+            ...(dropdownPosition.left > 0 ? { left: `${dropdownPosition.left}px` } : {}),
+            ...(dropdownPosition.right > 0 ? { right: `${dropdownPosition.right}px` } : {}),
             width: `${dropdownPosition.width}px`,
             maxWidth: `${dropdownPosition.width}px`,
             maxHeight: `${dropdownPosition.maxHeight}px`
@@ -346,65 +388,65 @@ export default function NotificationBell() {
                             !notification.isRead ? 'bg-indigo-500' : 'bg-gray-300'
                           }`} />
                           <div className="flex-1 min-w-0">
-                        <p className={`text-sm font-semibold mb-1 ${
-                          !notification.isRead ? 'text-gray-900' : 'text-gray-600'
-                        }`}>
-                          {notification.title}
-                        </p>
-                        <p className="text-xs text-gray-500 line-clamp-2">
-                          {notification.message}
-                        </p>
-                        <p className="text-xs text-gray-400 mt-1">
-                          {new Date(notification.createdDate).toLocaleDateString('ar-SA', {
-                            month: 'short',
-                            day: 'numeric',
-                            hour: '2-digit',
-                            minute: '2-digit'
-                          })}
-                        </p>
-                      </div>
-                    </div>
-                  </button>
-                  {isTeamInvitation && (
-                    <div className={`px-4 pb-4 flex gap-2 ${dir === 'rtl' ? 'flex-row-reverse' : ''}`}>
-                      <button
-                        onClick={(e) => handleAcceptInvitation(e, notification)}
-                        disabled={acceptInvitationMutation.isLoading}
-                        className="flex-1 btn-primary text-xs py-2 flex items-center justify-center gap-1"
-                      >
-                        {acceptInvitationMutation.isLoading ? (
-                          <>
-                            <div className="animate-spin rounded-full h-3 w-3 border-b-2 border-white"></div>
-                            <span>{t('navbar.accepting')}</span>
-                          </>
-                        ) : (
-                          <>
-                            <CheckCircle className="w-3 h-3" />
-                            <span>{t('navbar.accept')}</span>
-                          </>
-                        )}
+                            <p className={`text-sm font-semibold mb-1 ${
+                              !notification.isRead ? 'text-gray-900' : 'text-gray-600'
+                            }`}>
+                              {notification.title}
+                            </p>
+                            <p className="text-xs text-gray-500 line-clamp-2">
+                              {notification.message}
+                            </p>
+                            <p className="text-xs text-gray-400 mt-1">
+                              {new Date(notification.createdDate).toLocaleDateString('ar-SA', {
+                                month: 'short',
+                                day: 'numeric',
+                                hour: '2-digit',
+                                minute: '2-digit'
+                              })}
+                            </p>
+                          </div>
+                        </div>
                       </button>
-                      <button
-                        onClick={(e) => handleRejectInvitation(e, notification)}
-                        disabled={rejectInvitationMutation.isLoading}
-                        className="flex-1 btn-secondary text-xs py-2 flex items-center justify-center gap-1 text-red-600 hover:bg-red-50"
-                      >
-                        {rejectInvitationMutation.isLoading ? (
-                          <>
-                            <div className="animate-spin rounded-full h-3 w-3 border-b-2 border-red-600"></div>
-                            <span>{t('navbar.rejecting')}</span>
-                          </>
-                        ) : (
-                          <>
-                            <X className="w-3 h-3" />
-                            <span>{t('navbar.reject')}</span>
-                          </>
-                        )}
-                      </button>
+                      {isTeamInvitation && (
+                        <div className={`px-4 pb-4 flex gap-2 ${dir === 'rtl' ? 'flex-row-reverse' : ''}`}>
+                          <button
+                            onClick={(e) => handleAcceptInvitation(e, notification)}
+                            disabled={acceptInvitationMutation.isLoading}
+                            className="flex-1 btn-primary text-xs py-2 flex items-center justify-center gap-1"
+                          >
+                            {acceptInvitationMutation.isLoading ? (
+                              <>
+                                <div className="animate-spin rounded-full h-3 w-3 border-b-2 border-white"></div>
+                                <span>{t('navbar.accepting')}</span>
+                              </>
+                            ) : (
+                              <>
+                                <CheckCircle className="w-3 h-3" />
+                                <span>{t('navbar.accept')}</span>
+                              </>
+                            )}
+                          </button>
+                          <button
+                            onClick={(e) => handleRejectInvitation(e, notification)}
+                            disabled={rejectInvitationMutation.isLoading}
+                            className="flex-1 btn-secondary text-xs py-2 flex items-center justify-center gap-1 text-red-600 hover:bg-red-50"
+                          >
+                            {rejectInvitationMutation.isLoading ? (
+                              <>
+                                <div className="animate-spin rounded-full h-3 w-3 border-b-2 border-red-600"></div>
+                                <span>{t('navbar.rejecting')}</span>
+                              </>
+                            ) : (
+                              <>
+                                <X className="w-3 h-3" />
+                                <span>{t('navbar.reject')}</span>
+                              </>
+                            )}
+                          </button>
+                        </div>
+                      )}
                     </div>
-                  )}
-                </div>
-                )
+                  )
                 })}
               </div>
             )}
@@ -466,4 +508,3 @@ export default function NotificationBell() {
     </div>
   )
 }
-

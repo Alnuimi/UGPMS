@@ -56,13 +56,20 @@
     "sessionExpired": "انتهت صلاحية الجلسة، يرجى تسجيل الدخول مرة أخرى",
     "loading": "جاري التحميل...",
     "save": "حفظ",
+    "saving": "جاري الحفظ...",
     "cancel": "إلغاء",
     "delete": "حذف",
     "edit": "تعديل",
     "create": "إنشاء",
     "close": "إغلاق",
     "success": "تم بنجاح",
-    "failed": "فشل"
+    "failed": "فشل",
+    "showMore": "عرض المزيد",
+    "showLess": "عرض أقل",
+    "expand": "توسيع",
+    "collapse": "طي",
+    "next": "التالي",
+    "previous": "السابق"
   },
   "api": {
     "errors": {
@@ -98,6 +105,7 @@
     "menu": "القائمة",
     "dashboard": "لوحة التحكم",
     "settings": "إعدادات الثيم",
+    "profile": "الملف الشخصي",
     "colleges": "الكليات",
     "departments": "الأقسام",
     "students": "الطلاب",
@@ -109,7 +117,15 @@
     "departmentHeadProposals": "مراجعة المشاريع المقدمة",
     "supervisorProjects": "مشاريعي للإشراف",
     "deliverables": "التسليمات",
-    "notifications": "الإشعارات"
+    "notifications": "الإشعارات",
+    "admin": "الصلاحيات والأدوار",
+    "groups": {
+      "dashboard": "لوحة التحكم",
+      "projectManagement": "إدارة المشاريع",
+      "deliverablesTracking": "التسليمات والمتابعة",
+      "administration": "الإدارة",
+      "settings": "الإعدادات"
+    }
   },
   "navbar": {
     "logoutSuccess": "تم تسجيل الخروج بنجاح",
@@ -475,15 +491,199 @@
       }
     }
   },
-  "common": {
-    "showMore": "عرض المزيد",
-    "showLess": "عرض أقل",
-    "expand": "توسيع",
-    "collapse": "طي",
-    "close": "إغلاق",
-    "cancel": "إلغاء",
-    "next": "التالي",
-    "previous": "السابق"
+  "colleges": {
+    "title": "إدارة الكليات",
+    "description": "إدارة وتنظيم الكليات في النظام",
+    "create": "إنشاء كلية جديدة",
+    "edit": "تعديل الكلية",
+    "update": "تحديث الكلية",
+    "delete": "حذف الكلية",
+    "code": "الكود",
+    "name": "الاسم",
+    "numberDepartments": "عدد الأقسام",
+    "namePlaceholder": "أدخل اسم الكلية",
+    "codePlaceholder": "مثال: CS, IT, etc.",
+    "codeRequired": "يجب أن يكون كود الكلية مطلوب",
+    "nameRequired": "يجب أن يكون اسم الكلية مطلوب",
+    "codeUnique": "يجب أن يكون كود الكلية فريداً",
+    "nameUnique": "يجب أن يكون اسم الكلية فريداً",
+    "codeMinLength": "يجب أن يكون كود الكلية لا يقل عن 3 أحرف",
+    "nameMinLength": "يجب أن يكون اسم الكلية لا يقل عن 3 أحرف",
+    "noColleges": "لا توجد كليات",
+    "startCreating": "ابدأ بإضافة كلية جديدة",
+    "createdAt": "تاريخ الإنشاء",
+    "actions": "الإجراءات",
+    "department": "قسم",
+    "deleteConfirm": "تأكيد الحذف",
+    "deleteConfirmMessage": "هل أنت متأكد من حذف هذه الكلية؟",
+    "college": "الكلية",
+    "messages": {
+      "create":{
+        "success": "تم إنشاء الكلية بنجاح",
+        "notAuthorized": "ليس لديك صلاحية لإنشاء الكليات",
+        "noPermission": "ليس لديك صلاحية لإنشاء الكليات",
+        "error": "حدث خطأ أثناء إنشاء الكلية"
+      },
+      "edit":{
+        "success": "تم تحديث الكلية بنجاح",
+        "notAuthorized": "ليس لديك صلاحية لتحديث الكليات",
+        "noPermission": "ليس لديك صلاحية لتحديث الكليات",
+        "error": "حدث خطأ أثناء تحديث الكلية"
+      },
+      "delete":{
+        "success": "تم حذف الكلية بنجاح",
+        "notAuthorized": "ليس لديك صلاحية لحذف الكليات",
+        "noPermission": "ليس لديك صلاحية لحذف الكليات",
+        "error": "حدث خطأ أثناء حذف الكلية"
+      }
+    }
+  },
+  "admin": {
+    "title": "إدارة الصلاحيات والأدوار",
+    "description": "إدارة الأدوار والصلاحيات وتعيينها للمستخدمين",
+    "tabs": {
+      "roles": "الأدوار",
+      "permissions": "مصفوفة الصلاحيات",
+      "users": "المستخدمين",
+      "userPermissions": "صلاحيات المستخدمين",
+      "audit": "سجل التغييرات",
+      "importExport": "استيراد/تصدير"
+    },
+    "roles": {
+      "title": "إدارة الأدوار",
+      "name": "اسم الدور",
+      "description": "الوصف",
+      "isActive": "نشط",
+      "isSystemRole": "دور نظامي",
+      "permissionCount": "صلاحية",
+      "actions": "الإجراءات",
+      "edit": "تعديل",
+      "editRole": "تعديل الدور",
+      "cannotEditSystem": "لا يمكن تعديل الأدوار النظامية",
+      "nameReadonly": "لا يمكن تغيير اسم الدور",
+      "descriptionPlaceholder": "وصف الدور...",
+      "createSuccess": "تم إنشاء الدور بنجاح",
+      "createError": "حدث خطأ أثناء إنشاء الدور",
+      "updateSuccess": "تم تحديث الدور بنجاح",
+      "updateError": "حدث خطأ أثناء تحديث الدور"
+    },
+    "permissions": {
+      "title": "مصفوفة الصلاحيات",
+      "permission": "الصلاحية",
+      "category": "الفئة",
+      "apply": "تطبيق التغييرات",
+      "pendingChanges": "لديك {{count}} تغييرات معلقة",
+      "hasPermission": "لديه الصلاحية",
+      "noPermission": "ليس لديه الصلاحية",
+      "pendingChange": "تغيير معلق",
+      "assignSuccess": "تم تعيين الصلاحية بنجاح",
+      "assignError": "حدث خطأ أثناء تعيين الصلاحية",
+      "removeSuccess": "تم إزالة الصلاحية بنجاح",
+      "removeError": "حدث خطأ أثناء إزالة الصلاحية",
+      "applySuccess": "تم تطبيق {{count}} تغييرات بنجاح",
+      "applyPartialError": "فشل تطبيق {{count}} تغييرات",
+      "applyError": "حدث خطأ أثناء تطبيق التغييرات"
+    },
+    "users": {
+      "title": "تعيين الأدوار للمستخدمين",
+      "description": "اختر مستخدم لعرض وتعديل أدواره",
+      "searchPlaceholder": "بحث عن مستخدم...",
+      "currentRoles": "الأدوار الحالية",
+      "assignRole": "تعيين دور",
+      "removeRole": "إزالة دور",
+      "noRoles": "لا توجد أدوار",
+      "noUsers": "لا يوجد مستخدمين",
+      "selectUser": "اختر مستخدم من القائمة",
+      "assignSuccess": "تم تعيين الدور بنجاح",
+      "assignError": "حدث خطأ أثناء تعيين الدور",
+      "removeSuccess": "تم إزالة الدور بنجاح",
+      "removeError": "حدث خطأ أثناء إزالة الدور"
+    },
+    "userPermissions": {
+      "title": "صلاحيات المستخدمين المباشرة",
+      "description": "تعيين صلاحيات مباشرة للمستخدمين (بالإضافة إلى صلاحيات الأدوار)",
+      "searchPlaceholder": "بحث عن مستخدم...",
+      "directPermissions": "الصلاحيات المباشرة",
+      "assignPermission": "تعيين صلاحية",
+      "removePermission": "إزالة صلاحية",
+      "noDirectPermissions": "لا توجد صلاحيات مباشرة",
+      "noUsers": "لا يوجد مستخدمين",
+      "selectUser": "اختر مستخدم من القائمة",
+      "assignSuccess": "تم تعيين الصلاحية بنجاح",
+      "assignError": "حدث خطأ أثناء تعيين الصلاحية",
+      "removeSuccess": "تم إزالة الصلاحية بنجاح",
+      "removeError": "حدث خطأ أثناء إزالة الصلاحية",
+      "note": "الصلاحيات المباشرة تُضاف إلى صلاحيات الأدوار المعينة للمستخدم. استخدم هذه الميزة لمنح صلاحيات استثنائية."
+    },
+    "audit": {
+      "title": "سجل التغييرات",
+      "user": "المستخدم",
+      "action": "الإجراء",
+      "target": "الهدف",
+      "before": "قبل",
+      "after": "بعد",
+      "date": "التاريخ",
+      "filter": "فلترة",
+      "refresh": "تحديث",
+      "fromDate": "من تاريخ",
+      "toDate": "إلى تاريخ",
+      "actionType": "نوع الإجراء",
+      "allActions": "جميع الإجراءات",
+      "clearFilters": "مسح الفلاتر",
+      "noLogs": "لا توجد سجلات",
+      "noLogsDescription": "لم يتم تسجيل أي تغييرات بعد",
+      "notAvailable": "سجل التغييرات غير متاح",
+      "notAvailableDescription": "هذه الميزة غير متاحة حالياً",
+      "actions": {
+        "roleCreated": "إنشاء دور",
+        "roleUpdated": "تحديث دور",
+        "permissionAssigned": "تعيين صلاحية",
+        "permissionRemoved": "إزالة صلاحية",
+        "userRoleAssigned": "تعيين دور لمستخدم",
+        "userRoleRemoved": "إزالة دور من مستخدم",
+        "userPermissionAssigned": "تعيين صلاحية لمستخدم",
+        "userPermissionRemoved": "إزالة صلاحية من مستخدم"
+      }
+    },
+    "confirm": {
+      "title": "تأكيد التغييرات",
+      "message": "هل أنت متأكد من تطبيق التغييرات التالية؟",
+      "add": "إضافة",
+      "remove": "إزالة",
+      "to": "إلى",
+      "from": "من",
+      "apply": "تطبيق",
+      "applying": "جاري التطبيق...",
+      "totalChanges": "إجمالي التغييرات",
+      "cancel": "إلغاء"
+    },
+    "importExport": {
+      "title": "استيراد وتصدير",
+      "description": "تصدير الحالة الحالية أو استيراد إعدادات جديدة",
+      "import": "استيراد",
+      "export": "تصدير",
+      "exportCurrent": "تصدير الحالة الحالية",
+      "exportDescription": "تحميل ملف JSON يحتوي على الأدوار والصلاحيات",
+      "exportSuccess": "تم تصدير البيانات بنجاح",
+      "exportError": "حدث خطأ أثناء التصدير",
+      "exporting": "جاري التصدير...",
+      "importFile": "استيراد من ملف",
+      "importDescription": "رفع ملف JSON لتحديث الإعدادات",
+      "selectFile": "اختر ملف JSON",
+      "validating": "جاري التحقق...",
+      "validFile": "الملف صالح",
+      "invalidFile": "الملف غير صالح",
+      "rolesCount": "أدوار",
+      "permissionsCount": "صلاحيات",
+      "assignmentsCount": "تعيينات",
+      "importWarning": "تحذير: الاستيراد سيؤدي إلى تحديث الإعدادات الحالية. تأكد من مراجعة التغييرات قبل التطبيق.",
+      "importNote": "ملاحظة: تحتاج هذه الميزة إلى دعم من الخادم للتطبيق الفعلي.",
+      "errors": {
+        "title": "أخطاء التحقق",
+        "missingRolePermissions": "الملف لا يحتوي على بيانات rolePermissions",
+        "invalidJson": "الملف ليس بصيغة JSON صالحة"
+      }
+    }
   }
 }
 

@@ -1,0 +1,97 @@
+// Admin Types - مطابقة تماماً لـ JSON الخاص بالنظام
+
+export interface Permission {
+  id: string
+  name: string
+  arabicName: string
+  category: string
+}
+
+export interface Role {
+  id: string
+  name: string
+  description: string
+  isSystemRole: boolean
+  permissionCount?: number
+  permissions?: string[]
+}
+
+export interface RoleDetail extends Role {
+  permissions: PermissionDto[]
+}
+
+export interface PermissionDto {
+  id: string
+  name: string
+  description: string
+  category: string
+}
+
+export interface RolePermissionUpdate {
+  roleId: string
+  permissionName: string
+  action: 'add' | 'remove'
+}
+
+export interface UserWithRoles {
+  id: string
+  username: string
+  email: string
+  userType: string
+  isActive: boolean
+  roles: string[]
+  permissions?: string[]
+}
+
+export interface UserDetail {
+  id: string
+  username: string
+  email: string
+  userType: string
+  isActive: boolean
+  roles: string[]
+  permissions: string[]
+}
+
+export interface UserPermissionUpdate {
+  userId: string
+  permissionId: string
+  action: 'add' | 'remove'
+}
+
+export interface AuditLogEntry {
+  id: string
+  userId: string
+  userName: string
+  action: string
+  targetType: 'role' | 'permission' | 'user'
+  targetId: string
+  targetName: string
+  before: Record<string, any> | null
+  after: Record<string, any> | null
+  createdAt: string
+}
+
+export interface PermissionsByCategory {
+  [category: string]: Permission[]
+}
+
+export interface PendingChange {
+  type: 'add' | 'remove'
+  roleId: string
+  roleName: string
+  permissionId: string
+  permissionName: string
+  permissionArabicName: string
+}
+
+export interface ImportPreview {
+  roles: {
+    name: string
+    action: 'add' | 'update' | 'unchanged'
+    permissions: string[]
+  }[]
+  isValid: boolean
+  errors: string[]
+}
+

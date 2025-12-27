@@ -7,11 +7,13 @@ using Sila.Application.Features.Academic.Students.Commands.UpdateStudent;
 using Sila.Application.Features.Academic.Students.Dtos;
 using Sila.Application.Features.Academic.Students.Queries.GetAllStudents;
 using Sila.Application.Features.Academic.Students.Queries.GetStudentById;
+using Microsoft.AspNetCore.Authorization;
 
 namespace Sila.Api.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorize]
 public class StudentsController : ControllerBase
 {
     private readonly IMediator _mediator;
@@ -22,6 +24,7 @@ public class StudentsController : ControllerBase
     }
 
     [HttpGet]
+    [Authorize(Policy = "Permission:Students.Read")]
     public async Task<ActionResult<List<StudentDto>>> GetAll()
     {
         var result = await _mediator.Send(new GetAllStudentsQuery());
@@ -29,6 +32,7 @@ public class StudentsController : ControllerBase
     }
 
     [HttpGet("{id}")]
+    [Authorize(Policy = "Permission:Students.Read")]
     public async Task<ActionResult<StudentDto>> GetById(Guid id)
     {
         var result = await _mediator.Send(new GetStudentByIdQuery { Id = id });
@@ -36,6 +40,7 @@ public class StudentsController : ControllerBase
     }
 
     [HttpPost]
+    [Authorize(Policy = "Permission:Students.Create")]
     public async Task<ActionResult<Guid>> Create([FromBody] CreateStudentCommand command)
     {
         var result = await _mediator.Send(command);
@@ -43,6 +48,7 @@ public class StudentsController : ControllerBase
     }
 
     [HttpPut("{id}")]
+    [Authorize(Policy = "Permission:Students.Update")]
     public async Task<IActionResult> Update(Guid id, [FromBody] UpdateStudentCommand command)
     {
         if (id != command.Id)
@@ -55,6 +61,7 @@ public class StudentsController : ControllerBase
     }
 
     [HttpDelete("{id}")]
+    [Authorize(Policy = "Permission:Students.Delete")]
     public async Task<IActionResult> Delete(Guid id)
     {
         var result = await _mediator.Send(new DeleteStudentCommand { Id = id });
