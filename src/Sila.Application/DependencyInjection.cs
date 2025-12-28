@@ -12,13 +12,20 @@ public static class DependencyInjection
     public static IServiceCollection AddApplication(this IServiceCollection services)
     {
         // Add FluentValidation
-        services.AddValidatorsFromAssembly(Assembly.GetExecutingAssembly());
+        services.AddMediatR(configuration =>
+        {
+             configuration.RegisterServicesFromAssembly(typeof(DependencyInjection).Assembly);
 
+            configuration.AddOpenBehavior(typeof(LoggingBehavior<,>));
+
+            configuration.AddOpenBehavior(typeof(ValidationBehavior<,>));
+
+           // configuration.AddOpenBehavior(typeof(QueryCachingBehavior<,>));
+        });
+        
+         
         // Add MediatR
-        services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(Assembly.GetExecutingAssembly()));
-
-        // Add Pipeline Behaviors
-        services.AddTransient(typeof(IPipelineBehavior<,>), typeof(ValidationBehavior<,>));
+        services.AddValidatorsFromAssembly(typeof(DependencyInjection).Assembly, includeInternalTypes: true);
 
         // Add AutoMapper
         services.AddAutoMapper(typeof(MappingProfile));

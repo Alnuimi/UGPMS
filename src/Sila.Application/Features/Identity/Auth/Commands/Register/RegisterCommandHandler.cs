@@ -7,6 +7,7 @@ using Sila.Domain.Identity.Entities;
 using Sila.Domain.Identity.Repositories;
 using Sila.Domain.Identity.ValueObjects;
 using Sila.Domain.SharedKernel;
+using Microsoft.Extensions.Logging;
 
 namespace Sila.Application.Features.Identity.Auth.Commands.Register;
 
@@ -20,7 +21,7 @@ internal sealed class RegisterCommandHandler : IRequestHandler<RegisterCommand, 
     private readonly IPasswordHasher _passwordHasher;
     private readonly IVerificationService _verificationService;
     private readonly IUnitOfWork _unitOfWork;
-
+    private readonly ILogger<RegisterCommandHandler> _logger;
     public RegisterCommandHandler(
         IUserRepository userRepository,
         IStudentRepository studentRepository,
@@ -29,7 +30,8 @@ internal sealed class RegisterCommandHandler : IRequestHandler<RegisterCommand, 
         IDepartmentRepository departmentRepository,
         IPasswordHasher passwordHasher,
         IVerificationService verificationService,
-        IUnitOfWork unitOfWork)
+        IUnitOfWork unitOfWork,
+        ILogger<RegisterCommandHandler> logger)
     {
         _userRepository = userRepository;
         _studentRepository = studentRepository;
@@ -39,6 +41,7 @@ internal sealed class RegisterCommandHandler : IRequestHandler<RegisterCommand, 
         _passwordHasher = passwordHasher;
         _verificationService = verificationService;
         _unitOfWork = unitOfWork;
+        _logger = logger;
     }
 
     public async Task<Result<RegisterResponse>> Handle(RegisterCommand request, CancellationToken cancellationToken)
@@ -46,6 +49,9 @@ internal sealed class RegisterCommandHandler : IRequestHandler<RegisterCommand, 
         // Business Logic Validation: Check if username exists
         if (await _userRepository.UsernameExistsAsync(request.Username, cancellationToken))
         {
+            _logger.LogWarning("Username already exists: {Username}",
+                 request.Username);
+
             return Result.Failure<RegisterResponse>(Error.Conflict(
                 "Auth.Register.UsernameExists",
                 "Username already exists",
@@ -56,6 +62,9 @@ internal sealed class RegisterCommandHandler : IRequestHandler<RegisterCommand, 
         // Business Logic Validation: Check if email exists
         if (await _userRepository.EmailExistsAsync(request.Email, cancellationToken))
         {
+            _logger.LogWarning("Email already exists: {Email}",
+                 request.Email);
+                 
             return Result.Failure<RegisterResponse>(Error.Conflict(
                 "Auth.Register.EmailExists",
                 "Email already exists",
@@ -75,6 +84,9 @@ internal sealed class RegisterCommandHandler : IRequestHandler<RegisterCommand, 
             var student = await _studentRepository.GetByStudentNumberAsync(request.StudentNumber, cancellationToken);
             if (student == null)
             {
+                _logger.LogWarning("Student not found: {StudentNumber}",
+                     request.StudentNumber);
+                     
                 return Result.Failure<RegisterResponse>(Error.NotFound(
                     "Student.NotFound",
                     $"Student with number '{request.StudentNumber}' not found.",
@@ -86,6 +98,9 @@ internal sealed class RegisterCommandHandler : IRequestHandler<RegisterCommand, 
             var existingUser = await _userRepository.GetByStudentIdAsync(student.Id, cancellationToken);
             if (existingUser != null)
             {
+                _logger.LogWarning("Student already has a user account: {StudentNumber}",
+                     request.StudentNumber);
+                     
                 return Result.Failure<RegisterResponse>(Error.Conflict(
                     "Auth.Register.StudentHasAccount",
                     "This student already has a user account",
@@ -102,6 +117,9 @@ internal sealed class RegisterCommandHandler : IRequestHandler<RegisterCommand, 
             var staff = await _staffRepository.GetByStaffNumberAsync(request.StaffNumber, cancellationToken);
             if (staff == null)
             {
+                _logger.LogWarning("Staff not found: {StaffNumber}",
+                     request.StaffNumber);
+                     
                 return Result.Failure<RegisterResponse>(Error.NotFound(
                     "UniversityStaff.NotFound",
                     $"Staff member with number '{request.StaffNumber}' not found.",
@@ -113,6 +131,9 @@ internal sealed class RegisterCommandHandler : IRequestHandler<RegisterCommand, 
             var existingUser = await _userRepository.GetByStaffIdAsync(staff.Id, cancellationToken);
             if (existingUser != null)
             {
+                _logger.LogWarning("Staff already has a user account: {StaffNumber}",
+                     request.StaffNumber);
+                     
                 return Result.Failure<RegisterResponse>(Error.Conflict(
                     "Auth.Register.StaffHasAccount",
                     "This staff member already has a user account",
@@ -148,6 +169,9 @@ internal sealed class RegisterCommandHandler : IRequestHandler<RegisterCommand, 
             var studentRole = await _roleRepository.GetByNameAsync("Student", cancellationToken);
             if (studentRole != null)
             {
+                // _logger.LogInformation("Student role found: {StudentNumber}",
+                //      studentRole.Name);
+                     
                 var userRole = UserRole.Create(user.Id, studentRole.Id);
                 user.AddRole(userRole);
             }

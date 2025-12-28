@@ -5,6 +5,7 @@ using Sila.Domain.Common;
 using Sila.Domain.Identity.Entities;
 using Sila.Domain.Identity.Repositories;
 using Sila.Domain.SharedKernel;
+using Microsoft.Extensions.Logging;
 
 namespace Sila.Application.Features.Identity.Auth.Commands.Login;
 
@@ -16,6 +17,7 @@ internal sealed class LoginCommandHandler : IRequestHandler<LoginCommand, Result
     private readonly IPermissionService _permissionService;
     private readonly IRefreshTokenRepository _refreshTokenRepository;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly ILogger<LoginCommandHandler> _logger;
 
     public LoginCommandHandler(
         IUserRepository userRepository,
@@ -23,7 +25,8 @@ internal sealed class LoginCommandHandler : IRequestHandler<LoginCommand, Result
         IJwtService jwtService,
         IPermissionService permissionService,
         IRefreshTokenRepository refreshTokenRepository,
-        IUnitOfWork unitOfWork)
+        IUnitOfWork unitOfWork,
+        ILogger<LoginCommandHandler> logger)
     {
         _userRepository = userRepository;
         _passwordHasher = passwordHasher;
@@ -31,6 +34,7 @@ internal sealed class LoginCommandHandler : IRequestHandler<LoginCommand, Result
         _permissionService = permissionService;
         _refreshTokenRepository = refreshTokenRepository;
         _unitOfWork = unitOfWork;
+        _logger = logger;
     }
 
     public async Task<Result<LoginResponse>> Handle(LoginCommand request, CancellationToken cancellationToken)
@@ -41,6 +45,9 @@ internal sealed class LoginCommandHandler : IRequestHandler<LoginCommand, Result
 
         if (user == null)
         {
+            _logger.LogWarning("User not found for username or email: {UsernameOrEmail}",
+                 request.UsernameOrEmail);
+
             return Result.Failure<LoginResponse>(Error.Unauthorized(
                 "Auth.Login.InvalidCredentials",
                 "Invalid username or password",
@@ -51,6 +58,9 @@ internal sealed class LoginCommandHandler : IRequestHandler<LoginCommand, Result
         // Check if user is active
         if (!user.IsActive)
         {
+            _logger.LogWarning("User is inactive: {UsernameOrEmail}",
+                 request.UsernameOrEmail);
+                 
             return Result.Failure<LoginResponse>(Error.Unauthorized(
                 "Auth.Login.Inactive",
                 "User account is inactive",
@@ -61,6 +71,9 @@ internal sealed class LoginCommandHandler : IRequestHandler<LoginCommand, Result
         // Check if user is locked
         if (user.IsLockedOut)
         {
+            _logger.LogWarning("User is locked: {UsernameOrEmail}",
+                 request.UsernameOrEmail);
+                 
             return Result.Failure<LoginResponse>(Error.Unauthorized(
                 "Auth.Login.Locked",
                 $"Account is locked until {user.LockedUntil:yyyy-MM-dd HH:mm:ss}",
@@ -71,6 +84,9 @@ internal sealed class LoginCommandHandler : IRequestHandler<LoginCommand, Result
         // Verify password
         if (!_passwordHasher.VerifyPassword(request.Password, user.PasswordHash))
         {
+            _logger.LogWarning("Invalid password for user: {UsernameOrEmail}",
+                 request.UsernameOrEmail);
+                 
             user.RecordFailedLogin();
             _userRepository.Update(user);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
@@ -115,6 +131,8 @@ internal sealed class LoginCommandHandler : IRequestHandler<LoginCommand, Result
                 Permissions = permissions
             }
         };
+
+       
 
         return Result.Success(response);
     }

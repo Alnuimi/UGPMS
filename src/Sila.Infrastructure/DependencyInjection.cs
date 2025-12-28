@@ -6,11 +6,18 @@ using Sila.Domain.Common;
 using Sila.Domain.Common.Repositories;
 using Sila.Domain.Identity.Repositories;
 using Sila.Domain.Projects.Repositories;
-using Sila.Infrastructure.BackgroundServices;
+// using Sila.Infrastructure.BackgroundServices;
 using Sila.Infrastructure.FileStorage;
 using Sila.Infrastructure.Identity.Services;
 using Sila.Infrastructure.Persistence;
 using Sila.Infrastructure.Persistence.Repositories;
+using Sila.Infrastructure.Outbox;
+using Quartz;
+using Microsoft.Extensions.Options;
+using Sila.Application.Common.Data;
+using Sila.Infrastructure.Data;
+using Sila.Application.Common.Clock;
+using Sila.Infrastructure.Clock;
 
 namespace Sila.Infrastructure;
 
@@ -19,15 +26,18 @@ public static class DependencyInjection
     public static IServiceCollection AddInfrastructure(
         this IServiceCollection services,
         IConfiguration configuration)
-    {
+    {   
+        services.AddTransient<IDateTimeProvider, DateTimeProvider>();
+         string connectionString = configuration.GetConnectionString("DefaultConnection") ??
+                                  throw new ArgumentNullException(nameof(configuration));
         // Add DbContext
         services.AddDbContext<ApplicationDbContext>(options =>
             options.UseSqlServer(
-                configuration.GetConnectionString("DefaultConnection"),
+                connectionString,
                 b => b.MigrationsAssembly(typeof(ApplicationDbContext).Assembly.FullName)
                       .CommandTimeout(60)));
-                    //   .EnableSensitiveDataLogging()
-                    //   .LogTo(Console.WriteLine, Microsoft.Extensions.Logging.LogLevel.Information));
+        //   .EnableSensitiveDataLogging()
+        //   .LogTo(Console.WriteLine, Microsoft.Extensions.Logging.LogLevel.Information));
 
         // Add UnitOfWork
         services.AddScoped<IUnitOfWork, UnitOfWork>();
@@ -69,11 +79,25 @@ public static class DependencyInjection
         services.AddScoped<Application.Common.Interfaces.IFileStorageService, LocalFileStorageService>();
 
         // Background Services
-        services.AddHostedService<OutboxProcessorService>();
+        // services.AddHostedService<OutboxProcessorService>();
         services.AddHttpContextAccessor();
 
 
+         services.AddSingleton<ISqlConnectionFactory>(_ =>
+            new SqlConnectionFactory(connectionString));
+
+        AddBackgroundJobs(services, configuration);
         return services;
     }
-}
 
+    private static void AddBackgroundJobs(IServiceCollection services, IConfiguration configuration)
+    {
+       services.Configure<OutboxOptions>(configuration.GetSection("Outbox"));
+
+        services.AddQuartz();
+
+        services.AddQuartzHostedService(options => options.WaitForJobsToComplete = true);
+
+        services.ConfigureOptions<ProcessOutboxMessagesJobSetup>();
+    }
+}

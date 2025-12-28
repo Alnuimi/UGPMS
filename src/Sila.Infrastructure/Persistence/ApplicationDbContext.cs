@@ -6,6 +6,9 @@ using Sila.Domain.Common.Entities;
 using Sila.Domain.Identity.Entities;
 using Sila.Domain.Projects.Entities;
 using Sila.Domain.SharedKernel;
+using Sila.Application.Common.Clock;
+using Newtonsoft.Json;
+using Sila.Application.Exceptions;
 
 namespace Sila.Infrastructure.Persistence;
 
@@ -14,14 +17,21 @@ namespace Sila.Infrastructure.Persistence;
 /// </summary>
 public class ApplicationDbContext : DbContext
 {
-    private readonly IMediator _mediator;
+    private static readonly JsonSerializerSettings JsonSerializerSettings = new()
+    {
+        TypeNameHandling = TypeNameHandling.All
+    };
 
+    private readonly IMediator _mediator;
+    private readonly IDateTimeProvider _dateTimeProvider;
     public ApplicationDbContext(
         DbContextOptions<ApplicationDbContext> options,
-        IMediator mediator)
+        IMediator mediator,
+        IDateTimeProvider dateTimeProvider)
         : base(options)
     {
         _mediator = mediator;
+        _dateTimeProvider = dateTimeProvider;
     }
 
     // Academic Context
@@ -43,7 +53,7 @@ public class ApplicationDbContext : DbContext
 
     // Common Context
     public DbSet<Notification> Notifications { get; set; }
-    public DbSet<OutboxMessage> OutboxMessages { get; set; }
+    public DbSet<Sila.Infrastructure.Outbox.OutboxMessage> OutboxMessages { get; set; }
 
     // Identity Context
     public DbSet<User> Users { get; set; }
@@ -67,43 +77,77 @@ public class ApplicationDbContext : DbContext
     public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {
         // Save domain events to Outbox before saving
-        PublishDomainEventsAsync(cancellationToken);
+       try
+        {
+            AddDomainEventsAsOutboxMessages();
 
-        return await base.SaveChangesAsync(cancellationToken);
+            int result = await base.SaveChangesAsync(cancellationToken);
+
+            return result;
+        }
+        catch (DbUpdateConcurrencyException ex)
+        {
+            throw new ConcurrencyException("Concurrency exception occurred.", ex);
+        }
     }
 
-    private void PublishDomainEventsAsync(CancellationToken cancellationToken)
+    // private void PublishDomainEventsAsync(CancellationToken cancellationToken)
+    // {
+    //     var aggregatesWithEvents = ChangeTracker
+    //         .Entries()
+    //         .Where(e => e.Entity is AggregateRoot)
+    //         .Select(e => e.Entity as AggregateRoot)
+    //         .Where(aggregate => aggregate != null && aggregate.DomainEvents.Any())
+    //         .ToList();
+
+    //     // Collect all domain events from aggregates
+    //     var domainEvents = aggregatesWithEvents
+    //         .SelectMany(aggregate => aggregate!.DomainEvents)
+    //         .ToList();
+
+    //     // Save domain events to Outbox instead of publishing directly
+    //     // This ensures events are published after the transaction succeeds
+    //     foreach (var domainEvent in domainEvents)
+    //     {
+    //         var serializedEvent = JsonSerializer.Serialize(
+    //             domainEvent,
+    //             domainEvent.GetType(),
+    //             new JsonSerializerOptions { WriteIndented = false });
+
+    //         var outboxMessage = OutboxMessage.Create(domainEvent, serializedEvent);
+    //         OutboxMessages.Add(outboxMessage);
+    //     }
+
+    //     // Clear domain events after saving to Outbox
+    //     foreach (var aggregate in aggregatesWithEvents)
+    //     {
+    //         aggregate?.ClearDomainEvents();
+    //     }
+    // }
+
+    private void AddDomainEventsAsOutboxMessages()
     {
-        var aggregatesWithEvents = ChangeTracker
-            .Entries()
-            .Where(e => e.Entity is AggregateRoot)
-            .Select(e => e.Entity as AggregateRoot)
-            .Where(aggregate => aggregate != null && aggregate.DomainEvents.Any())
+        var outboxMessages = ChangeTracker
+            .Entries<AggregateRoot>()
+            .Select(entry => entry.Entity)
+            .SelectMany(entity =>
+            {
+                IReadOnlyList<IDomainEvent> domainEvents = entity.DomainEvents.ToList();
+
+                entity.ClearDomainEvents();
+
+                return domainEvents;
+            })
+            .Select(domainEvent => new Sila.Infrastructure.Outbox.OutboxMessage(
+                Guid.NewGuid(),
+                domainEvent.GetType().AssemblyQualifiedName!,
+                JsonConvert.SerializeObject(domainEvent, JsonSerializerSettings),
+                _dateTimeProvider.UtcNow
+
+                ))
             .ToList();
 
-        // Collect all domain events from aggregates
-        var domainEvents = aggregatesWithEvents
-            .SelectMany(aggregate => aggregate!.DomainEvents)
-            .ToList();
-
-        // Save domain events to Outbox instead of publishing directly
-        // This ensures events are published after the transaction succeeds
-        foreach (var domainEvent in domainEvents)
-        {
-            var serializedEvent = JsonSerializer.Serialize(
-                domainEvent,
-                domainEvent.GetType(),
-                new JsonSerializerOptions { WriteIndented = false });
-
-            var outboxMessage = OutboxMessage.Create(domainEvent, serializedEvent);
-            OutboxMessages.Add(outboxMessage);
-        }
-
-        // Clear domain events after saving to Outbox
-        foreach (var aggregate in aggregatesWithEvents)
-        {
-            aggregate?.ClearDomainEvents();
-        }
+        AddRange(outboxMessages);
     }
 }
 

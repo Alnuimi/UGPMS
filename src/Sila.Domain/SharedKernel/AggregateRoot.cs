@@ -22,6 +22,8 @@ public abstract class AggregateRoot : BaseEntity
     protected AggregateRoot(Guid id) : base(id)
     {
     }
+    
+   
 
     /// <summary>
     /// Add a domain event to the aggregate

@@ -3,6 +3,7 @@ using Sila.Application.Common.Interfaces;
 using Sila.Domain.Common;
 using Sila.Domain.Identity.Repositories;
 using Sila.Domain.SharedKernel;
+using Microsoft.Extensions.Logging;
 
 namespace Sila.Application.Features.Identity.Auth.Commands.RefreshToken;
 
@@ -13,19 +14,22 @@ internal sealed class RefreshTokenCommandHandler : IRequestHandler<RefreshTokenC
     private readonly IJwtService _jwtService;
     private readonly IPermissionService _permissionService;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly ILogger<RefreshTokenCommandHandler> _logger;
 
     public RefreshTokenCommandHandler(
         IRefreshTokenRepository refreshTokenRepository,
         IUserRepository userRepository,
         IJwtService jwtService,
         IPermissionService permissionService,
-        IUnitOfWork unitOfWork)
+        IUnitOfWork unitOfWork,
+        ILogger<RefreshTokenCommandHandler> logger)
     {
         _refreshTokenRepository = refreshTokenRepository;
         _userRepository = userRepository;
         _jwtService = jwtService;
         _permissionService = permissionService;
         _unitOfWork = unitOfWork;
+        _logger = logger;
     }
 
     public async Task<Result<RefreshTokenResponse>> Handle(RefreshTokenCommand request, CancellationToken cancellationToken)
@@ -34,6 +38,9 @@ internal sealed class RefreshTokenCommandHandler : IRequestHandler<RefreshTokenC
 
         if (refreshToken == null || !refreshToken.IsActive)
         {
+            _logger.LogWarning("Invalid refresh token: {RefreshToken}",
+                 request.RefreshToken);
+                 
             return Result.Failure<RefreshTokenResponse>(Error.Unauthorized(
                 "Auth.RefreshToken.Invalid",
                 "Invalid refresh token",
@@ -44,6 +51,9 @@ internal sealed class RefreshTokenCommandHandler : IRequestHandler<RefreshTokenC
         var user = await _userRepository.GetByIdWithRolesAndPermissionsAsync(refreshToken.UserId, cancellationToken);
         if (user == null || !user.IsActive)
         {
+            _logger.LogWarning("User not found or inactive: {UserId}",
+                 refreshToken.UserId);
+                 
             return Result.Failure<RefreshTokenResponse>(Error.Unauthorized(
                 "Auth.RefreshToken.UserInactive",
                 "User not found or inactive",
@@ -56,6 +66,8 @@ internal sealed class RefreshTokenCommandHandler : IRequestHandler<RefreshTokenC
         refreshToken.Revoke(newRefreshToken.Token);
         _refreshTokenRepository.Update(refreshToken);
         
+             
+
         // Add new refresh token directly to repository
         await _refreshTokenRepository.AddAsync(newRefreshToken, cancellationToken);
 
@@ -66,6 +78,7 @@ internal sealed class RefreshTokenCommandHandler : IRequestHandler<RefreshTokenC
         // Generate new access token
         var accessToken = _jwtService.GenerateAccessToken(user, roles, permissions);
 
+             
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         var response = new RefreshTokenResponse
@@ -75,7 +88,9 @@ internal sealed class RefreshTokenCommandHandler : IRequestHandler<RefreshTokenC
             AccessTokenExpiry = DateTime.UtcNow.AddMinutes(15),
             RefreshTokenExpiry = newRefreshToken.ExpiryDate
         };
-
+        
+       
+             
         return Result.Success(response);
     }
 }
