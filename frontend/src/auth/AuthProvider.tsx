@@ -3,6 +3,7 @@ import { AuthContext } from './AuthContext'
 import { AuthUser, RegisterRequest } from './types'
 import { authService } from './authService'
 import { tokenStorage } from './tokenStorage'
+import { signalRService } from '../services/signalRService'
 
 interface AuthProviderProps {
   children: ReactNode
@@ -11,6 +12,7 @@ interface AuthProviderProps {
 export default function AuthProvider({ children }: AuthProviderProps) {
   const [user, setUser] = useState<AuthUser | null>(null)
   const [isLoading, setIsLoading] = useState(true)
+  const [accessToken, setAccessToken] = useState<string | null>(null)
 
   // Load user on mount
   useEffect(() => {
@@ -19,14 +21,24 @@ export default function AuthProvider({ children }: AuthProviderProps) {
 
   const loadUser = async () => {
     try {
-      if (tokenStorage.hasToken() && !tokenStorage.isTokenExpired()) {
+      const token = tokenStorage.getAccessToken()
+      if (token && !tokenStorage.isTokenExpired()) {
+        setAccessToken(token)
         const userData = await authService.getCurrentUser()
         setUser(userData)
+        
+        // Start SignalR connection
+        try {
+          await signalRService.start(token)
+        } catch (err) {
+          console.error('Failed to start SignalR:', err)
+        }
       }
     } catch (error) {
       console.error('Failed to load user:', error)
       tokenStorage.clearTokens()
       setUser(null)
+      setAccessToken(null)
     } finally {
       setIsLoading(false)
     }
@@ -35,6 +47,19 @@ export default function AuthProvider({ children }: AuthProviderProps) {
   const login = useCallback(async (usernameOrEmail: string, password: string) => {
     const response = await authService.login({ usernameOrEmail, password })
     setUser(response.user)
+    
+    // Get and store the new access token
+    const token = tokenStorage.getAccessToken()
+    setAccessToken(token)
+    
+    // Start SignalR connection after login
+    if (token) {
+      try {
+        await signalRService.start(token)
+      } catch (err) {
+        console.error('Failed to start SignalR after login:', err)
+      }
+    }
   }, [])
 
   const register = useCallback(async (data: RegisterRequest) => {
@@ -43,8 +68,12 @@ export default function AuthProvider({ children }: AuthProviderProps) {
   }, [])
 
   const logout = useCallback(async () => {
+    // Stop SignalR connection before logout
+    await signalRService.stop()
+    
     await authService.logout()
     setUser(null)
+    setAccessToken(null)
   }, [])
 
   const refreshUser = useCallback(async () => {
@@ -81,6 +110,7 @@ export default function AuthProvider({ children }: AuthProviderProps) {
     user,
     isLoading,
     isAuthenticated: !!user,
+    accessToken,
     login,
     register,
     logout,
@@ -89,7 +119,7 @@ export default function AuthProvider({ children }: AuthProviderProps) {
     hasRole,
     hasAnyPermission,
     hasAnyRole
-  }), [user, isLoading, login, register, logout, refreshUser, hasPermission, hasRole, hasAnyPermission, hasAnyRole])
+  }), [user, isLoading, accessToken, login, register, logout, refreshUser, hasPermission, hasRole, hasAnyPermission, hasAnyRole])
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

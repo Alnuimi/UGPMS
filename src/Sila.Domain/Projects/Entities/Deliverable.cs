@@ -1,13 +1,14 @@
 using System.Collections.Generic;
+using Sila.Domain.Projects.DomainEvents;
 using Sila.Domain.Projects.ValueObjects;
 using Sila.Domain.SharedKernel;
 
 namespace Sila.Domain.Projects.Entities;
 
 /// <summary>
-/// Represents a deliverable for a project
+/// Represents a deliverable for a project (Aggregate Root)
 /// </summary>
-public class Deliverable : BaseEntity
+public class Deliverable : AggregateRoot
 {
     private readonly List<DeliverableEvaluation> _evaluations = new();
 
@@ -53,6 +54,13 @@ public class Deliverable : BaseEntity
         Type = type;
         FileLink = fileLink;
         SubmittedDate = DateTime.UtcNow;
+
+        // Raise domain event for new submission
+        AddDomainEvent(new DeliverableSubmittedEvent(
+            Id,
+            projectId,
+            title,
+            type.Value));
     }
 
     // Private constructor for EF Core reconstruction
@@ -124,6 +132,97 @@ public class Deliverable : BaseEntity
         MarkAsUpdated();
     }
 
+    /// <summary>
+    /// Evaluate the deliverable with approval
+    /// </summary>
+    public DeliverableEvaluation Evaluate(Guid evaluatedByStaffId, decimal score, string? comments)
+    {
+        var evaluation = DeliverableEvaluation.Create(
+            Id,
+            evaluatedByStaffId,
+            EvaluationStatus.Approved,
+            score,
+            comments);
+
+        _evaluations.Add(evaluation);
+        MarkAsUpdated();
+
+        // Raise domain event
+        AddDomainEvent(new DeliverableEvaluatedEvent(
+            Id,
+            ProjectId,
+            Title,
+            evaluatedByStaffId,
+            score,
+            comments,
+            EvaluationStatus.Approved.Value));
+
+        return evaluation;
+    }
+
+    /// <summary>
+    /// Reject the deliverable
+    /// </summary>
+    public DeliverableEvaluation Reject(Guid evaluatedByStaffId, string comments)
+    {
+        if (string.IsNullOrWhiteSpace(comments))
+            throw new ArgumentException("Comments are required when rejecting a deliverable", nameof(comments));
+
+        var evaluation = DeliverableEvaluation.Create(
+            Id,
+            evaluatedByStaffId,
+            EvaluationStatus.Rejected,
+            null,
+            comments);
+
+        _evaluations.Add(evaluation);
+        MarkAsUpdated();
+
+        // Raise domain event
+        AddDomainEvent(new DeliverableEvaluatedEvent(
+            Id,
+            ProjectId,
+            Title,
+            evaluatedByStaffId,
+            null,
+            comments,
+            EvaluationStatus.Rejected.Value));
+
+        return evaluation;
+    }
+
+    /// <summary>
+    /// Request revision for the deliverable
+    /// </summary>
+    public DeliverableEvaluation RequestRevision(Guid evaluatedByStaffId, string comments)
+    {
+        if (string.IsNullOrWhiteSpace(comments))
+            throw new ArgumentException("Comments are required when requesting revision", nameof(comments));
+
+        var evaluation = DeliverableEvaluation.Create(
+            Id,
+            evaluatedByStaffId,
+            EvaluationStatus.RevisionRequested,
+            null,
+            comments);
+
+        _evaluations.Add(evaluation);
+        MarkAsUpdated();
+
+        // Raise domain event
+        AddDomainEvent(new DeliverableEvaluatedEvent(
+            Id,
+            ProjectId,
+            Title,
+            evaluatedByStaffId,
+            null,
+            comments,
+            EvaluationStatus.RevisionRequested.Value));
+
+        return evaluation;
+    }
+
+    // Legacy method for backward compatibility
     public void AddEvaluation(DeliverableEvaluation evaluation)
     {
         if (evaluation == null)
@@ -139,4 +238,3 @@ public class Deliverable : BaseEntity
         MarkAsUpdated();
     }
 }
-

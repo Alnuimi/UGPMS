@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Sila.Domain.Projects.Entities;
+using Sila.Domain.Projects.ValueObjects;
 
 namespace Sila.Infrastructure.Persistence.Configurations.Projects;
 
@@ -18,6 +19,13 @@ public class DeliverableEvaluationConfiguration : IEntityTypeConfiguration<Deliv
         builder.Property(e => e.EvaluatedBy)
             .IsRequired();
 
+        builder.Property(e => e.Status)
+            .IsRequired()
+            .HasConversion(
+                v => v.Value,
+                v => EvaluationStatus.FromString(v))
+            .HasMaxLength(50);
+
         builder.Property(e => e.Score)
             .IsRequired(false)
             .HasPrecision(5, 2);
@@ -33,4 +41,3 @@ public class DeliverableEvaluationConfiguration : IEntityTypeConfiguration<Deliv
         builder.HasIndex(e => e.EvaluatedBy);
     }
 }
-
