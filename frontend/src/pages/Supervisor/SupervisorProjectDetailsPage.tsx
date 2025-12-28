@@ -113,15 +113,35 @@ export default function SupervisorProjectDetailsPage() {
     }) || []
   }, [deliverables, searchQuery, deliverableFilter])
 
-  // Evaluate deliverable mutation
+  // Evaluate deliverable mutation - uses separate endpoints for each action
   const evaluateMutation = useMutation(
-    (data: { deliverableId: string; score: number; comments: string; action: 'accept' | 'requestChanges' | 'reject' }) => 
-      deliverablesService.evaluate(data.deliverableId, {
+    async (data: { deliverableId: string; score: number; comments: string; action: 'accept' | 'requestChanges' | 'reject' }) => {
+      const baseData = {
         deliverableId: data.deliverableId,
-        evaluatedByStaffId: staffId || '',
-        score: data.action === 'accept' ? data.score : undefined,
-        comments: data.comments
-      }),
+        evaluatedByStaffId: staffId || ''
+      }
+
+      switch (data.action) {
+        case 'accept':
+          return deliverablesService.approve(data.deliverableId, {
+            ...baseData,
+            score: data.score,
+            comments: data.comments || undefined
+          })
+        case 'reject':
+          return deliverablesService.reject(data.deliverableId, {
+            ...baseData,
+            comments: data.comments
+          })
+        case 'requestChanges':
+          return deliverablesService.requestRevision(data.deliverableId, {
+            ...baseData,
+            comments: data.comments
+          })
+        default:
+          throw new Error('Invalid action')
+      }
+    },
     {
       onSuccess: (_, variables) => {
         const actionMessages = {

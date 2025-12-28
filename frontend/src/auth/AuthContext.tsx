@@ -5,6 +5,7 @@ interface AuthContextType {
   user: AuthUser | null
   isLoading: boolean
   isAuthenticated: boolean
+  accessToken: string | null
   login: (usernameOrEmail: string, password: string) => Promise<void>
   register: (data: RegisterRequest) => Promise<void>
   logout: () => Promise<void>

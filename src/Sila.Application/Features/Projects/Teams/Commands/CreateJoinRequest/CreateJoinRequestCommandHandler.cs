@@ -1,4 +1,6 @@
 using MediatR;
+using Sila.Application.Common.Interfaces;
+using Sila.Application.Common.Notifications;
 using Sila.Domain.Academic.Repositories;
 using Sila.Domain.Common;
 using Sila.Domain.Common.Entities;
@@ -19,19 +21,22 @@ internal sealed class CreateJoinRequestCommandHandler : IRequestHandler<CreateJo
     private readonly INotificationRepository _notificationRepository;
     private readonly IUserRepository _userRepository;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly INotificationService _notificationService;
 
     public CreateJoinRequestCommandHandler(
         ITeamRepository teamRepository,
         IStudentRepository studentRepository,
         INotificationRepository notificationRepository,
         IUserRepository userRepository,
-        IUnitOfWork unitOfWork)
+        IUnitOfWork unitOfWork,
+        INotificationService notificationService)
     {
         _teamRepository = teamRepository;
         _studentRepository = studentRepository;
         _notificationRepository = notificationRepository;
         _userRepository = userRepository;
         _unitOfWork = unitOfWork;
+        _notificationService = notificationService;
     }
 
     public async Task<Result<Guid>> Handle(CreateJoinRequestCommand request, CancellationToken cancellationToken)
@@ -105,6 +110,9 @@ internal sealed class CreateJoinRequestCommandHandler : IRequestHandler<CreateJo
         // This avoids updating the Team entity which can cause concurrency exceptions
         await _teamRepository.AddJoinRequestAsync(joinRequest, cancellationToken);
 
+        // Collect notifications to send real-time after save
+        var notificationsToSend = new List<(Guid userId, Notification notification)>();
+
         // Create notification for team creator or leader
         // Note: Notification.UserId must be User.Id, not Student.Id
         if (team.LeaderId.HasValue)
@@ -123,6 +131,7 @@ internal sealed class CreateJoinRequestCommandHandler : IRequestHandler<CreateJo
                     "TeamJoinRequest"
                 );
                 await _notificationRepository.AddAsync(notification, cancellationToken);
+                notificationsToSend.Add((leaderUser.Id, notification));
             }
         }
         else if (team.CreatorId.HasValue)
@@ -141,6 +150,7 @@ internal sealed class CreateJoinRequestCommandHandler : IRequestHandler<CreateJo
                     "TeamJoinRequest"
                 );
                 await _notificationRepository.AddAsync(notification, cancellationToken);
+                notificationsToSend.Add((creatorUser.Id, notification));
             }
         }
         else if (team.Members.Any())
@@ -161,11 +171,21 @@ internal sealed class CreateJoinRequestCommandHandler : IRequestHandler<CreateJo
                         "TeamJoinRequest"
                     );
                     await _notificationRepository.AddAsync(notification, cancellationToken);
+                    notificationsToSend.Add((memberUser.Id, notification));
                 }
             }
         }
 
         await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+        // Send real-time notifications
+        foreach (var (userId, notification) in notificationsToSend)
+        {
+            await _notificationService.SendNotificationToUserAsync(
+                userId,
+                NotificationHelper.ToDto(notification),
+                cancellationToken);
+        }
 
         return Result.Success(joinRequest.Id);
     }

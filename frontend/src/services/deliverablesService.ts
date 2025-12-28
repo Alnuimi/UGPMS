@@ -1,5 +1,12 @@
 import api from './api'
-import { DeliverableDto, SubmitDeliverableRequest, UpdateDeliverableRequest, EvaluateDeliverableRequest } from '../types/deliverable'
+import { 
+  DeliverableDto, 
+  SubmitDeliverableRequest, 
+  UpdateDeliverableRequest,
+  ApproveDeliverableRequest,
+  RejectDeliverableRequest,
+  RequestRevisionRequest
+} from '../types/deliverable'
 
 export const deliverablesService = {
   getByProject: async (projectId: string): Promise<DeliverableDto[]> => {
@@ -21,8 +28,21 @@ export const deliverablesService = {
     await api.put(`/Deliverables/${id}`, { ...data, id })
   },
 
-  evaluate: async (id: string, data: EvaluateDeliverableRequest): Promise<string> => {
-    const response = await api.put<string>(`/Deliverables/${id}/evaluate`, data)
+  // Approve a deliverable with score
+  approve: async (id: string, data: ApproveDeliverableRequest): Promise<string> => {
+    const response = await api.post<string>(`/Deliverables/${id}/approve`, data)
+    return response.data
+  },
+
+  // Reject a deliverable
+  reject: async (id: string, data: RejectDeliverableRequest): Promise<string> => {
+    const response = await api.post<string>(`/Deliverables/${id}/reject`, data)
+    return response.data
+  },
+
+  // Request revision for a deliverable
+  requestRevision: async (id: string, data: RequestRevisionRequest): Promise<string> => {
+    const response = await api.post<string>(`/Deliverables/${id}/request-revision`, data)
     return response.data
   },
 
@@ -32,14 +52,11 @@ export const deliverablesService = {
         'Content-Type': 'multipart/form-data'
       },
       onUploadProgress: (progressEvent) => {
-        // Progress tracking can be handled in the component
         if (progressEvent.total) {
           const percentCompleted = Math.round((progressEvent.loaded * 100) / progressEvent.total)
-          // Progress will be handled in the component
         }
       }
     })
     return response.data
   },
 }
-

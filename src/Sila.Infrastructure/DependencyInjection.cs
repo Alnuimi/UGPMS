@@ -82,6 +82,8 @@ public static class DependencyInjection
         // services.AddHostedService<OutboxProcessorService>();
         services.AddHttpContextAccessor();
 
+        // SignalR Notification Service is registered in API layer (depends on Hub)
+
 
          services.AddSingleton<ISqlConnectionFactory>(_ =>
             new SqlConnectionFactory(connectionString));

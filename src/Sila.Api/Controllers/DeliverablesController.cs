@@ -1,7 +1,9 @@
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Sila.Api.Extensions;
-using Sila.Application.Features.Projects.Deliverables.Commands.EvaluateDeliverable;
+using Sila.Application.Features.Projects.Deliverables.Commands.ApproveDeliverable;
+using Sila.Application.Features.Projects.Deliverables.Commands.RejectDeliverable;
+using Sila.Application.Features.Projects.Deliverables.Commands.RequestDeliverableRevision;
 using Sila.Application.Features.Projects.Deliverables.Commands.SubmitDeliverable;
 using Sila.Application.Features.Projects.Deliverables.Commands.UploadDeliverableFile;
 using Sila.Application.Features.Projects.Deliverables.Commands.UpdateDeliverable;
@@ -41,7 +43,7 @@ public class DeliverablesController : ControllerBase
     }
 
     [HttpPost]
-    [Authorize(Policy = "Permission:Deliverables.Create")]
+    [Authorize(Policy = "Permission:Deliverables.Submit")]
     public async Task<ActionResult<Guid>> Submit([FromBody] SubmitDeliverableCommand command)
     {
         var result = await _mediator.Send(command);
@@ -49,7 +51,7 @@ public class DeliverablesController : ControllerBase
     }
 
     [HttpPost("upload")]
-    [Authorize(Policy = "Permission:Deliverables.Create")]
+    [Authorize(Policy = "Permission:Deliverables.Submit")]
     [RequestSizeLimit(524288000)] // 500 MB
     [RequestFormLimits(MultipartBodyLengthLimit = 524288000)]
     public async Task<ActionResult<Guid>> UploadFile([FromForm] IFormFile file, [FromForm] Guid projectId, [FromForm] string title, [FromForm] string description, [FromForm] string type)
@@ -64,8 +66,6 @@ public class DeliverablesController : ControllerBase
             return BadRequest(new { message = "Title, description, and type are required" });
         }
 
-        // Read file into MemoryStream to avoid stream disposal issues
-        // Note: MemoryStream will be disposed automatically when command goes out of scope
         var memoryStream = new MemoryStream();
         await file.CopyToAsync(memoryStream);
         memoryStream.Position = 0;
@@ -104,9 +104,44 @@ public class DeliverablesController : ControllerBase
         return result.ToNoContentActionResult();
     }
 
-    [HttpPut("{id}/evaluate")]
+    /// <summary>
+    /// Approve a deliverable with a score
+    /// </summary>
+    [HttpPost("{id}/approve")]
     [Authorize(Policy = "Permission:Deliverables.Evaluate")]
-    public async Task<ActionResult<Guid>> Evaluate(Guid id, [FromBody] EvaluateDeliverableCommand command)
+    public async Task<ActionResult<Guid>> Approve(Guid id, [FromBody] ApproveDeliverableCommand command)
+    {
+        if (id != command.DeliverableId)
+        {
+            return BadRequest(new { message = "ID mismatch" });
+        }
+
+        var result = await _mediator.Send(command);
+        return result.ToActionResult();
+    }
+
+    /// <summary>
+    /// Reject a deliverable
+    /// </summary>
+    [HttpPost("{id}/reject")]
+    [Authorize(Policy = "Permission:Deliverables.Evaluate")]
+    public async Task<ActionResult<Guid>> Reject(Guid id, [FromBody] RejectDeliverableCommand command)
+    {
+        if (id != command.DeliverableId)
+        {
+            return BadRequest(new { message = "ID mismatch" });
+        }
+
+        var result = await _mediator.Send(command);
+        return result.ToActionResult();
+    }
+
+    /// <summary>
+    /// Request revision for a deliverable
+    /// </summary>
+    [HttpPost("{id}/request-revision")]
+    [Authorize(Policy = "Permission:Deliverables.Evaluate")]
+    public async Task<ActionResult<Guid>> RequestRevision(Guid id, [FromBody] RequestDeliverableRevisionCommand command)
     {
         if (id != command.DeliverableId)
         {
@@ -117,4 +152,3 @@ public class DeliverablesController : ControllerBase
         return result.ToActionResult();
     }
 }
-

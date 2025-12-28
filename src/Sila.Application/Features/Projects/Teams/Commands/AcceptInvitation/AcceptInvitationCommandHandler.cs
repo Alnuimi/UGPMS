@@ -1,4 +1,6 @@
 using MediatR;
+using Sila.Application.Common.Interfaces;
+using Sila.Application.Common.Notifications;
 using Sila.Domain.Academic.Repositories;
 using Sila.Domain.Common;
 using Sila.Domain.Common.Entities;
@@ -17,19 +19,22 @@ internal sealed class AcceptInvitationCommandHandler : IRequestHandler<AcceptInv
     private readonly INotificationRepository _notificationRepository;
     private readonly IUserRepository _userRepository;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly INotificationService _notificationService;
 
     public AcceptInvitationCommandHandler(
         ITeamRepository teamRepository,
         IStudentRepository studentRepository,
         INotificationRepository notificationRepository,
         IUserRepository userRepository,
-        IUnitOfWork unitOfWork)
+        IUnitOfWork unitOfWork,
+        INotificationService notificationService)
     {
         _teamRepository = teamRepository;
         _studentRepository = studentRepository;
         _notificationRepository = notificationRepository;
         _userRepository = userRepository;
         _unitOfWork = unitOfWork;
+        _notificationService = notificationService;
     }
 
     public async Task<Result<Unit>> Handle(AcceptInvitationCommand request, CancellationToken cancellationToken)
@@ -110,6 +115,9 @@ internal sealed class AcceptInvitationCommandHandler : IRequestHandler<AcceptInv
             await _teamRepository.AddMemberAsync(newMember, cancellationToken);
         }
 
+        // Collect notifications to send real-time after save
+        var notificationsToSend = new List<(Guid userId, Notification notification)>();
+
         // Create notification for team creator or leader
         // Note: Notification.UserId must be User.Id, not Student.Id
         var student = await _studentRepository.GetByIdAsync(request.StudentId, cancellationToken);
@@ -130,6 +138,7 @@ internal sealed class AcceptInvitationCommandHandler : IRequestHandler<AcceptInv
                     "Team"
                 );
                 await _notificationRepository.AddAsync(notification, cancellationToken);
+                notificationsToSend.Add((leaderUser.Id, notification));
             }
         }
         else if (teamWithDetails.CreatorId.HasValue)
@@ -148,6 +157,7 @@ internal sealed class AcceptInvitationCommandHandler : IRequestHandler<AcceptInv
                     "Team"
                 );
                 await _notificationRepository.AddAsync(notification, cancellationToken);
+                notificationsToSend.Add((creatorUser.Id, notification));
             }
         }
         else if (teamWithDetails.Members.Any())
@@ -168,11 +178,21 @@ internal sealed class AcceptInvitationCommandHandler : IRequestHandler<AcceptInv
                         "Team"
                     );
                     await _notificationRepository.AddAsync(notification, cancellationToken);
+                    notificationsToSend.Add((memberUser.Id, notification));
                 }
             }
         }
 
         await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+        // Send real-time notifications
+        foreach (var (userId, notification) in notificationsToSend)
+        {
+            await _notificationService.SendNotificationToUserAsync(
+                userId,
+                NotificationHelper.ToDto(notification),
+                cancellationToken);
+        }
 
         return Result.Success(Unit.Value);
     }

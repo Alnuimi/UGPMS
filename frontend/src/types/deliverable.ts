@@ -14,6 +14,7 @@ export interface DeliverableEvaluationDto {
   deliverableId: string
   evaluatedBy: string
   evaluatedByName?: string
+  status: 'Approved' | 'Rejected' | 'RevisionRequested'
   score?: number
   comments: string
   evaluationDate: string
@@ -33,10 +34,25 @@ export interface UpdateDeliverableRequest {
   fileLink: string
 }
 
-export interface EvaluateDeliverableRequest {
+// Approve deliverable with score
+export interface ApproveDeliverableRequest {
   deliverableId: string
   evaluatedByStaffId: string
-  score?: number
+  score: number
+  comments?: string
+}
+
+// Reject deliverable
+export interface RejectDeliverableRequest {
+  deliverableId: string
+  evaluatedByStaffId: string
+  comments: string
+}
+
+// Request revision for deliverable
+export interface RequestRevisionRequest {
+  deliverableId: string
+  evaluatedByStaffId: string
   comments: string
 }
 
@@ -47,4 +63,3 @@ export const DELIVERABLE_TYPES = [
   { value: 'Documentation', label: 'وثائق' },
   { value: 'Other', label: 'أخرى' },
 ]
-

@@ -14,6 +14,11 @@ interface SubmitDeliverableModalProps {
   projectId: string
   onClose: () => void
   onSuccess?: () => void
+  // Initial values for resubmission
+  initialTitle?: string
+  initialDescription?: string
+  initialType?: string
+  isResubmission?: boolean
 }
 
 type WizardStep = 1 | 2 | 3
@@ -36,12 +41,20 @@ const DELIVERABLE_TYPE_DESCRIPTIONS: Record<string, string> = {
   Other: 'نوع آخر من التسليمات'
 }
 
-export default function SubmitDeliverableModal({ projectId, onClose, onSuccess }: SubmitDeliverableModalProps) {
+export default function SubmitDeliverableModal({ 
+  projectId, 
+  onClose, 
+  onSuccess,
+  initialTitle = '',
+  initialDescription = '',
+  initialType,
+  isResubmission = false
+}: SubmitDeliverableModalProps) {
   const { t, dir } = useTranslation()
   const [currentStep, setCurrentStep] = useState<WizardStep>(1)
-  const [title, setTitle] = useState('')
-  const [description, setDescription] = useState('')
-  const [type, setType] = useState(DELIVERABLE_TYPES[0].value)
+  const [title, setTitle] = useState(initialTitle)
+  const [description, setDescription] = useState(initialDescription)
+  const [type, setType] = useState(initialType || DELIVERABLE_TYPES[0].value)
   const [fileLink, setFileLink] = useState('')
   const [fileMethod, setFileMethod] = useState<'link' | 'upload'>('upload')
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
@@ -813,7 +826,9 @@ export default function SubmitDeliverableModal({ projectId, onClose, onSuccess }
               <FileText className="w-6 h-6 text-white" aria-hidden="true" />
               <div>
                 <h3 id="modal-title" className="text-xl font-bold text-white drop-shadow-lg">
-                  {t('deliverables.modal.title') || 'تقديم تسليم جديد'}
+                  {isResubmission 
+                    ? (t('deliverables.modal.resubmitTitle') || 'إعادة تسليم')
+                    : (t('deliverables.modal.title') || 'تقديم تسليم جديد')}
                 </h3>
                 <p className="text-xs mt-0.5" style={{ color: 'rgba(255, 255, 255, 0.9)' }}>
                   {dir === 'rtl' 

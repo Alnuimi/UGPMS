@@ -44,6 +44,8 @@ public class DeliverableConfiguration : IEntityTypeConfiguration<Deliverable>
             .OnDelete(DeleteBehavior.Cascade);
 
         builder.HasIndex(d => d.ProjectId);
+
+        // Ignore DomainEvents (inherited from AggregateRoot)
+        builder.Ignore(d => d.DomainEvents);
     }
 }
-

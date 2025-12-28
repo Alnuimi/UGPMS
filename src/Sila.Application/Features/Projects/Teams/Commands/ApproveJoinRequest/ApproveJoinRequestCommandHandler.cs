@@ -1,4 +1,6 @@
 using MediatR;
+using Sila.Application.Common.Interfaces;
+using Sila.Application.Common.Notifications;
 using Sila.Domain.Academic.Repositories;
 using Sila.Domain.Common;
 using Sila.Domain.Common.Entities;
@@ -17,19 +19,22 @@ internal sealed class ApproveJoinRequestCommandHandler : IRequestHandler<Approve
     private readonly INotificationRepository _notificationRepository;
     private readonly IUserRepository _userRepository;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly INotificationService _notificationService;
 
     public ApproveJoinRequestCommandHandler(
         ITeamRepository teamRepository,
         IStudentRepository studentRepository,
         INotificationRepository notificationRepository,
         IUserRepository userRepository,
-        IUnitOfWork unitOfWork)
+        IUnitOfWork unitOfWork,
+        INotificationService notificationService)
     {
         _teamRepository = teamRepository;
         _studentRepository = studentRepository;
         _notificationRepository = notificationRepository;
         _userRepository = userRepository;
         _unitOfWork = unitOfWork;
+        _notificationService = notificationService;
     }
 
     public async Task<Result<Unit>> Handle(ApproveJoinRequestCommand request, CancellationToken cancellationToken)
@@ -108,9 +113,19 @@ internal sealed class ApproveJoinRequestCommandHandler : IRequestHandler<Approve
             );
 
             await _notificationRepository.AddAsync(notification, cancellationToken);
+            
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
+            
+            // Send real-time notification
+            await _notificationService.SendNotificationToUserAsync(
+                studentUser.Id,
+                NotificationHelper.ToDto(notification),
+                cancellationToken);
         }
-
-        await _unitOfWork.SaveChangesAsync(cancellationToken);
+        else
+        {
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
+        }
 
         return Result.Success(Unit.Value);
     }

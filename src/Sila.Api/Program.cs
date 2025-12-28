@@ -11,6 +11,9 @@ using Sila.Api.Authorization;
 using Microsoft.AspNetCore.Authorization;
 using Serilog;
 using Sila.Api.Extensions;
+using Sila.Api.Hubs;
+using Sila.Api.Services;
+using Sila.Application.Common.Interfaces;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -30,6 +33,12 @@ builder.Services.AddApplication();
 
 // Add Infrastructure layer
 builder.Services.AddInfrastructure(builder.Configuration);
+
+// Add SignalR for real-time notifications
+builder.Services.AddSignalR();
+
+// Register SignalR NotificationService
+builder.Services.AddScoped<INotificationService, NotificationService>();
 
 // Add Authentication (required for [Authorize] attribute)
 builder.Services.AddAuthentication(options =>
@@ -52,6 +61,23 @@ builder.Services.AddAuthentication(options =>
         ValidAudience = builder.Configuration["Jwt:Audience"] ?? "Sila",
         ValidateLifetime = true,
         ClockSkew = TimeSpan.Zero
+    };
+
+    // Configure JWT for SignalR
+    options.Events = new JwtBearerEvents
+    {
+        OnMessageReceived = context =>
+        {
+            var accessToken = context.Request.Query["access_token"];
+            var path = context.HttpContext.Request.Path;
+            
+            // If the request is for our hub, read the access token from the query string
+            if (!string.IsNullOrEmpty(accessToken) && path.StartsWithSegments("/hubs/notifications"))
+            {
+                context.Token = accessToken;
+            }
+            return Task.CompletedTask;
+        }
     };
 });
 
@@ -142,6 +168,9 @@ app.UseMiddleware<JwtAuthenticationMiddleware>();
 // app.UseMiddleware<RequestLoggingMiddleware>();
 
 app.MapControllers();
+
+// Map SignalR Hubs
+app.MapHub<NotificationHub>("/hubs/notifications");
 
 // Apply database migrations and seed data
 // using (var scope = app.Services.CreateScope())

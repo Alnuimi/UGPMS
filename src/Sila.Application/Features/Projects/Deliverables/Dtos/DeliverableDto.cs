@@ -18,6 +18,7 @@ public class DeliverableEvaluationDto
     public Guid DeliverableId { get; set; }
     public Guid EvaluatedBy { get; set; }
     public string? EvaluatedByName { get; set; }
+    public string Status { get; set; } = string.Empty;
     public decimal? Score { get; set; }
     public string Comments { get; set; } = string.Empty;
     public DateTime EvaluationDate { get; set; }

@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Bell, X, Check, CheckCircle } from 'lucide-react'
+import { Bell, X, Check, CheckCircle, XCircle, RefreshCw, Send, FileCheck } from 'lucide-react'
 import { useNotifications } from '../hooks/useNotifications'
 import { notificationsService } from '../services/notificationsService'
 import { useMutation, useQueryClient } from 'react-query'
@@ -13,6 +13,66 @@ import { useTranslation } from '../i18n/useTranslation'
 
 interface NotificationBellProps {
   variant?: 'navbar' | 'sidebar'
+}
+
+// Helper function to get icon and color for notification
+function getNotificationIcon(notification: NotificationDto): { icon: React.ReactNode; bgColor: string } {
+  const title = notification.title.toLowerCase()
+  const type = notification.type
+
+  // Approval
+  if (title.includes('قبول') || title.includes('تم قبول') || title.includes('✅')) {
+    return {
+      icon: <CheckCircle className="w-4 h-4 text-white" />,
+      bgColor: 'bg-emerald-500'
+    }
+  }
+
+  // Rejection
+  if (title.includes('رفض') || title.includes('تم رفض') || title.includes('❌')) {
+    return {
+      icon: <XCircle className="w-4 h-4 text-white" />,
+      bgColor: 'bg-red-500'
+    }
+  }
+
+  // Revision request
+  if (title.includes('تعديل') || title.includes('مطلوب') || title.includes('🔄')) {
+    return {
+      icon: <RefreshCw className="w-4 h-4 text-white" />,
+      bgColor: 'bg-amber-500'
+    }
+  }
+
+  // New submission
+  if (title.includes('تسليم جديد') || title.includes('📥')) {
+    return {
+      icon: <Send className="w-4 h-4 text-white" />,
+      bgColor: 'bg-blue-500'
+    }
+  }
+
+  // Evaluation
+  if (type === 'Evaluation' || title.includes('تقييم')) {
+    return {
+      icon: <FileCheck className="w-4 h-4 text-white" />,
+      bgColor: 'bg-purple-500'
+    }
+  }
+
+  // Team invitation
+  if (type === 'TeamInvitation' || title.includes('دعوة')) {
+    return {
+      icon: <Bell className="w-4 h-4 text-white" />,
+      bgColor: 'bg-cyan-500'
+    }
+  }
+
+  // Default
+  return {
+    icon: <Bell className="w-4 h-4 text-white" />,
+    bgColor: 'bg-gray-500'
+  }
 }
 
 export default function NotificationBell({ variant = 'navbar' }: NotificationBellProps) {
@@ -186,6 +246,9 @@ export default function NotificationBell({ variant = 'navbar' }: NotificationBel
       navigate(`/projects/${notification.relatedEntityId}`)
     } else if (notification.relatedEntityType === 'ProjectProposal') {
       navigate(`/project-proposals/${notification.relatedEntityId}`)
+    } else if (notification.relatedEntityType === 'Deliverable') {
+      // Navigate to deliverables page with the deliverable highlighted
+      navigate(`/deliverables?highlight=${notification.relatedEntityId}`)
     }
     
     setIsOpen(false)
@@ -370,6 +433,7 @@ export default function NotificationBell({ variant = 'navbar' }: NotificationBel
               <div className="divide-y divide-gray-200">
                 {recentNotifications.map((notification) => {
                   const isTeamInvitation = notification.type === 'TeamInvitation'
+                  const notificationIcon = getNotificationIcon(notification)
                   return (
                     <div
                       key={notification.id}
@@ -384,9 +448,9 @@ export default function NotificationBell({ variant = 'navbar' }: NotificationBel
                         }`}
                       >
                         <div className={`flex items-start gap-3 ${dir === 'rtl' ? 'flex-row-reverse' : ''}`}>
-                          <div className={`flex-shrink-0 w-2 h-2 rounded-full mt-2 ${
-                            !notification.isRead ? 'bg-indigo-500' : 'bg-gray-300'
-                          }`} />
+                          <div className={`flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center ${notificationIcon.bgColor}`}>
+                            {notificationIcon.icon}
+                          </div>
                           <div className="flex-1 min-w-0">
                             <p className={`text-sm font-semibold mb-1 ${
                               !notification.isRead ? 'text-gray-900' : 'text-gray-600'
