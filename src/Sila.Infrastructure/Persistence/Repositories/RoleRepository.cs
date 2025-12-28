@@ -24,6 +24,7 @@ internal sealed class RoleRepository : IRoleRepository
     {
         // Just return the role - we'll use separate queries for permissions if needed
         return await _context.Roles
+            .Include(r => r.RolePermissions)
             .FirstOrDefaultAsync(r => r.Id == id, cancellationToken);
     }
 

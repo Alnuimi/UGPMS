@@ -3,6 +3,7 @@ using Sila.Application.Common.Interfaces;
 using Sila.Domain.Common;
 using Sila.Domain.Identity.Repositories;
 using Sila.Domain.SharedKernel;
+using Microsoft.Extensions.Logging;
 
 namespace Sila.Application.Features.Identity.Auth.Commands.ForgotPassword;
 
@@ -11,15 +12,17 @@ internal sealed class ForgotPasswordCommandHandler : IRequestHandler<ForgotPassw
     private readonly IUserRepository _userRepository;
     private readonly IVerificationService _verificationService;
     private readonly IUnitOfWork _unitOfWork;
-
+    private readonly ILogger<ForgotPasswordCommandHandler> _logger;
     public ForgotPasswordCommandHandler(
         IUserRepository userRepository,
         IVerificationService verificationService,
-        IUnitOfWork unitOfWork)
+        IUnitOfWork unitOfWork,
+        ILogger<ForgotPasswordCommandHandler> logger)
     {
         _userRepository = userRepository;
         _verificationService = verificationService;
         _unitOfWork = unitOfWork;
+        _logger = logger;
     }
 
     public async Task<Result> Handle(ForgotPasswordCommand request, CancellationToken cancellationToken)
@@ -30,6 +33,8 @@ internal sealed class ForgotPasswordCommandHandler : IRequestHandler<ForgotPassw
         // Always return success to prevent email enumeration attacks
         if (user == null)
         {
+            _logger.LogWarning("User not found for email: {Email}",
+                 request.Email);
             return Result.Success();
         }
 
@@ -42,6 +47,7 @@ internal sealed class ForgotPasswordCommandHandler : IRequestHandler<ForgotPassw
         _userRepository.Update(user);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
+       
         return Result.Success();
     }
 }

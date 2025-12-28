@@ -9,9 +9,13 @@ using Sila.Infrastructure.Persistence;
 using Sila.Infrastructure.Persistence.Seeding;
 using Sila.Api.Authorization;
 using Microsoft.AspNetCore.Authorization;
+using Serilog;
+using Sila.Api.Extensions;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Host.UseSerilog((context, loggerConfig) =>
+    loggerConfig.ReadFrom.Configuration(context.Configuration));
 // Add services to the container
 builder.Services.AddControllers(options =>
 {
@@ -68,12 +72,6 @@ builder.Services.AddCors(options =>
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline
-if (app.Environment.IsDevelopment())
-{
-    app.UseSwagger();
-    app.UseSwaggerUI();
-}
 
 // CORS must be before UseHttpsRedirection
 app.UseCors("AllowFrontend");
@@ -95,9 +93,12 @@ app.Use(async (context, next) =>
 });
 
 // Only use HTTPS redirection in production
-if (!app.Environment.IsDevelopment())
+if (app.Environment.IsDevelopment())
 {
-    app.UseHttpsRedirection();
+    app.UseSwagger();
+    app.UseSwaggerUI();
+    app.ApplyMigrations();
+   
 }
 
 // Add Static Files for uploaded files
@@ -118,6 +119,13 @@ app.UseStaticFiles(new Microsoft.AspNetCore.Builder.StaticFileOptions
     }
 });
 
+app.UseHttpsRedirection();
+
+app.UseRequestContextLogging();
+
+app.UseSerilogRequestLogging();
+
+app.UseCustomExceptionHandler();
 // Add Authentication & Authorization
 app.UseAuthentication();
 app.UseAuthorization();
@@ -125,57 +133,63 @@ app.UseAuthorization();
 // Add JWT Authentication Middleware (for backward compatibility with existing code)
 app.UseMiddleware<JwtAuthenticationMiddleware>();
 
-// Add Exception Handling Middleware after CORS
-app.UseMiddleware<ExceptionHandlingMiddleware>();
+// app.UseRequestContextLogging();
+
+// app.UseSerilogRequestLogging();
+// // Add Exception Handling Middleware after CORS
+// app.UseMiddleware<ExceptionHandlingMiddleware>();
+// app.UseMiddleware<CorrelationIdMiddleware>();
+// app.UseMiddleware<RequestLoggingMiddleware>();
+
 app.MapControllers();
 
 // Apply database migrations and seed data
-using (var scope = app.Services.CreateScope())
-{
-    var services = scope.ServiceProvider;
-    var logger = services.GetRequiredService<ILogger<Program>>();
+// using (var scope = app.Services.CreateScope())
+// {
+//     var services = scope.ServiceProvider;
+//     var logger = services.GetRequiredService<ILogger<Program>>();
     
-    try
-    {
-        var context = services.GetRequiredService<ApplicationDbContext>();
+//     try
+//     {
+//         var context = services.GetRequiredService<ApplicationDbContext>();
         
-        // Check if database exists
-        var canConnect = await context.Database.CanConnectAsync();
-        if (!canConnect)
-        {
-            logger.LogWarning("Cannot connect to database. Please ensure the database exists and the connection string is correct.");
-            logger.LogWarning("If the database was deleted, you may need to create it manually or contact your database administrator.");
-        }
-        else
-        {
-            // Check if database has tables (to determine if it's a new database)
-            var pendingMigrations = await context.Database.GetPendingMigrationsAsync();
-            if (pendingMigrations.Any())
-            {
-                logger.LogInformation("Applying {Count} pending database migrations...", pendingMigrations.Count());
-                await context.Database.MigrateAsync();
-                logger.LogInformation("Database migrations applied successfully.");
-            }
-            else
-            {
-                logger.LogInformation("Database is up to date. No pending migrations.");
-            }
-        }
+//         // Check if database exists
+//         var canConnect = await context.Database.CanConnectAsync();
+//         if (!canConnect)
+//         {
+//             logger.LogWarning("Cannot connect to database. Please ensure the database exists and the connection string is correct.");
+//             logger.LogWarning("If the database was deleted, you may need to create it manually or contact your database administrator.");
+//         }
+//         else
+//         {
+//             // Check if database has tables (to determine if it's a new database)
+//             var pendingMigrations = await context.Database.GetPendingMigrationsAsync();
+//             if (pendingMigrations.Any())
+//             {
+//                 logger.LogInformation("Applying {Count} pending database migrations...", pendingMigrations.Count());
+//                 await context.Database.MigrateAsync();
+//                 logger.LogInformation("Database migrations applied successfully.");
+//             }
+//             else
+//             {
+//                 logger.LogInformation("Database is up to date. No pending migrations.");
+//             }
+//         }
         
-        // Seed database (only if we can connect)
-        if (canConnect)
-        {
-            logger.LogInformation("Seeding database...");
-            await DbSeeder.SeedAsync(context, logger);
-            logger.LogInformation("Database seeded successfully.");
-        }
-    }
-    catch (Exception ex)
-    {
-        logger.LogError(ex, "An error occurred while migrating or seeding the database.");
-        // Don't throw in production - allow app to start even if seeding fails
-        // throw; // Uncomment this line if you want to prevent app from starting with invalid database state
-    }
-}
+//         // Seed database (only if we can connect)
+//         if (canConnect)
+//         {
+//             logger.LogInformation("Seeding database...");
+//             await DbSeeder.SeedAsync(context, logger);
+//             logger.LogInformation("Database seeded successfully.");
+//         }
+//     }
+//     catch (Exception ex)
+//     {
+//         logger.LogError(ex, "An error occurred while migrating or seeding the database.");
+//         // Don't throw in production - allow app to start even if seeding fails
+//         // throw; // Uncomment this line if you want to prevent app from starting with invalid database state
+//     }
+// }
 
 app.Run();

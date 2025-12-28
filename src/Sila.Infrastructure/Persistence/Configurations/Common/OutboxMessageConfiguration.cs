@@ -4,9 +4,9 @@ using Sila.Domain.Common.Entities;
 
 namespace Sila.Infrastructure.Persistence.Configurations.Common;
 
-public class OutboxMessageConfiguration : IEntityTypeConfiguration<OutboxMessage>
+public class OutboxMessageConfiguration : IEntityTypeConfiguration<Sila.Infrastructure.Outbox.OutboxMessage>
 {
-    public void Configure(EntityTypeBuilder<OutboxMessage> builder)
+    public void Configure(EntityTypeBuilder<Sila.Infrastructure.Outbox.OutboxMessage> builder)
     {
         builder.ToTable("OutboxMessages");
 
