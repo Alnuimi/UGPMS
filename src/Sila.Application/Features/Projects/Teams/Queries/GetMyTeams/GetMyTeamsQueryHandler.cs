@@ -98,6 +98,7 @@ internal sealed class GetMyTeamsQueryHandler : IRequestHandler<GetMyTeamsQuery, 
             return new TeamDto
             {
                 Id = team.Id,
+                CreatorId = team.CreatorId,
                 LeaderId = team.LeaderId,
                 LeaderName = leaderName,
                 ProjectId = team.ProjectId,

@@ -1,5 +1,5 @@
 import api from './api'
-import { TeamDto, TeamInvitationDto, InviteMemberRequest, CreateJoinRequestRequest, ApproveJoinRequestRequest, RejectJoinRequestRequest, AcceptInvitationRequest, RejectInvitationRequest, LeaveTeamRequest, AssignProjectToTeamRequest, AssignLeaderRequest } from '../types/team'
+import { TeamDto, TeamInvitationDto, InviteMemberRequest, CreateJoinRequestRequest, ApproveJoinRequestRequest, RejectJoinRequestRequest, AcceptInvitationRequest, RejectInvitationRequest, LeaveTeamRequest, AssignProjectToTeamRequest, AssignLeaderRequest, RemoveMemberRequest } from '../types/team'
 
 export const teamsService = {
   getById: async (id: string): Promise<TeamDto> => {
@@ -68,6 +68,10 @@ export const teamsService = {
 
   leaveTeam: async (data: LeaveTeamRequest): Promise<void> => {
     await api.delete(`/Teams/${data.teamId}/members/${data.memberId}`, { data })
+  },
+
+  removeMember: async (data: RemoveMemberRequest): Promise<void> => {
+    await api.delete(`/Teams/${data.teamId}/members/remove/${data.memberId}`, { data })
   },
 
   assignProject: async (data: AssignProjectToTeamRequest): Promise<void> => {

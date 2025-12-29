@@ -250,6 +250,7 @@ public class Team : AggregateRoot
             throw new InvalidOperationException("Student is already a member of this team");
 
         _joinRequests.Add(request);
+        MarkAsUpdated();
         AddDomainEvent(new TeamJoinRequestCreatedEvent(Id, request.Id, request.StudentId, request.RequestType.Value, DateTime.UtcNow));
     }
 
@@ -266,7 +267,7 @@ public class Team : AggregateRoot
         AddMember(member);
 
         MarkAsUpdated();
-        AddDomainEvent(new TeamJoinRequestApprovedEvent(Id, requestId, request.StudentId, DateTime.UtcNow));
+        AddDomainEvent(new TeamJoinRequestApprovedEvent(Id, requestId, request.StudentId, request.RequestType.Value, DateTime.UtcNow));
     }
 
     public void RejectJoinRequest(Guid requestId, string? message = null)
@@ -277,6 +278,7 @@ public class Team : AggregateRoot
 
         request.Reject(message);
         MarkAsUpdated();
+        AddDomainEvent(new TeamJoinRequestRejectedEvent(Id, requestId, request.StudentId, request.RequestType.Value, message, DateTime.UtcNow));
     }
 }
 

@@ -19,11 +19,13 @@ using Sila.Application.Features.Projects.Teams.Queries.GetMyTeams;
 using Sila.Application.Features.Projects.Teams.Queries.GetTeamById;
 using Sila.Application.Features.Projects.Teams.Queries.GetTeamByJoinLink;
 using Sila.Application.Features.Projects.Teams.Queries.GetTeamJoinRequests;
+using Sila.Application.Features.Projects.Teams.Commands.RemoveMember;
 
 namespace Sila.Api.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorize]
 public class TeamsController : ControllerBase
 {
     private readonly IMediator _mediator;
@@ -34,6 +36,7 @@ public class TeamsController : ControllerBase
     }
 
     [HttpGet("{id}")]
+    [Authorize(Policy = "Permission:Teams.Read")]
     public async Task<ActionResult<TeamDto>> GetById(Guid id)
     {
         var result = await _mediator.Send(new GetTeamByIdQuery { Id = id });
@@ -41,6 +44,7 @@ public class TeamsController : ControllerBase
     }
 
     [HttpGet("join/{joinLink}")]
+    [Authorize(Policy = "Permission:Teams.Read")]
     public async Task<ActionResult<TeamDto>> GetByJoinLink(string joinLink)
     {
         var result = await _mediator.Send(new GetTeamByJoinLinkQuery { JoinLink = joinLink });
@@ -48,7 +52,7 @@ public class TeamsController : ControllerBase
     }
 
     [HttpGet("my")]
-    [Authorize]
+    [Authorize(Policy = "Permission:Teams.Read")]
     public async Task<ActionResult<List<TeamDto>>> GetMyTeams()
     {
         // استخراج StudentId من JWT token
@@ -63,7 +67,7 @@ public class TeamsController : ControllerBase
     }
 
     [HttpGet("my/invitations")]
-    [Authorize]
+    [Authorize(Policy = "Permission:Teams.Read")]
     public async Task<ActionResult<List<TeamInvitationDto>>> GetMyInvitations()
     {
         // استخراج StudentId من JWT token
@@ -78,6 +82,7 @@ public class TeamsController : ControllerBase
     }
 
     [HttpGet("{id}/join-requests")]
+    [Authorize(Policy = "Permission:Teams.Read")]
     public async Task<ActionResult<List<TeamJoinRequestDto>>> GetJoinRequests(Guid id)
     {
         var result = await _mediator.Send(new GetTeamJoinRequestsQuery { TeamId = id });
@@ -85,7 +90,7 @@ public class TeamsController : ControllerBase
     }
 
     [HttpPost]
-    [Authorize]
+    [Authorize(Policy = "Permission:Teams.Create")]
     public async Task<ActionResult<Guid>> Create([FromBody] CreateTeamCommand command)
     {
         // استخراج StudentId من JWT token
@@ -103,7 +108,7 @@ public class TeamsController : ControllerBase
     }
 
     [HttpPut("{id}/assign-leader")]
-    [Authorize]
+    [Authorize(Policy = "Permission:Teams.AssignLeader")]
     public async Task<IActionResult> AssignLeader(Guid id, [FromBody] AssignLeaderCommand command)
     {
         if (id != command.TeamId)
@@ -125,7 +130,7 @@ public class TeamsController : ControllerBase
     }
 
     [HttpPost("{id}/invite")]
-    [Authorize]
+    [Authorize(Policy = "Permission:Teams.InviteMembers")]
     public async Task<IActionResult> InviteMember(Guid id, [FromBody] InviteMemberCommand command)
     {
         if (id != command.TeamId)
@@ -148,7 +153,7 @@ public class TeamsController : ControllerBase
     }
 
     [HttpPost("{id}/join-request")]
-    [Authorize]
+    [Authorize(Policy = "Permission:Teams.JoinRequest")]
     public async Task<ActionResult<Guid>> CreateJoinRequest(Guid id, [FromBody] CreateJoinRequestCommand command)
     {
         if (id != command.TeamId)
@@ -171,7 +176,7 @@ public class TeamsController : ControllerBase
     }
 
     [HttpPut("{id}/join-requests/{requestId}/approve")]
-    [Authorize]
+    [Authorize(Policy = "Permission:Teams.ApproveJoinRequest")]
     public async Task<IActionResult> ApproveJoinRequest(Guid id, Guid requestId, [FromBody] ApproveJoinRequestCommand command)
     {
         if (id != command.TeamId || requestId != command.RequestId)
@@ -184,7 +189,7 @@ public class TeamsController : ControllerBase
     }
 
     [HttpPut("{id}/join-requests/{requestId}/reject")]
-    [Authorize]
+    [Authorize(Policy = "Permission:Teams.RejectJoinRequest")]
     public async Task<IActionResult> RejectJoinRequest(Guid id, Guid requestId, [FromBody] RejectJoinRequestCommand command)
     {
         if (id != command.TeamId || requestId != command.RequestId)
@@ -197,7 +202,7 @@ public class TeamsController : ControllerBase
     }
 
     [HttpPost("invitations/{invitationId}/accept")]
-    [Authorize]
+    [Authorize(Policy = "Permission:Teams.AcceptInvitation")]
     public async Task<IActionResult> AcceptInvitation(Guid invitationId, [FromBody] AcceptInvitationCommand command)
     {
         if (invitationId != command.InvitationId)
@@ -220,7 +225,7 @@ public class TeamsController : ControllerBase
     }
 
     [HttpPost("invitations/{invitationId}/reject")]
-    [Authorize]
+    [Authorize(Policy = "Permission:Teams.RejectInvitation")]
     public async Task<IActionResult> RejectInvitation(Guid invitationId, [FromBody] RejectInvitationCommand command)
     {
         if (invitationId != command.InvitationId)
@@ -243,7 +248,7 @@ public class TeamsController : ControllerBase
     }
 
     [HttpDelete("{id}/members/{memberId}")]
-    [Authorize]
+    [Authorize(Policy = "Permission:Teams.LeaveTeam")]
     public async Task<IActionResult> LeaveTeam(Guid id, Guid memberId, [FromBody] LeaveTeamCommand command)
     {
         if (id != command.TeamId || memberId != command.MemberId)
@@ -260,11 +265,34 @@ public class TeamsController : ControllerBase
 
         command.RequestedByStudentId = studentId;
 
-        await _mediator.Send(command);
-        return NoContent();
+        var result = await _mediator.Send(command);
+        return result.ToNoContentActionResult();
+      
     }
 
+    [HttpDelete("{id}/members/remove/{memberId}")]
+    [Authorize(Policy = "Permission:Teams.LeaveTeam")]
+    // [Authorize(Policy = "Permission:Teams.RemoveMember")]
+    public async Task<IActionResult> RemoveMember(Guid id, Guid memberId, [FromBody] RemoveMemberCommand command)
+    {
+        if (id != command.TeamId || memberId != command.MemberId)
+        {
+            return BadRequest(new { message = "ID mismatch" });
+        }
+        var studentIdClaim = User.FindFirst("StudentId")?.Value;
+        if (string.IsNullOrWhiteSpace(studentIdClaim) || !Guid.TryParse(studentIdClaim, out var studentId))
+        {
+            return Unauthorized(new { message = "Student ID not found in token. Only students can remove members." });
+        }
+
+        command.RequestedByStudentId = studentId;
+
+        var result = await _mediator.Send(command);
+        return result.ToNoContentActionResult();
+    }
+    
     [HttpPut("{id}/assign-project")]
+    [Authorize(Policy = "Permission:Teams.AssignProject")]
     public async Task<IActionResult> AssignProject(Guid id, [FromBody] AssignProjectToTeamCommand command)
     {
         if (id != command.TeamId)
@@ -272,8 +300,8 @@ public class TeamsController : ControllerBase
             return BadRequest(new { message = "ID mismatch" });
         }
 
-        await _mediator.Send(command);
-        return NoContent();
+        var result = await _mediator.Send(command);
+        return result.ToNoContentActionResult();
     }
 }
 

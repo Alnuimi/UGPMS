@@ -45,7 +45,7 @@ internal sealed class LeaveTeamCommandHandler : IRequestHandler<LeaveTeamCommand
         }
 
         // Check if member exists in team
-        var member = team.Members.FirstOrDefault(m => m.StudentId == request.MemberId);
+        var member = team.Members.FirstOrDefault(m => m.TeamId == request.TeamId && m.Id == request.MemberId );
         if (member == null)
         {
             return Result.Failure<Unit>(Error.NotFound(
@@ -56,7 +56,7 @@ internal sealed class LeaveTeamCommandHandler : IRequestHandler<LeaveTeamCommand
         }
 
         // Authorization: Only the member themselves can leave the team
-        if (request.RequestedByStudentId.HasValue && request.RequestedByStudentId.Value != request.MemberId)
+        if (request.RequestedByStudentId.HasValue && member.StudentId != request.RequestedByStudentId)
         {
             return Result.Failure<Unit>(Error.Forbidden(
                 "TeamLeave.Unauthorized",

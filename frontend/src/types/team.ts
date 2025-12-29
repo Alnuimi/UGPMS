@@ -1,5 +1,6 @@
 export interface TeamDto {
   id: string
+  creatorId?: string
   leaderId?: string
   leaderName?: string
   projectId?: string
@@ -92,6 +93,11 @@ export interface RejectInvitationRequest {
 }
 
 export interface LeaveTeamRequest {
+  teamId: string
+  memberId: string
+}
+
+export interface RemoveMemberRequest {
   teamId: string
   memberId: string
 }

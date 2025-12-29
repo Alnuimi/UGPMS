@@ -1,14 +1,13 @@
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useMemo } from 'react'
 import { useQuery, useMutation, useQueryClient } from 'react-query'
 import { useParams, useNavigate } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import { teamsService } from '../../services/teamsService'
-import { TeamDto } from '../../types/team'
 import { useAuth } from '../../auth/useAuth'
 import { getStudentIdFromToken } from '../../utils/jwtUtils'
 import { 
   Users, Crown, CheckCircle, XCircle, AlertCircle, 
-  UserPlus, Copy, ExternalLink, Calendar, FileText
+  UserPlus, Copy, FileText
 } from 'lucide-react'
 
 export default function JoinTeamPage() {
@@ -26,7 +25,11 @@ export default function JoinTeamPage() {
   const { data: team, isLoading, error } = useQuery(
     ['teamByJoinLink', joinLink],
     () => teamsService.getByJoinLink(joinLink!),
-    { enabled: !!joinLink }
+    { 
+      enabled: !!joinLink,
+      refetchOnMount: 'always', // Always refetch when page loads to get latest status
+      staleTime: 0 // Consider data always stale
+    }
   )
 
   const createJoinRequestMutation = useMutation(
@@ -79,6 +82,7 @@ export default function JoinTeamPage() {
     )
     if (hasPendingRequest) {
       toast.error('لديك طلب انضمام قيد الانتظار بالفعل')
+      console.log(hasPendingRequest)
       return
     }
 
@@ -116,6 +120,9 @@ export default function JoinTeamPage() {
   const isMember = team.members.some(m => String(m.studentId) === String(currentStudentId))
   const hasPendingRequest = team.joinRequests?.some(
     r => String(r.studentId) === String(currentStudentId) && r.status === 'Pending'
+  )
+  const hasRejectedRequest = team.joinRequests?.some(
+    r => String(r.studentId) === String(currentStudentId) && r.status === 'Rejected'
   )
   const isFull = team.currentMemberCount >= team.maxMembers
 
@@ -254,6 +261,13 @@ export default function JoinTeamPage() {
             </div>
           ) : (
             <div className="space-y-4">
+              {hasRejectedRequest && (
+                <div className="rounded-lg p-4 border" style={{ backgroundColor: 'rgba(239, 68, 68, 0.1)', borderColor: 'var(--color-danger)' }}>
+                  <p className="text-sm" style={{ color: 'var(--color-danger)' }}>
+                    <strong>تنبيه:</strong> تم رفض طلب انضمامك السابق. يمكنك إرسال طلب جديد.
+                  </p>
+                </div>
+              )}
               <div className="rounded-lg p-4 border" style={{ backgroundColor: 'var(--color-primary-soft)', borderColor: 'var(--color-primary)' }}>
                 <p className="text-sm" style={{ color: 'var(--color-primary-dark)' }}>
                   <strong>ملاحظة:</strong> سيتم إرسال طلب انضمام للفريق. يجب أن يوافق قائد الفريق على طلبك قبل أن تصبح عضواً.
@@ -265,7 +279,7 @@ export default function JoinTeamPage() {
                 className="w-full btn-primary flex items-center justify-center gap-2 py-3"
               >
                 <UserPlus className="w-5 h-5" />
-                {createJoinRequestMutation.isLoading ? 'جاري الإرسال...' : 'إرسال طلب الانضمام'}
+                {createJoinRequestMutation.isLoading ? 'جاري الإرسال...' : hasRejectedRequest ? 'إعادة إرسال طلب الانضمام' : 'إرسال طلب الانضمام'}
               </button>
             </div>
           )}
