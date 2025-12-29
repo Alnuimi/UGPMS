@@ -2,16 +2,20 @@ using MediatR;
 using Microsoft.Extensions.Logging;
 using Sila.Application.Common.Interfaces;
 using Sila.Application.Common.Notifications;
-using Sila.Domain.Common;
+using Sila.Domain.Common.Entities;
 using Sila.Domain.Common.Repositories;
+using Sila.Domain.Common.ValueObjects;
 using Sila.Domain.Identity.Repositories;
 using Sila.Domain.Projects.DomainEvents;
 using Sila.Domain.Projects.Repositories;
+using Sila.Domain.Common;
 
 namespace Sila.Application.Features.Projects.Deliverables.DomainEvents;
 
 /// <summary>
 /// Handles DeliverableEvaluatedEvent to notify team members about evaluation results
+/// 
+/// Note: Error handling is managed by Outbox Pattern (ProcessOutboxMessagesJob)
 /// </summary>
 internal sealed class DeliverableEvaluatedEventHandler 
     : INotificationHandler<DeliverableEvaluatedEvent>
@@ -49,83 +53,78 @@ internal sealed class DeliverableEvaluatedEventHandler
             notification.DeliverableId,
             notification.EvaluationStatus);
 
-        try
+        // Get project with team
+        var project = await _projectRepository.GetByIdWithDetailsAsync(notification.ProjectId, cancellationToken);
+        if (project == null)
         {
-            // Get project with team
-            var project = await _projectRepository.GetByIdWithDetailsAsync(notification.ProjectId, cancellationToken);
-            if (project == null)
+            _logger.LogWarning("Project {ProjectId} not found for deliverable notification. Skipping.", notification.ProjectId);
+            return;
+        }
+
+        if (project.TeamId == null)
+        {
+            _logger.LogWarning("Project {ProjectId} has no team. Skipping notification.", notification.ProjectId);
+            return;
+        }
+
+        // Get team with members using GetByIdWithDetailsAsync
+        var team = await _teamRepository.GetByIdWithDetailsAsync(project.TeamId.Value, cancellationToken);
+        if (team == null || team.Members == null || !team.Members.Any())
+        {
+            _logger.LogWarning("Team {TeamId} not found or has no members. Skipping notification.", project.TeamId.Value);
+            return;
+        }
+
+        // Determine notification title and message based on status
+        var (title, message) = GetNotificationContent(notification, project.Title.Value);
+
+        var notifiedCount = 0;
+
+        // Send notification to all team members
+        foreach (var member in team.Members)
+        {
+            // Get user by student ID
+            var studentUser = await _userRepository.GetByStudentIdAsync(member.StudentId, cancellationToken);
+            if (studentUser == null)
             {
-                _logger.LogWarning("Project {ProjectId} not found for deliverable notification", notification.ProjectId);
-                return;
+                _logger.LogWarning("Could not find User for student {StudentId}. Skipping.", member.StudentId);
+                continue;
             }
 
-            if (project.TeamId == null)
-            {
-                _logger.LogWarning("Project {ProjectId} has no team. Notification not sent.", notification.ProjectId);
-                return;
-            }
+            // Create notification
+            var notificationEntity = Notification.Create(
+                studentUser.Id,
+                UserType.Student,
+                title,
+                message,
+                NotificationType.Evaluation,
+                notification.DeliverableId,
+                "Deliverable"
+            );
 
-            // Get team with members using GetByIdWithDetailsAsync
-            var team = await _teamRepository.GetByIdWithDetailsAsync(project.TeamId.Value, cancellationToken);
-            if (team == null || team.Members == null || !team.Members.Any())
-            {
-                _logger.LogWarning("Team {TeamId} not found or has no members", project.TeamId.Value);
-                return;
-            }
-
-            // Determine notification title and message based on status
-            var (title, message) = GetNotificationContent(notification, project.Title.Value);
-
-            // Send notification to all team members
-            foreach (var member in team.Members)
-            {
-                // Get user by student ID
-                var studentUser = await _userRepository.GetByStudentIdAsync(member.StudentId, cancellationToken);
-                if (studentUser == null)
-                {
-                    _logger.LogWarning("Could not find User for student {StudentId}", member.StudentId);
-                    continue;
-                }
-
-                // Create notification
-                var notificationEntity = Domain.Common.Entities.Notification.Create(
-                    studentUser.Id,
-                    Domain.Common.ValueObjects.UserType.Student,
-                    title,
-                    message,
-                    Domain.Common.ValueObjects.NotificationType.Evaluation,
-                    notification.DeliverableId,
-                    "Deliverable"
-                );
-
-                await _notificationRepository.AddAsync(notificationEntity, cancellationToken);
-
-                _logger.LogInformation(
-                    "Created notification {NotificationId} for student {StudentUserId}",
-                    notificationEntity.Id,
-                    studentUser.Id);
-
-                // Send real-time notification
-                await _notificationService.SendNotificationToUserAsync(
-                    studentUser.Id,
-                    NotificationHelper.ToDto(notificationEntity),
-                    cancellationToken);
-            }
-
-            await _unitOfWork.SaveChangesAsync(cancellationToken);
+            await _notificationRepository.AddAsync(notificationEntity, cancellationToken);
 
             _logger.LogInformation(
-                "Sent notifications for deliverable {DeliverableId} evaluation ({Status}) to {MemberCount} team members",
-                notification.DeliverableId,
-                notification.EvaluationStatus,
-                team.Members.Count);
+                "Created notification {NotificationId} for student {StudentUserId}",
+                notificationEntity.Id,
+                studentUser.Id);
+
+            // Send real-time notification
+            await _notificationService.SendNotificationToUserAsync(
+                studentUser.Id,
+                NotificationHelper.ToDto(notificationEntity),
+                cancellationToken);
+            
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+            notifiedCount++;
         }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, 
-                "Error handling DeliverableEvaluatedEvent for deliverable {DeliverableId}",
-                notification.DeliverableId);
-        }
+
+        _logger.LogInformation(
+            "Completed handling DeliverableEvaluatedEvent. Sent {NotifiedCount} notifications for deliverable {DeliverableId} ({Status})",
+            notifiedCount,
+            notification.DeliverableId,
+            notification.EvaluationStatus);
     }
 
     private static (string title, string message) GetNotificationContent(

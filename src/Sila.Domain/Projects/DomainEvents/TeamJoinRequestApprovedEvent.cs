@@ -10,18 +10,25 @@ public class TeamJoinRequestApprovedEvent : IDomainEvent
     public Guid TeamId { get; }
     public Guid RequestId { get; }
     public Guid StudentId { get; }
+    
+    /// <summary>
+    /// The type of request: "ByLink" (student requested) or "ByInvitation" (team invited)
+    /// </summary>
+    public string RequestType { get; }
+    
     public DateTime OccurredOn { get; }
 
     public TeamJoinRequestApprovedEvent(
         Guid teamId,
         Guid requestId,
         Guid studentId,
+        string requestType,
         DateTime occurredOn)
     {
         TeamId = teamId;
         RequestId = requestId;
         StudentId = studentId;
+        RequestType = requestType;
         OccurredOn = occurredOn;
     }
 }
-

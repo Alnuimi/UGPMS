@@ -89,6 +89,7 @@ internal sealed class GetTeamByJoinLinkQueryHandler : IRequestHandler<GetTeamByJ
         var dto = new TeamDto
         {
             Id = team.Id,
+            CreatorId = team.CreatorId,
             LeaderId = team.LeaderId,
             LeaderName = leaderName,
             ProjectId = team.ProjectId,

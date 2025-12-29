@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Bell, X, Check, CheckCircle, XCircle, RefreshCw, Send, FileCheck } from 'lucide-react'
+import { Bell, X, Check, CheckCircle, XCircle, RefreshCw, Send, FileCheck, Users, UserPlus, UserCheck, UserX } from 'lucide-react'
 import { useNotifications } from '../hooks/useNotifications'
 import { notificationsService } from '../services/notificationsService'
 import { useMutation, useQueryClient } from 'react-query'
@@ -60,11 +60,51 @@ function getNotificationIcon(notification: NotificationDto): { icon: React.React
     }
   }
 
-  // Team invitation
-  if (type === 'TeamInvitation' || title.includes('دعوة')) {
+  // Team invitation (📩 دعوة للانضمام إلى فريق)
+  if (type === 'TeamInvitation' || title.includes('دعوة') || title.includes('📩')) {
     return {
-      icon: <Bell className="w-4 h-4 text-white" />,
+      icon: <UserPlus className="w-4 h-4 text-white" />,
       bgColor: 'bg-cyan-500'
+    }
+  }
+
+  // Team join request (👤 طلب انضمام جديد)
+  if (type === 'TeamJoinRequest' || title.includes('طلب انضمام') || title.includes('👤')) {
+    return {
+      icon: <Users className="w-4 h-4 text-white" />,
+      bgColor: 'bg-indigo-500'
+    }
+  }
+
+  // Team join request approved
+  if (type === 'TeamJoinRequestApproved' || (title.includes('انضمام') && title.includes('قبول'))) {
+    return {
+      icon: <UserCheck className="w-4 h-4 text-white" />,
+      bgColor: 'bg-emerald-500'
+    }
+  }
+
+  // Team join request rejected
+  if (type === 'TeamJoinRequestRejected' || (title.includes('انضمام') && title.includes('رفض'))) {
+    return {
+      icon: <UserX className="w-4 h-4 text-white" />,
+      bgColor: 'bg-red-500'
+    }
+  }
+
+  // Team invitation accepted
+  if (type === 'TeamInvitationAccepted') {
+    return {
+      icon: <UserCheck className="w-4 h-4 text-white" />,
+      bgColor: 'bg-emerald-500'
+    }
+  }
+
+  // Team invitation rejected
+  if (type === 'TeamInvitationRejected') {
+    return {
+      icon: <UserX className="w-4 h-4 text-white" />,
+      bgColor: 'bg-red-500'
     }
   }
 

@@ -3,6 +3,7 @@ namespace Sila.Application.Features.Projects.Teams.Dtos;
 public class TeamDto
 {
     public Guid Id { get; set; }
+    public Guid? CreatorId { get; set; }
     public Guid? LeaderId { get; set; }
     public string? LeaderName { get; set; }
     public Guid? ProjectId { get; set; }

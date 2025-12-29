@@ -1,49 +1,30 @@
 using MediatR;
-using Sila.Application.Common.Interfaces;
-using Sila.Application.Common.Notifications;
-using Sila.Domain.Academic.Repositories;
 using Sila.Domain.Common;
-using Sila.Domain.Common.Entities;
-using Sila.Domain.Common.Repositories;
-using Sila.Domain.Common.ValueObjects;
-using Sila.Domain.Identity.Repositories;
 using Sila.Domain.Projects.Repositories;
 using Sila.Domain.SharedKernel;
 
 namespace Sila.Application.Features.Projects.Teams.Commands.AcceptInvitation;
 
+/// <summary>
+/// Handles the AcceptInvitation command (student accepts a team invitation)
+/// Note: Notifications are sent via Domain Events (JoinRequestApprovedEventHandler)
+/// </summary>
 internal sealed class AcceptInvitationCommandHandler : IRequestHandler<AcceptInvitationCommand, Result<Unit>>
 {
     private readonly ITeamRepository _teamRepository;
-    private readonly IStudentRepository _studentRepository;
-    private readonly INotificationRepository _notificationRepository;
-    private readonly IUserRepository _userRepository;
     private readonly IUnitOfWork _unitOfWork;
-    private readonly INotificationService _notificationService;
 
     public AcceptInvitationCommandHandler(
         ITeamRepository teamRepository,
-        IStudentRepository studentRepository,
-        INotificationRepository notificationRepository,
-        IUserRepository userRepository,
-        IUnitOfWork unitOfWork,
-        INotificationService notificationService)
+        IUnitOfWork unitOfWork)
     {
         _teamRepository = teamRepository;
-        _studentRepository = studentRepository;
-        _notificationRepository = notificationRepository;
-        _userRepository = userRepository;
         _unitOfWork = unitOfWork;
-        _notificationService = notificationService;
     }
 
     public async Task<Result<Unit>> Handle(AcceptInvitationCommand request, CancellationToken cancellationToken)
     {
-        // البحث عن Team الذي يحتوي على هذه الدعوة
-        // نحتاج للبحث في جميع Teams للعثور على Team الذي يحتوي على JoinRequest بهذا ID
-        // لكن GetAllAsync لا يجلب JoinRequests، لذا سنستخدم طريقة أخرى
-        
-        // الحل: البحث مباشرة في TeamJoinRequests للعثور على TeamId
+        // Find the join request to get TeamId
         var joinRequestForValidation = await _teamRepository.GetJoinRequestByIdAsync(request.InvitationId, cancellationToken);
         if (joinRequestForValidation == null)
         {
@@ -54,7 +35,7 @@ internal sealed class AcceptInvitationCommandHandler : IRequestHandler<AcceptInv
             ));
         }
 
-        // التحقق من أن الدعوة تنتمي للطالب الصحيح
+        // Verify the invitation belongs to this student
         if (joinRequestForValidation.StudentId != request.StudentId)
         {
             return Result.Failure<Unit>(Error.Forbidden(
@@ -64,8 +45,7 @@ internal sealed class AcceptInvitationCommandHandler : IRequestHandler<AcceptInv
             ));
         }
 
-        // جلب Team مع Details - هذا سيحتوي على JoinRequests collection متتبع
-        // مهم: استخدام TeamId من joinRequestForValidation، لكن لا نستخدم الـ entity نفسه
+        // Get Team with Details - this will have tracked JoinRequests collection
         var teamWithDetails = await _teamRepository.GetByIdWithDetailsAsync(joinRequestForValidation.TeamId, cancellationToken);
         if (teamWithDetails == null)
         {
@@ -76,7 +56,7 @@ internal sealed class AcceptInvitationCommandHandler : IRequestHandler<AcceptInv
             ));
         }
 
-        // البحث عن الدعوة في الـ Team - هذا هو الـ entity المتتبع الذي سنحدثه
+        // Find the tracked invitation in Team
         var teamJoinRequest = teamWithDetails.JoinRequests.FirstOrDefault(r => r.Id == request.InvitationId);
         if (teamJoinRequest == null)
         {
@@ -87,7 +67,7 @@ internal sealed class AcceptInvitationCommandHandler : IRequestHandler<AcceptInv
             ));
         }
 
-        // التحقق من أن الدعوة في حالة Pending
+        // Verify invitation is pending
         if (teamJoinRequest.Status.Value != "Pending")
         {
             return Result.Failure<Unit>(Error.BusinessRule(
@@ -97,104 +77,22 @@ internal sealed class AcceptInvitationCommandHandler : IRequestHandler<AcceptInv
             ));
         }
 
-        // استخدام Domain Method (يعدل Child Entity + يضيف Member + يحدث Root)
+        // Use Domain Method - this raises TeamJoinRequestApprovedEvent
         teamWithDetails.ApproveJoinRequest(request.InvitationId, null);
 
-        // Team متتبع بالفعل من GetByIdWithDetailsAsync، EF Core سيكتشف التغييرات تلقائياً
-        // لا نحتاج لاستدعاء Update() للـ Team لأنه سيضع جميع الحقول في Modified حتى لو لم تتغير
-        
-        // تحديث Child Entity مباشرة عبر Repository
-        // هذا مهم لأن RequestStatus هو value object وقد لا يكتشف EF Core التغيير تلقائياً
+        // Update Child Entity via Repository
         _teamRepository.UpdateJoinRequest(teamJoinRequest);
 
-        // جلب Member الجديد وإضافته
+        // Get new Member and add it
         var newMember = teamWithDetails.Members.FirstOrDefault(m => m.JoinRequestId == request.InvitationId);
         if (newMember != null)
         {
-            // Member جديد، نحتاج لإضافته فقط (لا تحديث)
             await _teamRepository.AddMemberAsync(newMember, cancellationToken);
         }
 
-        // Collect notifications to send real-time after save
-        var notificationsToSend = new List<(Guid userId, Notification notification)>();
-
-        // Create notification for team creator or leader
-        // Note: Notification.UserId must be User.Id, not Student.Id
-        var student = await _studentRepository.GetByIdAsync(request.StudentId, cancellationToken);
-        
-        if (teamWithDetails.LeaderId.HasValue)
-        {
-            // Notify leader
-            var leaderUser = await _userRepository.GetByStudentIdAsync(teamWithDetails.LeaderId.Value, cancellationToken);
-            if (leaderUser != null)
-            {
-                var notification = Notification.Create(
-                    leaderUser.Id, // Use User.Id, not Student.Id
-                    UserType.Student,
-                    "قبول دعوة",
-                    $"قبل {student?.Name} دعوتك للانضمام إلى الفريق",
-                    NotificationType.TeamInvitationAccepted,
-                    teamWithDetails.Id,
-                    "Team"
-                );
-                await _notificationRepository.AddAsync(notification, cancellationToken);
-                notificationsToSend.Add((leaderUser.Id, notification));
-            }
-        }
-        else if (teamWithDetails.CreatorId.HasValue)
-        {
-            // Notify creator if no leader exists
-            var creatorUser = await _userRepository.GetByStudentIdAsync(teamWithDetails.CreatorId.Value, cancellationToken);
-            if (creatorUser != null)
-            {
-                var notification = Notification.Create(
-                    creatorUser.Id, // Use User.Id, not Student.Id
-                    UserType.Student,
-                    "قبول دعوة",
-                    $"قبل {student?.Name} دعوتك للانضمام إلى الفريق",
-                    NotificationType.TeamInvitationAccepted,
-                    teamWithDetails.Id,
-                    "Team"
-                );
-                await _notificationRepository.AddAsync(notification, cancellationToken);
-                notificationsToSend.Add((creatorUser.Id, notification));
-            }
-        }
-        else if (teamWithDetails.Members.Any())
-        {
-            // Fallback: Notify all team members if no leader or creator exists
-            foreach (var member in teamWithDetails.Members.Where(m => m.StudentId != request.StudentId))
-            {
-                var memberUser = await _userRepository.GetByStudentIdAsync(member.StudentId, cancellationToken);
-                if (memberUser != null)
-                {
-                    var notification = Notification.Create(
-                        memberUser.Id, // Use User.Id, not Student.Id
-                        UserType.Student,
-                        "قبول دعوة",
-                        $"قبل {student?.Name} دعوة الانضمام إلى الفريق",
-                        NotificationType.TeamInvitationAccepted,
-                        teamWithDetails.Id,
-                        "Team"
-                    );
-                    await _notificationRepository.AddAsync(notification, cancellationToken);
-                    notificationsToSend.Add((memberUser.Id, notification));
-                }
-            }
-        }
-
+        // Save changes - Domain Events will be processed via Outbox Pattern
         await _unitOfWork.SaveChangesAsync(cancellationToken);
-
-        // Send real-time notifications
-        foreach (var (userId, notification) in notificationsToSend)
-        {
-            await _notificationService.SendNotificationToUserAsync(
-                userId,
-                NotificationHelper.ToDto(notification),
-                cancellationToken);
-        }
 
         return Result.Success(Unit.Value);
     }
 }
-

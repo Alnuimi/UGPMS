@@ -1,12 +1,6 @@
 using MediatR;
-using Sila.Application.Common.Interfaces;
-using Sila.Application.Common.Notifications;
 using Sila.Domain.Academic.Repositories;
 using Sila.Domain.Common;
-using Sila.Domain.Common.Entities;
-using Sila.Domain.Common.Repositories;
-using Sila.Domain.Common.ValueObjects;
-using Sila.Domain.Identity.Repositories;
 using Sila.Domain.Projects.Entities;
 using Sila.Domain.Projects.Repositories;
 using Sila.Domain.Projects.ValueObjects;
@@ -14,34 +8,29 @@ using Sila.Domain.SharedKernel;
 
 namespace Sila.Application.Features.Projects.Teams.Commands.CreateJoinRequest;
 
+/// <summary>
+/// Handles the CreateJoinRequest command (student requests to join via link)
+/// Note: Notifications are sent via Domain Events (JoinRequestCreatedEventHandler)
+/// </summary>
 internal sealed class CreateJoinRequestCommandHandler : IRequestHandler<CreateJoinRequestCommand, Result<Guid>>
 {
     private readonly ITeamRepository _teamRepository;
     private readonly IStudentRepository _studentRepository;
-    private readonly INotificationRepository _notificationRepository;
-    private readonly IUserRepository _userRepository;
     private readonly IUnitOfWork _unitOfWork;
-    private readonly INotificationService _notificationService;
 
     public CreateJoinRequestCommandHandler(
         ITeamRepository teamRepository,
         IStudentRepository studentRepository,
-        INotificationRepository notificationRepository,
-        IUserRepository userRepository,
-        IUnitOfWork unitOfWork,
-        INotificationService notificationService)
+        IUnitOfWork unitOfWork)
     {
         _teamRepository = teamRepository;
         _studentRepository = studentRepository;
-        _notificationRepository = notificationRepository;
-        _userRepository = userRepository;
         _unitOfWork = unitOfWork;
-        _notificationService = notificationService;
     }
 
     public async Task<Result<Guid>> Handle(CreateJoinRequestCommand request, CancellationToken cancellationToken)
     {
-        // Find team by join link
+        // Find team by join link (includes Members and JoinRequests)
         var team = await _teamRepository.GetByJoinLinkAsync(request.JoinLink, cancellationToken);
         if (team == null)
         {
@@ -106,88 +95,15 @@ internal sealed class CreateJoinRequestCommandHandler : IRequestHandler<CreateJo
         // Create join request
         var joinRequest = TeamJoinRequest.Create(team.Id, request.StudentId, JoinRequestType.ByLink);
         
-        // Add join request directly through repository to avoid concurrency issues
-        // This avoids updating the Team entity which can cause concurrency exceptions
+        // Use Domain Method - this raises TeamJoinRequestCreatedEvent
+        team.AddJoinRequest(joinRequest);
+
+        // Add join request through repository
         await _teamRepository.AddJoinRequestAsync(joinRequest, cancellationToken);
 
-        // Collect notifications to send real-time after save
-        var notificationsToSend = new List<(Guid userId, Notification notification)>();
-
-        // Create notification for team creator or leader
-        // Note: Notification.UserId must be User.Id, not Student.Id
-        if (team.LeaderId.HasValue)
-        {
-            // Notify leader
-            var leaderUser = await _userRepository.GetByStudentIdAsync(team.LeaderId.Value, cancellationToken);
-            if (leaderUser != null)
-            {
-                var notification = Notification.Create(
-                    leaderUser.Id, // Use User.Id, not Student.Id
-                    UserType.Student,
-                    "طلب انضمام جديد",
-                    $"طلب {student.Name} الانضمام إلى فريقك",
-                    NotificationType.TeamJoinRequest,
-                    joinRequest.Id,
-                    "TeamJoinRequest"
-                );
-                await _notificationRepository.AddAsync(notification, cancellationToken);
-                notificationsToSend.Add((leaderUser.Id, notification));
-            }
-        }
-        else if (team.CreatorId.HasValue)
-        {
-            // Notify creator if no leader exists
-            var creatorUser = await _userRepository.GetByStudentIdAsync(team.CreatorId.Value, cancellationToken);
-            if (creatorUser != null)
-            {
-                var notification = Notification.Create(
-                    creatorUser.Id, // Use User.Id, not Student.Id
-                    UserType.Student,
-                    "طلب انضمام جديد",
-                    $"طلب {student.Name} الانضمام إلى فريقك",
-                    NotificationType.TeamJoinRequest,
-                    joinRequest.Id,
-                    "TeamJoinRequest"
-                );
-                await _notificationRepository.AddAsync(notification, cancellationToken);
-                notificationsToSend.Add((creatorUser.Id, notification));
-            }
-        }
-        else if (team.Members.Any())
-        {
-            // Fallback: Notify all team members if no leader or creator exists
-            foreach (var member in team.Members)
-            {
-                var memberUser = await _userRepository.GetByStudentIdAsync(member.StudentId, cancellationToken);
-                if (memberUser != null)
-                {
-                    var notification = Notification.Create(
-                        memberUser.Id, // Use User.Id, not Student.Id
-                        UserType.Student,
-                        "طلب انضمام جديد",
-                        $"طلب {student.Name} الانضمام إلى فريقك",
-                        NotificationType.TeamJoinRequest,
-                        joinRequest.Id,
-                        "TeamJoinRequest"
-                    );
-                    await _notificationRepository.AddAsync(notification, cancellationToken);
-                    notificationsToSend.Add((memberUser.Id, notification));
-                }
-            }
-        }
-
+        // Save changes - Domain Events will be processed via Outbox Pattern
         await _unitOfWork.SaveChangesAsync(cancellationToken);
-
-        // Send real-time notifications
-        foreach (var (userId, notification) in notificationsToSend)
-        {
-            await _notificationService.SendNotificationToUserAsync(
-                userId,
-                NotificationHelper.ToDto(notification),
-                cancellationToken);
-        }
 
         return Result.Success(joinRequest.Id);
     }
 }
-

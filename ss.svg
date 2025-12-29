@@ -1,0 +1,32 @@
+<svg width="520" height="96" viewBox="0 0 520 96" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Icon -->
+  <rect x="16" y="16" width="64" height="64" rx="16" fill="#2563EB"/>
+  <g stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <!-- Two offset rounded-rect links (abstract “connection”) -->
+    <rect x="30" y="32" width="28" height="22" rx="9"/>
+    <rect x="46" y="42" width="28" height="22" rx="9"/>
+  </g>
+
+  <!-- Arabic logotype -->
+  <text
+    x="112" y="56"
+    direction="rtl" unicode-bidi="plaintext"
+    text-anchor="end"
+    fill="#111827"
+    font-family="IBM Plex Sans Arabic, Noto Sans Arabic, Tajawal, system-ui, -apple-system, Segoe UI, Arial, sans-serif"
+    font-size="44"
+    font-weight="700"
+    letter-spacing="-0.5"
+  >صِلَة</text>
+
+  <!-- Optional English secondary label -->
+  <text
+    x="118" y="78"
+    direction="ltr"
+    text-anchor="start"
+    fill="#6B7280"
+    font-family="Inter, system-ui, -apple-system, Segoe UI, Arial, sans-serif"
+    font-size="16"
+    font-weight="600"
+  >Sila</text>
+</svg>

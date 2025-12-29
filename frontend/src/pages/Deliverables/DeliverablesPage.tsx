@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 import { useQuery, useQueryClient, useMutation } from 'react-query'
 import toast from 'react-hot-toast'
 import { deliverablesService } from '../../services/deliverablesService'
@@ -158,6 +158,13 @@ export default function DeliverablesPage({ projectId: propProjectId, projectName
     return []
   }, [propProjectId, isStudent, isSupervisorOrAdmin, myProjects, supervisedProjects])
 
+  // Auto-select first project for supervisor if none selected
+  useEffect(() => {
+    if (isSupervisorOrAdmin && availableProjects.length > 0 && !selectedProjectId && !propProjectId) {
+      setSelectedProjectId(availableProjects[0].id)
+    }
+  }, [isSupervisorOrAdmin, availableProjects, selectedProjectId, propProjectId])
+
   // Determine which project to use
   const currentProject = useMemo(() => {
     if (propProjectId) {
@@ -166,9 +173,8 @@ export default function DeliverablesPage({ projectId: propProjectId, projectName
     
     // For supervisor with multiple projects, use selected or first
     if (isSupervisorOrAdmin && availableProjects.length > 0) {
-      const selected = selectedProjectId 
-        ? availableProjects.find(p => p.id === selectedProjectId)
-        : availableProjects[0]
+      const projectIdToUse = selectedProjectId || availableProjects[0]?.id
+      const selected = availableProjects.find(p => p.id === projectIdToUse) || availableProjects[0]
       if (selected) {
         return { id: selected.id, name: selected.title, teamName: selected.teamId ? `Team` : undefined }
       }
@@ -377,26 +383,44 @@ export default function DeliverablesPage({ projectId: propProjectId, projectName
           <h2 className="text-2xl font-bold" style={{ color: 'var(--color-text)' }}>
             التسليمات
           </h2>
-          {/* Project Selector for Supervisor */}
+          {/* Project Selector for Supervisor - show dropdown if more than one project */}
           {isSupervisorOrAdmin && availableProjects.length > 1 && !propProjectId && (
-            <select
-              value={selectedProjectId || currentProject?.id || ''}
-              onChange={(e) => setSelectedProjectId(e.target.value)}
-              className="mt-2 px-3 py-2 rounded-lg border text-sm"
-              style={{ borderColor: 'var(--color-border)', backgroundColor: 'var(--color-surface)' }}
-            >
-              {availableProjects.map(project => (
-                <option key={project.id} value={project.id}>
-                  {project.title}
-                </option>
-              ))}
-            </select>
+            <div className="mt-2">
+              <label className="block text-xs mb-1" style={{ color: 'var(--color-muted)' }}>
+                اختر المشروع:
+              </label>
+              <select
+                value={selectedProjectId || currentProject?.id || ''}
+                onChange={(e) => {
+                  setSelectedProjectId(e.target.value)
+                  setStatusFilter('all') // Reset filter when changing project
+                }}
+                className="px-3 py-2 rounded-lg border text-sm w-full sm:w-auto"
+                style={{ 
+                  borderColor: 'var(--color-border)', 
+                  backgroundColor: 'var(--color-surface)',
+                  color: 'var(--color-text)'
+                }}
+              >
+                {availableProjects.map(project => (
+                  <option key={project.id} value={project.id}>
+                    {project.title}
+                  </option>
+                ))}
+              </select>
+            </div>
           )}
-          {/* Project info for single project */}
-          {(!isSupervisorOrAdmin || availableProjects.length <= 1 || propProjectId) && (
+          {/* Project info - show for student, or supervisor with single/no project */}
+          {(isStudent || (isSupervisorOrAdmin && availableProjects.length === 1) || propProjectId) && projectName && (
             <p className="text-sm mt-1" style={{ color: 'var(--color-muted)' }}>
-              {projectName && <span className="font-medium">{projectName}</span>}
+              <span className="font-medium">{projectName}</span>
               {teamName && <span> • {teamName}</span>}
+            </p>
+          )}
+          {/* Debug info for supervisor with no projects */}
+          {isSupervisorOrAdmin && availableProjects.length === 0 && !propProjectId && !isLoading && (
+            <p className="text-sm mt-1 text-amber-600">
+              لا توجد مشاريع مُشرف عليها حالياً
             </p>
           )}
         </div>

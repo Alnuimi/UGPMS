@@ -1,6 +1,5 @@
-import { useEffect } from 'react'
 import toast, { Toast } from 'react-hot-toast'
-import { X, CheckCircle, XCircle, RefreshCw, Bell, FileCheck, Send, AlertTriangle } from 'lucide-react'
+import { X, CheckCircle, XCircle, RefreshCw, Bell, FileCheck, Send, Users, UserPlus, UserCheck, UserX } from 'lucide-react'
 import { NotificationDto } from '../types/notification'
 
 interface NotificationToastProps {
@@ -68,13 +67,63 @@ function getNotificationStyle(notification: NotificationDto): {
     }
   }
 
-  // Check for team invitations
-  if (type === 'TeamInvitation' || title.includes('دعوة')) {
+  // Check for team invitations (📩 دعوة للانضمام إلى فريق)
+  if (type === 'TeamInvitation' || title.includes('دعوة') || title.includes('📩')) {
     return {
-      icon: <Bell className="w-6 h-6 text-white" />,
+      icon: <UserPlus className="w-6 h-6 text-white" />,
       bgColor: 'bg-gradient-to-r from-cyan-500 to-teal-600',
       borderColor: 'border-cyan-400',
       iconBgColor: 'bg-cyan-600'
+    }
+  }
+
+  // Check for team join requests (👤 طلب انضمام جديد)
+  if (type === 'TeamJoinRequest' || title.includes('طلب انضمام') || title.includes('👤')) {
+    return {
+      icon: <Users className="w-6 h-6 text-white" />,
+      bgColor: 'bg-gradient-to-r from-indigo-500 to-purple-600',
+      borderColor: 'border-indigo-400',
+      iconBgColor: 'bg-indigo-600'
+    }
+  }
+
+  // Check for team join request approved (✅ تم قبول طلب الانضمام)
+  if (type === 'TeamJoinRequestApproved' || (title.includes('انضمام') && title.includes('قبول'))) {
+    return {
+      icon: <UserCheck className="w-6 h-6 text-white" />,
+      bgColor: 'bg-gradient-to-r from-emerald-500 to-green-600',
+      borderColor: 'border-emerald-400',
+      iconBgColor: 'bg-emerald-600'
+    }
+  }
+
+  // Check for team join request rejected
+  if (type === 'TeamJoinRequestRejected' || (title.includes('انضمام') && title.includes('رفض'))) {
+    return {
+      icon: <UserX className="w-6 h-6 text-white" />,
+      bgColor: 'bg-gradient-to-r from-red-500 to-rose-600',
+      borderColor: 'border-red-400',
+      iconBgColor: 'bg-red-600'
+    }
+  }
+
+  // Check for team invitation accepted
+  if (type === 'TeamInvitationAccepted') {
+    return {
+      icon: <UserCheck className="w-6 h-6 text-white" />,
+      bgColor: 'bg-gradient-to-r from-emerald-500 to-green-600',
+      borderColor: 'border-emerald-400',
+      iconBgColor: 'bg-emerald-600'
+    }
+  }
+
+  // Check for team invitation rejected
+  if (type === 'TeamInvitationRejected') {
+    return {
+      icon: <UserX className="w-6 h-6 text-white" />,
+      bgColor: 'bg-gradient-to-r from-red-500 to-rose-600',
+      borderColor: 'border-red-400',
+      iconBgColor: 'bg-red-600'
     }
   }
 

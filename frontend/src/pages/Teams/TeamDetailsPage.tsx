@@ -85,8 +85,9 @@ export default function TeamDetailsPage() {
       return memberStudentId === userStudentId
     })
     
-    // يمكن إدارة الفريق إذا كان قائد أو (لا يوجد قائد والطالب عضو)
-    const canManageValue = isLeaderValue || (!team.leaderId && !!currentMemberValue)
+    // يمكن إدارة الفريق إذا كان قائد أو منشئ الفريق (CreatorId)
+    const isCreator = team.creatorId && String(team.creatorId) === currentStudentIdStr
+    const canManageValue = isLeaderValue || isCreator
     
     // التحقق من وجود دعوة pending للفريق الحالي
     // فقط إذا لم يكن الطالب عضوًا بالفعل
@@ -113,7 +114,7 @@ export default function TeamDetailsPage() {
 
   const copyJoinLink = () => {
     if (team?.joinLink) {
-      const fullLink = `${window.location.origin}/teams/join/${team.joinLink}`
+      const fullLink = `${team.joinLink}`
       navigator.clipboard.writeText(fullLink)
       setCopied(true)
       toast.success('تم نسخ رابط الانضمام')
@@ -177,7 +178,7 @@ export default function TeamDetailsPage() {
   )
 
   const removeMemberMutation = useMutation(
-    (memberId: string) => teamsService.leaveTeam({
+    (memberId: string) => teamsService.removeMember({
       teamId: team!.id,
       memberId
     }),
@@ -434,16 +435,8 @@ export default function TeamDetailsPage() {
               <button
                 onClick={handleRejectInvitation}
                 disabled={rejectInvitationMutation.isLoading}
-                className="flex-1 btn-secondary flex items-center justify-center gap-2 py-3 transition-colors"
+                className="flex-1 btn-secondary flex items-center justify-center gap-2 py-3 transition-colors hover:bg-red-50"
                 style={{ color: 'var(--color-danger)' }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.backgroundColor = 'var(--color-danger)'
-                  e.currentTarget.style.opacity = '0.1'
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.backgroundColor = 'transparent'
-                  e.currentTarget.style.opacity = '1'
-                }}
               >
                 {rejectInvitationMutation.isLoading ? (
                   <>
@@ -541,9 +534,8 @@ export default function TeamDetailsPage() {
                   <span 
                     className="px-3 py-1 rounded-full text-xs font-semibold"
                     style={{
-                      backgroundColor: 'var(--color-warning)',
-                      color: 'white',
-                      opacity: 0.1
+                      backgroundColor: 'rgba(245, 158, 11, 0.15)',
+                      color: 'var(--color-warning)'
                     }}
                   >
                     بدون قائد
@@ -748,8 +740,7 @@ export default function TeamDetailsPage() {
                               className="px-2 py-1 rounded-full text-xs font-semibold"
                               style={{
                                 backgroundColor: member.role === 'Leader' ? 'var(--color-warning)' : 'var(--color-surface-2)',
-                                color: member.role === 'Leader' ? 'white' : 'var(--color-muted)',
-                                opacity: member.role === 'Leader' ? 0.1 : 1
+                                color: member.role === 'Leader' ? 'white' : 'var(--color-muted)'
                               }}
                             >
                               {member.role === 'Leader' ? 'قائد' : 'عضو'}
@@ -757,16 +748,8 @@ export default function TeamDetailsPage() {
                             {canManage && member.role !== 'Leader' && (
                               <button
                                 onClick={() => handleRemoveMember(member)}
-                                className="p-1 rounded transition-colors"
+                                className="p-1 rounded transition-colors hover:bg-red-100"
                                 style={{ color: 'var(--color-danger)' }}
-                                onMouseEnter={(e) => {
-                                  e.currentTarget.style.backgroundColor = 'var(--color-danger)'
-                                  e.currentTarget.style.opacity = '0.1'
-                                }}
-                                onMouseLeave={(e) => {
-                                  e.currentTarget.style.backgroundColor = 'transparent'
-                                  e.currentTarget.style.opacity = '1'
-                                }}
                                 title="إزالة العضو"
                               >
                                 <UserMinus className="w-4 h-4" />
@@ -791,12 +774,12 @@ export default function TeamDetailsPage() {
                   </div>
                 )}
                 {!team.leaderId && canManage && team.members.length > 0 && (
-                  <div className="mt-6 p-4 rounded-lg border" style={{ backgroundColor: 'var(--color-warning)', opacity: 0.1, borderColor: 'var(--color-warning)' }}>
+                  <div className="mt-6 p-4 rounded-lg border" style={{ backgroundColor: 'rgba(245, 158, 11, 0.1)', borderColor: 'var(--color-warning)' }}>
                     <div className="flex items-center gap-2 mb-2" style={{ color: 'var(--color-warning)' }}>
                       <AlertCircle className="w-5 h-5" />
                       <span className="font-semibold">تحذير</span>
                     </div>
-                    <p className="text-sm" style={{ color: 'var(--color-warning)' }}>
+                    <p className="text-sm" style={{ color: 'var(--color-text)' }}>
                       الفريق لا يملك قائد. يجب تعيين قائد من الأعضاء الموجودين قبل المتابعة.
                     </p>
                     <button
@@ -824,7 +807,7 @@ export default function TeamDetailsPage() {
                       <div
                         key={request.id}
                         className="rounded-lg p-4 border"
-                        style={{ backgroundColor: 'var(--color-warning)', opacity: 0.1, borderColor: 'var(--color-warning)' }}
+                        style={{ backgroundColor: 'rgba(245, 158, 11, 0.1)', borderColor: 'var(--color-warning)' }}
                       >
                         <div className="flex items-start justify-between">
                           <div className="flex-1">
@@ -891,9 +874,8 @@ export default function TeamDetailsPage() {
                         key={invitation.id}
                         className="rounded-lg p-4 border"
                         style={{
-                          backgroundColor: invitation.status === 'Pending' ? 'var(--color-primary-soft)' : invitation.status === 'Approved' ? 'var(--color-success)' : 'var(--color-danger)',
-                          borderColor: invitation.status === 'Pending' ? 'var(--color-primary)' : invitation.status === 'Approved' ? 'var(--color-success)' : 'var(--color-danger)',
-                          opacity: invitation.status === 'Pending' ? 1 : 0.1
+                          backgroundColor: invitation.status === 'Pending' ? 'var(--color-primary-soft)' : invitation.status === 'Approved' ? 'rgba(34, 197, 94, 0.1)' : 'rgba(239, 68, 68, 0.1)',
+                          borderColor: invitation.status === 'Pending' ? 'var(--color-primary)' : invitation.status === 'Approved' ? 'var(--color-success)' : 'var(--color-danger)'
                         }}
                       >
                         <div className="flex items-start justify-between">
@@ -983,12 +965,12 @@ export default function TeamDetailsPage() {
                       {team.currentMemberCount} / {team.maxMembers}
                     </p>
                   </div>
-                  <div className="rounded-lg p-4 border" style={{ backgroundColor: 'var(--color-success)', opacity: 0.1, borderColor: 'var(--color-success)' }}>
+                  <div className="rounded-lg p-4 border" style={{ backgroundColor: 'rgba(34, 197, 94, 0.1)', borderColor: 'var(--color-success)' }}>
                     <div className="flex items-center gap-2 mb-2" style={{ color: 'var(--color-success)' }}>
                       <Calendar className="w-5 h-5" />
                       <span className="font-semibold">تاريخ الإنشاء</span>
                     </div>
-                    <p className="text-sm" style={{ color: 'var(--color-success)' }}>
+                    <p className="text-sm" style={{ color: 'var(--color-text)' }}>
                       {new Date(team.createdAt).toLocaleDateString('ar-SA', {
                         year: 'numeric',
                         month: 'long',
@@ -997,12 +979,12 @@ export default function TeamDetailsPage() {
                     </p>
                   </div>
                   {team.projectTitle && (
-                    <div className="rounded-lg p-4 border" style={{ backgroundColor: 'var(--color-accent)', opacity: 0.1, borderColor: 'var(--color-accent)' }}>
+                    <div className="rounded-lg p-4 border" style={{ backgroundColor: 'rgba(139, 92, 246, 0.1)', borderColor: 'var(--color-accent)' }}>
                       <div className="flex items-center gap-2 mb-2" style={{ color: 'var(--color-accent)' }}>
                         <FileText className="w-5 h-5" />
                         <span className="font-semibold">المشروع</span>
                       </div>
-                      <p className="text-sm" style={{ color: 'var(--color-accent)' }}>{team.projectTitle}</p>
+                      <p className="text-sm" style={{ color: 'var(--color-text)' }}>{team.projectTitle}</p>
                     </div>
                   )}
                 </div>
