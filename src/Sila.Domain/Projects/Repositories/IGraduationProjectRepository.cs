@@ -22,6 +22,9 @@ public interface IGraduationProjectRepository
     
     // Child Entity operations - Supervisor
     Task<Supervisor?> GetSupervisorByIdAsync(Guid supervisorId, CancellationToken cancellationToken = default);
+    
+    Task <(string Title, Guid? SupervisorId)?> GetProjectTitlesWithSupervisorIdByIdAsync(Guid id, CancellationToken cancellationToken = default);
+    
     Task AddSupervisorAsync(Supervisor supervisor, CancellationToken cancellationToken = default);
     void UpdateSupervisor(Supervisor supervisor);
     void RemoveSupervisor(Supervisor supervisor);

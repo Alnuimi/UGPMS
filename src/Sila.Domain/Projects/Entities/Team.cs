@@ -159,6 +159,24 @@ public class Team : AggregateRoot
         AddDomainEvent(new TeamMemberRemovedEvent(Id, studentId, role, DateTime.UtcNow));
     }
 
+    public void LeaveTeam(Guid memberId)
+    {
+         var member = _members.FirstOrDefault(m => m.Id == memberId);
+         if (member == null)
+            throw new InvalidOperationException("Member not found in this team");
+        
+        if (LeaderId.HasValue && member.StudentId == LeaderId.Value)
+            throw new InvalidOperationException("The team leader must transfer leadership before leaving the team.");
+
+        if (CreatorId.HasValue && member.StudentId == CreatorId.Value)
+            throw new InvalidOperationException("The team creator is permanent and cannot leave the team.");
+        
+        var studentId = member.StudentId;
+        _members.Remove(member);
+        MarkAsUpdated();
+        AddDomainEvent(new TeamMemberLeavedEvent(Id, studentId, memberId, DateTime.UtcNow));
+    }
+
     /// <summary>
     /// Assigns a leader to the team from existing members
     /// </summary>
