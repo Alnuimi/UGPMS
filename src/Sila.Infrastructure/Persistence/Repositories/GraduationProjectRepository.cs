@@ -63,6 +63,26 @@ internal sealed class GraduationProjectRepository : IGraduationProjectRepository
         return projectList.ToDictionary(p => p.Id, p => p.Title);
     }
 
+    public async Task<(string Title, Guid? SupervisorId)?> GetProjectTitlesWithSupervisorIdByIdAsync(Guid id, CancellationToken cancellationToken = default)
+    {
+        // 1. Project into an anonymous object (EF understands this)
+        var result = await _context.GraduationProjects
+            .Where(p => p.Id == id)
+            .Select(p => new 
+            { 
+                Title = p.Title.Value,
+                SupervisorId = p.Supervisors
+                                .Select(s => (Guid?)s.Id)
+                                .FirstOrDefault() 
+            })
+            .FirstOrDefaultAsync(cancellationToken);
+
+        // 2. Convert to Tuple in memory
+        if (result == null) return null;
+
+        return (result.Title, result.SupervisorId);
+    }
+
     public async Task<bool> ExistsAsync(Guid id, CancellationToken cancellationToken = default)
     {
         return await _context.GraduationProjects.AnyAsync(p => p.Id == id, cancellationToken);
@@ -154,5 +174,7 @@ internal sealed class GraduationProjectRepository : IGraduationProjectRepository
     {
         _context.DiscussionCommittees.Remove(committee);
     }
+
+  
 }
 
