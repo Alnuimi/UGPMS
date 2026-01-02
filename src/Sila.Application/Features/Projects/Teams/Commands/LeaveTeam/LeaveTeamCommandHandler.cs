@@ -86,33 +86,33 @@ internal sealed class LeaveTeamCommandHandler : IRequestHandler<LeaveTeamCommand
         }
 
         // استخدام Domain Method
-        team.RemoveMember(member.Id);
+        team.LeaveTeam(member.Id);
 
         // Team متتبع بالفعل من GetByIdWithDetailsAsync، EF Core سيكتشف التغييرات تلقائياً
         // إزالة Child Entity مباشرة
         _teamRepository.RemoveMember(member);
 
         // Create notifications for remaining team members
-        var leavingStudent = await _studentRepository.GetByIdAsync(member.StudentId, cancellationToken);
-        var remainingMembers = team.Members.Where(m => m.StudentId != request.MemberId).ToList();
+        // var leavingStudent = await _studentRepository.GetByIdAsync(member.StudentId, cancellationToken);
+        // var remainingMembers = team.Members.Where(m => m.StudentId != request.MemberId).ToList();
 
-        foreach (var remainingMember in remainingMembers)
-        {
-            var memberUser = await _userRepository.GetByStudentIdAsync(remainingMember.StudentId, cancellationToken);
-            if (memberUser != null)
-            {
-                var notification = Notification.Create(
-                    memberUser.Id,
-                    UserType.Student,
-                    "مغادرة عضو",
-                    $"غادر {leavingStudent?.Name ?? "عضو"} الفريق",
-                    NotificationType.TeamMemberLeft,
-                    team.Id,
-                    "Team"
-                );
-                await _notificationRepository.AddAsync(notification, cancellationToken);
-            }
-        }
+        // foreach (var remainingMember in remainingMembers)
+        // {
+        //     var memberUser = await _userRepository.GetByStudentIdAsync(remainingMember.StudentId, cancellationToken);
+        //     if (memberUser != null)
+        //     {
+        //         var notification = Notification.Create(
+        //             memberUser.Id,
+        //             UserType.Student,
+        //             "مغادرة عضو",
+        //             $"غادر {leavingStudent?.Name ?? "عضو"} الفريق",
+        //             NotificationType.TeamMemberLeft,
+        //             team.Id,
+        //             "Team"
+        //         );
+        //         await _notificationRepository.AddAsync(notification, cancellationToken);
+        //     }
+        // }
 
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 

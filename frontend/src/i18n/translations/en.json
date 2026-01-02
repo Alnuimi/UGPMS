@@ -154,6 +154,126 @@
     "contactAdmin": "If you think this is an error, please contact the administrator",
     "backToDashboard": "Back to Dashboard"
   },
+  "projectLifecycle":{
+    "title": "Project lifecycle",
+    "description": "Manage and track the lifecycle of graduation projects",
+    "nextStep": "Next Step",
+    "step":{
+      "proposal":{
+        "title": "Stage 1: Proposal Submission",
+        "shortTitle": "Proposal",
+        "description": "Submit project proposal for approval",
+        "typeGeneral": "General Proposal",
+        "typeTeamSpecific": "Team Specific Proposal",
+        "typeAll": "All Proposal Types",
+        "createProposal": "Create Proposal",
+        "notFoundProposals": "No proposals yet",
+        "startCreating": "Start by creating a new project proposal",
+        "createFirstProposal": "Start by creating your first project proposal.",
+        "searchPlaceholder": "Search proposals...",
+        "messages":{
+          "createProposalSuccess": "General proposal created successfully",
+          "createProposalError": "Error occurred while creating proposal",
+          "createProposalTeamSuccess": "Team specific proposal created successfully"
+        }
+
+      },
+      "team":{
+        "title": "Stage 2: Create Team",
+        "shortTitle": "Team",
+        "description": "Create a team for the project",
+        "members": "Members",
+        "messages":{
+          "errorNotFinshedPart1": "You must complete the team first. The team needs ",
+          "errorNotFinshedPart2": " more member(s)",
+          "enterTeamCode": "Please enter team code to join",
+          "findingTeamSuccess": "Team found successfully",
+          "linkinvitatIsRong": "Invitation link is invalid",
+          "createTeamSuccess": "Team created successfully. You can add members later and assign a leader.",
+          "createTeamError": "Error occurred while creating team",
+          "errorJoiningTeam":"Invitation link is invalid",
+          "noteTitle": "Note on Creating Team",
+          "noteCreateTeam": "An empty team will be created without members. You can add members later via invitation or join request, then assign a leader from the existing members.",
+          "createTeamInfo": "Note: An invitation link will be automatically created after creating the team."
+        },
+        "createTeam": "Create New Team",
+        "joinByLink": "Join via Invitation Link",
+        "joinTeam": "Join Team",
+        "joinTeamPlaceholder":"Enter invitation link to join team...",
+        "notFoundTeam":"No team found yet",
+        "createFirstTeam":"Start by creating your first project team.",
+        "create":"Create",
+        "creating":"Creating..."
+      },
+      "selectProposal":{
+        "title": "Stage 3: Select Proposal",
+        "shortTitle": "Select Proposal",
+        "description": "Select an approved proposal for the team"
+      },
+      "proposeSupervisor":{
+        "title": "Stage 4: Propose Supervisor",
+        "shortTitle": "Propose Supervisor",
+        "description": "Propose a supervisor for the project"
+      },
+      "submitProposal":
+      {
+        "title": "Stage 5: Submit Proposal for Approval",
+        "shortTitle": "Submit Proposal",
+        "description": "Submit the proposal for department head approval"
+      },
+      "departmentHeadApproval":{
+        "title": "Stage 6: Department Head Approval",
+        "shortTitle": "Dept. Head Approval",
+        "description": "Department head reviews and approves/rejects the proposal"
+      },
+      "supervisorApproval":{
+        "title": "Stage 7: Supervisor Approval",
+        "shortTitle": "Supervisor Approval",
+        "description": "Supervisor reviews and approves/rejects the supervision"
+      },
+      "startProject": {
+        "title": "Stage 8: Start Project",
+        "shortTitle": "Start",
+        "description": "Start working on the project after final approval"
+      },
+      "deliverables":{
+        "title": "Stage 9: Submit Deliverables",
+        "shortTitle": "Deliverables",
+        "description": "Submit project deliverables for review and evaluation"
+      },
+      "evaluation":{
+        "title": "Stage 10: Project Evaluation",
+        "shortTitle": "Evaluation",
+        "description": "Final project evaluation by the supervisor"
+      },
+      "scheduleDiscussion":{
+        "title": "Stage 11: Schedule Discussion",
+        "shortTitle": "Schedule Discussion",
+        "description": "Schedule project discussion session"
+      },
+      "completion":{
+        "title": "Stage 12: Project Completion",
+        "shortTitle": "Completion",
+        "description": "Mark the project as completed"
+      }
+      
+    }
+  },
+  "proposalStep":{
+    "title": "Stage 1: Submit Project Proposal",
+    "description": "Create project idea proposal",
+    "type":"Proposal Type",
+    "general":"General Proposal",
+    "teamSpecific":"Team Specific Proposal",
+    "titleLabel":"Proposal Title",
+    "titlePlaceholder":"Enter proposal title",
+    "descriptionLabel":"Proposal Description",
+    "descriptionPlaceholder":"Enter detailed proposal description...",
+    "createProposal": "Create Proposal",
+    "creatingProposal": "Creating Proposal...",
+    "success": "Proposal created successfully",
+    "error": "Error occurred while creating proposal"
+  },
   "supervisorApproval": {
     "title": "Review and Approve/Reject Supervision",
     "projectInfo": "Project Information",

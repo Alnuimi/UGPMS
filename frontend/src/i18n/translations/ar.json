@@ -154,6 +154,127 @@
     "contactAdmin": "إذا كنت تعتقد أن هذا خطأ، يرجى الاتصال بالمسؤول",
     "backToDashboard": "العودة للوحة التحكم"
   },
+  "projectLifecycle": {
+    "title": "دورة حياة المشروع",
+    "description": "إدارة جميع مراحل دورة حياة مشروع التخرج",
+    "nextStep": "الانتقال للمرحلة التالية",
+    "step":{
+      "proposal":{
+        "title":"المرحلة 1: اقتراح المشروع",
+        "shortTitle":"الاقتراح", 
+        "description":"انشاء مقترح فكرتك",
+        "typeGeneral":"اقتراح عام",
+        "typeTeamSpecific":"اقتراح خاص بالفريق",
+        "typeAll":"جميع أنواع الاقتراحات",
+        "createProposal":"إنشاء مقترح",
+        "notFoundProposals":"لا توجد مقترحات بعد",
+        "startCreating":"ابدأ بإنشاء مقترح مشروع جديد",
+        "createFirstProposal":"ابدأ بإنشاء اقتراحك الأول للمشروع.",
+        "searchPlaceholder":"بحث في المقترحات...",
+        "messages":{
+          "createProposalSuccess": "تم إنشاء الاقتراح العام بنجاح",
+          "createProposalError": "حدث خطأ أثناء إنشاء الاقتراح",
+          "createProposalTeamSuccess": "تم إنشاء الاقتراح الخاص بالفريق بنجاح"
+        }
+      },
+      "team":{
+        "title":"المرحلة 2: تشكيل الفريق",
+        "shortTitle":"الفريق",
+        "description":"إنشاء أو الانضمام لفريق",
+        "members":"أعضاء",
+        "messages":{
+          "errorNotFinshedPart1": "يجب إكمال الفريق أولاً. الفريق يحتاج ",
+          "errorNotFinshedPart2": "عضو/أعضاء إضافيين",
+          "enterTeamCode": "يرجى إدخال كود الفريق للانضمام",
+          "findingTeamSuccess": "تم العثور على الفريق بنجاح",
+          "linkinvitatIsRong": "رابط الدعوة غير صالح",
+          "createTeamSuccess": "تم إنشاء الفريق بنجاح. يمكنك إضافة الأعضاء لاحقاً وتعيين قائد.",
+          "createTeamError": "حدث خطأ أثناء إنشاء الفريق",
+          "errorJoiningTeam":"رابط الانضمام غير صالح",
+          "noteTitle": "ملاحظة حول إنشاء الفريق",
+          "noteCreateTeam": "سيتم إنشاء فريق فارغ بدون أعضاء. يمكنك إضافة الأعضاء لاحقاً عبر دعوة أو طلب انضمام، ثم تعيين قائد من الأعضاء الموجودين.",
+          "createTeamInfo": "ملاحظة: سيتم إنشاء رابط انضمام تلقائياً بعد إنشاء الفريق."
+        },
+        "createTeam":"إنشاء فريق جديد",
+        "joinByLink":"الانضمام عبر رابط الدعوة",
+        "joinTeam":"انضمام",
+        "joinTeamPlaceholder":"...ادخل رابط الدعوة للانضمام إلى الفريق",
+        "notFoundTeam":"لا يوجد فريق بعد",
+        "createFirstTeam":"ابدأ بإنشاء فريقك أو انضم لفريق موجود.",
+        "create":"إنشاء",
+        "creating":"جاري الإنشاء..."
+      },
+      "selectProposal":{
+        "title":"المرحلة 3: اختيار المقترح",
+        "shortTitle":"الاختيار",
+        "description":"اختيار مقترح المشروع من قبل الفريق"
+      },
+      "proposeSupervisor":{
+        "title":"المرحلة 4: اقتراح المشرف",
+        "shortTitle":"المشرف",
+        "description":"اقتراح مشرف للفريق"
+      },
+      "submitProposal":{
+        "title":"المرحلة 5: تقديم الفكرة",
+        "shortTitle":"التقديم",
+        "description":"تقديم المقترح للمراجعة من قبل رئيس القسم"
+      },
+      "departmentHeadApproval":{
+        "title":"المرحلة 6: مراجعة وموافقة/رفض رئيس القسم",
+        "shortTitle":"القسم ",
+        "description":"مراجعة وموافقة/رفض المقترح من قبل رئيس القسم"
+      },
+      "supervisorApproval":{
+        "title":"المرحلة 7: مراجعة وموافقة/رفض الإشراف",
+        "shortTitle":"الموافقة",
+        "description":"مراجعة وموافقة/رفض الإشراف من قبل المشرف المقترح"
+      },
+      "startProject": {
+        "title":"المرحلة 8: بدء المشروع",
+        "shortTitle":"البدء",
+        "description":"بدء العمل على المشروع بعد الموافقة النهائية"
+      },
+      "deliverables":{
+        "title":"المرحلة 9: تقديم التسليمات",
+        "shortTitle":"التسليمات",
+        "description":"تقديم تسليمات المشروع للمراجعة والتقييم"
+      },
+      "evaluation":{
+        "title":"المرحلة 10: تقييم المشروع",
+        "shortTitle":"التقييم",
+        "description":"تقييم المشروع النهائي من قبل المشرف"
+      },
+      "scheduleDiscussion":{
+        "title":"المرحلة 11: جدولة مناقشة المشروع",
+        "shortTitle":"المناقشة",
+        "description":"جدولة مناقشة المشروع النهائي"
+      },
+      "completion":{
+        "title":"المرحلة 12: إكمال المشروع",
+        "shortTitle":"الإكمال",
+        "description":"إكمال جميع متطلبات مشروع التخرج"
+      }
+    }
+  },
+  "proposalStep":{
+    "title": "المرحلة 1: تقديم مقترح المشروع",
+    "description":"انشاء مقترح فكرتك",
+    "type":"نوع الاقتراح",
+    "general":"اقتراح عام",
+    "teamSpecific":"اقتراح خاص بالفريق",
+    "titleLabel":"عنوان المقترح",
+    "titlePlaceholder":"أدخل عنوان المقترح",
+    "descriptionLabel":"وصف المقترح",
+    "descriptionPlaceholder":"أدخل وصفاً مفصلاً للمقترح...",
+    "createProposal":"إنشاء المقترح",
+    
+    "creatingProposal":"جاري إنشاء المقترح...",
+    "success":"تم إنشاء المقترح بنجاح",
+    "error":"حدث خطأ أثناء إنشاء المقترح"
+    
+
+    
+  },
   "supervisorApproval": {
     "title": "مراجعة وموافقة/رفض الإشراف",
     "projectInfo": "معلومات المشروع",
@@ -245,6 +366,7 @@
     "projectStartedMessage": "تم بدء المشروع بنجاح. يمكنك الآن البدء في تقديم التسليمات.",
     "goToDeliverables": "الانتقال إلى تقديم التسليمات"
   },
+  
   "supervisor": {
     "projectsTitle": "المشاريع المشرفة عليها",
     "projectsDescription": "متابعة ومراجعة جميع المشاريع التي تشرف عليها",

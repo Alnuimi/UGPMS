@@ -14,6 +14,7 @@ import {
 import SubmitDeliverableModal from './SubmitDeliverableModal'
 import { useAuth } from '../../auth/useAuth'
 import { getStaffIdFromToken } from '../../utils/jwtUtils'
+import { useTranslation } from '../../i18n/useTranslation'
 
 interface DeliverablesPageProps {
   projectId?: string
@@ -97,6 +98,8 @@ function getLatestEvaluation(evaluations: DeliverableEvaluationDto[]): Deliverab
 export default function DeliverablesPage({ projectId: propProjectId, projectName: propProjectName, teamName: propTeamName }: DeliverablesPageProps) {
   const queryClient = useQueryClient()
   const { hasAnyRole } = useAuth()
+  const { t, dir } = useTranslation()
+  const isRTL = dir === 'rtl'
   const [showSubmitModal, setShowSubmitModal] = useState(false)
   const [resubmitDeliverable, setResubmitDeliverable] = useState<DeliverableDto | null>(null)
   const [statusFilter, setStatusFilter] = useState<DeliveryStatus | 'all'>('all')

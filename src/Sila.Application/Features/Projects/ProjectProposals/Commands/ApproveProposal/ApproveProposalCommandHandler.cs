@@ -71,26 +71,26 @@ internal sealed class ApproveProposalCommandHandler : IRequestHandler<ApprovePro
         }
 
         // Send notification to team members about department head approval (pending supervisor)
-        if (proposal.AssignedTeamId.HasValue)
-        {
-            var team = await _teamRepository.GetByIdAsync(proposal.AssignedTeamId.Value, cancellationToken);
-            if (team != null)
-            {
-                foreach (var member in team.Members)
-                {
-                    var notification = Domain.Common.Entities.Notification.Create(
-                        member.StudentId,
-                        Domain.Common.ValueObjects.UserType.Student,
-                        "موافقة مبدئية على فكرة المشروع",
-                        $"تمت الموافقة المبدئية على فكرة مشروع '{proposal.Title}' من قبل رئيس القسم. في انتظار موافقة المشرف.",
-                        Domain.Common.ValueObjects.NotificationType.ProposalSubmitted, // يمكن إضافة نوع جديد لاحقاً
-                        proposal.Id,
-                        "ProjectProposal"
-                    );
-                    await _notificationRepository.AddAsync(notification, cancellationToken);
-                }
-            }
-        }
+        // if (proposal.AssignedTeamId.HasValue)
+        // {
+        //     var team = await _teamRepository.GetByIdAsync(proposal.AssignedTeamId.Value, cancellationToken);
+        //     if (team != null)
+        //     {
+        //         foreach (var member in team.Members)
+        //         {
+        //             var notification = Domain.Common.Entities.Notification.Create(
+        //                 member.StudentId,
+        //                 Domain.Common.ValueObjects.UserType.Student,
+        //                 "موافقة مبدئية على فكرة المشروع",
+        //                 $"تمت الموافقة المبدئية على فكرة مشروع '{proposal.Title}' من قبل رئيس القسم. في انتظار موافقة المشرف.",
+        //                 Domain.Common.ValueObjects.NotificationType.ProposalSubmitted, // يمكن إضافة نوع جديد لاحقاً
+        //                 proposal.Id,
+        //                 "ProjectProposal"
+        //             );
+        //             await _notificationRepository.AddAsync(notification, cancellationToken);
+        //         }
+        //     }
+        // }
 
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
