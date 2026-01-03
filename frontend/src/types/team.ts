@@ -13,7 +13,8 @@ export interface TeamDto {
   joinRequests: TeamJoinRequestDto[]
   sentInvitations: TeamJoinRequestDto[]
   createdAt: string
-  updatedAt?: string
+  updatedAt?: string,
+  name?: string
 }
 
 export type TeamStatus = 'member' | 'invitation_pending' | 'join_request_pending' | 'none'

@@ -450,9 +450,10 @@ export default function SubmitDeliverableModal({
                     <IconComponent className="w-5 h-5" />
                   </div>
                   <div className="flex-1">
-                    <div className="font-semibold mb-1" style={{ color: 'var(--color-text)' }}>{deliverableType.label}</div>
+                    <div className="font-semibold mb-1" style={{ color: 'var(--color-text)' }}>{t('deliverables.modal.types.' + deliverableType.value + '.label')}</div>
                     <div className="text-xs" style={{ color: 'var(--color-muted)' }}>
-                      {DELIVERABLE_TYPE_DESCRIPTIONS[deliverableType.value] || 'نوع تسليم'}
+                      {/* {DELIVERABLE_TYPE_DESCRIPTIONS[deliverableType.value] || 'نوع تسليم'} */}
+                      {t('deliverables.modal.types.' + deliverableType.value + '.description')}
                     </div>
                   </div>
                   {isSelected && (

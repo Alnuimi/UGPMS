@@ -146,7 +146,7 @@ export default function ProposalModal({ onClose }: ProposalModalProps) {
             </button>
             <button
               type="submit"
-              className={`btn-primary px-6 py-2 shadow-lg transition-shadow ${isRTL ? 'order-1' : 'order-2'}`}
+              className={`btn-primary px-6 py-2 shadow-lg hover:shadow-xl transition-shadow ${isRTL ? 'order-1' : 'order-2'}`}
               style={{ minWidth: '110px' }}
               disabled={createGeneralMutation.isLoading || createTeamMutation.isLoading}
             >

@@ -4,6 +4,7 @@ import toast from 'react-hot-toast'
 import { deliverablesService } from '../../services/deliverablesService'
 import { DELIVERABLE_TYPES } from '../../types/deliverable'
 import { X } from 'lucide-react'
+import { useTranslation } from '../../i18n/useTranslation'
 
 interface DeliverableModalProps {
   projectId: string
@@ -16,15 +17,16 @@ export default function DeliverableModal({ projectId, onClose }: DeliverableModa
   const [type, setType] = useState('')
   const [fileLink, setFileLink] = useState('')
   const queryClient = useQueryClient()
+  const {t} = useTranslation()
 
   const submitMutation = useMutation(deliverablesService.submit, {
     onSuccess: () => {
       queryClient.invalidateQueries(['deliverables', projectId])
-      toast.success('تم تقديم التسليم بنجاح')
+      toast.success(t('projectLifecycle.step.deliverables.messages.submitDeliverableSuccess'))
       onClose()
     },
     onError: (error: any) => {
-      const errorMessage = error?.response?.data?.message || error?.response?.data?.title || 'حدث خطأ أثناء تقديم التسليم'
+      const errorMessage = error?.response?.data?.message || error?.response?.data?.title || t('projectLifecycle.step.deliverables.messages.submitDeliverableError')
       toast.error(errorMessage)
     },
   })
@@ -33,12 +35,12 @@ export default function DeliverableModal({ projectId, onClose }: DeliverableModa
     e.preventDefault()
     
     if (!type) {
-      toast.error('يرجى اختيار نوع التسليم')
+      toast.error(t('projectLifecycle.step.deliverables.messages.mustSelectType'))
       return
     }
 
     if (!fileLink) {
-      toast.error('يرجى إدخال رابط الملف')
+      toast.error(t('projectLifecycle.step.deliverables.messages.mustEnterFileLink'))
       return
     }
 

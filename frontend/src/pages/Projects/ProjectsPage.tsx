@@ -5,9 +5,11 @@ import { graduationProjectsService } from '../../services/graduationProjectsServ
 import { GraduationProjectDto, PROJECT_STATUSES } from '../../types/graduationProject'
 import ProjectModal from './ProjectModal'
 import DeleteConfirmModal from '../../components/Common/DeleteConfirmModal'
+import { useTranslation } from '../../i18n/useTranslation'
 import { Plus, Edit, Trash2, GraduationCap, ArrowUpDown } from 'lucide-react'
 
 export default function ProjectsPage() {
+    const { t } = useTranslation()
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [selectedProject, setSelectedProject] = useState<GraduationProjectDto | null>(null)
   const [deleteModal, setDeleteModal] = useState<{ isOpen: boolean; project: GraduationProjectDto | null }>({
@@ -20,6 +22,7 @@ export default function ProjectsPage() {
   })
   const [newStatus, setNewStatus] = useState('')
   const queryClient = useQueryClient()
+
 
   const { data: projects, isLoading } = useQuery('graduationProjects', graduationProjectsService.getAll, {
     onError: (error: any) => {
@@ -119,22 +122,22 @@ export default function ProjectsPage() {
   }
 
   if (isLoading) {
-    return <div className="text-center py-8" style={{ color: 'var(--color-muted)' }}>جاري التحميل...</div>
+    return <div className="text-center py-8" style={{ color: 'var(--color-muted)' }}>{t('admin.projectsPage.loading')}</div>
   }
 
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
         <div>
-          <h2 className="text-3xl font-bold mb-2" style={{ color: 'var(--color-text)' }}>إدارة مشاريع التخرج</h2>
-          <p style={{ color: 'var(--color-muted)' }}>إدارة وتنظيم مشاريع التخرج للطلاب</p>
+          <h2 className="text-3xl font-bold mb-2" style={{ color: 'var(--color-text)' }}>{t('admin.projectsPage.title')}</h2>
+          <p style={{ color: 'var(--color-muted)' }}>{t('admin.projectsPage.subtitle')}</p>
         </div>
         <button 
           onClick={handleCreate} 
           className="btn-primary flex items-center space-x-2 space-x-reverse shadow-lg hover:shadow-xl transition-shadow"
         >
           <Plus className="w-5 h-5" />
-          <span>إضافة مشروع جديد</span>
+          <span>{t('admin.projectsPage.addProject')}</span>
         </button>
       </div>
 
@@ -143,10 +146,10 @@ export default function ProjectsPage() {
           <div className="mb-4" style={{ color: 'var(--color-border)' }}>
             <GraduationCap className="w-16 h-16 mx-auto" />
           </div>
-          <h3 className="text-xl font-semibold mb-2" style={{ color: 'var(--color-text)' }}>لا يوجد مشاريع</h3>
-          <p className="mb-6" style={{ color: 'var(--color-muted)' }}>ابدأ بإضافة مشروع جديد</p>
+          <h3 className="text-xl font-semibold mb-2" style={{ color: 'var(--color-text)' }}>{t('admin.projectsPage.empty.title')}</h3>
+          <p className="mb-6" style={{ color: 'var(--color-muted)' }}>{t('admin.projectsPage.empty.description')}</p>
           <button onClick={handleCreate} className="btn-primary">
-            إضافة مشروع جديد
+            {t('admin.projectsPage.empty.addButton')}
           </button>
         </div>
       ) : (
@@ -155,12 +158,12 @@ export default function ProjectsPage() {
             <table className="table">
               <thead className="table-header" style={{ background: 'var(--color-surface-2)' }}>
                 <tr>
-                  <th className="table-header-cell">العنوان</th>
-                  <th className="table-header-cell">الطالب</th>
-                  <th className="table-header-cell">الحالة</th>
-                  <th className="table-header-cell">تاريخ الإنشاء</th>
-                  <th className="table-header-cell">المشرفين</th>
-                  <th className="table-header-cell text-center">الإجراءات</th>
+                  <th className="table-header-cell">{t('admin.projectsPage.table.title')}</th>
+                  <th className="table-header-cell">{t('admin.projectsPage.table.student')}</th>
+                  <th className="table-header-cell">{t('admin.projectsPage.table.status')}</th>
+                  <th className="table-header-cell">{t('admin.projectsPage.table.createdDate')}</th>
+                  <th className="table-header-cell">{t('admin.projectsPage.table.supervisors')}</th>
+                  <th className="table-header-cell text-center">{t('admin.projectsPage.table.actions')}</th>
                 </tr>
               </thead>
               <tbody className="table-body">
@@ -189,7 +192,7 @@ export default function ProjectsPage() {
                         </div>
                       </td>
                       <td className="table-cell">
-                        <span style={{ color: 'var(--color-text)' }}>{project.studentName || 'غير محدد'}</span>
+                        <span style={{ color: 'var(--color-text)' }}>{project.studentName || t('admin.projectsPage.notSpecified')}</span>
                       </td>
                       <td className="table-cell">
                         <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold" style={getStatusBadgeStyle(project.status)}>
@@ -204,7 +207,7 @@ export default function ProjectsPage() {
                         })}
                       </td>
                       <td className="table-cell">
-                        <span style={{ color: 'var(--color-text)' }}>{project.supervisors.length} مشرف</span>
+                        <span style={{ color: 'var(--color-text)' }}>{t('admin.projectsPage.supervisorsCount', { count: project.supervisors.length })}</span>
                       </td>
                       <td className="table-cell">
                         <div className="flex items-center justify-center space-x-2 space-x-reverse">
@@ -220,7 +223,7 @@ export default function ProjectsPage() {
                               e.currentTarget.style.backgroundColor = 'transparent'
                               e.currentTarget.style.borderColor = 'transparent'
                             }}
-                            title="تغيير الحالة"
+                            title={t('admin.projectsPage.tooltips.changeStatus')}
                           >
                             <ArrowUpDown className="w-5 h-5" />
                           </button>
@@ -236,7 +239,7 @@ export default function ProjectsPage() {
                               e.currentTarget.style.backgroundColor = 'transparent'
                               e.currentTarget.style.borderColor = 'transparent'
                             }}
-                            title="تعديل"
+                            title={t('admin.projectsPage.tooltips.edit')}
                           >
                             <Edit className="w-5 h-5" />
                           </button>
@@ -255,7 +258,7 @@ export default function ProjectsPage() {
                               e.currentTarget.style.backgroundColor = 'transparent'
                               e.currentTarget.style.borderColor = 'transparent'
                             }}
-                            title="حذف"
+                            title={t('admin.projectsPage.tooltips.delete')}
                           >
                             <Trash2 className="w-5 h-5" />
                           </button>
@@ -282,9 +285,9 @@ export default function ProjectsPage() {
 
       <DeleteConfirmModal
         isOpen={deleteModal.isOpen}
-        title="تأكيد الحذف"
-        message="هل أنت متأكد من حذف هذا المشروع؟"
-        itemName={deleteModal.project ? `المشروع: ${deleteModal.project.title}` : undefined}
+        title={t('admin.projectsPage.deleteConfirm.title')}
+        message={t('admin.projectsPage.deleteConfirm.message')}
+        itemName={deleteModal.project ? `${t('admin.projectsPage.deleteConfirm.itemPrefix')} ${deleteModal.project.title}` : undefined}
         onConfirm={handleDeleteConfirm}
         onCancel={handleDeleteCancel}
         isLoading={deleteMutation.isLoading}
@@ -295,12 +298,12 @@ export default function ProjectsPage() {
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
           <div className="rounded-2xl shadow-2xl w-full max-w-md transform transition-all border" style={{ backgroundColor: 'var(--color-surface)', borderColor: 'var(--color-border)' }}>
             <div className="px-6 py-4 rounded-t-2xl" style={{ backgroundColor: 'var(--color-primary)' }}>
-              <h3 className="text-xl font-bold text-white">تغيير حالة المشروع</h3>
+              <h3 className="text-xl font-bold text-white">{t('admin.projectsPage.statusChange.title')}</h3>
             </div>
             <div className="p-6 space-y-4">
               <div>
                 <label className="block text-sm font-semibold mb-2" style={{ color: 'var(--color-text)' }}>
-                  الحالة الحالية
+                  {t('admin.projectsPage.statusChange.current')}
                 </label>
                 <div style={{ color: 'var(--color-muted)' }}>
                   {getStatusInfo(statusChangeModal.project.status).label}
@@ -308,7 +311,7 @@ export default function ProjectsPage() {
               </div>
               <div>
                 <label className="block text-sm font-semibold mb-2" style={{ color: 'var(--color-text)' }}>
-                  الحالة الجديدة
+                  {t('admin.projectsPage.statusChange.new')}
                 </label>
                 <select
                   value={newStatus}
@@ -329,7 +332,7 @@ export default function ProjectsPage() {
                   onClick={handleStatusChangeCancel} 
                   className="btn-secondary px-6"
                 >
-                  إلغاء
+                  {t('cancel')}
                 </button>
                 <button
                   type="button"
@@ -337,7 +340,7 @@ export default function ProjectsPage() {
                   className="btn-primary px-6 shadow-lg hover:shadow-xl transition-shadow"
                   disabled={statusChangeMutation.isLoading || newStatus === statusChangeModal.project.status}
                 >
-                  {statusChangeMutation.isLoading ? 'جاري التحديث...' : 'تحديث'}
+                  {statusChangeMutation.isLoading ? t('admin.projectsPage.statusChange.updating') : t('admin.projectsPage.statusChange.update')}
                 </button>
               </div>
             </div>

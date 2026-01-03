@@ -155,10 +155,13 @@
     "backToDashboard": "Back to Dashboard"
   },
   "projectLifecycle":{
-    "title": "Project lifecycle",
+    "title": "Project Lifecycle Management",
     "description": "Manage and track the lifecycle of graduation projects",
     "nextStep": "Next Step",
     "step":{
+      "messages":{
+        "completePreviousStep":"You must complete the current step first before moving to this step"
+      },
       "proposal":{
         "title": "Stage 1: Proposal Submission",
         "shortTitle": "Proposal",
@@ -208,48 +211,166 @@
       "selectProposal":{
         "title": "Stage 3: Select Proposal",
         "shortTitle": "Select Proposal",
-        "description": "Select an approved proposal for the team"
+        "description": "Select an approved proposal for the team",
+        "searchPlaceholder":"Search for a project...",
+        "notFoundProposals":"No proposals available",
+        "notFoundProposalsDescription":"No proposals are currently available for selection",
+        "choose":"Select",
+        "typeGeneral":"General",
+        "typeTeamSpecific":"Team Specific",
+        "messages":{
+          "chooseProposalSuccess": "Proposal selected and project created successfully",
+          "chooseProposalError": "Error occurred while choosing proposal"
+        }
       },
       "proposeSupervisor":{
         "title": "Stage 4: Propose Supervisor",
         "shortTitle": "Propose Supervisor",
-        "description": "Propose a supervisor for the project"
+        "description": "Propose a supervisor for the project",
+        "searchPlaceholder":"Search for a staff member (name, department, rank, number)...",
+        "messages":{
+          "proposeSupervisorSuccess": "Supervisor proposed successfully",
+          "proposeSupervisorError": "Error occurred while proposing supervisor",
+          "skipSuccessMessageToDepartmenHead":"Supervisor proposal skipped. Supervisor selection will be handled by the department head.",
+          "pleasChooseSupervisor":"Please choose a supervisor or skip this step"
+        },
+        "proposeSupervisor":"Propose Supervisor",
+        "skip":"Skip this step",
+        "superviseProposed":"Supervisor Proposed",
+        "notFoundProjectYet": "No project created yet. Please select a proposal first.",
+        "titleProject":"The Project:",
+        "titleSupervisor":"Proposed Supervisor:",
+        "allSupervisorsIsnotAvailable":"No supervisors available for proposal",
+        "proposaled": "Proposed",
+        "propsaling": "Proposing...",
+        "status":{
+        "pendingApproval":"Pending Approval",
+        "approved":"Supervisor Approved"
+        },
+        "alreadyProposed":"Previously Proposed Supervisors:",
+        "hide": "Hide",
+        "showMore":"Show More",
+        "additionalSupervisor":"Additional Supervisor",
+        "notFound":"No supervisors found"
+        
       },
       "submitProposal":
       {
         "title": "Stage 5: Submit Proposal for Approval",
         "shortTitle": "Submit Proposal",
-        "description": "Submit the proposal for department head approval"
+        "description": "Submit the proposal for department head approval",
+        "mustSelectedPoposal":"Please select a proposal first",
+        "messages":{
+          "submitProposalSuccess": "Proposal submitted to department head successfully",
+          "submitProposalError": "Error occurred while submitting proposal"
+        },
+        "submitProposal":"Submit to Department Head",
+        "submitting":"Submitting...",
+        "mustSelectSelectedStatus":"This proposal has already been submitted or in another status"
       },
       "departmentHeadApproval":{
         "title": "Stage 6: Department Head Approval",
         "shortTitle": "Dept. Head Approval",
-        "description": "Department head reviews and approves/rejects the proposal"
+        "description": "Department head reviews and approves/rejects the proposal",
+        "status":{
+          "approved":"Proposal Approved",
+          "pendingApproval":"Pending Approval",
+          "approvedDescription":"Department head approved the proposal",
+          "rejected":"Proposal Rejected",
+          "review":"In Review",
+          "reviewDescription":"Proposal is under review by department head"
+          
+        },
+        "mustSubmitForApproval":" Please submit the proposal to the department head first"
       },
       "supervisorApproval":{
         "title": "Stage 7: Supervisor Approval",
         "shortTitle": "Supervisor Approval",
-        "description": "Supervisor reviews and approves/rejects the supervision"
+        "description": "Supervisor reviews and approves/rejects the supervision",
+        "status":{
+          "pendingApproval":"Pending Approval",
+          "approved":"Supervisor Approved",
+          "okStart":"The Project is Ready to Start",
+          "rejected":"Supervisor Rejected"
+        },
+        "waitingApproval":"Send Supervision Request to Proposed Supervisor",
+        "mustApproveDepartmentHead": "Department head approval must be obtained first"
       },
       "startProject": {
         "title": "Stage 8: Start Project",
         "shortTitle": "Start",
-        "description": "Start working on the project after final approval"
+        "description": "Start working on the project after final approval",
+        "notFoundProject": "No project created yet. Please complete previous steps first.",
+        "team":"The Team:",
+        "statusDesc": "The Satatus: ",
+        "status":{
+          "executing": "In Progress",
+          "readyToStart":"Ready to Start",
+          "executingProject":"Project In Progress"
+        },
+        "canStart":"Start Project",
+        "mustGetAllApprovals":"You must obtain all necessary approvals before starting the project"
+
       },
       "deliverables":{
         "title": "Stage 9: Submit Deliverables",
         "shortTitle": "Deliverables",
-        "description": "Submit project deliverables for review and evaluation"
+        "description": "Submit project deliverables for review and evaluation",
+        "notFoundPorject":"No project selected yet",
+        "create":"Submit New Deliverable",
+        "notFound":"No deliverables yet",
+        "createFirstDeliverable": "Start by submitting your first project deliverable",
+        "status":{
+          "pendingReview":"Pending Review",
+          "evaluated":"Evaluated",
+          "pendingEvaluation":"Pending Evaluation"
+        },
+        "messages":{
+          "submitDeliverableSuccess": "Deliverable submitted successfully",
+          "submitDeliverableError": "Error occurred while submitting deliverable",
+          "mustSelectType":"Please select a deliverable type",
+          "mustEnterFileLink":"Please enter the file link"
+        }
+       
       },
       "evaluation":{
         "title": "Stage 10: Project Evaluation",
         "shortTitle": "Evaluation",
-        "description": "Final project evaluation by the supervisor"
+        "description": "Final project evaluation by the supervisor",
+        "notFoundEvaluations":"No evaluations yet",
+        "notFoundEvaluationsDescription":"No deliverables have been evaluated yet",
+        "status":{
+          "evaluated":"Evaluated",
+          "pendingEvaluation":"Pending Evaluation"
+        },
+        "degree":"Degree:"
       },
       "scheduleDiscussion":{
         "title": "Stage 11: Schedule Discussion",
         "shortTitle": "Schedule Discussion",
-        "description": "Schedule project discussion session"
+        "description": "Schedule project discussion session",
+        "notFoundDiscussion":"No discussion scheduled yet",
+        "scheduleDiscussion":"Schedule Discussion",
+        "scheduleDescription":"Schedule a discussion session for your project with the evaluation committee",
+          "Schedule": "Schedule",
+          "success": "Discussion scheduled successfully",
+          "errorDefault": "Error occurred while scheduling discussion",
+          "cannotSelectMoreThanFive": "Cannot select more than 5 members",
+          "selectDateTime": "Please select date and time",
+          "selectChairperson": "Please select a chairperson",
+          "selectAtLeastTwo": "Please select at least two members",
+          "selectNoMoreThanFive": "You cannot select more than 5 members",
+          "chairpersonCannotBeMember": "Chairperson cannot be in members list",
+          "projectLabel": "Project:",
+          "dateLabel": "Discussion Date",
+          "timeLabel": "Discussion Time",
+          "chairpersonLabel": "Chairperson",
+          "chooseChairperson": "Choose chairperson",
+          "committeeMembers": "Committee Members",
+          "chooseAtLeastTwo": "Choose at least two",
+          "noAvailableMembers": "No available members",
+          "scheduleButton": "Schedule Discussion",
+          "processing": "Processing..."
       },
       "completion":{
         "title": "Stage 12: Project Completion",
@@ -512,6 +633,49 @@
   "deliverables": {
     "stage9Title": "Stage 9: Submitting Deliverables",
     "stage9Description": "Upload your deliverable before the deadline to be evaluated.",
+    "pageTitle": "Deliverables",
+    "noProject": {
+      "title": "No Project",
+      "studentMessage": "You don't have a project currently. Please join a team or create a new project.",
+      "supervisorMessage": "Please select a project to view its deliverables"
+    },
+    "loading": "Loading deliverables...",
+    "toast": {
+      "approveSuccess": "Deliverable approved successfully",
+      "approveError": "Error occurred while approving the deliverable",
+      "rejectSuccess": "Deliverable rejected",
+      "rejectError": "Error occurred while rejecting the deliverable",
+      "revisionSuccess": "Revision requested for the deliverable",
+      "revisionError": "Error occurred while requesting revision"
+    },
+    "validation": {
+      "scoreRange": "Score must be between 0 and 100",
+      "rejectReason": "Please enter a rejection reason",
+      "revisionComments": "Please enter revision comments"
+    },
+    "view": {
+      "cards": "Cards view",
+      "table": "Table view"
+    },
+    "selectProjectLabel": "Select project:",
+    "teamLabel": "Team {{leaderName}}",
+    "noSupervisedProjects": "No supervised projects found currently",
+    "stats": {
+      "all": "All",
+      "pending": "Pending",
+      "revision": "Revision Requested",
+      "approved": "Approved",
+      "rejected": "Rejected"
+    },
+    "filter": {
+      "allStatuses": "All statuses"
+    },
+    "status": {
+      "pending": "Pending Review",
+      "revision_requested": "Revision Requested",
+      "approved": "Approved",
+      "rejected": "Rejected"
+    },
     "submitNew": "Submit New Deliverable",
     "selectProjectFirst": "Please select a project first",
     "selectProjectDescription": "Select a project from the previous stage to view deliverables",
@@ -531,6 +695,9 @@
     "emptyState": {
       "title": "No Deliverables Yet",
       "description": "Start by uploading your first deliverable. You can resubmit before the deadline.",
+      "studentMessage": "Start by adding a new deliverable",
+      "noDeliverablesForProject": "No deliverables for this project",
+      "tryChangeFilter": "Try changing the filter",
       "submitNow": "Upload Deliverable Now"
     },
     "deadline": {
@@ -542,10 +709,16 @@
     "actions": {
       "view": "View",
       "download": "Download Files",
-      "resubmit": "Resubmit"
+      "resubmit": "Resubmit",
+      "evaluate": "Evaluate",
+      "viewComments": "View Comments",
+      "viewDetails": "View Details",
+      "viewFile": "View Deliverable File"
     },
     "table": {
       "title": "Title",
+      "project": "Project",
+      "team": "Team",
       "type": "Type",
       "submittedDate": "Submitted Date",
       "status": "Status",
@@ -568,6 +741,28 @@
       "descriptionLabel": "Deliverable Description",
       "descriptionPlaceholder": "Detailed description of the deliverable...",
       "typeLabel": "Deliverable Type",
+      "types": {
+        "Report": {
+          "label": "Report",
+          "description": "Written report document"
+        },
+        "Presentation": {
+          "label": "Presentation",
+          "description": "Presentation slides or video"
+        },
+        "Code": {
+          "label": "Code",
+          "description": "Source code files"
+        },
+        "Documentation": {
+          "label": "Documentation",
+          "description": "Project documentation"
+        },
+        "Other": {
+          "label": "Other",
+          "description": "Other deliverable types"
+        }
+      },
       "fileMethodLabel": "File Upload Method",
       "linkMethod": "Link",
       "uploadMethod": "Upload File",
@@ -610,6 +805,42 @@
         "label": "Review"
       }
     }
+    ,
+    "evaluation": {
+      "scoreLabel": "Score:",
+      "commentsLabel": "Comments:",
+      "evaluatedOn": "Evaluated: {date}",
+      "title": "Evaluate Deliverable",
+      "typeLabel": "Evaluation Type",
+      "actions": {
+        "approve": "Approve",
+        "revision": "Request Revision",
+        "reject": "Reject"
+      },
+      "scoreHint": "Score (out of 100)",
+      "scorePlaceholder": "Enter score...",
+      "commentsOptional": "Comments (optional)",
+      "commentsRequired": "Comments (required)",
+      "addNotesPlaceholder": "Add your notes here...",
+      "revisionPlaceholder": "List required revisions...",
+      "rejectPlaceholder": "Enter rejection reason...",
+      "save": "Save Evaluation"
+    }
+    ,
+    "details": {
+      "descriptionTitle": "Description",
+      "evaluationInfoTitle": "Evaluation Information",
+      "commentsLabel": "Comments:",
+      "evaluatedBy": "Evaluated by:",
+      "supervisorFallback": "Supervisor"
+    }
+  },
+  "evaluationMeta": {
+    "evaluatedBy": "Evaluated by: {name} - {date}"
+  },
+  "emptyComments": "No comments",
+  "labels": {
+    "deliverable": "Deliverable"
   },
   "colleges": {
     "title": "College Management",
@@ -763,6 +994,66 @@
         "userRoleRemoved": "User Role Removed",
         "userPermissionAssigned": "User Permission Assigned",
         "userPermissionRemoved": "User Permission Removed"
+      }
+    },
+    "projectsPage": {
+      "loading": "Loading...",
+      "title": "Graduation Projects Management",
+      "subtitle": "Manage and organize graduation projects for students",
+      "addProject": "Add New Project",
+      "empty": {
+        "title": "No Projects",
+        "description": "Start by adding a new project",
+        "addButton": "Add New Project"
+      },
+      "notSpecified": "Not specified",
+      "supervisorsCount": "{{count}} supervisor(s)",
+      "tooltips": {
+        "changeStatus": "Change Status",
+        "edit": "Edit",
+        "delete": "Delete"
+      },
+      "table": {
+        "title": "Title",
+        "student": "Student",
+        "status": "Status",
+        "createdDate": "Created Date",
+        "supervisors": "Supervisors",
+        "actions": "Actions"
+      },
+      "deleteConfirm": {
+        "title": "Delete Confirm",
+        "message": "Are you sure you want to delete this project?",
+        "itemPrefix": "Project:"
+      },
+      "statusChange": {
+        "title": "Change Project Status",
+        "current": "Current Status",
+        "new": "New Status",
+        "update": "Update",
+        "updating": "Updating..."
+      }
+      ,
+      "modal": {
+        "createTitle": "Add New Project",
+        "editTitle": "Edit Project",
+        "studentLabel": "Student",
+        "chooseStudent": "Choose student",
+        "titleLabel": "Project Title",
+        "titlePlaceholder": "Enter project title",
+        "titleHelp": "Title must be between 5 and 200 characters",
+        "descriptionLabel": "Project Description",
+        "descriptionPlaceholder": "Enter project description",
+        "create": "Create",
+        "update": "Update",
+        "createSuccess": "Project created successfully",
+        "createError": "Error occurred while creating project",
+        "updateSuccess": "Project updated successfully",
+        "updateError": "Error occurred while updating project",
+        "errors": {
+          "selectStudent": "Please select a student",
+          "titleLength": "Title must be at least 5 characters"
+        }
       }
     },
     "confirm": {
