@@ -12,6 +12,11 @@ export const universityStaffService = {
     return response.data
   },
 
+  getByDepartmentId: async (departmentId: string): Promise<UniversityStaffDto[]> => {
+    const response = await api.get<UniversityStaffDto[]>(`/UniversityStaff/department/${departmentId}`)
+    return response.data
+  },
+
   create: async (data: { staffNumber: string; name: string; email: string; academicRank: string; departmentId: string }): Promise<string> => {
     const response = await api.post<string>('/UniversityStaff', data)
     return response.data

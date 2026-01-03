@@ -3,6 +3,7 @@ export interface TeamDto {
   creatorId?: string
   leaderId?: string
   leaderName?: string
+  departmentId?: string
   projectId?: string
   projectTitle?: string
   joinLink: string

@@ -124,12 +124,33 @@ export default function NotificationBell({ variant = 'navbar' }: NotificationBel
   const [showRejectConfirm, setShowRejectConfirm] = useState(false)
   const [selectedInvitation, setSelectedInvitation] = useState<{ id: string; teamId: string; teamName?: string } | null>(null)
   const [dropdownPosition, setDropdownPosition] = useState<{ top: number; right: number; left: number; width: number; maxHeight: number } | null>(null)
+  const [currentTheme, setCurrentTheme] = useState<string>('themeH')
   const dropdownRef = useRef<HTMLDivElement>(null)
   const buttonRef = useRef<HTMLButtonElement>(null)
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const isRTL = dir === 'rtl'
   const isSidebar = variant === 'sidebar'
+
+  // Monitor theme changes
+  useEffect(() => {
+    const updateTheme = () => {
+      const theme = document.documentElement.getAttribute('data-theme') || 'themeH'
+      setCurrentTheme(theme)
+    }
+    
+    // Initial theme
+    updateTheme()
+    
+    // Watch for theme changes
+    const observer = new MutationObserver(updateTheme)
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme']
+    })
+    
+    return () => observer.disconnect()
+  }, [])
 
   const markAsReadMutation = useMutation(notificationsService.markAsRead, {
     onSuccess: () => {
@@ -385,6 +406,8 @@ export default function NotificationBell({ variant = 'navbar' }: NotificationBel
   // Navbar variant button style  
   const navbarButtonStyle = {}
 
+  const isDarkTheme = currentTheme === 'dark'
+  
   return (
     <div className="relative" ref={dropdownRef}>
       <button
@@ -393,23 +416,30 @@ export default function NotificationBell({ variant = 'navbar' }: NotificationBel
         className={`relative p-2 rounded-lg transition-all duration-200 ${
           isSidebar 
             ? 'hover:bg-[var(--color-surface-2)]' 
-            : 'text-white hover:bg-white/20'
+            : 'hover:bg-[var(--color-surface-2)]'
         }`}
-        style={isSidebar ? sidebarButtonStyle : navbarButtonStyle}
+        style={isSidebar ? sidebarButtonStyle : { 
+          ...navbarButtonStyle,
+          color: 'var(--color-text)',
+          backgroundColor: 'transparent',
+          boxShadow: isDarkTheme ? 'var(--shadow-md)' : 'var(--shadow-sm)'
+        }}
         title={t('navbar.notifications')}
         aria-label={t('navbar.notifications')}
         onMouseEnter={(e) => {
-          if (isSidebar && !isOpen) {
+          if (!isOpen) {
             e.currentTarget.style.backgroundColor = 'var(--color-surface-2)'
+            e.currentTarget.style.boxShadow = 'var(--shadow-md)'
           }
         }}
         onMouseLeave={(e) => {
-          if (isSidebar && !isOpen) {
+          if (!isOpen) {
             e.currentTarget.style.backgroundColor = 'transparent'
+            e.currentTarget.style.boxShadow = isDarkTheme ? 'var(--shadow-md)' : 'var(--shadow-sm)'
           }
         }}
       >
-        <Bell className="w-4 h-4 sm:w-5 sm:h-5" />
+        <Bell className="w-4 h-4 sm:w-5 sm:h-5" style={{ color: 'var(--color-text)' }} />
         {hasUnread && (
           <span 
             className="absolute top-0 text-white text-[10px] sm:text-xs font-bold rounded-full min-w-[18px] h-[18px] sm:min-w-[20px] sm:h-[20px] flex items-center justify-center leading-none px-0.5 sm:px-1 transform translate-x-1/2 -translate-y-1/2"

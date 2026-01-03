@@ -25,10 +25,12 @@ export function decodeJWT(token: string): any {
  */
 export function getStudentIdFromToken(): string | null {
   const token = tokenStorage.getAccessToken()
+ 
   if (!token) return null
 
   try {
     const decoded = decodeJWT(token)
+    //  console.log('Token in getStudentIdFromToken:', decoded)
     return decoded?.StudentId || decoded?.studentId || null
   } catch (error) {
     console.error('Error getting StudentId from token:', error)

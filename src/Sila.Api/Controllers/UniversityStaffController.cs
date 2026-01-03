@@ -7,6 +7,7 @@ using Sila.Application.Features.Academic.UniversityStaff.Commands.UpdateUniversi
 using Sila.Application.Features.Academic.UniversityStaff.Dtos;
 using Sila.Application.Features.Academic.UniversityStaff.Queries.GetAllUniversityStaff;
 using Sila.Application.Features.Academic.UniversityStaff.Queries.GetUniversityStaffById;
+using Sila.Application.Features.Academic.UniversityStaff.Queries.GetUniversityStaffByDepartmentId;
 using Microsoft.AspNetCore.Authorization;
 
 namespace Sila.Api.Controllers;
@@ -36,6 +37,14 @@ public class UniversityStaffController : ControllerBase
     public async Task<ActionResult<UniversityStaffDto>> GetById(Guid id)
     {
         var result = await _mediator.Send(new GetUniversityStaffByIdQuery { Id = id });
+        return result.ToActionResult();
+    }
+
+    [HttpGet("department/{departmentId}")]
+    [Authorize] // ✅ بدون صلاحية UniversityStaff.Read - أي مستخدم مسجل يمكنه الوصول
+    public async Task<ActionResult<List<UniversityStaffDto>>> GetByDepartmentId(Guid departmentId)
+    {
+        var result = await _mediator.Send(new GetUniversityStaffByDepartmentIdQuery(departmentId));
         return result.ToActionResult();
     }
 

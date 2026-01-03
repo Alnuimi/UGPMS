@@ -13,10 +13,12 @@ import {
 import TeamModal from '../ProjectLifecycle/TeamModal'
 import InvitationsDropdown from '../../components/Teams/InvitationsDropdown'
 import ConfirmModal from '../../components/ConfirmModal'
+import { useTranslation } from '../../i18n/useTranslation'
 
 export default function TeamsPage() {
   const navigate = useNavigate()
   const { user, isLoading: userLoading } = useAuth()
+  const { t } = useTranslation()
   const queryClient = useQueryClient()
   const [searchTerm, setSearchTerm] = useState('')
   const [showCreateModal, setShowCreateModal] = useState(false)
@@ -29,7 +31,7 @@ export default function TeamsPage() {
 
   // الحصول على studentId من JWT token إذا لم يكن موجودًا في user object
   const currentStudentId = useMemo(() => {
-    return user?.studentId || getStudentIdFromToken()
+    return getStudentIdFromToken()
   }, [user])
 
   const { data: myTeams, isLoading: teamsLoading } = useQuery(
@@ -56,12 +58,12 @@ export default function TeamsPage() {
   const createMutation = useMutation(teamsService.create, {
     onSuccess: (teamId) => {
       queryClient.invalidateQueries('myTeams')
-      toast.success('تم إنشاء الفريق بنجاح')
+      toast.success(t('teamsPage.createSuccess'))
       setShowCreateModal(false)
       navigate(`/teams/${teamId}`)
     },
     onError: (error: any) => {
-      toast.error(error?.response?.data?.message || 'حدث خطأ أثناء إنشاء الفريق')
+      toast.error(error?.response?.data?.message || t('teamsPage.createError'))
     },
   })
 
@@ -69,13 +71,13 @@ export default function TeamsPage() {
     (invitationId: string) => teamsService.acceptInvitation({ invitationId }),
     {
       onSuccess: () => {
-        toast.success('تم قبول الدعوة بنجاح')
+        toast.success(t('teamsPage.acceptSuccess'))
         queryClient.invalidateQueries('myInvitations')
         queryClient.invalidateQueries('myTeams')
         refetchInvitations()
       },
       onError: (error: any) => {
-        toast.error(error?.response?.data?.message || 'حدث خطأ أثناء قبول الدعوة')
+        toast.error(error?.response?.data?.message || t('teamsPage.acceptError'))
       }
     }
   )
@@ -84,12 +86,12 @@ export default function TeamsPage() {
     (invitationId: string) => teamsService.rejectInvitation({ invitationId }),
     {
       onSuccess: () => {
-        toast.success('تم رفض الدعوة')
+        toast.success(t('teamsPage.rejectSuccess'))
         queryClient.invalidateQueries('myInvitations')
         refetchInvitations()
       },
       onError: (error: any) => {
-        toast.error(error?.response?.data?.message || 'حدث خطأ أثناء رفض الدعوة')
+        toast.error(error?.response?.data?.message || t('teamsPage.rejectError'))
       }
     }
   )
@@ -99,7 +101,7 @@ export default function TeamsPage() {
     const invitation = invitations?.find(inv => inv.id === invitationId)
     if (invitation) {
       setSelectedInvitationId(invitationId)
-      setSelectedInvitationTeamName(invitation.teamName || 'هذا الفريق')
+      setSelectedInvitationTeamName(invitation.teamName || t('teamsPage.thisTeam'))
       setShowAcceptConfirm(true)
     }
   }
@@ -109,7 +111,7 @@ export default function TeamsPage() {
     const invitation = invitations?.find(inv => inv.id === invitationId)
     if (invitation) {
       setSelectedInvitationId(invitationId)
-      setSelectedInvitationTeamName(invitation.teamName || 'هذا الفريق')
+      setSelectedInvitationTeamName(invitation.teamName || t('teamsPage.thisTeam'))
       setShowRejectConfirm(true)
     }
   }
@@ -134,7 +136,7 @@ export default function TeamsPage() {
 
   const handleJoinByLink = () => {
     if (!joinLink.trim()) {
-      toast.error('يرجى إدخال رابط الانضمام')
+      toast.error(t('teamsPage.enterJoinLink'))
       return
     }
 
@@ -150,7 +152,7 @@ export default function TeamsPage() {
     const fullLink = `${window.location.origin}/teams/join/${link}`
     navigator.clipboard.writeText(fullLink)
     setCopied(true)
-    toast.success('تم نسخ رابط الانضمام')
+    toast.success(t('teamsPage.linkCopied'))
     setTimeout(() => setCopied(false), 2000)
   }
 
@@ -171,7 +173,7 @@ export default function TeamsPage() {
       <div className="flex items-center justify-center min-h-screen">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 mx-auto mb-4" style={{ borderColor: 'var(--color-primary)', borderTopColor: 'transparent' }}></div>
-          <p style={{ color: 'var(--color-muted)' }}>جاري التحميل...</p>
+          <p style={{ color: 'var(--color-muted)' }}>{t('teamsPage.loading')}</p>
         </div>
       </div>
     )
@@ -184,8 +186,8 @@ export default function TeamsPage() {
         <div className="card rounded-xl p-6 mb-6">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div>
-              <h1 className="text-3xl font-bold mb-2" style={{ color: 'var(--color-text)' }}>إدارة الفرق</h1>
-              <p style={{ color: 'var(--color-muted)' }}>عرض وإدارة فرقك ومشاريع التخرج</p>
+              <h1 className="text-3xl font-bold mb-2" style={{ color: 'var(--color-text)' }}>{t('teamsPage.title')}</h1>
+              <p style={{ color: 'var(--color-muted)' }}>{t('teamsPage.subtitle')}</p>
             </div>
             <div className="flex items-center gap-3">
               <InvitationsDropdown
@@ -199,7 +201,7 @@ export default function TeamsPage() {
                 className="btn-primary flex items-center gap-2"
               >
                 <Plus className="w-5 h-5" />
-                إنشاء فريق جديد
+                {t('teamsPage.createTeam')}
               </button>
             </div>
           </div>
@@ -209,14 +211,14 @@ export default function TeamsPage() {
         <div className="rounded-xl shadow-lg p-6 mb-6 text-white" style={{ backgroundColor: 'var(--color-primary)' }}>
           <h2 className="text-xl font-bold mb-4 flex items-center gap-2">
             <UserPlus className="w-5 h-5" />
-            الانضمام لفريق برابط
+            {t('teamsPage.joinByLink.title')}
           </h2>
           <div className="flex flex-col sm:flex-row gap-3">
             <input
               type="text"
               value={joinLink}
               onChange={(e) => setJoinLink(e.target.value)}
-              placeholder="أدخل رابط الانضمام..."
+              placeholder={t('teamsPage.joinByLink.placeholder')}
               className="flex-1 px-4 py-2 rounded-lg input-field"
               style={{ backgroundColor: 'var(--color-surface)', color: 'var(--color-text)' }}
             />
@@ -231,7 +233,7 @@ export default function TeamsPage() {
                 e.currentTarget.style.backgroundColor = 'var(--color-surface)'
               }}
             >
-              انضم للفريق
+              {t('teamsPage.joinByLink.button')}
             </button>
           </div>
         </div>
@@ -245,7 +247,7 @@ export default function TeamsPage() {
                 type="text"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                placeholder="ابحث في الفرق..."
+                placeholder={t('teamsPage.searchPlaceholder')}
                 className="flex-1 input-field"
               />
             </div>
@@ -258,9 +260,9 @@ export default function TeamsPage() {
             <div className="mb-4" style={{ color: 'var(--color-border)' }}>
               <Users className="w-20 h-20 mx-auto" />
             </div>
-            <h3 className="text-2xl font-semibold mb-2" style={{ color: 'var(--color-text)' }}>لا توجد فرق</h3>
+            <h3 className="text-2xl font-semibold mb-2" style={{ color: 'var(--color-text)' }}>{t('teamsPage.empty.title')}</h3>
             <p className="mb-6" style={{ color: 'var(--color-muted)' }}>
-              لم تنضم إلى أي فريق بعد. يمكنك إنشاء فريق جديد أو الانضمام لفريق موجود برابط.
+              {t('teamsPage.empty.description')}
             </p>
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
               <button
@@ -268,15 +270,15 @@ export default function TeamsPage() {
                 className="btn-primary flex items-center justify-center gap-2"
               >
                 <Plus className="w-5 h-5" />
-                إنشاء فريق جديد
+                {t('teamsPage.createTeam')}
               </button>
             </div>
           </div>
         ) : filteredTeams.length === 0 ? (
           <div className="card rounded-xl p-12 text-center">
             <AlertCircle className="w-16 h-16 mx-auto mb-4" style={{ color: 'var(--color-border)' }} />
-            <h3 className="text-xl font-semibold mb-2" style={{ color: 'var(--color-text)' }}>لا توجد نتائج</h3>
-            <p style={{ color: 'var(--color-muted)' }}>لم يتم العثور على فرق تطابق البحث</p>
+            <h3 className="text-xl font-semibold mb-2" style={{ color: 'var(--color-text)' }}>{t('teamsPage.noResults.title')}</h3>
+            <p style={{ color: 'var(--color-muted)' }}>{t('teamsPage.noResults.description')}</p>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -290,7 +292,7 @@ export default function TeamsPage() {
                   <div className="flex items-start justify-between">
                     <div className="flex-1">
                       <h3 className="text-lg font-bold text-white mb-1">
-                        {team.leaderName ? `فريق ${team.leaderName}` : 'فريق بدون قائد'}
+                        {team.leaderName ? t('teamsPage.teamOf', { leaderName: team.leaderName }) : t('teamsPage.noLeader')}
                       </h3>
                       {team.projectTitle && (
                         <p className="text-sm truncate" style={{ color: 'rgba(255, 255, 255, 0.9)' }}>{team.projectTitle}</p>
@@ -311,7 +313,7 @@ export default function TeamsPage() {
                     <div className="rounded-lg p-3" style={{ backgroundColor: 'var(--color-surface-2)' }}>
                       <div className="flex items-center gap-2 mb-1" style={{ color: 'var(--color-muted)' }}>
                         <Users className="w-4 h-4" />
-                        <span className="text-xs font-semibold">الأعضاء</span>
+                        <span className="text-xs font-semibold">{t('teamsPage.stats.members')}</span>
                       </div>
                       <p className="text-lg font-bold" style={{ color: 'var(--color-text)' }}>
                         {team.currentMemberCount} / {team.maxMembers}
@@ -320,7 +322,7 @@ export default function TeamsPage() {
                     <div className="rounded-lg p-3" style={{ backgroundColor: 'var(--color-surface-2)' }}>
                       <div className="flex items-center gap-2 mb-1" style={{ color: 'var(--color-muted)' }}>
                         <Calendar className="w-4 h-4" />
-                        <span className="text-xs font-semibold">تاريخ الإنشاء</span>
+                        <span className="text-xs font-semibold">{t('teamsPage.stats.createdDate')}</span>
                       </div>
                       <p className="text-xs font-semibold" style={{ color: 'var(--color-text)' }}>
                         {new Date(team.createdAt).toLocaleDateString('ar-SA', {
@@ -334,7 +336,7 @@ export default function TeamsPage() {
                   {/* Members Preview */}
                   {team.members.length > 0 && (
                     <div>
-                      <p className="text-xs font-semibold mb-2" style={{ color: 'var(--color-text)' }}>الأعضاء:</p>
+                      <p className="text-xs font-semibold mb-2" style={{ color: 'var(--color-text)' }}>{t('teamsPage.membersLabel')}</p>
                       <div className="flex flex-wrap gap-2">
                         {team.members.slice(0, 3).map((member) => (
                           <div
@@ -364,7 +366,7 @@ export default function TeamsPage() {
                   <div className="rounded-lg p-3" style={{ backgroundColor: 'var(--color-surface-2)' }}>
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex-1 min-w-0">
-                        <p className="text-xs font-semibold mb-1" style={{ color: 'var(--color-text)' }}>رابط الانضمام</p>
+                        <p className="text-xs font-semibold mb-1" style={{ color: 'var(--color-text)' }}>{t('teamsPage.joinLink.label')}</p>
                         <p className="text-xs truncate font-mono" style={{ color: 'var(--color-muted)' }}>
                           {team.joinLink}
                         </p>
@@ -379,7 +381,7 @@ export default function TeamsPage() {
                         onMouseLeave={(e) => {
                           e.currentTarget.style.backgroundColor = 'transparent'
                         }}
-                        title="نسخ الرابط"
+                        title={t('teamsPage.copyLink')}
                       >
                         {copied ? (
                           <CheckCircle className="w-4 h-4" />
@@ -397,7 +399,7 @@ export default function TeamsPage() {
                       className="flex-1 btn-primary text-sm py-2 flex items-center justify-center gap-2"
                     >
                       <ExternalLink className="w-4 h-4" />
-                      عرض التفاصيل
+                      {t('teamsPage.viewDetails')}
                     </button>
                   </div>
                 </div>
@@ -413,10 +415,10 @@ export default function TeamsPage() {
 
         {showAcceptConfirm && (
           <ConfirmModal
-            title="قبول دعوة الانضمام"
-            message={`هل أنت متأكد من قبول دعوة الانضمام إلى فريق "${selectedInvitationTeamName || 'هذا الفريق'}"؟ سيتم إضافتك كعضو في الفريق.`}
-            confirmText="قبول الدعوة"
-            cancelText="إلغاء"
+            title={t('teamsPage.confirm.acceptTitle')}
+            message={t('teamsPage.confirm.acceptMessage', { teamName: selectedInvitationTeamName || t('teamsPage.thisTeam') })}
+            confirmText={t('teamsPage.confirm.accept')}
+            cancelText={t('common.cancel')}
             onConfirm={handleConfirmAcceptInvitation}
             onCancel={() => {
               setShowAcceptConfirm(false)
@@ -429,10 +431,10 @@ export default function TeamsPage() {
 
         {showRejectConfirm && (
           <ConfirmModal
-            title="رفض دعوة الانضمام"
-            message={`هل أنت متأكد من رفض دعوة الانضمام إلى فريق "${selectedInvitationTeamName || 'هذا الفريق'}"؟ لن تتمكن من الانضمام إلى هذا الفريق بعد الرفض.`}
-            confirmText="رفض الدعوة"
-            cancelText="إلغاء"
+            title={t('teamsPage.confirm.rejectTitle')}
+            message={t('teamsPage.confirm.rejectMessage', { teamName: selectedInvitationTeamName || t('teamsPage.thisTeam') })}
+            confirmText={t('teamsPage.confirm.reject')}
+            cancelText={t('common.cancel')}
             onConfirm={handleConfirmRejectInvitation}
             onCancel={() => {
               setShowRejectConfirm(false)

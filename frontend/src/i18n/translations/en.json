@@ -133,6 +133,9 @@
     "notifications": "Notifications",
     "logout": "Logout",
     "tagline": "Graduation Projects Management System",
+    "searchPlaceholder": "Type here...",
+    "home": "Home",
+    "dashboards": "Dashboards",
     "markAllAsRead": "Mark all as read",
     "viewAllNotifications": "View all notifications",
     "accepting": "Accepting...",
@@ -889,6 +892,143 @@
       }
     }
   },
+  "teamsPage": {
+      "loading": "Loading...",
+      "title": "Teams Management",
+      "subtitle": "View and manage your teams and graduation projects",
+      "createTeam": "Create New Team",
+      "createSuccess": "Team created successfully",
+      "createError": "Error occurred while creating team",
+      "acceptSuccess": "Invitation accepted successfully",
+      "acceptError": "Error occurred while accepting invitation",
+      "rejectSuccess": "Invitation rejected",
+      "rejectError": "Error occurred while rejecting invitation",
+      "thisTeam": "this team",
+      "enterJoinLink": "Please enter the join link",
+      "joinByLink": {
+        "title": "Join a Team by Link",
+        "placeholder": "Enter the join link...",
+        "button": "Join Team"
+      },
+      "searchPlaceholder": "Search teams...",
+      "empty": {
+        "title": "No Teams",
+        "description": "You haven't joined any team yet. You can create a new team or join an existing one by link.",
+        "addButton": "Create New Team"
+      },
+      "noResults": {
+        "title": "No Results",
+        "description": "No teams match your search"
+      },
+      "teamOf": "Team {{leaderName}}",
+      "noLeader": "Team without leader",
+      "stats": {
+        "members": "Members",
+        "createdDate": "Created Date"
+      },
+      "membersLabel": "Members:",
+      "joinLink": {
+        "label": "Join Link",
+        "hint": "Share this link with students you want to invite to join the team"
+      },
+      "copyLink": "Copy link",
+      "linkCopied": "Join link copied",
+      "viewDetails": "View Details",
+      "confirm": {
+        "acceptTitle": "Accept Invitation",
+        "acceptMessage": "Are you sure you want to accept the invitation to join \"{{teamName}}\"? You will be added as a member of the team.",
+        "accept": "Accept Invitation",
+        "rejectTitle": "Reject Invitation",
+        "rejectMessage": "Are you sure you want to reject the invitation to join \"{{teamName}}\"? You will not be able to join this team after rejecting.",
+        "reject": "Reject Invitation"
+      }
+      ,
+      "requestApproveSuccess": "Join request approved",
+      "requestApproveError": "Error approving join request",
+      "requestRejectSuccess": "Join request rejected",
+      "requestRejectError": "Error rejecting join request",
+      "leaveSuccess": "Left team successfully",
+      "leaveError": "Error leaving team",
+      "removeMemberSuccess": "Member removed from team",
+      "removeMemberError": "Error removing member",
+      "assignLeaderSuccess": "Leader assigned successfully",
+      "assignLeaderError": "Error assigning leader",
+      "rejectMessagePrompt": "Rejection message (optional):",
+      "cannotRemoveLeader": "Cannot remove the leader. Transfer leadership first.",
+      "cannotLeaderLeave": "Leader cannot leave the team. Transfer leadership first.",
+      "invitationNotFound": "Invitation not found",
+      "notFoundTitle": "Team Not Found",
+      "backToTeams": "Back to Teams",
+      "invite": {
+        "title": "Team Invitation",
+        "subtitle": "You have an invitation to join this team",
+        "noteAfterAccept": "After accepting, you will be added to the team and gain access to its information."
+      },
+      "details": {
+        "infoTitle": "Team Information",
+        "pageTitle": "Team Details",
+        "membersCountLabel": "Members count:",
+        "leaderLabel": "Leader:",
+        "projectLabel": "Project:",
+        "membersTitle": "Team Members",
+        "noMembers": "No members in the team",
+        "inviteFirstMember": "Invite first member",
+        "noPendingRequests": "No pending join requests",
+        "requestType": "Request Type",
+        "requestDate": "Request Date",
+        "respondedDate": "Responded Date",
+        "linkedProjectTitle": "Linked Project",
+        "noTitle": "No title",
+        "viewProject": "View Project Details →",
+        "noSentInvitations": "No sent invitations",
+        "sentInvitationsInfo": "Sent invitations to students will appear here"
+      },
+      "assignLeaderButton": "Assign Leader",
+      "warning": {
+        "title": "No Leader Assigned",
+        "message": "This team does not have a leader. Assign a leader to enable management actions."
+      },
+      "accepting": "Accepting...",
+      "rejecting": "Rejecting...",
+      "noAccessTitle": "No Access",
+      "noAccessMessage": "You do not have access to view this team",
+      "requestType": {
+        "invitation": "Invitation",
+        "joinRequest": "Join Request"
+      },
+      "actions": {
+        "accept": "Accept",
+        "reject": "Reject",
+        "sendInvitation": "Send Invitation",
+        "inviteMember": "Invite Member",
+        "leave": "Leave"
+      },
+      "status": {
+        "pending": "Pending",
+        "approved": "Approved",
+        "rejected": "Rejected"
+      },
+      "member": "Members",
+      "notSpecified": "Not specified",
+      "joinedOn": "Joined on:",
+      "role": {
+        "leader": "Leader",
+        "member": "Member"
+      },
+      "tooltips": {
+        "removeMember": "Remove member"
+      },
+      "copied": "Copied",
+      "copy": "Copy",
+      "copyLink": "Copy link",
+      "copySuccess": "Copied",
+      "confirm": {
+        "removeMember": "Are you sure you want to remove {{memberName}} from the team?",
+        "leaveTitle": "Leave Team",
+        "leaveMessage": "Are you sure you want to leave the team? You will lose access to team information after leaving.",
+        "leave": "Leave"
+      }
+    },
   "admin": {
     "title": "Roles & Permissions Management",
     "description": "Manage roles, permissions, and user assignments",
@@ -1056,6 +1196,7 @@
         }
       }
     },
+    
     "confirm": {
       "title": "Confirm Changes",
       "message": "Are you sure you want to apply the following changes?",

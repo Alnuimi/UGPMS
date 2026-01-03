@@ -69,6 +69,16 @@ internal sealed class StudentRepository : IStudentRepository
         return studentList.ToDictionary(s => s.Id, s => s.StudentNumber);
     }
 
+    public async Task<Dictionary<Guid, Guid>> GetStudentDepartmentIdsByIdsAsync(IEnumerable<Guid> studentIds, CancellationToken cancellationToken = default)
+    {
+        var studentList = await _context.Students
+            .Where(s => studentIds.Contains(s.Id))
+            .Select(s => new { s.Id, s.DepartmentId })
+            .ToListAsync(cancellationToken);
+
+        return studentList.ToDictionary(s => s.Id, s => s.DepartmentId);
+    }
+
     public async Task AddAsync(Student student, CancellationToken cancellationToken = default)
     {
         await _context.Students.AddAsync(student, cancellationToken);

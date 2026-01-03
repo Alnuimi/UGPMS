@@ -6,7 +6,6 @@ import { projectProposalsService } from '../../services/projectProposalsService'
 import { teamsService } from '../../services/teamsService'
 import { graduationProjectsService } from '../../services/graduationProjectsService'
 import { deliverablesService } from '../../services/deliverablesService'
-import { studentsService } from '../../services/studentsService'
 import { universityStaffService } from '../../services/universityStaffService'
 import { ProjectProposalDto, PROPOSAL_STATUSES } from '../../types/projectProposal'
 import { TeamDto } from '../../types/team'
@@ -234,22 +233,36 @@ export default function ProjectLifecyclePage() {
 
   const queryClient = useQueryClient()
 
-  // Fetch data
+  // ✅ جلب المقترحات فقط عند الحاجة:
+  // 1. في مراحل proposal و selectProposal (للعرض)
+  // 2. عندما يكون selectedTeam موجود (للاستخدام في useEffect للـ auto-restore)
+  const needsProposals = activeStep === 'proposal' || activeStep === 'selectProposal' || !!selectedTeam
   const { data: proposals } = useQuery('proposals', projectProposalsService.getAll, {
+    enabled: needsProposals,
     onError: (error: any) => {
       console.error('Error fetching proposals:', error)
     }
   })
-  const { data: students } = useQuery('students', studentsService.getAll, {
-    onError: (error: any) => {
-      console.error('Error fetching students:', error)
+
+  // ✅ جلب الأكاديميين فقط عند الحاجة + فقط من قسم الفريق:
+  // 1. في مراحل proposeSupervisor و scheduleDiscussion (لضمان جاهزيتها عند فتح Modal)
+  // 2. عند فتح Modal
+  // ✅ استخدام departmentId مباشرة من selectedTeam (لا يحتاج صلاحية قراءة الطلاب)
+  const needsStaff = 
+    activeStep === 'proposeSupervisor' || 
+    activeStep === 'scheduleDiscussion' || 
+    isProposeSupervisorModalOpen || 
+    isScheduleDiscussionModalOpen
+  const { data: staff } = useQuery(
+    ['universityStaffByDepartment', selectedTeam?.departmentId],
+    () => universityStaffService.getByDepartmentId(selectedTeam!.departmentId!),
+    {
+      enabled: needsStaff && !!selectedTeam?.departmentId,
+      onError: (error: any) => {
+        console.error('Error fetching staff:', error)
+      }
     }
-  })
-  const { data: staff } = useQuery('universityStaff', universityStaffService.getAll, {
-    onError: (error: any) => {
-      console.error('Error fetching staff:', error)
-    }
-  })
+  )
   
   // Get teams (automatically from current user's JWT token)
   const { data: myTeams } = useQuery('myTeams', teamsService.getMyTeams, {

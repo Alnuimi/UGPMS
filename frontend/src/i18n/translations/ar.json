@@ -133,6 +133,9 @@
     "notifications": "الإشعارات",
     "logout": "تسجيل الخروج",
     "tagline": "نظام إدارة مشاريع التخرج",
+    "searchPlaceholder": "ابحث هنا...",
+    "home": "الرئيسية",
+    "dashboards": "لوحات التحكم",
     "markAllAsRead": "تحديد الكل كمقروء",
     "viewAllNotifications": "عرض جميع الإشعارات",
     "accepting": "جاري القبول...",
@@ -892,6 +895,143 @@
       }
     }
   },
+    "teamsPage": {
+      "loading": "جاري التحميل...",
+      "title": "إدارة الفرق",
+      "subtitle": "عرض وإدارة فرقك ومشاريع التخرج",
+      "createTeam": "إنشاء فريق جديد",
+      "createSuccess": "تم إنشاء الفريق بنجاح",
+      "createError": "حدث خطأ أثناء إنشاء الفريق",
+      "acceptSuccess": "تم قبول الدعوة بنجاح",
+      "acceptError": "حدث خطأ أثناء قبول الدعوة",
+      "rejectSuccess": "تم رفض الدعوة",
+      "rejectError": "حدث خطأ أثناء رفض الدعوة",
+      "thisTeam": "هذا الفريق",
+      "enterJoinLink": "يرجى إدخال رابط الانضمام",
+      "joinByLink": {
+        "title": "الانضمام لفريق برابط",
+        "placeholder": "أدخل رابط الانضمام...",
+        "button": "انضم للفريق"
+      },
+      "searchPlaceholder": "ابحث في الفرق...",
+      "empty": {
+        "title": "لا توجد فرق",
+        "description": "لم تنضم إلى أي فريق بعد. يمكنك إنشاء فريق جديد أو الانضمام لفريق موجود برابط.",
+        "addButton": "إنشاء فريق جديد"
+      },
+      "noResults": {
+        "title": "لا توجد نتائج",
+        "description": "لم يتم العثور على فرق تطابق البحث"
+      },
+      "teamOf": "فريق {{leaderName}}",
+      "noLeader": "فريق بدون قائد",
+      "stats": {
+        "members": "الأعضاء",
+        "createdDate": "تاريخ الإنشاء"
+      },
+      "membersLabel": "الأعضاء:",
+      "joinLink": {
+        "label": "رابط الانضمام",
+        "hint": "شارك هذا الرابط مع الطلاب الذين تريد دعوتهم للانضمام للفريق"
+      },
+      "copyLink": "نسخ الرابط",
+      "linkCopied": "تم نسخ رابط الانضمام",
+      "viewDetails": "عرض التفاصيل",
+      "confirm": {
+        "acceptTitle": "قبول دعوة الانضمام",
+        "acceptMessage": "هل أنت متأكد من قبول دعوة الانضمام إلى فريق \"{{teamName}}\"؟ سيتم إضافتك كعضو في الفريق.",
+        "accept": "قبول الدعوة",
+        "rejectTitle": "رفض دعوة الانضمام",
+        "rejectMessage": "هل أنت متأكد من رفض دعوة الانضمام إلى فريق \"{{teamName}}\"؟ لن تتمكن من الانضمام إلى هذا الفريق بعد الرفض.",
+        "reject": "رفض الدعوة"
+      }
+      ,
+      "requestApproveSuccess": "تم قبول طلب الانضمام",
+      "requestApproveError": "حدث خطأ أثناء قبول الطلب",
+      "requestRejectSuccess": "تم رفض طلب الانضمام",
+      "requestRejectError": "حدث خطأ أثناء رفض الطلب",
+      "leaveSuccess": "تم مغادرة الفريق",
+      "leaveError": "حدث خطأ أثناء مغادرة الفريق",
+      "removeMemberSuccess": "تم إزالة العضو من الفريق",
+      "removeMemberError": "حدث خطأ أثناء إزالة العضو",
+      "assignLeaderSuccess": "تم تعيين القائد بنجاح",
+      "assignLeaderError": "حدث خطأ أثناء تعيين القائد",
+      "rejectMessagePrompt": "رسالة الرفض (اختياري):",
+      "cannotRemoveLeader": "لا يمكن إزالة قائد الفريق. يجب نقل القيادة أولاً",
+      "cannotLeaderLeave": "لا يمكن للقائد مغادرة الفريق. يجب نقل القيادة أولاً",
+      "invitationNotFound": "لم يتم العثور على الدعوة",
+      "notFoundTitle": "الفريق غير موجود",
+      "backToTeams": "العودة للفرق",
+      "invite": {
+        "title": "دعوة للانضمام إلى فريق",
+        "subtitle": "لديك دعوة للانضمام إلى هذا الفريق",
+        "noteAfterAccept": "بعد قبول الدعوة، سيتم إضافتك كعضو في الفريق وستتمكن من الوصول إلى معلوماته."
+      },
+      "details": {
+        "infoTitle": "معلومات الفريق",
+        "pageTitle": "تفاصيل الفريق",
+        "membersCountLabel": "عدد الأعضاء:",
+        "leaderLabel": "القائد:",
+        "projectLabel": "المشروع:",
+        "membersTitle": "أعضاء الفريق",
+        "noMembers": "لا يوجد أعضاء في الفريق",
+        "inviteFirstMember": "دعوة أول عضو",
+        "noPendingRequests": "لا توجد طلبات انضمام قيد الانتظار",
+        "requestType": "نوع الطلب",
+        "requestDate": "تاريخ الطلب",
+        "respondedDate": "تاريخ الرد",
+        "linkedProjectTitle": "المشروع المرتبط",
+        "noTitle": "بدون عنوان",
+        "viewProject": "عرض تفاصيل المشروع →",
+        "noSentInvitations": "لا توجد دعوات مرسلة",
+        "sentInvitationsInfo": "ستظهر الدعوات المرسلة هنا"
+      },
+      "requestType": {
+        "invitation": "دعوة",
+        "joinRequest": "طلب انضمام"
+      },
+      "assignLeaderButton": "تعيين قائد",
+      "warning": {
+        "title": "لا يوجد قائد",
+        "message": "لا يوجد قائد معين لهذا الفريق. يرجى تعيين قائد لتمكين إجراءات الإدارة."
+      },
+      "accepting": "جاري القبول...",
+      "rejecting": "جاري الرفض...",
+      "noAccessTitle": "لا توجد صلاحية",
+      "noAccessMessage": "ليس لديك صلاحية عرض هذا الفريق",
+      "actions": {
+        "accept": "قبول",
+        "reject": "رفض",
+        "sendInvitation": "إرسال دعوة",
+        "inviteMember": "دعوة عضو",
+        "leave": "مغادرة"
+      },
+      "status": {
+        "pending": "قيد الانتظار",
+        "approved": "مقبولة",
+        "rejected": "مرفوضة"
+      },
+        "member": "الأعضاء",
+        "notSpecified": "غير محدد",
+        "joinedOn": "انضم في:",
+        "role": {
+          "leader": "قائد",
+          "member": "عضو"
+        },
+        "tooltips": {
+          "removeMember": "إزالة العضو"
+        },
+      "copied": "تم النسخ",
+      "copy": "نسخ",
+      "copyLink": "نسخ الرابط",
+      "copySuccess": "تم النسخ",
+      "confirm": {
+        "removeMember": "هل أنت متأكد من إزالة {{memberName}} من الفريق؟",
+        "leaveTitle": "مغادرة الفريق",
+        "leaveMessage": "هل أنت متأكد من مغادرة الفريق؟ لن تتمكن من الوصول إلى معلومات الفريق بعد المغادرة.",
+        "leave": "مغادرة"
+      }
+    },
   "admin": {
     "title": "إدارة الصلاحيات والأدوار",
     "description": "إدارة الأدوار والصلاحيات وتعيينها للمستخدمين",
@@ -1059,6 +1199,7 @@
         }
       }
     },
+  
     "confirm": {
       "title": "تأكيد التغييرات",
       "message": "هل أنت متأكد من تطبيق التغييرات التالية؟",

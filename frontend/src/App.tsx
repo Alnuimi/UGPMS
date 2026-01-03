@@ -26,6 +26,7 @@ import SupervisorProjectsPage from './pages/Supervisor/SupervisorProjectsPage'
 import SupervisorProjectDetailsPage from './pages/Supervisor/SupervisorProjectDetailsPage'
 import SettingsPage from './pages/Settings/SettingsPage'
 import AdminPage from './pages/Admin/AdminPage'
+import ProfilePage from './pages/Profile/ProfilePage'
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -235,6 +236,16 @@ function App() {
                 <ProtectedRoute>
                   <Layout>
                     <SettingsPage />
+                  </Layout>
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/profile"
+              element={
+                <ProtectedRoute>
+                  <Layout>
+                    <ProfilePage />
                   </Layout>
                 </ProtectedRoute>
               }

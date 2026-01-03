@@ -20,6 +20,7 @@ export const AuthContext = createContext<AuthContextType | undefined>(undefined)
 
 export const useAuth = () => {
   const context = useContext(AuthContext)
+  // console.log('AuthContext:', context)
   if (!context) {
     throw new Error('useAuth must be used within AuthProvider')
   }
