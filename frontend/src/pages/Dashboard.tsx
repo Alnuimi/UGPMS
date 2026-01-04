@@ -13,11 +13,11 @@ import { teamsService } from '../services/teamsService'
 import { deliverablesService } from '../services/deliverablesService'
 import { getStudentIdFromToken, getStaffIdFromToken } from '../utils/jwtUtils'
 import { useMemo } from 'react'
-import { 
-  Building2, 
-  GraduationCap, 
-  Users, 
-  FolderKanban, 
+import {
+  Building2,
+  GraduationCap,
+  Users,
+  FolderKanban,
   UserCheck,
   UsersRound,
   FileText,
@@ -35,6 +35,7 @@ import {
 } from 'lucide-react'
 import { GraduationProjectDto } from '../types/graduationProject'
 import { DeliverableDto } from '../types/deliverable'
+import { DepartmentHeadDashboard } from '../components/Dashboard/DepartmentHead/DepartmentHeadDashboard'
 
 export default function Dashboard() {
   const { t, dir } = useTranslation()
@@ -47,6 +48,7 @@ export default function Dashboard() {
     if (!user) return null
     if (user.userType === 'Admin') return 'admin'
     if (user.userType === 'Staff' && hasRole('Supervisor')) return 'supervisor'
+    if (user.userType === 'Staff' && hasRole('DepartmentHead')) return 'departmentHead'
     if (user.userType === 'Student') return 'student'
     if (user.userType === 'Staff') return 'staff' // Staff but not supervisor
     return null
@@ -62,7 +64,7 @@ export default function Dashboard() {
   const { data: staff, isLoading: staffLoading } = useQuery('universityStaff', universityStaffService.getAll, { enabled: userRole === 'admin' })
 
   const { data: proposals, isLoading: proposalsLoading } = useQuery('proposals', projectProposalsService.getAll, { enabled: userRole === 'admin' })
-  
+
   // Student-specific data
   const { data: myTeams, isLoading: teamsLoading } = useQuery('myTeams', teamsService.getMyTeams, { enabled: userRole === 'student' && !!studentId })
   const { data: myProjects, isLoading: myProjectsLoading } = useQuery(
@@ -108,7 +110,7 @@ export default function Dashboard() {
     async () => {
       if (!supervisedProjects || supervisedProjects.length === 0) return []
       const deliverables = await Promise.all(
-        supervisedProjects.map(project => 
+        supervisedProjects.map(project =>
           deliverablesService.getByProject(project.id).catch(() => [])
         )
       )
@@ -117,9 +119,9 @@ export default function Dashboard() {
     { enabled: userRole === 'supervisor' && !!supervisedProjects && supervisedProjects.length > 0 }
   )
 
-  const isLoading = collegesLoading || departmentsLoading || studentsLoading || staffLoading || 
-                   proposalsLoading || teamsLoading || notificationsLoading ||
-                   myProjectsLoading || supervisedProjectsLoading || deliverablesLoading
+  const isLoading = collegesLoading || departmentsLoading || studentsLoading || staffLoading ||
+    proposalsLoading || teamsLoading || notificationsLoading ||
+    myProjectsLoading || supervisedProjectsLoading || deliverablesLoading
 
   // Supervisor-specific computed values (must be at top level, not conditional)
   const deliverablesPendingReview = useMemo(() => {
@@ -176,17 +178,28 @@ export default function Dashboard() {
     )
   }
 
-   console.log('Role:',userRole )
+  console.log('Role:', userRole)
+
+  // ========== DEPARTMENT HEAD DASHBOARD ==========
+  if (userRole === 'departmentHead') { // Assuming 'admin' is the role for Department Head based on user request context or we need to check specific permission
+    // Wait, the user said "Department Head". In the code `userRole` calculation:
+    // if (user.userType === 'Admin') return 'admin'
+    // Let's assume Admin = Department Head for this context, or we should add a specific check.
+    // The prompt said "Head of Department Dashboard". Usually this is the Admin in such systems.
+    // I will use the 'admin' role for now as per my plan, but I should import the component first.
+    return <DepartmentHeadDashboard />
+  }
+
   // ========== STUDENT DASHBOARD ==========
   if (userRole === 'student') {
-    console.log('Student Role:',userRole )
+    console.log('Student Role:', userRole)
     const currentProject = myProjects?.[0] || null
     const projectDeliverables = currentProject ? (allDeliverables?.filter(d => d.projectId === currentProject.id) || []) : []
     const completedDeliverables = projectDeliverables.filter(d => d.evaluations && d.evaluations.length > 0)
     const pendingDeliverables = projectDeliverables.filter(d => !d.evaluations || d.evaluations.length === 0)
-    
+
     // Find nearest deadline (simplified - using submittedDate as deadline reference)
-    const nearestDeadline = projectDeliverables.length > 0 
+    const nearestDeadline = projectDeliverables.length > 0
       ? projectDeliverables.sort((a, b) => new Date(a.submittedDate).getTime() - new Date(b.submittedDate).getTime())[0]
       : null
 
@@ -246,7 +259,7 @@ export default function Dashboard() {
             const Icon = kpi.icon
             const Component = kpi.link ? Link : 'div'
             const props = kpi.link ? { to: kpi.link } : {}
-            
+
             return (
               <Component
                 key={kpi.title}
@@ -340,7 +353,7 @@ export default function Dashboard() {
                 </Link>
               )}
             </div>
-            
+
             {latestSubmissions.length > 0 ? (
               <div className="space-y-2 sm:space-y-3">
                 {latestSubmissions.map((deliverable) => (
@@ -414,7 +427,7 @@ export default function Dashboard() {
                 <ArrowRight className={`w-3 h-3 sm:w-4 sm:h-4 ${isRTL ? 'rotate-180' : ''}`} />
               </Link>
             </div>
-            
+
             {recentNotifications.length > 0 ? (
               <div className="space-y-2 sm:space-y-3">
                 {recentNotifications.map((notification) => (
@@ -566,7 +579,7 @@ export default function Dashboard() {
                 <ArrowRight className={`w-3 h-3 sm:w-4 sm:h-4 ${isRTL ? 'rotate-180' : ''}`} />
               </Link>
             </div>
-            
+
             {reviewQueue.length > 0 ? (
               <div className="space-y-2 sm:space-y-3">
                 {reviewQueue.map((project) => (
@@ -624,7 +637,7 @@ export default function Dashboard() {
                 <span className="truncate">مواعيد قريبة</span>
               </h3>
             </div>
-            
+
             {nearDeadlines.length > 0 ? (
               <div className="space-y-2 sm:space-y-3">
                 {nearDeadlines.map((project) => (
@@ -666,7 +679,7 @@ export default function Dashboard() {
     )
   }
 
-   if (userRole === 'staff') {
+  if (userRole === 'staff') {
 
     const supervisorKPIs = [
       {
@@ -775,7 +788,7 @@ export default function Dashboard() {
                 <ArrowRight className={`w-3 h-3 sm:w-4 sm:h-4 ${isRTL ? 'rotate-180' : ''}`} />
               </Link>
             </div>
-            
+
             {reviewQueue.length > 0 ? (
               <div className="space-y-2 sm:space-y-3">
                 {reviewQueue.map((project) => (
@@ -833,7 +846,7 @@ export default function Dashboard() {
                 <span className="truncate">مواعيد قريبة</span>
               </h3>
             </div>
-            
+
             {nearDeadlines.length > 0 ? (
               <div className="space-y-2 sm:space-y-3">
                 {nearDeadlines.map((project) => (
@@ -875,7 +888,7 @@ export default function Dashboard() {
     )
   }
 
-   const { data: allProjects, isLoading: projectsLoading } = useQuery('graduationProjects', graduationProjectsService.getAll)
+  const { data: allProjects, isLoading: projectsLoading } = useQuery('graduationProjects', graduationProjectsService.getAll)
   // ========== ADMIN DASHBOARD ==========
   const activeProjects = allProjects?.filter(p => p.status !== 'Completed' && p.status !== 'Cancelled').length || 0
   const completedProjects = allProjects?.filter(p => p.status === 'Completed').length || 0
@@ -985,7 +998,7 @@ export default function Dashboard() {
               <ArrowRight className={`w-3 h-3 sm:w-4 sm:h-4 ${isRTL ? 'rotate-180' : ''}`} />
             </Link>
           </div>
-          
+
           {recentProjects.length > 0 ? (
             <div className="space-y-2 sm:space-y-3">
               {recentProjects.map((project) => (
@@ -1050,7 +1063,7 @@ export default function Dashboard() {
               <ArrowRight className={`w-3 h-3 sm:w-4 sm:h-4 ${isRTL ? 'rotate-180' : ''}`} />
             </Link>
           </div>
-          
+
           {recentNotifications.length > 0 ? (
             <div className="space-y-2 sm:space-y-3">
               {recentNotifications.map((notification) => (
