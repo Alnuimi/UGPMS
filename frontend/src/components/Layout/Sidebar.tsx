@@ -70,11 +70,11 @@ const menuGroups: MenuGroup[] = [
     icon: Briefcase,
     requiresPermission: true,
     items: [
-      { path: '/project-lifecycle', labelKey: 'sidebar.projectLifecycle', icon: Workflow, permission: 'Projects.Read' },
+      { path: '/project-lifecycle', labelKey: 'sidebar.projectLifecycle', icon: Workflow, role: 'Student' },
       { path: '/projects', labelKey: 'sidebar.projects', icon: GraduationCap, permission: 'Projects.Read' },
       { path: '/proposals', labelKey: 'sidebar.proposals', icon: FileText, permission: 'Proposals.Read' },
-      { path: '/department-head/proposals', labelKey: 'sidebar.departmentHeadProposals', icon: ClipboardCheck, permission: 'Proposals.Read' },
-      { path: '/supervisor/projects', labelKey: 'sidebar.supervisorProjects', icon: UserCheck, permission: 'UniversityStaff.Read' },
+      { path: '/department-head/proposals', labelKey: 'sidebar.departmentHeadProposals', icon: ClipboardCheck, permission: 'Proposals.Read', role: 'DepartmentHead'},
+      { path: '/supervisor/projects', labelKey: 'sidebar.supervisorProjects', icon: UserCheck, role: 'Supervisor' },
     ]
   },
   {

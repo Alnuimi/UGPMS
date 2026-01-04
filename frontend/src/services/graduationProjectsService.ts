@@ -12,6 +12,12 @@ export const graduationProjectsService = {
     return response.data
   },
 
+
+    getSupervisorProjectById: async (supervisorStaffId: string, id: string): Promise<GraduationProjectDto> => {
+    const response = await api.get<GraduationProjectDto>(`/GraduationProjects/${supervisorStaffId}/${id}`)
+    return response.data
+  },
+
   getProjectsPendingSupervisorApproval: async (supervisorStaffId: string): Promise<GraduationProjectDto[]> => {
     const response = await api.get<GraduationProjectDto[]>(
       `/GraduationProjects/pending-supervisor-approval/${supervisorStaffId}`

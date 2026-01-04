@@ -6,7 +6,10 @@ export interface AuthUser {
   isEmailVerified: boolean
   isWhatsAppVerified: boolean
   roles: string[]
-  permissions: string[]
+  permissions: string[],
+  phoneNumber?: string,
+  studentId?: string
+  staffId?: string
 }
 
 export interface LoginRequest {

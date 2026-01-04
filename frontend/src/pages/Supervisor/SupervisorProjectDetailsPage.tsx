@@ -44,7 +44,7 @@ export default function SupervisorProjectDetailsPage() {
   // Fetch project details
   const { data: project, isLoading: isLoadingProject } = useQuery(
     ['project', id],
-    () => graduationProjectsService.getById(id!),
+    () => graduationProjectsService.getSupervisorProjectById(staffId!, id!),
     { enabled: !!id }
   )
 

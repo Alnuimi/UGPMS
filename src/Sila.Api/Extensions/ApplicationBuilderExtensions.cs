@@ -43,9 +43,9 @@ internal static class ApplicationBuilderExtensions
                 // Seed database (only if we can connect)
                 if (canConnect)
                 {
-                    logger.LogInformation("Seeding database...");
-                    // await DbSeeder.SeedAsync(context, logger);
-                    logger.LogInformation("Database seeded successfully.");
+                    // logger.LogInformation("Seeding database...");
+                    // // await DbSeeder.SeedAsync(context, logger);
+                    // logger.LogInformation("Database seeded successfully.");
                 }
             }
             catch (Exception ex)

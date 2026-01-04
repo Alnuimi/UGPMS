@@ -86,6 +86,18 @@
       "Category": "Projects"
     },
     {
+      "Name": "Projects.Supervised.Read",
+      "ArabicName": "قراءة مشاريع التخرج التي يشرف عليها المشرف",
+      "Category": "Projects"
+    },
+  
+    {
+      "Name": "Projects.Team.Read",
+      "ArabicName": "قراءة مشاريع التخرج لفريق الطالب",
+      "Category": "Projects"
+    },
+    
+    {
       "Name": "Projects.Read",
       "ArabicName": "قراءة مشاريع التخرج",
       "Category": "Projects"

@@ -221,4 +221,28 @@ app.MapHub<NotificationHub>("/hubs/notifications");
 //     }
 // }
 
+
+using(var scope = app.Services.CreateScope())
+{
+    var services = scope.ServiceProvider;
+    var logger = services.GetRequiredService<ILogger<Program>>();
+    try
+    {
+        var context = services.GetRequiredService<ApplicationDbContext>();
+        // Apply migrations and seed data
+        var canConnect = await context.Database.CanConnectAsync();
+        if (canConnect)
+        {
+            logger.LogInformation("Seeding database...");
+            await DbSeeder.SeedAsync(context, logger);
+            logger.LogInformation("Database seeded successfully.");
+        }
+    }
+    catch (Exception ex)
+    {
+        logger.LogError(ex, "An error occurred while migrating or seeding the database.");
+        // Don't throw in production - allow app to start even if seeding fails
+        // throw; // Uncomment this line if you want to prevent app from starting with invalid database state
+    }
+}
 app.Run();
