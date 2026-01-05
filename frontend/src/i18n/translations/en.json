@@ -142,7 +142,92 @@
         "formCommittee": "Form Committee",
         "approveProject": "Approve Project",
         "sendNotification": "Send Notification"
+      },
+      "actionsCards":{
+        "common": {
+          "close": "Close",
+          "cancel": "Cancel"
+        },
+        "assignSupervisor":{
+          "description": "Projects awaiting supervisor appointment ",
+          "searchPlaceholder": "Searching for a project or team...",
+          "notFound": "There are no projects currently requiring a supervisor.",
+          "teamName": "Team: ",
+          "selectSupervisor": "Choose a supervisor...",
+          "notSepecifc": "Not Specific",
+          "select": "Hiring",
+          "selecting": "Saving..."
+        },
+        "sendNotification":{
+           "messages":{
+            "validation": "Please fill out all fields",
+            "errorGetTeam": "Failed to load team data",
+            "usersNotSelected": "No specific recipients",
+            "falidSendNotification": "Failed to send notification"
+          },
+          "description": "Sending notifications to students and supervisors",
+          "questionToSend": "Who do you want to send the notification to?",
+          "allStudent": "All students",
+          "allSupervisors": "All supervisors",
+          "specificProject": "Specific project",
+          "specificSupervisor": "Specific supervisor",
+          "selectProject": "Select project",
+          "select": "Choose...",
+          "selectSupervisor": "Choose supervisor",
+          "titleNotfifcation": "Notice title",
+          "placeholderNotification": "Example: Reminder of delivery date",
+          "messageBody": "Message text",
+          "placeholderMessage": "Write your message here...",
+          "send": "Send"
+        }
+        
       }
+    }
+  },
+  "adminDashboard": {
+    "title": "System Admin Dashboard",
+    "subtitle": "Monitor system health, security, and user activities",
+    "health": {
+      "status": "System Status",
+      "status_Online": "Online",
+      "status_Degraded": "Degraded",
+      "status_Down": "Down",
+      "activeUsers": "Active Users",
+      "dailyOps": "Daily Operations",
+      "errors": "Critical Errors",
+      "responseTime": "Response Time"
+    },
+    "roles": {
+      "title": "Roles & Permissions Overview",
+      "totalRoles": "Total Roles",
+      "totalPermissions": "Total Permissions",
+      "assignedRoles": "Assigned Roles",
+      "emptyRoles": "Empty Roles"
+    },
+    "security": {
+      "title": "Security Alerts",
+      "noAlerts": "No security alerts detected"
+    },
+    "activities": {
+      "title": "Sensitive Activities",
+      "actor": "Actor",
+      "action": "Action",
+      "target": "Target",
+      "time": "Time",
+      "status": "Status"
+    },
+    "users": {
+      "title": "Users Overview",
+      "total": "Total Users",
+      "suspended": "Suspended",
+      "inactive": "Inactive",
+      "admins": "Active Admins"
+    },
+    "actions": {
+      "createRole": "Create Role",
+      "manageUsers": "Manage Users",
+      "auditLog": "Audit Log",
+      "systemSettings": "System Settings"
     }
   },
   "sidebar": {

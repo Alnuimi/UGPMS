@@ -1,17 +1,27 @@
 import { useMemo } from 'react'
-import { useQuery } from 'react-query'
+import { useQuery, useQueryClient } from 'react-query'
 import { graduationProjectsService } from '../services/graduationProjectsService'
 import { universityStaffService } from '../services/universityStaffService'
 import { studentsService } from '../services/studentsService'
-// import { GraduationProjectDto } from '../types/graduationProject'
-// import { UniversityStaffDto } from '../types/universityStaff'
-// import { StudentDto } from '../types/student'
+import { getStaffIdFromToken } from '../utils/jwtUtils'
 
 export const useDepartmentHeadStats = () => {
+    const queryClient = useQueryClient()
+    const staffId = getStaffIdFromToken()
+    const { data: staffDept, isLoading: staffDeptLoading } = useQuery(
+        'staffDept', () =>
+        universityStaffService.getById(staffId!)
+    )
+
+    //console.log(staffDept)
     // Fetch all necessary data
+   
     const { data: projects, isLoading: projectsLoading } = useQuery(
-        'allProjects',
-        graduationProjectsService.getAll
+    
+        ['myProjects', staffDept],
+        () => graduationProjectsService
+   
+            .getProjectsByDepartment(staffDept!.departmentId)
     )
 
     const { data: staff, isLoading: staffLoading } = useQuery(
@@ -25,6 +35,7 @@ export const useDepartmentHeadStats = () => {
     )
 
     const isLoading = projectsLoading || staffLoading || studentsLoading
+     || staffDeptLoading
 
     const stats = useMemo(() => {
         if (!projects || !staff || !students) return null
@@ -33,25 +44,26 @@ export const useDepartmentHeadStats = () => {
         const totalProjects = projects.length
         const activeProjects = projects.filter(p => p.status === 'InProgress').length
         const delayedProjects = projects.filter(p => {
-            // Simple logic for delayed: InProgress and created more than 4 months ago (approx semester)
-            // In real app, this would be based on specific deadlines
             if (p.status !== 'InProgress') return false
             const created = new Date(p.createdDate)
             const now = new Date()
             const diffTime = Math.abs(now.getTime() - created.getTime())
             const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24))
-            return diffDays > 120
+            return diffDays > 3
         }).length
 
-        const readyForDefense = projects.filter(p => p.status === 'Completed' || p.status === 'ReadyForDefense').length // Assuming 'ReadyForDefense' or logic
+        const readyForDefense = projects.filter(p => p.status === 'Defended').length
         const totalStudents = students.length
-        const totalSupervisors = staff.filter(s => s.academicRank !== 'Admin').length // Assuming non-admins are potential supervisors
+
+        const totalSupervisors = new Set(
+            projects.flatMap(p => p.supervisors || []).map(s => s.staffId)
+        ).size
 
         // 2. Project Status Distribution
         const statusDistribution = {
             inProgress: activeProjects,
-            pendingApproval: projects.filter(p => p.status === 'PendingApproval').length,
-            pendingCommittee: projects.filter(p => p.status === 'PendingCommittee').length,
+            pendingApproval: projects.filter(p => p.status === 'Submitted' || p.status === 'UnderReview').length,
+            pendingCommittee: projects.filter(p => p.status === 'Defended').length,
             completed: projects.filter(p => p.status === 'Completed').length,
             delayed: delayedProjects
         }
@@ -59,7 +71,6 @@ export const useDepartmentHeadStats = () => {
         // 3. Smart Alerts
         const alerts = []
 
-        // Delayed Projects Alert
         if (delayedProjects > 0) {
             alerts.push({
                 id: 'delayed-projects',
@@ -70,36 +81,46 @@ export const useDepartmentHeadStats = () => {
             })
         }
 
-        // Overloaded Supervisors Alert (e.g., > 5 projects)
-        // const supervisorProjectCounts: Record<string, number> = {}
-        // projects.forEach(p => {
-        // Assuming project has supervisorId or we need to fetch it. 
-        // The DTO might not have it directly on the list, but let's assume for now or use what's available.
-        // Looking at DTO in previous turns, it might be tricky without detailed project info.
-        // Let's assume we can count based on available data or skip if not available.
-        // For now, I'll mock the logic or use a placeholder if DTO doesn't support it directly without N+1 queries.
-        // Actually, let's look at the DTO again.
-        // })
-
-        // For this implementation, we will do a best effort with available data.
-
         // 4. Supervisor Performance
-        // We need to map staff to their projects.
-        // This might require more data or processing.
-        const supervisorStats = staff.map(s => {
-            // This is a heavy operation if we iterate projects every time.
-            // Optimization: Pre-group projects by supervisor.
-            return {
-                id: s.id,
-                name: s.name,
-                projectCount: 0, // Placeholder
-                completionRate: 0, // Placeholder
-                status: 'Good' // Placeholder
+        const supervisorMap = new Map<string, { name: string, count: number, totalCompletion: number }>()
+
+        const getProjectCompletion = (status: string): number => {
+            switch (status) {
+                case 'Completed': return 100
+                case 'Defended': return 95
+                case 'ReadyForDefense': return 90
+                case 'InProgress': return 50
+                case 'Approved': return 25
+                case 'UnderReview': return 15
+                case 'Submitted': return 10
+                case 'Draft': return 0
+                default: return 0
+            }
+        }
+
+        projects.forEach(p => {
+            if (p.supervisors) {
+                const completion = getProjectCompletion(p.status)
+                p.supervisors.forEach(s => {
+                    if (!supervisorMap.has(s.staffId)) {
+                        supervisorMap.set(s.staffId, { name: s.staffName || 'Unknown', count: 0, totalCompletion: 0 })
+                    }
+                    const entry = supervisorMap.get(s.staffId)!
+                    entry.count++
+                    entry.totalCompletion += completion
+                })
             }
         })
 
+        const supervisorStats = Array.from(supervisorMap.entries()).map(([id, data]) => ({
+            id: id,
+            name: data.name,
+            projectCount: data.count,
+            completionRate: data.count > 0 ? Math.round(data.totalCompletion / data.count) : 0,
+            status: 'Good'
+        }))
+
         // 5. Projects Near Defense
-        // Mock logic: Projects created > 3 months ago and InProgress
         const nearDefense = projects
             .filter(p => p.status === 'InProgress')
             .slice(0, 5)
@@ -122,6 +143,10 @@ export const useDepartmentHeadStats = () => {
 
     return {
         stats,
-        isLoading
+        projects,
+        staff,
+        students,
+        isLoading,
+        refetchProjects: () => queryClient.invalidateQueries('allProjects')
     }
 }

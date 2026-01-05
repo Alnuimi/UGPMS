@@ -142,7 +142,91 @@
         "formCommittee": "تشكيل لجنة",
         "approveProject": "اعتماد مشروع",
         "sendNotification": "إرسال تنبيه"
+      },
+      "actionsCards":{
+        "common": {
+          "close": "إغلاق",
+          "cancel": "إلغاء"
+        },
+        "assignSupervisor":{
+          "description" :" مشاريع بانتظار تعيين مشرف",
+          "searchPlaceholder": "بحث عن مشروع أو طالب...",
+          "notFound": "لا توجد مشاريع تحتاج إلى مشرف حالياً",
+          "teamName": " :الفريق",
+          "selectSupervisor": "اختر مشرفاً...",
+          "notSepecifc": "غير محدد",
+          "select": "تعيين",
+          "selecting": "جاري الحفظ..."
+        },
+        "sendNotification":{
+          "messages":{
+            "validation": "الرجاء تعبئة جميع الحقول",
+            "errorGetTeam": "فشل تحميل بيانات الفريق",
+            "usersNotSelected": "لا يوجد مستلمين محددين",
+            "falidSendNotification": "فشل إرسال الإشعار"
+          },
+          "description": "إرسال إشعارات للطلاب والمشرفين",
+          "questionToSend": "لمن تريد إرسال الإشعار؟",
+          "allStudent": "جميع الطلاب",
+          "allSupervisors": "جميع المشرفين",
+          "specificProject": "مشروع محدد",
+          "specificSupervisor": "مشرف محدد",
+          "selectProject": "اختر المشروع",
+          "select": "اختر...",
+          "selectSupervisor": "اختر المشرف",
+          "titleNotfifcation": "عنوان الإشعار",
+          "placeholderNotification": "مثال: تذكير بموعد التسليم",
+          "messageBody": "نص الرسالة",
+          "placeholderMessage": "اكتب رسالتك هنا...",
+          "send": "إرسال"
+        }
       }
+    }
+  },
+  "adminDashboard": {
+    "title": "لوحة تحكم مدير النظام",
+    "subtitle": "مراقبة صحة النظام، الأمان، ونشاطات المستخدمين",
+    "health": {
+      "status": "حالة النظام",
+      "status_Online": "متصل",
+      "status_Degraded": "متأثر",
+      "status_Down": "متوقف",
+      "activeUsers": "مستخدمين نشطين",
+      "dailyOps": "عمليات يومية",
+      "errors": "أخطاء حرجة",
+      "responseTime": "زمن الاستجابة"
+    },
+    "roles": {
+      "title": "نظرة عامة على الأدوار والصلاحيات",
+      "totalRoles": "إجمالي الأدوار",
+      "totalPermissions": "إجمالي الصلاحيات",
+      "assignedRoles": "أدوار معينة",
+      "emptyRoles": "أدوار فارغة"
+    },
+    "security": {
+      "title": "تنبيهات أمنية",
+      "noAlerts": "لا توجد تنبيهات أمنية"
+    },
+    "activities": {
+      "title": "نشاطات حساسة",
+      "actor": "المنفذ",
+      "action": "الإجراء",
+      "target": "الهدف",
+      "time": "الوقت",
+      "status": "الحالة"
+    },
+    "users": {
+      "title": "نظرة عامة على المستخدمين",
+      "total": "إجمالي المستخدمين",
+      "suspended": "معلقين",
+      "inactive": "غير نشطين",
+      "admins": "مدراء نشطين"
+    },
+    "actions": {
+      "createRole": "إنشاء دور",
+      "manageUsers": "إدارة المستخدمين",
+      "auditLog": "سجل التدقيق",
+      "systemSettings": "إعدادات النظام"
     }
   },
   "sidebar": {

@@ -37,6 +37,8 @@ import { GraduationProjectDto } from '../types/graduationProject'
 import { DeliverableDto } from '../types/deliverable'
 import { DepartmentHeadDashboard } from '../components/Dashboard/DepartmentHead/DepartmentHeadDashboard'
 
+import { AdminDashboard } from '../components/Dashboard/Admin/AdminDashboard'
+
 export default function Dashboard() {
   const { t, dir } = useTranslation()
   const { user, hasRole } = useAuth()
@@ -58,12 +60,12 @@ export default function Dashboard() {
   const staffId = useMemo(() => getStaffIdFromToken(), [])
 
   // Fetch all data (conditional based on role)
-  const { data: colleges, isLoading: collegesLoading } = useQuery('colleges', collegesService.getAll, { enabled: userRole === 'admin' })
-  const { data: departments, isLoading: departmentsLoading } = useQuery('departments', departmentsService.getAll, { enabled: userRole === 'admin' })
-  const { data: students, isLoading: studentsLoading } = useQuery('students', studentsService.getAll, { enabled: userRole === 'admin' })
-  const { data: staff, isLoading: staffLoading } = useQuery('universityStaff', universityStaffService.getAll, { enabled: userRole === 'admin' })
+  // Note: specific dashboards now handle their own data fetching
+  
+  const { data: students, isLoading: studentsLoading } = useQuery('students', studentsService.getAll, { enabled: false })
+  
 
-  const { data: proposals, isLoading: proposalsLoading } = useQuery('proposals', projectProposalsService.getAll, { enabled: userRole === 'admin' })
+  const { data: proposals, isLoading: proposalsLoading } = useQuery('proposals', projectProposalsService.getAll, { enabled: false })
 
   // Student-specific data
   const { data: myTeams, isLoading: teamsLoading } = useQuery('myTeams', teamsService.getMyTeams, { enabled: userRole === 'student' && !!studentId })
@@ -119,8 +121,7 @@ export default function Dashboard() {
     { enabled: userRole === 'supervisor' && !!supervisedProjects && supervisedProjects.length > 0 }
   )
 
-  const isLoading = collegesLoading || departmentsLoading || studentsLoading || staffLoading ||
-    proposalsLoading || teamsLoading || notificationsLoading ||
+  const isLoading = teamsLoading || notificationsLoading ||
     myProjectsLoading || supervisedProjectsLoading || deliverablesLoading
 
   // Supervisor-specific computed values (must be at top level, not conditional)
@@ -180,13 +181,13 @@ export default function Dashboard() {
 
   console.log('Role:', userRole)
 
+  // ========== SYSTEM ADMIN DASHBOARD ==========
+  if (userRole === 'admin') {
+    return <AdminDashboard />
+  }
+
   // ========== DEPARTMENT HEAD DASHBOARD ==========
-  if (userRole === 'departmentHead') { // Assuming 'admin' is the role for Department Head based on user request context or we need to check specific permission
-    // Wait, the user said "Department Head". In the code `userRole` calculation:
-    // if (user.userType === 'Admin') return 'admin'
-    // Let's assume Admin = Department Head for this context, or we should add a specific check.
-    // The prompt said "Head of Department Dashboard". Usually this is the Admin in such systems.
-    // I will use the 'admin' role for now as per my plan, but I should import the component first.
+  if (userRole === 'departmentHead') {
     return <DepartmentHeadDashboard />
   }
 

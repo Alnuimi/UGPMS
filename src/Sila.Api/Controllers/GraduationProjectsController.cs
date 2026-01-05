@@ -18,6 +18,7 @@ using Sila.Application.Features.Projects.GraduationProjects.Queries.GetProjectsB
 using Sila.Application.Features.Projects.GraduationProjects.Queries.GetProjectsPendingSupervisorApproval;
 using Sila.Application.Features.Projects.GraduationProjects.Queries.GetSupervisedProjects;
 using Microsoft.AspNetCore.Authorization;
+using Sila.Application.Features.Projects.GraduationProjects.Queries.GetProjectsByDepartment;
 
 namespace Sila.Api.Controllers;
 
@@ -58,6 +59,25 @@ public class GraduationProjectsController : ControllerBase
         { 
             TeamId = teamId,
             StudentId = studentId // Pass StudentId for security verification
+        });
+        return result.ToActionResult();
+    }
+    [HttpGet("by-department/{departmentId}")]
+    [Authorize(Policy = "Permission:Projects.Read")]
+    public async Task<ActionResult<List<GraduationProjectDto>>> GetProjectsByDepartment(Guid departmentId)
+    {
+        // استخراج StudentId من JWT Token للتحقق من الأمان
+        var studentIdClaim = User.FindFirst("StaffId")?.Value;
+        if (string.IsNullOrWhiteSpace(studentIdClaim) || !Guid.TryParse(studentIdClaim, out var studentId))
+        {
+            return Unauthorized(new { message = "Staff ID not found in token. Only department can view department projects." });
+        }
+
+        // التحقق من أن المستخدم هو عضو في الفريق يتم في Handler
+        // تمرير StudentId للتحقق في Handler
+        var result = await _mediator.Send(new GetProjectsByDepartmentQuery 
+        { 
+           DepartmentId = departmentId
         });
         return result.ToActionResult();
     }

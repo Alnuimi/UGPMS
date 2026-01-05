@@ -7,6 +7,8 @@ import ProjectModal from './ProjectModal'
 import DeleteConfirmModal from '../../components/Common/DeleteConfirmModal'
 import { useTranslation } from '../../i18n/useTranslation'
 import { Plus, Edit, Trash2, GraduationCap, ArrowUpDown } from 'lucide-react'
+import { getStaffIdFromToken } from '../../utils/jwtUtils'
+import { universityStaffService } from '../../services/universityStaffService'
 
 export default function ProjectsPage() {
     const { t } = useTranslation()
@@ -20,11 +22,21 @@ export default function ProjectsPage() {
     isOpen: false,
     project: null,
   })
+   const staffId = getStaffIdFromToken()
   const [newStatus, setNewStatus] = useState('')
   const queryClient = useQueryClient()
+const { data: staffDept, isLoading: staffDeptLoading } = useQuery(
+        'staffDept', () =>
+        universityStaffService.getById(staffId!)
+    )
 
-
-  const { data: projects, isLoading } = useQuery('graduationProjects', graduationProjectsService.getAll, {
+  
+  const { data: projects, isLoading } = useQuery(
+     ['myProjects', staffDept],
+        () => graduationProjectsService
+   
+            .getProjectsByDepartment(staffDept!.departmentId)
+    , {
     onError: (error: any) => {
       toast.error(error?.response?.data?.message || 'حدث خطأ أثناء تحميل المشاريع')
     },

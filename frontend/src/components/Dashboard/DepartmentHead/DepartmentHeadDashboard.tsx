@@ -9,7 +9,7 @@ import { QuickActions } from './QuickActions'
 import { useTranslation } from '../../../i18n/useTranslation'
 
 export const DepartmentHeadDashboard: React.FC = () => {
-    const { stats, isLoading } = useDepartmentHeadStats()
+    const { stats, projects, staff, students, isLoading, refetchProjects } = useDepartmentHeadStats()
     const { t } = useTranslation()
 
     if (isLoading || !stats) {
@@ -70,7 +70,12 @@ export const DepartmentHeadDashboard: React.FC = () => {
 
                 {/* Quick Actions - 1 col */}
                 <div className="lg:col-span-1">
-                    <QuickActions />
+                    <QuickActions
+                        projects={projects || []}
+                        staff={staff || []}
+                        students={students || []}
+                        onProjectUpdate={refetchProjects}
+                    />
                 </div>
             </div>
         </div>
