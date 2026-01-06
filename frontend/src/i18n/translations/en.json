@@ -1135,6 +1135,45 @@
       }
     }
   },
+  "students": {
+    "title": "Students Management",
+    "description": "Manage and organize students registered in departments",
+    "addNew": "Add New Student",
+    "edit": "Edit Student",
+     "delete": "Delete Student",
+    "noStudents": "No students found",
+    "startAdding": "Start by adding a new student",
+    "loading": "Loading...",
+    "notSpecified": "Not specified",
+    "reportTitle":"Departments Students Report",
+    "reportSubtitle": "Student Report",
+    "departments": "Department ",
+    "printDate":"Print Date",
+     "searchPlaceholder": "Search by number, name, email or department name...",
+    "table": {
+      "studentNumber": "Student ID",
+      "name": "Name",
+      "email": "Email",
+      "department": "Department",
+      "enrollmentDate": "Enrollment Date",
+      "actions": "Actions"
+    },
+    "actions": {
+      "edit": "Edit",
+      "delete": "Delete",
+      "create": "Add New Student"
+    },
+    "messages": {
+      "loadError": "An error occurred while loading students",
+      "deleteSuccess": "Student deleted successfully",
+      "deleteError": "An error occurred while deleting the student"
+    },
+    "deleteModal": {
+      "title": "Confirm Delete",
+      "message": "Are you sure you want to delete this student?",
+      "itemName": "Student: "
+    }
+  },
   "teamsPage": {
     "loading": "Loading...",
     "title": "Teams Management",
@@ -1389,11 +1428,13 @@
       "searchPlaceholder": "Search by title or student name...",
       "filterDepartment": "Filter by Department",
       "allDepartments": "All Departments",
-      "reportTitle": "Graduation Projects Report",
+      "reportTitle": "Departments Graduation Projects Report ",
+      "departments":"Department",
       "printDate": "Print Date",
       "departmentLabel": "Department",
       "notSpecified": "Not specified",
       "supervisorsCount": "{{count}} supervisor(s)",
+      "reportSubtitle":"Graduation Projects Report",
       "tooltips": {
         "changeStatus": "Change Status",
         "edit": "Edit",

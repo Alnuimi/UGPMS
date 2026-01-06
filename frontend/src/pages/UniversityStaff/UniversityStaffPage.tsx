@@ -161,20 +161,7 @@ export default function UniversityStaffPage() {
   metaLeft={t('staffs.departments')}
   metaRight={`${t('staffs.printDate')}: ${new Date().toLocaleDateString('ar-SA')}`}
       >
-        {staffs.length === 0 ? (
-          <div className="card text-center py-12">
-            <GraduationCap className="w-16 h-16 mx-auto" />
-            <h3>{t('staffs.noDepartments')}</h3>
-          </div>
-        ) : (
-          <div className="card overflow-hidden p-0">
-            <div className="table-container">
-              <table className="table">
-                {/* thead / tbody كما هي بدون أي تغيير */}
-              </table>
-            </div>
-          </div>
-        )}
+      
    
 
       {staffs && staffs.length === 0 ? (

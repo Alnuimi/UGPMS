@@ -304,7 +304,7 @@ export default function PermissionMatrix() {
                             style={{
                               backgroundColor: has ? 'var(--color-success)' : 'var(--color-surface-2)',
                               color: has ? 'white' : 'var(--color-muted)',
-                              ringColor: pending ? 'var(--color-warning)' : undefined,
+                              // ringColor: pending ? 'var(--color-warning)' : undefined,
                               border: has ? 'none' : '1px solid var(--color-border)'
                             }}
                           >
@@ -346,7 +346,7 @@ export default function PermissionMatrix() {
             className="w-6 h-6 rounded ring-2 ring-offset-2"
             style={{ 
               backgroundColor: 'var(--color-surface-2)', 
-              ringColor: 'var(--color-warning)' 
+              // ringColor: 'var(--color-warning)' 
             }}
           />
           <span>{t('admin.permissions.pendingChange')}</span>

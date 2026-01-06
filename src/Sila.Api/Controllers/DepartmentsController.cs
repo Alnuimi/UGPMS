@@ -33,7 +33,7 @@ public class DepartmentsController : ControllerBase
     }
 
     [HttpGet("paged")]
-    [Authorize(Policy = "Permission:Colleges.Read")]
+    [Authorize(Policy = "Permission:Departments.Read")]
     public async Task<ActionResult<PagedDepartmentsDto>> GetAll(
         [FromQuery] int pageNumber = 1, 
         [FromQuery] int pageSize = 10,

@@ -13,6 +13,7 @@ import { teamsService } from '../services/teamsService'
 import { deliverablesService } from '../services/deliverablesService'
 import { getStudentIdFromToken, getStaffIdFromToken } from '../utils/jwtUtils'
 import { useMemo } from 'react'
+
 import {
   Building2,
   GraduationCap,
@@ -260,9 +261,9 @@ export default function Dashboard() {
             const Icon = kpi.icon
             const Component = kpi.link ? Link : 'div'
             const props = kpi.link ? { to: kpi.link } : {}
-
+            
             return (
-              <Component
+              <div
                 key={kpi.title}
                 {...props}
                 className="group card rounded-lg sm:rounded-xl p-3 sm:p-4 lg:p-6 shadow-md hover:shadow-xl transition-all duration-300"
@@ -293,7 +294,7 @@ export default function Dashboard() {
                   <p className="text-xs sm:text-sm mb-1 line-clamp-1" style={{ color: 'var(--color-muted)' }}>{kpi.title}</p>
                   <p className="text-xl sm:text-2xl lg:text-3xl font-bold" style={{ color: 'var(--color-text)' }}>{kpi.value}</p>
                 </div>
-              </Component>
+              </div>
             )
           })}
         </div>

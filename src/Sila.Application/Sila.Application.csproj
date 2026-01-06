@@ -17,6 +17,8 @@
   <ItemGroup>
     <Folder Include="Features\Academic\Colleges\Queries\GetPagedColleges\" />
     <Folder Include="Features\Academic\Departments\Queries\GetPagedDepartments\" />
+    <Folder Include="Features\Academic\Students\Queries\GetPagedStudentsByDepartment\" />
+    <Folder Include="Features\Academic\Students\Queries\GetPagedStudents\" />
     <Folder Include="Features\Academic\UniversityStaff\Queries\GetPagedUniversityStaffs\" />
     <Folder Include="Features\Projects\GraduationProjects\Queries\GetProjectsByDepartment\" />
   </ItemGroup>

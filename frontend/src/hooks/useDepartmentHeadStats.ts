@@ -30,8 +30,10 @@ export const useDepartmentHeadStats = () => {
     )
 
     const { data: students, isLoading: studentsLoading } = useQuery(
-        'allStudents',
-        studentsService.getAll
+        ['allStudents',staffDept],
+       () => studentsService.getPagedByDepartment(staffDept!.departmentId).then(res => {
+        return res.items
+       })
     )
 
     const isLoading = projectsLoading || staffLoading || studentsLoading

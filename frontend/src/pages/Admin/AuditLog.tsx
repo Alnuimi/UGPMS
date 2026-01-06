@@ -84,7 +84,7 @@ export default function AuditLog() {
           <button
             onClick={() => setShowFilters(!showFilters)}
             className={`btn-secondary flex items-center gap-2 px-4 py-2 ${showFilters ? 'ring-2' : ''}`}
-            style={{ ringColor: showFilters ? 'var(--color-primary)' : undefined }}
+            // style={{ ringColor: showFilters ? 'var(--color-primary)' : undefined }}
           >
             <Filter className="w-4 h-4" />
             {t('admin.audit.filter')}

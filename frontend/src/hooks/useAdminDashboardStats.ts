@@ -59,7 +59,7 @@ export const useAdminDashboardStats = () => {
             // Simplified: We can't easily know "Roles without users" without iterating all users.
             // Let's approximate or calculate if users list is not huge.
             if (!usersWithRoles) return false
-            const roleIdsInUse = new Set(usersWithRoles.flatMap(u => u.roles.map(ur => ur.id)))
+            const roleIdsInUse = new Set(usersWithRoles.flatMap(u => u.roles.map(ur => u.id)))
             return !roleIdsInUse.has(r.id)
         }).length || 0
     }

@@ -35,6 +35,7 @@ export default function ProjectsPage() {
   const [searchTerm, setSearchTerm] = useState('')
   const [debouncedSearch, setDebouncedSearch] = useState('')
   const [selectedDepartmentId, setSelectedDepartmentId] = useState<string>('all')
+  const [selectedDepartmentName, setSelectedDepartmentName] = useState<string>('all')
   const queryClient = useQueryClient()
 
   useEffect(() => {
@@ -67,6 +68,11 @@ export default function ProjectsPage() {
       enabled: userRole === 'departmentHead',
     }
   )
+useEffect(() => {
+  if (userRole === 'departmentHead' && staffDept) {
+    setSelectedDepartmentName(staffDept.departmentName!)
+  }
+}, [userRole, staffDept])
 
   const { data, isLoading } = useQuery(
     ['myProjects', user?.userType, staffDept?.departmentId, pageNumber, pageSize, debouncedSearch, selectedDepartmentId],
@@ -212,7 +218,8 @@ export default function ProjectsPage() {
   if (isLoading) {
     return <div className="text-center py-8" style={{ color: 'var(--color-muted)' }}>{t('admin.projectsPage.loading')}</div>
   }
-
+  
+ 
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
@@ -259,6 +266,7 @@ export default function ProjectsPage() {
               value={selectedDepartmentId}
               onChange={(e) => {
                 setSelectedDepartmentId(e.target.value)
+                setSelectedDepartmentName(e.currentTarget[e.target.selectedIndex].innerText)
                 setPageNumber(1)
               }}
               className="input-field pr-12 appearance-none"
@@ -272,17 +280,24 @@ export default function ProjectsPage() {
         )}
 
         {userRole === 'departmentHead' && staffDept && (
+         
+        
+  
           <div className="w-full md:w-64 relative opacity-75">
             <Filter className="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5" style={{ color: 'var(--color-muted)' }} />
             <select
               value={staffDept.departmentId}
+              
               disabled
               className="input-field pr-12 appearance-none cursor-not-allowed"
             >
+
               <option value={staffDept.departmentId}>{staffDept.departmentName}</option>
             </select>
           </div>
-        )}
+        )
+        
+        }
       </div>
 
       {/* Print Header (Visible only when printing) */}
@@ -308,10 +323,10 @@ export default function ProjectsPage() {
         </div>
       </div> */}
       <PrintLayout
-              title={t('staffs.reportTitle')}
-        subtitle={t('staffs.reportSubtitle')}
-        metaLeft={t('staffs.departments')}
-        metaRight={`${t('staffs.printDate')}: ${new Date().toLocaleDateString('ar-SA')}`}
+              title={t('admin.projectsPage.reportTitle')}
+        subtitle={t('admin.projectsPage.reportSubtitle')}
+       metaLeft={`${t('admin.projectsPage.departments')}: ${selectedDepartmentName}`}
+        metaRight={`${t('admin.projectsPage.printDate')}: ${new Date().toLocaleDateString('ar-SA')}`}
             >
       {projects && projects.length === 0 ? (
         <div className="card text-center py-12">

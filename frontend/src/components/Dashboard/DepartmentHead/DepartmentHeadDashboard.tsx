@@ -11,7 +11,7 @@ import { useTranslation } from '../../../i18n/useTranslation'
 export const DepartmentHeadDashboard: React.FC = () => {
     const { stats, projects, staff, students, isLoading, refetchProjects } = useDepartmentHeadStats()
     const { t } = useTranslation()
-
+    const [firstStudent] = students ?? []
     if (isLoading || !stats) {
         return (
             <div className="flex items-center justify-center min-h-[400px]">
@@ -31,9 +31,11 @@ export const DepartmentHeadDashboard: React.FC = () => {
                     <h1 className="text-2xl font-bold" style={{ color: 'var(--color-text)' }}>
                         {t('dashboard.departmentHead.title')}
                     </h1>
-                    <p className="text-sm mt-1" style={{ color: 'var(--color-muted)' }}>
-                        {t('dashboard.departmentHead.subtitle')}
-                    </p>
+                    <p className="text-sm mt-1 flex items-center gap-3" style={{ color: 'var(--color-muted)' }}>
+  <span>{t('dashboard.departmentHead.subtitle')}</span>
+  <span className="h-3 w-px bg-current opacity-40" />
+  <span className="font-medium">{firstStudent?.departmentName}</span>
+</p>
                 </div>
                 <div className="text-sm font-medium px-4 py-2 rounded-lg bg-blue-50 text-blue-600 dark:bg-blue-900/20 dark:text-blue-400">
                     {new Date().toLocaleDateString('ar-SA', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}

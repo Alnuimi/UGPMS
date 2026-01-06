@@ -1080,9 +1080,9 @@
     }
   },
   "staffs": {
-    "title": "إدارة أعضاء هيئة التدريس",
+    "title": "إدارة هيئة التدريس",
     "description": "إدارة وتنظيم أعضاء هيئة التدريس في الأقسام",
-    "create": "إضافة موطف جديد",
+    "create": "انشاء موطف",
     "edit": "تعديل القسم",
     "update": "تحديث القسم",
     "delete": "حذف القسم",
@@ -1139,6 +1139,44 @@
         "noPermission": "ليس لديك صلاحية لحذف الاقسام",
         "error": "حدث خطأ أثناء حذف القسم"
       }
+    }
+  },
+  "students": {
+    "title": "إدارة الطلاب",
+    "description": "إدارة وتنظيم الطلاب المسجلين في الأقسام",
+    "addNew": "إضافة طالب جديد",
+    "edit": "تعديل بيانات الطالب",
+    "delete":"حذف الطالب",
+    "noStudents": "لا يوجد طلاب",
+    "startAdding": "ابدأ بإضافة طالب جديد",
+    "loading": "جاري التحميل...",
+    "notSpecified": "غير محدد",
+    "reportTitle": "تقرير بالطلاب المسجلين في القسم ",
+    "reportSubtitle": "تقرير الطلاب",
+    "departments": "القسم ",
+    "printDate": "تاريخ الطباعة",
+    "searchPlaceholder":"البحث برقم الطالب, اسمه, بريده الالكتروني او القسم...",
+    "table": {
+      "studentNumber": "رقم الطالب",
+      "name": "الاسم",
+      "email": "البريد الإلكتروني",
+      "department": "القسم",
+      "enrollmentDate": "تاريخ التسجيل",
+      "actions": "الإجراءات"
+    },
+    "actions": {
+      "edit": "تعديل",
+      "delete": "حذف"
+    },
+    "messages": {
+      "loadError": "حدث خطأ أثناء تحميل الطلاب",
+      "deleteSuccess": "تم حذف الطالب بنجاح",
+      "deleteError": "حدث خطأ أثناء حذف الطالب"
+    },
+    "deleteModal": {
+      "title": "تأكيد الحذف",
+      "message": "هل أنت متأكد من حذف هذا الطالب؟",
+      "itemName": "الطالب: "
     }
   },
   "teamsPage": {
@@ -1398,10 +1436,13 @@
       "filterDepartment": "الفلترة حسب القسم",
       "allDepartments": "كل الأقسام",
       "reportTitle": "تقرير مشاريع التخرج",
+      "departments":"القسم",
       "printDate": "تاريخ الطباعة",
       "departmentLabel": "القسم",
       "notSpecified": "غير محدد",
       "supervisorsCount": "{{count}} مشرف",
+      "reportSubtitle":"تقرير مشاريع التخرج",
+      
       "tooltips": {
         "changeStatus": "تغيير الحالة",
         "edit": "تعديل",
