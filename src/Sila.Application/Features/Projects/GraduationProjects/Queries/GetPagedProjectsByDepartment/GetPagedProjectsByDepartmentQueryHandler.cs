@@ -1,0 +1,169 @@
+using MediatR;
+using Sila.Application.Features.Projects.GraduationProjects.Dtos;
+using Sila.Domain.Academic.Repositories;
+using Sila.Domain.Projects.Repositories;
+using Sila.Domain.SharedKernel;
+using Sila.Domain.Academic.Entities;
+using Sila.Domain.Projects.Entities;
+
+
+namespace Sila.Application.Features.Projects.GraduationProjects.Queries.GetPagedProjectsByDepartment;
+
+internal sealed class GetPagedProjectsByDepartmentQueryHandler : IRequestHandler<GetPagedProjectsByDepartmentQuery, Result<PagedGraduationProjectsDto>>
+{
+    private readonly IGraduationProjectRepository _projectRepository;
+    private readonly IStudentRepository _studentRepository;
+    private readonly IUniversityStaffRepository _staffRepository;
+    private readonly IDepartmentRepository _departmentRepository;
+    private readonly ITeamRepository _teamRepository;
+
+    public GetPagedProjectsByDepartmentQueryHandler(
+        IGraduationProjectRepository projectRepository,
+        IStudentRepository studentRepository,
+        IUniversityStaffRepository staffRepository,
+        IDepartmentRepository departmentRepository,
+        ITeamRepository teamRepository)
+    {
+        _projectRepository = projectRepository;
+        _studentRepository = studentRepository;
+        _staffRepository = staffRepository;
+        _departmentRepository = departmentRepository;
+        _teamRepository = teamRepository;
+    }
+
+    public async Task<Result<PagedGraduationProjectsDto>> Handle(GetPagedProjectsByDepartmentQuery request, CancellationToken cancellationToken)
+    {
+        var allDeptProjects = await _projectRepository.GetByDepartmentAsync(request.DepartmentId, cancellationToken);
+
+        // To support search by student name/team members, we need names of all involved students
+        var directStudentIds = allDeptProjects
+            .Where(p => p.StudentId.HasValue)
+            .Select(p => p.StudentId!.Value)
+            .Distinct()
+            .ToList();
+
+        var teamIds = allDeptProjects
+            .Where(p => p.TeamId.HasValue)
+            .Select(p => p.TeamId!.Value)
+            .Distinct()
+            .ToList();
+
+        // We need team info to get leaders/members
+        var relevantTeams = teamIds.Any()
+            ? await _teamRepository.GetByIdsAsync(teamIds, cancellationToken)
+            : Enumerable.Empty<Team>();
+        
+        var teamsDict = relevantTeams.ToDictionary(t => t.Id);
+        
+        var teamMemberIds = teamsDict.Values
+            .SelectMany(t => t.Members)
+            .Select(m => m.StudentId)
+            .Distinct()
+            .ToList();
+
+        var allRelevantStudentIdsForSearch = directStudentIds
+            .Concat(teamMemberIds)
+            .Distinct()
+            .ToList();
+
+        var allStudentNames = allRelevantStudentIdsForSearch.Any()
+            ? await _studentRepository.GetStudentNamesByIdsAsync(allRelevantStudentIdsForSearch, cancellationToken)
+            : new Dictionary<Guid, string>();
+
+        // Apply Search Term Filter
+        if (!string.IsNullOrWhiteSpace(request.SearchTerm))
+        {
+            var searchTerm = request.SearchTerm.Trim().ToLower();
+            allDeptProjects = allDeptProjects.Where(p => 
+                p.Title.Value.ToLower().Contains(searchTerm) || 
+                (p.StudentId.HasValue && allStudentNames.TryGetValue(p.StudentId.Value, out var name) && name.ToLower().Contains(searchTerm)) ||
+                (p.TeamId.HasValue && teamsDict.TryGetValue(p.TeamId.Value, out var team) && 
+                 team.Members.Any(m => allStudentNames.TryGetValue(m.StudentId, out var mName) && mName.ToLower().Contains(searchTerm)))
+            ).ToList();
+        }
+
+        var totalCount = allDeptProjects.Count();
+
+        var pagedProjects = allDeptProjects
+            .OrderByDescending(p => p.CreatedDate)
+            .Skip((request.PageNumber - 1) * request.PageSize)
+            .Take(request.PageSize)
+            .ToList();
+
+        // Already have student names for items being paged since we fetched all for searching
+        var studentNames = allStudentNames;
+
+        // Get all unique staff IDs from supervisors in paged projects
+        var staffIds = pagedProjects
+            .SelectMany(p => p.Supervisors ?? Enumerable.Empty<Domain.Projects.Entities.Supervisor>())
+            .Select(s => s.StaffId)
+            .Distinct()
+            .ToList();
+
+        // Get staff names in a single query
+        var staffNames = staffIds.Any()
+            ? await _staffRepository.GetStaffNamesByIdsAsync(staffIds, cancellationToken)
+            : new Dictionary<Guid, string>();
+        
+        // Get department name
+        var department = await _departmentRepository.GetByIdAsync(request.DepartmentId, cancellationToken);
+        var departmentName = department?.Name;
+        
+        var items = pagedProjects.Select(p => 
+        {
+            string? studentName = null;
+            if (p.StudentId.HasValue)
+            {
+                allStudentNames.TryGetValue(p.StudentId.Value, out studentName);
+            }
+            else if (p.TeamId.HasValue && teamsDict.TryGetValue(p.TeamId.Value, out var team))
+            {
+                var leaderId = team.LeaderId ?? team.CreatorId;
+                if (leaderId.HasValue)
+                {
+                    allStudentNames.TryGetValue(leaderId.Value, out studentName);
+                    if (studentName != null) studentName += " (Team)";
+                }
+            }
+
+            return new GraduationProjectDto
+            {
+                Id = p.Id,
+                Title = p.Title.Value,
+                Description = p.Description,
+                Status = p.Status.Value,
+                StudentId = p.StudentId ?? Guid.Empty,
+                StudentName = studentName,
+                DepartmentName = departmentName,
+                TeamId = p.TeamId,
+                ProjectProposalId = p.ProjectProposalId,
+                CreatedDate = p.CreatedDate,
+                SubmissionDate = p.SubmissionDate,
+                StartedDate = p.StartedDate,
+                Supervisors = p.Supervisors?.Select(s => new SupervisorDto
+                {
+                    Id = s.Id,
+                    StaffId = s.StaffId,
+                    StaffName = staffNames.TryGetValue(s.StaffId, out var staffName) ? staffName : null,
+                    Role = s.Role.ToString(),
+                    AssignedDate = s.AssignedDate
+                }).ToList() ?? new List<SupervisorDto>(),
+                DiscussionCommittees = p.DiscussionCommittees?.Select(c => new DiscussionCommitteeDto
+                {
+                    Id = c.Id,
+                    ChairpersonId = c.ChairpersonId,
+                    MemberIds = c.MemberIds?.Select(m => m.ToString()).ToList() ?? new List<string>(),
+                    ScheduledDate = c.ScheduledDate
+                }).ToList() ?? new List<DiscussionCommitteeDto>()
+            };
+        }).ToList();
+
+        return Result.Success(new PagedGraduationProjectsDto
+        {
+            Items = items,
+            TotalCount = totalCount,
+            PageNumber = request.PageNumber,
+            PageSize = request.PageSize
+        });
+    }
+}

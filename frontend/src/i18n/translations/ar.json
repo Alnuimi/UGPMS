@@ -69,7 +69,8 @@
     "expand": "توسيع",
     "collapse": "طي",
     "next": "التالي",
-    "previous": "السابق"
+    "previous": "السابق",
+    "printReport":"طباعة تقرير"
   },
   "api": {
     "errors": {
@@ -143,13 +144,13 @@
         "approveProject": "اعتماد مشروع",
         "sendNotification": "إرسال تنبيه"
       },
-      "actionsCards":{
+      "actionsCards": {
         "common": {
           "close": "إغلاق",
           "cancel": "إلغاء"
         },
-        "assignSupervisor":{
-          "description" :" مشاريع بانتظار تعيين مشرف",
+        "assignSupervisor": {
+          "description": " مشاريع بانتظار تعيين مشرف",
           "searchPlaceholder": "بحث عن مشروع أو طالب...",
           "notFound": "لا توجد مشاريع تحتاج إلى مشرف حالياً",
           "teamName": " :الفريق",
@@ -158,8 +159,8 @@
           "select": "تعيين",
           "selecting": "جاري الحفظ..."
         },
-        "sendNotification":{
-          "messages":{
+        "sendNotification": {
+          "messages": {
             "validation": "الرجاء تعبئة جميع الحقول",
             "errorGetTeam": "فشل تحميل بيانات الفريق",
             "usersNotSelected": "لا يوجد مستلمين محددين",
@@ -972,7 +973,7 @@
     "delete": "حذف الكلية",
     "code": "الكود",
     "name": "الاسم",
-    "numberDepartments": "عدد الأقسام",
+    "countDepartments": "عدد الأقسام",
     "namePlaceholder": "أدخل اسم الكلية",
     "codePlaceholder": "مثال: CS, IT, etc.",
     "codeRequired": "يجب أن يكون كود الكلية مطلوب",
@@ -985,11 +986,20 @@
     "startCreating": "ابدأ بإضافة كلية جديدة",
     "createdAt": "تاريخ الإنشاء",
     "actions": "الإجراءات",
-    "department": "قسم",
+    "department": "اقسام",
     "deleteConfirm": "تأكيد الحذف",
     "deleteConfirmMessage": "هل أنت متأكد من حذف هذه الكلية؟",
     "college": "الكلية",
+    "searchPlaceholder":"البحث بالكود او اسم الكلية...",
+   
+    "reportTitle": "تقرير كليات الجامعة",
+    "printDate": "تاريخ الطباعة",
+    "collegeLabel": "الجامعة",
+    "colleges": "الكليات",
+
     "messages": {
+      "error": "حدث خطأ اثناء جلب البيانات",
+      "notAuthorized": "ليس لديك صلاحية",
       "create": {
         "success": "تم إنشاء الكلية بنجاح",
         "notAuthorized": "ليس لديك صلاحية لإنشاء الكليات",
@@ -1007,6 +1017,127 @@
         "notAuthorized": "ليس لديك صلاحية لحذف الكليات",
         "noPermission": "ليس لديك صلاحية لحذف الكليات",
         "error": "حدث خطأ أثناء حذف الكلية"
+      }
+    }
+  },
+   "departments": {
+    "title": "إدارة الأقسام",
+    "description": "إدارة وتنظيم الأقسام في الكليات",
+    "create": "إضافة قسم جديد",
+    "edit": "تعديل القسم",
+    "update": "تحديث القسم",
+    "delete": "حذف القسم",
+    "code": "الكود",
+    "name": "الاسم",
+    "collegeName": "الكلية",
+    "countStudents": "عدد الطلاب",
+    "selectCollege": "أختر الكلية",
+    "namePlaceholder": "أدخل اسم القسم",
+    "codePlaceholder": "مثال: CS, IT, etc.",
+    "codeRequired": "يجب أن يكون كود القسم مطلوب",
+    "nameRequired": "يجب أن يكون اسم القسم مطلوب",
+    "codeUnique": "يجب أن يكون كود القسم فريداً",
+    "nameUnique": "يجب أن يكون اسم القسم فريداً",
+    "codeMinLength": "يجب أن يكون كود القسم لا يقل عن 3 أحرف",
+    "nameMinLength": "يجب أن يكون اسم القسم لا يقل عن 3 أحرف",
+    "noDepartments": "لا توجد أقسام",
+    "startCreating": "ابدأ بإضافة قسم جديد",
+    "createdAt": "تاريخ الإنشاء",
+    "actions": "الإجراءات",
+    "department": "قسم",
+    "deleteConfirm": "تأكيد الحذف",
+    "deleteConfirmMessage": "هل أنت متأكد من حذف هذا القسم؟",
+    "student": "طلاب",
+    "searchPlaceholder":"البحث بالكود او اسم القسم او اسم الكلية...",
+   
+    "reportTitle": "تقرير اقسام الكلية",
+    "printDate": "تاريخ الطباعة",
+    "departmentLabel": "الكلية",
+    "departments": "الاقسام",
+
+    "messages": {
+      "mustChooseCollege":"يرجى اختيار الكلية",
+      "error": "حدث خطأ اثناء جلب البيانات",
+      "notAuthorized": "ليس لديك صلاحية",
+      "create": {
+        "success": "تم إنشاء القسم بنجاح",
+        "notAuthorized": "ليس لديك صلاحية لإنشاء قسم",
+        "noPermission": "ليس لديك صلاحية لإنشاء قسم",
+        "error": "حدث خطأ أثناء إنشاء القسم"
+      },
+      "edit": {
+        "success": "تم تحديث القسم بنجاح",
+        "notAuthorized": "ليس لديك صلاحية لتحديث الاقسام",
+        "noPermission": "ليس لديك صلاحية لتحديث الاقسام",
+        "error": "حدث خطأ أثناء تحديث القسم"
+      },
+      "delete": {
+        "success": "تم حذف الكلية القسم",
+        "notAuthorized": "ليس لديك صلاحية لحذف الاقسام",
+        "noPermission": "ليس لديك صلاحية لحذف الاقسام",
+        "error": "حدث خطأ أثناء حذف القسم"
+      }
+    }
+  },
+  "staffs": {
+    "title": "إدارة أعضاء هيئة التدريس",
+    "description": "إدارة وتنظيم أعضاء هيئة التدريس في الأقسام",
+    "create": "إضافة موطف جديد",
+    "edit": "تعديل القسم",
+    "update": "تحديث القسم",
+    "delete": "حذف القسم",
+    "number": "الرقم الاكاديمي",
+    "name": "الاسم",
+    "email": "البريد الإلكتروني",
+    "rank": "الرتبة الأكاديمية",
+
+    "dept": "القسم",
+    "countStudents": "عدد الطلاب",
+    "selectCollege": "أختر القسم",
+    "namePlaceholder": "أدخل اسم الموظف",
+    "codePlaceholder": "مثال: CS, IT, etc.",
+    "codeRequired": "يجب أن يكون اسم الموظف مطلوب",
+    "nameRequired": "يجب أن يكون اسم القسم مطلوب",
+    "codeUnique": "يجب أن يكون كود القسم فريداً",
+    "nameUnique": "يجب أن يكون اسم القسم فريداً",
+    "codeMinLength": "يجب أن يكون كود القسم لا يقل عن 3 أحرف",
+    "nameMinLength": "يجب أن يكون اسم القسم لا يقل عن 3 أحرف",
+    "noDepartments": "لا يوجد أعضاء هيئة تدريس",
+    "startCreating": "ابدأ بإضافة موظف جديد",
+    "createdAt": "تاريخ الإنشاء",
+    "actions": "الإجراءات",
+    "department": "قسم",
+    "deleteConfirm": "تأكيد الحذف",
+    "deleteConfirmMessage": "هل أنت متأكد من حذف هذا القسم؟",
+    "student": "طلاب",
+    "searchPlaceholder":"البحث بالكود او اسم القسم او اسم الكلية...",
+   
+    "reportTitle": "تقرير أعضاء هيئة التدريس ",
+    "printDate": "تاريخ الطباعة",
+    "departmentLabel": "الكلية",
+    "departments": "الاقسام",
+
+    "messages": {
+      "mustChooseCollege":"يرجى اختيار الكلية",
+      "error": "حدث خطأ اثناء جلب البيانات",
+      "notAuthorized": "ليس لديك صلاحية",
+      "create": {
+        "success": "تم إنشاء القسم بنجاح",
+        "notAuthorized": "ليس لديك صلاحية لإنشاء قسم",
+        "noPermission": "ليس لديك صلاحية لإنشاء قسم",
+        "error": "حدث خطأ أثناء إنشاء القسم"
+      },
+      "edit": {
+        "success": "تم تحديث القسم بنجاح",
+        "notAuthorized": "ليس لديك صلاحية لتحديث الاقسام",
+        "noPermission": "ليس لديك صلاحية لتحديث الاقسام",
+        "error": "حدث خطأ أثناء تحديث القسم"
+      },
+      "delete": {
+        "success": "تم حذف الكلية القسم",
+        "notAuthorized": "ليس لديك صلاحية لحذف الاقسام",
+        "noPermission": "ليس لديك صلاحية لحذف الاقسام",
+        "error": "حدث خطأ أثناء حذف القسم"
       }
     }
   },
@@ -1263,6 +1394,12 @@
         "description": "ابدأ بإضافة مشروع جديد",
         "addButton": "إضافة مشروع جديد"
       },
+      "searchPlaceholder": "البحث بالعنوان أو اسم الطالب...",
+      "filterDepartment": "الفلترة حسب القسم",
+      "allDepartments": "كل الأقسام",
+      "reportTitle": "تقرير مشاريع التخرج",
+      "printDate": "تاريخ الطباعة",
+      "departmentLabel": "القسم",
       "notSpecified": "غير محدد",
       "supervisorsCount": "{{count}} مشرف",
       "tooltips": {
@@ -1273,6 +1410,7 @@
       "table": {
         "title": "العنوان",
         "student": "الطالب",
+        "department": "القسم",
         "status": "الحالة",
         "createdDate": "تاريخ الإنشاء",
         "supervisors": "المشرفين",
@@ -1289,6 +1427,13 @@
         "new": "الحالة الجديدة",
         "update": "تحديث",
         "updating": "جاري التحديث..."
+      },
+      "pagination": {
+        "page": "صفحة",
+        "of": "من",
+        "next": "التالي",
+        "previous": "السابق",
+        "total": "الإجمالي: {{count}}"
       },
       "modal": {
         "createTitle": "إضافة مشروع جديد",

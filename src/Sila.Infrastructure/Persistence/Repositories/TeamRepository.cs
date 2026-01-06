@@ -68,6 +68,26 @@ internal sealed class TeamRepository : ITeamRepository
             .ToListAsync(cancellationToken);
     }
 
+    public async Task<IEnumerable<Team>> GetByIdsAsync(IEnumerable<Guid> ids, CancellationToken cancellationToken = default)
+    {
+        return await _context.Teams
+            .Where(t => ids.Contains(t.Id))
+            .Include(t => t.Members)
+            .ToListAsync(cancellationToken);
+    }
+
+    public async Task<Dictionary<Guid, Guid>> GetTeamLeadersByIdsAsync(IEnumerable<Guid> teamIds, CancellationToken cancellationToken = default)
+    {
+        var teamList = await _context.Teams
+            .Where(t => teamIds.Contains(t.Id))
+            .Select(t => new { t.Id, LeaderId = t.LeaderId ?? t.CreatorId })
+            .ToListAsync(cancellationToken);
+
+        return teamList
+            .Where(t => t.LeaderId.HasValue)
+            .ToDictionary(t => t.Id, t => t.LeaderId!.Value);
+    }
+
     public async Task<bool> ExistsAsync(Guid id, CancellationToken cancellationToken = default)
     {
         return await _context.Teams.AnyAsync(t => t.Id == id, cancellationToken);

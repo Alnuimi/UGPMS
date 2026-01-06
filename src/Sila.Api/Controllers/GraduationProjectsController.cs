@@ -17,8 +17,9 @@ using Sila.Application.Features.Projects.GraduationProjects.Queries.GetGraduatio
 using Sila.Application.Features.Projects.GraduationProjects.Queries.GetProjectsByTeam;
 using Sila.Application.Features.Projects.GraduationProjects.Queries.GetProjectsPendingSupervisorApproval;
 using Sila.Application.Features.Projects.GraduationProjects.Queries.GetSupervisedProjects;
-using Microsoft.AspNetCore.Authorization;
 using Sila.Application.Features.Projects.GraduationProjects.Queries.GetProjectsByDepartment;
+using Sila.Application.Features.Projects.GraduationProjects.Queries.GetPagedGraduationProjects;
+using Sila.Application.Features.Projects.GraduationProjects.Queries.GetPagedProjectsByDepartment;
 
 namespace Sila.Api.Controllers;
 
@@ -39,6 +40,24 @@ public class GraduationProjectsController : ControllerBase
     public async Task<ActionResult<List<GraduationProjectDto>>> GetAll()
     {
         var result = await _mediator.Send(new GetAllGraduationProjectsQuery());
+        return result.ToActionResult();
+    }
+
+    [HttpGet("getAll-new")]
+    [Authorize(Policy = "Permission:Projects.Read")]
+    public async Task<ActionResult<PagedGraduationProjectsDto>> GetAllPaged(
+        [FromQuery] int pageNumber = 1, 
+        [FromQuery] int pageSize = 10,
+        [FromQuery] string? searchTerm = null,
+        [FromQuery] Guid? departmentId = null)
+    {
+        var result = await _mediator.Send(new GetPagedGraduationProjectsQuery
+        {
+            PageNumber = pageNumber,
+            PageSize = pageSize,
+            SearchTerm = searchTerm,
+            DepartmentId = departmentId
+        });
         return result.ToActionResult();
     }
 
@@ -78,6 +97,30 @@ public class GraduationProjectsController : ControllerBase
         var result = await _mediator.Send(new GetProjectsByDepartmentQuery 
         { 
            DepartmentId = departmentId
+        });
+        return result.ToActionResult();
+    }
+
+    [HttpGet("by-department-new/{departmentId}")]
+    [Authorize(Policy = "Permission:Projects.Read")]
+    public async Task<ActionResult<PagedGraduationProjectsDto>> GetProjectsByDepartmentPaged(
+        Guid departmentId, 
+        [FromQuery] int pageNumber = 1, 
+        [FromQuery] int pageSize = 10,
+        [FromQuery] string? searchTerm = null)
+    {
+        var staffIdClaim = User.FindFirst("StaffId")?.Value;
+        if (string.IsNullOrWhiteSpace(staffIdClaim) || !Guid.TryParse(staffIdClaim, out var staffId))
+        {
+            return Unauthorized(new { message = "Staff ID not found in token. Only department can view department projects." });
+        }
+
+        var result = await _mediator.Send(new GetPagedProjectsByDepartmentQuery 
+        { 
+           DepartmentId = departmentId,
+           PageNumber = pageNumber,
+           PageSize = pageSize,
+           SearchTerm = searchTerm
         });
         return result.ToActionResult();
     }

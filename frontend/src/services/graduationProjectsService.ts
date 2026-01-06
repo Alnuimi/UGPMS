@@ -1,9 +1,16 @@
 import api from './api'
-import { GraduationProjectDto, ChangeProjectStatusRequest, ProposeSupervisorRequest, ApproveSupervisionRequest, RejectSupervisionRequest, StartProjectRequest, ScheduleDiscussionRequest } from '../types/graduationProject'
+import { GraduationProjectDto, ChangeProjectStatusRequest, ProposeSupervisorRequest, ApproveSupervisionRequest, RejectSupervisionRequest, StartProjectRequest, ScheduleDiscussionRequest, PagedGraduationProjectsResponse } from '../types/graduationProject'
 
 export const graduationProjectsService = {
   getAll: async (): Promise<GraduationProjectDto[]> => {
     const response = await api.get<GraduationProjectDto[]>('/GraduationProjects')
+    return response.data
+  },
+
+  getPagedAll: async (pageNumber: number = 1, pageSize: number = 10, searchTerm?: string, departmentId?: string): Promise<PagedGraduationProjectsResponse> => {
+    const response = await api.get<PagedGraduationProjectsResponse>('/GraduationProjects/getAll-new', {
+      params: { pageNumber, pageSize, searchTerm, departmentId }
+    })
     return response.data
   },
 
@@ -42,6 +49,13 @@ export const graduationProjectsService = {
     : Promise<GraduationProjectDto[]> => {
     const response = await api.get<GraduationProjectDto[]>(
       `/GraduationProjects/by-department/${deoartmentId}`
+    )
+    return response.data
+  },
+  getPagedByDepartment: async (departmentId: string, pageNumber: number = 1, pageSize: number = 10, searchTerm?: string): Promise<PagedGraduationProjectsResponse> => {
+    const response = await api.get<PagedGraduationProjectsResponse>(
+      `/GraduationProjects/by-department-new/${departmentId}`,
+      { params: { pageNumber, pageSize, searchTerm } }
     )
     return response.data
   },

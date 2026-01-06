@@ -5,6 +5,7 @@ export interface GraduationProjectDto {
   status: string
   studentId: string
   studentName?: string
+  departmentName?: string
   teamId?: string
   projectProposalId?: string
   createdDate: string
@@ -12,6 +13,16 @@ export interface GraduationProjectDto {
   startedDate?: string
   supervisors: SupervisorDto[]
   discussionCommittees: DiscussionCommitteeDto[]
+}
+
+export interface PagedGraduationProjectsResponse {
+  items: GraduationProjectDto[]
+  totalCount: number
+  pageNumber: number
+  pageSize: number
+  totalPages: number
+  hasPreviousPage: boolean
+  hasNextPage: boolean
 }
 
 export interface SupervisorDto {

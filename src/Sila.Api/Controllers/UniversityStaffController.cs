@@ -9,6 +9,7 @@ using Sila.Application.Features.Academic.UniversityStaff.Queries.GetAllUniversit
 using Sila.Application.Features.Academic.UniversityStaff.Queries.GetUniversityStaffById;
 using Sila.Application.Features.Academic.UniversityStaff.Queries.GetUniversityStaffByDepartmentId;
 using Microsoft.AspNetCore.Authorization;
+using Sila.Application.Features.Academic.UniversityStaff.Queries.GetPagedUniversityStaffs;
 
 namespace Sila.Api.Controllers;
 
@@ -29,6 +30,25 @@ public class UniversityStaffController : ControllerBase
     public async Task<ActionResult<List<UniversityStaffDto>>> GetAll()
     {
         var result = await _mediator.Send(new GetAllUniversityStaffQuery());
+        return result.ToActionResult();
+    }
+
+    [HttpGet("paged")]
+    [Authorize(Policy = "Permission:Colleges.Read")]
+    public async Task<ActionResult<PagedUniversityStaffsDto>> GetAll(
+        [FromQuery] int pageNumber = 1, 
+        [FromQuery] int pageSize = 10,
+        [FromQuery] string? searchTerm = null)
+    {
+        var query = new GetPagedUniversityStaffsQuery
+        {
+          PageNumber = pageNumber,
+          PageSize = pageSize,
+          SearchTerm = searchTerm  
+        };
+
+        var result = await _mediator.Send(query);
+
         return result.ToActionResult();
     }
 

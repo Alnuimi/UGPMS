@@ -1,9 +1,11 @@
+import { useQueryClient,useMutation } from 'react-query'
 import React, { useState } from 'react'
+import toast from 'react-hot-toast'
 import { useTranslation } from '../../../i18n/useTranslation'
 import { GraduationProjectDto } from '../../../types/graduationProject'
-import { graduationProjectsService } from '../../../services/graduationProjectsService'
+import { projectProposalsService } from '../../../services/projectProposalsService'
 import { X, CheckSquare, Search, AlertCircle, Check, XCircle } from 'lucide-react'
-
+// import UpdateConfirmModal from '../Common/UpdateConfirmModal'
 interface ApproveProjectModalProps {
     isOpen: boolean
     onClose: () => void
@@ -17,50 +19,148 @@ export const ApproveProjectModal: React.FC<ApproveProjectModalProps> = ({
     projects,
     onSuccess
 }) => {
+    const [action, setAction] = useState<'approve' | 'reject' | null>(null)
+    const [reason, setReason] = useState('')
+    const [proposalIds, setProposalIds] = useState<string>('')
+
     const { t } = useTranslation()
     const [loading, setLoading] = useState<string | null>(null)
     const [searchTerm, setSearchTerm] = useState('')
+      const queryClient = useQueryClient()
+    // const [isModalOpen, setIsModalOpen] = useState(false)
 
-    if (!isOpen) return null
+ const approveMutation = useMutation(
+    ({ proposalId }: { proposalId: string }) =>
+      projectProposalsService.approve(proposalId, { proposalId }),
+    {
+      onSuccess: () => {
+        queryClient.invalidateQueries('myProjects')
+        queryClient.invalidateQueries('allStaff')
+        queryClient.invalidateQueries('allStudents')
+        toast.success('تمت الموافقة المبدئية على الفكرة. في انتظار موافقة المشرف')
+        onClose()
+      },
+      onError: (error: any) => {
+        const errorMessage = error?.response?.data?.message || error?.response?.data?.title || 'حدث خطأ أثناء الموافقة'
+        toast.error(errorMessage)
+      },
+    }
+  )
 
+  const rejectMutation = useMutation(
+    ({ proposalId, reason }: { proposalId: string; reason?: string }) =>
+      projectProposalsService.reject(proposalId, { proposalId, reason }),
+    {
+      onSuccess: () => {
+        queryClient.invalidateQueries('myProjects')
+        queryClient.invalidateQueries('allStaff')
+        queryClient.invalidateQueries('allStudents')
+        toast.success('تم رفض الفكرة')
+        onClose()
+      },
+      onError: (error: any) => {
+        const errorMessage = error?.response?.data?.message || error?.response?.data?.title || 'حدث خطأ أثناء الرفض'
+        toast.error(errorMessage)
+      },
+    }
+  )
+
+     if (!isOpen) {
+    return (
+      <div style={{ display: 'none' }} />
+    )
+  }
     // Filter projects that need approval (Submitted or UnderReview)
     const projectsPendingApproval = projects.filter(p =>
         p.status === 'Submitted' || p.status === 'UnderReview'
     )
-
+    projectsPendingApproval
     // Filter projects based on search
     const filteredProjects = projectsPendingApproval.filter(p =>
         p.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
         p.studentName?.toLowerCase().includes(searchTerm.toLowerCase())
     )
 
-    const handleApprove = async (projectId: string) => {
-        if (!confirm(t('dashboard.departmentHead.confirmApprove'))) return
+   
 
-        setLoading(projectId)
-        try {
-            await graduationProjectsService.changeStatus(projectId, 'Approved')
-            onSuccess()
-        } catch (error) {
-            console.error('Failed to approve project', error)
-        } finally {
-            setLoading(null)
-        }
+  const handleApproveSubmit = async (e: React.FormEvent,proposalId: string ) => {
+    e.preventDefault()
+
+    // if (!departmentHeadId) {
+    //   toast.error('لم يتم العثور على معرف رئيس القسم. يرجى تسجيل الدخول مرة أخرى')
+    //   return
+    // }
+
+    
+      await approveMutation.mutateAsync({
+        proposalId:proposalId
+      })
+    
+  }
+
+  const handleRejectSubmit = async (e: React.FormEvent,proposalId: string ) => {
+    e.preventDefault()
+
+    // if (!departmentHeadId) {
+    //   toast.error('لم يتم العثور على معرف رئيس القسم. يرجى تسجيل الدخول مرة أخرى')
+    //   return
+    // }
+
+
+      await rejectMutation.mutateAsync({
+        proposalId: proposalId,
+        reason: reason || undefined
+      })
+    
+  }
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+
+    // if (!departmentHeadId) {
+    //   toast.error('لم يتم العثور على معرف رئيس القسم. يرجى تسجيل الدخول مرة أخرى')
+    //   return
+    // }
+
+    if (action === 'approve' && proposalIds != null) {
+      await approveMutation.mutateAsync({
+        proposalId:proposalIds
+      })
+    } else if (action === 'reject' && proposalIds != null) {
+      await rejectMutation.mutateAsync({
+        proposalId: proposalIds,
+        reason: reason || undefined
+      })
     }
+  }
+    // const handleApprove = async (projectId: string,projectProposalId?: string ) => {
+    //    // if (!confirm(t('dashboard.departmentHead.confirmApprove'))) return
 
-    const handleReject = async (projectId: string) => {
-        if (!confirm(t('dashboard.departmentHead.confirmReject'))) return
+    //     setLoading(projectId)
+    //     try {
+    //         proposalId
+    //         await projectProposalsService.approve(projectId, projectProposalId)
+    //         onSuccess()
+    //     } catch (error) {
+    //         console.error('Failed to approve project', error)
+    //     } finally {
+    //         setLoading(null)
+    //     }
+    // }
 
-        setLoading(projectId)
-        try {
-            await graduationProjectsService.changeStatus(projectId, 'Rejected')
-            onSuccess()
-        } catch (error) {
-            console.error('Failed to reject project', error)
-        } finally {
-            setLoading(null)
-        }
-    }
+    // const handleReject = async (projectId: string, projectProposalId?: string ) => {
+    //     //if (!confirm(t('dashboard.departmentHead.confirmReject'))) return
+
+    //     setLoading(projectId)
+    //     try {
+    //         await projectProposalsService.approve(projectId, projectProposalId)
+    //         onSuccess()
+    //     } catch (error) {
+    //         console.error('Failed to reject project', error)
+    //     } finally {
+    //         setLoading(null)
+    //     }
+    // }
 
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-in fade-in duration-200">
@@ -111,8 +211,11 @@ export const ApproveProjectModal: React.FC<ApproveProjectModalProps> = ({
                         </div>
                     ) : (
                         filteredProjects.map(project => (
+                            <form 
+                             key={project.id}
+                            onSubmit={handleSubmit} className="p-6 space-y-6">
                             <div
-                                key={project.id}
+                               
                                 className="flex flex-col sm:flex-row sm:items-center gap-4 p-4 rounded-xl border border-gray-200 dark:border-gray-800 hover:border-success/50 hover:shadow-md transition-all bg-white dark:bg-gray-800"
                             >
                                 <div className="flex-1">
@@ -135,7 +238,11 @@ export const ApproveProjectModal: React.FC<ApproveProjectModalProps> = ({
 
                                 <div className="flex items-center gap-2 w-full sm:w-auto">
                                     <button
-                                        onClick={() => handleReject(project.id)}
+                                        onClick={() => {() => {
+                                           
+                                            setAction('reject')
+                                            setProposalIds(project.projectProposalId!)
+                                        }}}
                                         disabled={loading === project.id}
                                         className="flex-1 sm:flex-none px-3 py-2 border border-red-200 text-red-600 hover:bg-red-50 rounded-lg text-sm font-medium transition-colors flex items-center justify-center gap-1"
                                     >
@@ -144,7 +251,10 @@ export const ApproveProjectModal: React.FC<ApproveProjectModalProps> = ({
                                     </button>
 
                                     <button
-                                        onClick={() => handleApprove(project.id)}
+                                        onClick={() => {
+                                            setAction('approve')
+                                            setProposalIds(project.projectProposalId!)
+                                        }}
                                         disabled={loading === project.id}
                                         className="flex-1 sm:flex-none px-4 py-2 bg-green-600 text-white hover:bg-green-700 rounded-lg text-sm font-medium transition-colors flex items-center justify-center gap-1"
                                         style={{ backgroundColor: 'var(--color-success)' }}
@@ -158,6 +268,7 @@ export const ApproveProjectModal: React.FC<ApproveProjectModalProps> = ({
                                     </button>
                                 </div>
                             </div>
+                            </form>
                         ))
                     )}
                 </div>

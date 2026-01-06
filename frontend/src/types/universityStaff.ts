@@ -10,6 +10,16 @@ export interface UniversityStaffDto {
   updatedAt?: string
 }
 
+export interface PagedUniversityStaffsResponse{
+  items: UniversityStaffDto[],
+  totalCount: number
+  pageNumber: number
+  pageSize: number
+  totalPages: number
+  hasPreviousPage: boolean
+  hasNextPage: boolean
+}
+
 export interface CreateUniversityStaffRequest {
   staffNumber: string
   name: string

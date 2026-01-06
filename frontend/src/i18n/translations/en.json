@@ -69,7 +69,8 @@
     "expand": "Expand",
     "collapse": "Collapse",
     "next": "Next",
-    "previous": "Previous"
+    "previous": "Previous",
+    "printReport":"Print Report"
   },
   "api": {
     "errors": {
@@ -143,12 +144,12 @@
         "approveProject": "Approve Project",
         "sendNotification": "Send Notification"
       },
-      "actionsCards":{
+      "actionsCards": {
         "common": {
           "close": "Close",
           "cancel": "Cancel"
         },
-        "assignSupervisor":{
+        "assignSupervisor": {
           "description": "Projects awaiting supervisor appointment ",
           "searchPlaceholder": "Searching for a project or team...",
           "notFound": "There are no projects currently requiring a supervisor.",
@@ -158,8 +159,8 @@
           "select": "Hiring",
           "selecting": "Saving..."
         },
-        "sendNotification":{
-           "messages":{
+        "sendNotification": {
+          "messages": {
             "validation": "Please fill out all fields",
             "errorGetTeam": "Failed to load team data",
             "usersNotSelected": "No specific recipients",
@@ -180,7 +181,6 @@
           "placeholderMessage": "Write your message here...",
           "send": "Send"
         }
-        
       }
     }
   },
@@ -974,6 +974,7 @@
     "delete": "Delete College",
     "code": "Code",
     "name": "Name",
+   
     "countDepartments": "Count of Departments",
     "namePlaceholder": "Example: Computer Science, Information Technology, etc.",
     "codePlaceholder": "Example: CS, IT, etc.",
@@ -991,7 +992,14 @@
     "deleteConfirm": "Delete Confirm",
     "deleteConfirmMessage": "Are you sure you want to delete this college?",
     "college": "College",
+    "searchPlaceholder": "Search by code or college name...",
+    "reportTitle": "University Colleges Report",
+    "printDate": "Print Date",
+    "collegeLabel": "University",
+    "colleges": "Colleges",
     "messages": {
+      "error": "Erorr when fetch data",
+      "notAuthorized": "You do not have permission",
       "create": {
         "success": "College created successfully",
         "notAuthorized": "You are not authorized to create colleges",
@@ -1009,6 +1017,121 @@
         "notAuthorized": "You are not authorized to delete colleges",
         "noPermission": "You do not have permission to delete colleges",
         "error": "Error occurred while deleting college"
+      }
+    }
+  },
+   "departments": {
+    "title": "Department Management",
+    "description": "Management and organization of departments in the collage",
+    "create": "Create Department",
+    "edit": "Edit Department",
+    "update": "Update Department",
+    "delete": "Delete Department",
+    "code": "Code",
+    "name": "Name",
+     "collegeName": "College",
+    "countStudents": "Count of Students",
+    "selectCollege": "Select the college",
+    "namePlaceholder": "Example: Computer Science, Information Technology, etc.",
+    "codePlaceholder": "Example: CS, IT, etc.",
+    "codeRequired": "Department code is required",
+    "nameRequired": "Department name is required",
+    "codeUnique": "Department code must be unique",
+    "nameUnique": "Department name must be unique",
+    "codeMinLength": "Department code must be at least 3 characters",
+    "nameMinLength": "CollDepartmentege name must be at least 3 characters",
+    "actions": "Actions",
+    "noDepartments": "No Departments found",
+    "startCreating": "Start creating a new department",
+    "createdAt": "Created At",
+    "department": "Department",
+    "deleteConfirm": "Delete Confirm",
+    "deleteConfirmMessage": "Are you sure you want to delete this department?",
+    "student": "Students",
+    "searchPlaceholder": "Search by code, department name, or college name...",
+    "reportTitle": "College Departments Report",
+    "printDate": "Print Date",
+    "departmentLabel": "College",
+    "departments": "Departments",
+    "messages": {
+      "mustChooseCollege": "You are must selecting college",
+       "error": "Erorr when fetch data",
+       "notAuthorized": "You do not have permission",
+      "create": {
+        "success": "Department created successfully",
+        "notAuthorized": "You are not authorized to create departments",
+        "noPermission": "You do not have permission to create departments",
+        "error": "Error occurred while creating department"
+      },
+      "edit": {
+        "success": "Department updated successfully",
+        "notAuthorized": "You are not authorized to update departments",
+        "noPermission": "You do not have permission to update departments",
+        "error": "Error occurred while updating department"
+      },
+      "delete": {
+        "success": "Department deleted successfully",
+        "notAuthorized": "You are not authorized to delete departments",
+        "noPermission": "You do not have permission to delete departments",
+        "error": "Error occurred while deleting department"
+      }
+    }
+  },
+   "staffs": {
+    "title": "Faculty  Management",
+    "description": "Departmental management and organization of faculty members",
+    "create": "Create Employee",
+    "edit": "Edit Employee",
+    "update": "Update Employee",
+    "delete": "Delete Employee",
+    "name": "Name",
+    "number": "The Number",
+    "email": "Email",
+     "dept": "Department",
+    "countStudents": "Count of Students",
+    "selectDepartment": "Select the department",
+    "namePlaceholder": "Example: Computer Science, Information Technology, etc.",
+    "codePlaceholder": "Example: CS, IT, etc.",
+    "codeRequired": "Department code is required",
+    "nameRequired": "Department name is required",
+    "codeUnique": "Department code must be unique",
+    "nameUnique": "Department name must be unique",
+    "codeMinLength": "Department code must be at least 3 characters",
+    "nameMinLength": "CollDepartmentege name must be at least 3 characters",
+    "actions": "Actions",
+    "noDepartments": "No Employees found",
+    "startCreating": "Start creating a new employee",
+    "createdAt": "Created At",
+    "department": "Department",
+    "deleteConfirm": "Delete Confirm",
+    "deleteConfirmMessage": "Are you sure you want to delete this employee?",
+    "student": "Students",
+    "searchPlaceholder": "Search by code, department name, or employee name...",
+    "reportTitle": "Faculty Members Report",
+    "printDate": "Print Date",
+    "departmentLabel": "Department",
+    "departments": "Employees",
+    "messages": {
+      "mustChooseCollege": "You are must selecting employee",
+       "error": "Erorr when fetch data",
+       "notAuthorized": "You do not have permission",
+      "create": {
+        "success": "Employee created successfully",
+        "notAuthorized": "You are not authorized to create employees",
+        "noPermission": "You do not have permission to create employees",
+        "error": "Error occurred while creating employee"
+      },
+      "edit": {
+        "success": "Employee updated successfully",
+        "notAuthorized": "You are not authorized to update employees",
+        "noPermission": "You do not have permission to update employees",
+        "error": "Error occurred while updating employee"
+      },
+      "delete": {
+        "success": "Employee deleted successfully",
+        "notAuthorized": "You are not authorized to delete employees",
+        "noPermission": "You do not have permission to delete employees",
+        "error": "Error occurred while deleting employee"
       }
     }
   },
@@ -1263,6 +1386,12 @@
         "description": "Start by adding a new project",
         "addButton": "Add New Project"
       },
+      "searchPlaceholder": "Search by title or student name...",
+      "filterDepartment": "Filter by Department",
+      "allDepartments": "All Departments",
+      "reportTitle": "Graduation Projects Report",
+      "printDate": "Print Date",
+      "departmentLabel": "Department",
       "notSpecified": "Not specified",
       "supervisorsCount": "{{count}} supervisor(s)",
       "tooltips": {
@@ -1273,6 +1402,7 @@
       "table": {
         "title": "Title",
         "student": "Student",
+        "department": "Department",
         "status": "Status",
         "createdDate": "Created Date",
         "supervisors": "Supervisors",
@@ -1289,6 +1419,13 @@
         "new": "New Status",
         "update": "Update",
         "updating": "Updating..."
+      },
+      "pagination": {
+        "page": "Page",
+        "of": "of",
+        "next": "Next",
+        "previous": "Previous",
+        "total": "Total: {{count}}"
       },
       "modal": {
         "createTitle": "Add New Project",

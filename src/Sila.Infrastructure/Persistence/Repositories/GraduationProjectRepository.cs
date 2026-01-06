@@ -60,24 +60,23 @@ internal sealed class GraduationProjectRepository : IGraduationProjectRepository
             .Select(s => s.Id)
             .Distinct()
             .ToListAsync(cancellationToken);
+
         if (!studentIds.Any())
         {
             return Enumerable.Empty<GraduationProject>();
         }
+
         var teamIds = await _context.Teams
             .Where(t => t.LeaderId.HasValue && studentIds.Contains(t.LeaderId.Value))
             .Select(t => t.Id)
             .Distinct()
             .ToListAsync(cancellationToken);
-        if (!teamIds.Any())
-        {
-             return Enumerable.Empty<GraduationProject>();   
-        }
+
         return await _context.GraduationProjects
-            .Where(p => p.TeamId.HasValue && teamIds.Contains(p.TeamId.Value))
+            .Where(p => (p.TeamId.HasValue && teamIds.Contains(p.TeamId.Value)) || 
+                        (p.StudentId.HasValue && studentIds.Contains(p.StudentId.Value)))
             .Include(p => p.Supervisors)
             .Include(p => p.DiscussionCommittees)
-           
             .ToListAsync(cancellationToken);
     }
 

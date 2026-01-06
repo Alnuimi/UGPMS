@@ -9,9 +9,14 @@ import { useTranslation } from '../../i18n/useTranslation'
 import { Plus, Edit, Trash2, GraduationCap, ArrowUpDown } from 'lucide-react'
 import { getStaffIdFromToken } from '../../utils/jwtUtils'
 import { universityStaffService } from '../../services/universityStaffService'
+import { useAuth } from '../../auth/useAuth'
+import { useMemo, useEffect } from 'react'
+import { Search, Printer, Filter } from 'lucide-react'
+import { departmentsService } from '../../services/departmentsService'
+import PrintLayout from '../../components/PrintLayout'
 
 export default function ProjectsPage() {
-    const { t } = useTranslation()
+  const { t } = useTranslation()
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [selectedProject, setSelectedProject] = useState<GraduationProjectDto | null>(null)
   const [deleteModal, setDeleteModal] = useState<{ isOpen: boolean; project: GraduationProjectDto | null }>({
@@ -22,29 +27,94 @@ export default function ProjectsPage() {
     isOpen: false,
     project: null,
   })
-   const staffId = getStaffIdFromToken()
+  const { user, hasRole } = useAuth()
+  const staffId = getStaffIdFromToken()
   const [newStatus, setNewStatus] = useState('')
+  const [pageNumber, setPageNumber] = useState(1)
+  const [pageSize] = useState(10)
+  const [searchTerm, setSearchTerm] = useState('')
+  const [debouncedSearch, setDebouncedSearch] = useState('')
+  const [selectedDepartmentId, setSelectedDepartmentId] = useState<string>('all')
   const queryClient = useQueryClient()
-const { data: staffDept, isLoading: staffDeptLoading } = useQuery(
-        'staffDept', () =>
-        universityStaffService.getById(staffId!)
-    )
 
-  
-  const { data: projects, isLoading } = useQuery(
-     ['myProjects', staffDept],
-        () => graduationProjectsService
-   
-            .getProjectsByDepartment(staffDept!.departmentId)
-    , {
-    onError: (error: any) => {
-      toast.error(error?.response?.data?.message || 'حدث خطأ أثناء تحميل المشاريع')
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(searchTerm)
+      setPageNumber(1)
+    }, 500)
+    return () => clearTimeout(timer)
+  }, [searchTerm])
+  const userRole = useMemo(() => {
+    if (!user) return null
+    if (user.userType === 'Admin') return 'admin'
+    if (user.userType === 'Staff' && hasRole('Supervisor')) return 'supervisor'
+    if (user.userType === 'Staff' && hasRole('DepartmentHead')) return 'departmentHead'
+    if (user.userType === 'Student') return 'student'
+    if (user.userType === 'Staff') return 'staff' // Staff but not supervisor
+    return null
+  }, [user, hasRole])
+
+  const { data: departments } = useQuery(
+    'departments',
+    () => departmentsService.getAll(),
+    { enabled: userRole === 'admin' }
+  )
+
+  const { data: staffDept } = useQuery(
+    ['staffDept', staffId],
+    () => universityStaffService.getById(staffId!),
+    {
+      enabled: userRole === 'departmentHead',
+    }
+  )
+
+  const { data, isLoading } = useQuery(
+    ['myProjects', user?.userType, staffDept?.departmentId, pageNumber, pageSize, debouncedSearch, selectedDepartmentId],
+    async () => {
+      if (userRole === 'admin') {
+        return graduationProjectsService.getPagedAll(
+          pageNumber,
+          pageSize,
+          debouncedSearch,
+          selectedDepartmentId === 'all' ? undefined : selectedDepartmentId
+        )
+      }
+
+      if (
+        userRole === 'departmentHead' &&
+        staffDept?.departmentId
+      ) {
+        return graduationProjectsService.getPagedByDepartment(
+          staffDept.departmentId,
+          pageNumber,
+          pageSize,
+          debouncedSearch
+        )
+      }
+
+      return { items: [], totalCount: 0, totalPages: 0, pageNumber: 1, pageSize: 10, hasNextPage: false, hasPreviousPage: false }
     },
-  })
+    {
+      enabled:
+        userRole === 'admin' ||
+        (userRole === 'departmentHead' && !!staffDept?.departmentId),
+
+      onError: (error: any) => {
+        toast.error(
+          error?.response?.data?.message ||
+          'حدث خطأ أثناء تحميل المشاريع'
+        )
+      },
+      keepPreviousData: true
+    }
+  )
+
+  const projects = data?.items || []
+
 
   const deleteMutation = useMutation(graduationProjectsService.delete, {
     onSuccess: () => {
-      queryClient.invalidateQueries('graduationProjects')
+      queryClient.invalidateQueries('myProjects')
       toast.success('تم حذف المشروع بنجاح')
     },
     onError: (error: any) => {
@@ -56,7 +126,7 @@ const { data: staffDept, isLoading: staffDeptLoading } = useQuery(
     ({ id, status }: { id: string; status: string }) => graduationProjectsService.changeStatus(id, status),
     {
       onSuccess: () => {
-        queryClient.invalidateQueries('graduationProjects')
+        queryClient.invalidateQueries('myProjects')
         toast.success('تم تحديث حالة المشروع بنجاح')
         setStatusChangeModal({ isOpen: false, project: null })
         setNewStatus('')
@@ -120,13 +190,19 @@ const { data: staffDept, isLoading: staffDeptLoading } = useQuery(
     return PROJECT_STATUSES.find(s => s.value === status) || { label: status, color: 'gray' }
   }
 
+  const handlePrint = () => {
+    window.print()
+  }
+
   const getStatusBadgeStyle = (status: string): React.CSSProperties => {
+
     const colorMap: Record<string, React.CSSProperties> = {
-      Draft: { backgroundColor: 'var(--color-surface-2)', color: 'var(--color-muted)', border: '1px solid var(--color-border)' },
+      Draft: { backgroundColor: 'var(--color-primary-soft)', color: 'var(--color-muted)', border: '1px solid var(--color-border)' },
       Submitted: { backgroundColor: 'var(--color-primary-soft)', color: 'var(--color-primary-dark)', border: '1px solid var(--color-primary)' },
       UnderReview: { backgroundColor: 'var(--color-warning)', color: 'white', border: 'none' },
       Approved: { backgroundColor: 'var(--color-success)', color: 'white', border: 'none' },
       Rejected: { backgroundColor: 'var(--color-danger)', color: 'white', border: 'none' },
+      InProgress: { backgroundColor: 'var(--color-primary-dark)', color: 'white', border: 'none' },
       Defended: { backgroundColor: 'var(--color-accent)', color: 'white', border: 'none' },
       Completed: { backgroundColor: 'var(--color-primary)', color: 'white', border: 'none' },
     }
@@ -144,15 +220,99 @@ const { data: staffDept, isLoading: staffDeptLoading } = useQuery(
           <h2 className="text-3xl font-bold mb-2" style={{ color: 'var(--color-text)' }}>{t('admin.projectsPage.title')}</h2>
           <p style={{ color: 'var(--color-muted)' }}>{t('admin.projectsPage.subtitle')}</p>
         </div>
-        <button 
-          onClick={handleCreate} 
-          className="btn-primary flex items-center space-x-2 space-x-reverse shadow-lg hover:shadow-xl transition-shadow"
-        >
-          <Plus className="w-5 h-5" />
-          <span>{t('admin.projectsPage.addProject')}</span>
-        </button>
+        <div className="flex items-center space-x-3 space-x-reverse">
+          <button
+            onClick={handlePrint}
+            className="flex items-center space-x-2 space-x-reverse px-4 py-2 rounded-xl transition-all border hover:bg-opacity-10 no-print"
+            style={{ borderColor: 'var(--color-border)', color: 'var(--color-text)' }}
+          >
+            <Printer className="w-5 h-5" />
+            <span>{t('common.printReport')}</span>
+          </button>
+          <button
+            onClick={handleCreate}
+            className="btn-primary flex items-center space-x-2 space-x-reverse shadow-lg hover:shadow-xl transition-shadow no-print"
+          >
+            <Plus className="w-5 h-5" />
+            <span>{t('admin.projectsPage.addProject')}</span>
+          </button>
+        </div>
       </div>
 
+      {/* Search and Filters */}
+      <div className="flex flex-col md:flex-row gap-4 no-print">
+        <div className="flex-1 relative">
+          <Search className="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5" style={{ color: 'var(--color-muted)' }} />
+          <input
+            type="text"
+            placeholder={t('admin.projectsPage.searchPlaceholder')}
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="input-field pr-12"
+          />
+        </div>
+
+        {userRole === 'admin' && (
+          <div className="w-full md:w-64 relative">
+            <Filter className="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5" style={{ color: 'var(--color-muted)' }} />
+            <select
+              value={selectedDepartmentId}
+              onChange={(e) => {
+                setSelectedDepartmentId(e.target.value)
+                setPageNumber(1)
+              }}
+              className="input-field pr-12 appearance-none"
+            >
+              <option value="all">{t('admin.projectsPage.allDepartments')}</option>
+              {departments?.map(dept => (
+                <option key={dept.id} value={dept.id}>{dept.name}</option>
+              ))}
+            </select>
+          </div>
+        )}
+
+        {userRole === 'departmentHead' && staffDept && (
+          <div className="w-full md:w-64 relative opacity-75">
+            <Filter className="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5" style={{ color: 'var(--color-muted)' }} />
+            <select
+              value={staffDept.departmentId}
+              disabled
+              className="input-field pr-12 appearance-none cursor-not-allowed"
+            >
+              <option value={staffDept.departmentId}>{staffDept.departmentName}</option>
+            </select>
+          </div>
+        )}
+      </div>
+
+      {/* Print Header (Visible only when printing) */}
+      {/* <div className="hidden print-only py-8 border-b-2 mb-8" style={{ borderBottomColor: 'var(--color-primary)' }}>
+        <div className="text-center">
+          <h1 className="text-3xl font-bold mb-2">{t('admin.projectsPage.reportTitle')}</h1>
+          <div className="flex justify-between items-center text-sm mt-4">
+            <div>
+              <span>{t('admin.projectsPage.printDate')}: </span>
+              <span className="font-semibold">{new Date().toLocaleDateString('ar-SA')}</span>
+            </div>
+            <div>
+              <span>{t('admin.projectsPage.departmentLabel')}: </span>
+              <span className="font-semibold">
+                {selectedDepartmentId === 'all'
+                  ? t('admin.projectsPage.allDepartments')
+                  : (userRole === 'admin'
+                    ? departments?.find(d => d.id === selectedDepartmentId)?.name
+                    : staffDept?.departmentName)}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div> */}
+      <PrintLayout
+              title={t('staffs.reportTitle')}
+        subtitle={t('staffs.reportSubtitle')}
+        metaLeft={t('staffs.departments')}
+        metaRight={`${t('staffs.printDate')}: ${new Date().toLocaleDateString('ar-SA')}`}
+            >
       {projects && projects.length === 0 ? (
         <div className="card text-center py-12">
           <div className="mb-4" style={{ color: 'var(--color-border)' }}>
@@ -172,18 +332,19 @@ const { data: staffDept, isLoading: staffDeptLoading } = useQuery(
                 <tr>
                   <th className="table-header-cell">{t('admin.projectsPage.table.title')}</th>
                   <th className="table-header-cell">{t('admin.projectsPage.table.student')}</th>
+                  <th className="table-header-cell">{t('admin.projectsPage.table.department')}</th>
                   <th className="table-header-cell">{t('admin.projectsPage.table.status')}</th>
                   <th className="table-header-cell">{t('admin.projectsPage.table.createdDate')}</th>
                   <th className="table-header-cell">{t('admin.projectsPage.table.supervisors')}</th>
-                  <th className="table-header-cell text-center">{t('admin.projectsPage.table.actions')}</th>
+                  <th className="table-header-cell text-center no-print">{t('admin.projectsPage.table.actions')}</th>
                 </tr>
               </thead>
               <tbody className="table-body">
                 {projects?.map((project) => {
                   const statusInfo = getStatusInfo(project.status)
                   return (
-                    <tr 
-                      key={project.id} 
+                    <tr
+                      key={project.id}
                       className="transition-colors border-b last:border-0"
                       style={{ borderBottomColor: 'var(--color-border)' }}
                       onMouseEnter={(e) => {
@@ -196,22 +357,26 @@ const { data: staffDept, isLoading: staffDeptLoading } = useQuery(
                       <td className="table-cell">
                         <div>
                           <div className="font-medium" style={{ color: 'var(--color-text)' }}>{project.title}</div>
-                          {project.description && (
+                          {/* {project.description && (
                             <div className="text-sm mt-1 line-clamp-1" style={{ color: 'var(--color-muted)' }}>
                               {project.description}
                             </div>
-                          )}
+                          )} */}
                         </div>
                       </td>
                       <td className="table-cell">
                         <span style={{ color: 'var(--color-text)' }}>{project.studentName || t('admin.projectsPage.notSpecified')}</span>
                       </td>
                       <td className="table-cell">
+                        <span style={{ color: 'var(--color-text)' }}>{project.departmentName || t('admin.projectsPage.notSpecified')}</span>
+                      </td>
+                      <td className="table-cell">
                         <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold" style={getStatusBadgeStyle(project.status)}>
                           {statusInfo.label}
                         </span>
                       </td>
-                      <td className="table-cell" style={{ color: 'var(--color-muted)' }}>
+                      <td className="table-cell" style={{ color: 'var(--color-muted)' }}
+                      >
                         {new Date(project.createdDate).toLocaleDateString('ar-SA', {
                           year: 'numeric',
                           month: 'long',
@@ -221,7 +386,7 @@ const { data: staffDept, isLoading: staffDeptLoading } = useQuery(
                       <td className="table-cell">
                         <span style={{ color: 'var(--color-text)' }}>{t('admin.projectsPage.supervisorsCount', { count: project.supervisors.length })}</span>
                       </td>
-                      <td className="table-cell">
+                      <td className="table-cell no-print">
                         <div className="flex items-center justify-center space-x-2 space-x-reverse">
                           <button
                             onClick={() => handleStatusChangeClick(project)}
@@ -282,8 +447,101 @@ const { data: staffDept, isLoading: staffDeptLoading } = useQuery(
               </tbody>
             </table>
           </div>
+          
+
+          {/* Pagination */}
+          {data && data.totalPages > 0 && (
+            <div className="px-6 py-4 flex items-center justify-between border-t" style={{ borderTopColor: 'var(--color-border)' }}>
+              <div className="flex-1 flex justify-between sm:hidden">
+                <button
+                  onClick={() => setPageNumber(prev => Math.max(prev - 1, 1))}
+                  disabled={!data.hasPreviousPage}
+                  className="btn-secondary px-4 py-2 disabled:opacity-50"
+                >
+                  {t('admin.projectsPage.pagination.previous')}
+                </button>
+                <button
+                  onClick={() => setPageNumber(prev => Math.min(prev + 1, data.totalPages))}
+                  disabled={!data.hasNextPage}
+                  className="btn-secondary px-4 py-2 disabled:opacity-50"
+                >
+                  {t('admin.projectsPage.pagination.next')}
+                </button>
+              </div>
+              <div className="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
+                <div>
+                  <p className="text-sm" style={{ color: 'var(--color-muted)' }}>
+                    {t('admin.projectsPage.pagination.page')}{' '}
+                    <span className="font-medium" style={{ color: 'var(--color-text)' }}>{data.pageNumber}</span>{' '}
+                    {t('admin.projectsPage.pagination.of')}{' '}
+                    <span className="font-medium" style={{ color: 'var(--color-text)' }}>{data.totalPages}</span>
+                    <span className="mx-2">|</span>
+                    <span>{t('admin.projectsPage.pagination.total', { count: data.totalCount })}</span>
+                  </p>
+                </div>
+                <div>
+                  <nav className="relative z-0 inline-flex rounded-xl shadow-sm -space-x-px space-x-reverse" aria-label="Pagination">
+                    <button
+                      onClick={() => setPageNumber(prev => Math.max(prev - 1, 1))}
+                      disabled={!data.hasPreviousPage}
+                      className="relative inline-flex items-center px-4 py-2 rounded-r-xl border text-sm font-medium hover:bg-opacity-10 focus:z-10 disabled:opacity-30 transition-all"
+                      style={{ borderColor: 'var(--color-border)', color: 'var(--color-text)', backgroundColor: 'transparent' }}
+                      onMouseEnter={(e) => {
+                        if (data.hasPreviousPage) e.currentTarget.style.backgroundColor = 'var(--color-surface-2)'
+                      }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.style.backgroundColor = 'transparent'
+                      }}
+                    >
+                      {t('admin.projectsPage.pagination.previous')}
+                    </button>
+                    {Array.from({ length: data.totalPages }, (_, i) => i + 1).map((page) => (
+                      <button
+                        key={page}
+                        onClick={() => setPageNumber(page)}
+                        className={`relative inline-flex items-center px-4 py-2 border text-sm font-medium transition-all ${data.pageNumber === page
+                          ? 'z-10'
+                          : 'hover:bg-opacity-10'
+                          }`}
+                        style={{
+                          borderColor: 'var(--color-border)',
+                          color: data.pageNumber === page ? 'white' : 'var(--color-text)',
+                          backgroundColor: data.pageNumber === page ? 'var(--color-primary)' : 'transparent',
+                        }}
+                        onMouseEnter={(e) => {
+                          if (data.pageNumber !== page) e.currentTarget.style.backgroundColor = 'var(--color-surface-2)'
+                        }}
+                        onMouseLeave={(e) => {
+                          if (data.pageNumber !== page) e.currentTarget.style.backgroundColor = 'transparent'
+                        }}
+                      >
+                        {page}
+                      </button>
+                    ))}
+                    <button
+                      onClick={() => setPageNumber(prev => Math.min(prev + 1, data.totalPages))}
+                      disabled={!data.hasNextPage}
+                      className="relative inline-flex items-center px-4 py-2 rounded-l-xl border text-sm font-medium hover:bg-opacity-10 focus:z-10 disabled:opacity-30 transition-all"
+                      style={{ borderColor: 'var(--color-border)', color: 'var(--color-text)', backgroundColor: 'transparent' }}
+                      onMouseEnter={(e) => {
+                        if (data.hasNextPage) e.currentTarget.style.backgroundColor = 'var(--color-surface-2)'
+                      }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.style.backgroundColor = 'transparent'
+                      }}
+                    >
+                      {t('admin.projectsPage.pagination.next')}
+                    </button>
+                  </nav>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       )}
+
+      {/* Print Styles */}
+    </PrintLayout>
 
       {isModalOpen && (
         <ProjectModal
@@ -339,9 +597,9 @@ const { data: staffDept, isLoading: staffDeptLoading } = useQuery(
                 </select>
               </div>
               <div className="flex justify-end space-x-2 space-x-reverse pt-4 border-t" style={{ borderTopColor: 'var(--color-border)' }}>
-                <button 
-                  type="button" 
-                  onClick={handleStatusChangeCancel} 
+                <button
+                  type="button"
+                  onClick={handleStatusChangeCancel}
                   className="btn-secondary px-6"
                 >
                   {t('cancel')}

@@ -56,10 +56,10 @@ export default function DeleteConfirmModal({
             </div>
           )}
           
-          <div className="rounded-xl p-4 shadow-sm border-r-4" style={{ backgroundColor: 'var(--color-danger)', opacity: 0.1, borderColor: 'var(--color-danger)' }}>
+          <div className="rounded-xl p-4 shadow-sm border-r-4" style={{ backgroundColor: 'var(--color-danger)', opacity: 10, borderColor: 'var(--color-danger)' }}>
             <div className="flex items-start space-x-2 space-x-reverse">
               <AlertTriangle className="w-5 h-5 mt-0.5 flex-shrink-0" style={{ color: 'var(--color-danger)' }} />
-              <p className="text-sm leading-relaxed" style={{ color: 'var(--color-danger)' }}>
+              <p className="text-sm leading-relaxed" style={{ color: 'var(--color-primary-soft)' }}>
                 <strong className="font-bold">تحذير:</strong> هذا الإجراء لا يمكن التراجع عنه. سيتم حذف جميع البيانات المرتبطة بشكل دائم.
               </p>
             </div>

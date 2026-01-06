@@ -1,5 +1,5 @@
 import api from './api'
-import { UniversityStaffDto } from '../types/universityStaff'
+import { UniversityStaffDto, PagedUniversityStaffsResponse } from '../types/universityStaff'
 
 export const universityStaffService = {
   getAll: async (): Promise<UniversityStaffDto[]> => {
@@ -7,6 +7,12 @@ export const universityStaffService = {
     return response.data
   },
 
+   getPagedAll: async (pageNumber: number = 1, pageSize: number = 10, searchTerm?: string): Promise<PagedUniversityStaffsResponse> => {
+    const response = await api.get<PagedUniversityStaffsResponse>('/UniversityStaff/paged',
+      { params: { pageNumber, pageSize, searchTerm } }
+    )
+    return response.data
+  },
   getById: async (id: string): Promise<UniversityStaffDto> => {
     const response = await api.get<UniversityStaffDto>(`/UniversityStaff/${id}`)
     return response.data

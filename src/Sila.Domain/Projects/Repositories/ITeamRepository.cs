@@ -14,6 +14,8 @@ public interface ITeamRepository
     Task<IEnumerable<Team>> GetByStudentIdAsync(Guid studentId, CancellationToken cancellationToken = default);
     Task<IEnumerable<Team>> GetByProjectIdAsync(Guid projectId, CancellationToken cancellationToken = default);
     Task<IEnumerable<Team>> GetAllAsync(CancellationToken cancellationToken = default);
+    Task<IEnumerable<Team>> GetByIdsAsync(IEnumerable<Guid> ids, CancellationToken cancellationToken = default);
+    Task<Dictionary<Guid, Guid>> GetTeamLeadersByIdsAsync(IEnumerable<Guid> teamIds, CancellationToken cancellationToken = default);
     Task<bool> ExistsAsync(Guid id, CancellationToken cancellationToken = default);
     Task<bool> JoinLinkExistsAsync(string joinLink, CancellationToken cancellationToken = default);
     Task<bool> StudentHasTeamAsync(Guid studentId, CancellationToken cancellationToken = default);
