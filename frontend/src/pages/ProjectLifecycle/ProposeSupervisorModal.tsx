@@ -4,6 +4,7 @@ import toast from 'react-hot-toast'
 import { graduationProjectsService } from '../../services/graduationProjectsService'
 import { GraduationProjectDto } from '../../types/graduationProject'
 import { X, Search } from 'lucide-react'
+import { useTranslation } from '../../i18n/useTranslation'
 
 interface ProposeSupervisorModalProps {
   project: GraduationProjectDto
@@ -16,7 +17,8 @@ export default function ProposeSupervisorModal({ project, staff, onClose }: Prop
   const [searchQuery, setSearchQuery] = useState('')
   const [showAll, setShowAll] = useState(false)
   const queryClient = useQueryClient()
-
+  const { t, dir } = useTranslation()
+  const isRTL = dir === 'rtl'
   // Filter out already proposed supervisors
   const proposedSupervisorIds = project.supervisors?.map(s => s.staffId) || []
   const availableStaff = staff?.filter(s => !proposedSupervisorIds.includes(s.id)) || []
@@ -51,11 +53,11 @@ export default function ProposeSupervisorModal({ project, staff, onClose }: Prop
         queryClient.invalidateQueries('graduationProjects')
         queryClient.invalidateQueries(['teamProjects', project.teamId])
         queryClient.invalidateQueries('proposals')
-        toast.success('تم اقتراح المشرف بنجاح')
+        toast.success(t('projectLifecycle.step.proposeSupervisor.messages.proposeSupervisorSuccess'))
         onClose()
       },
       onError: (error: any) => {
-        const errorMessage = error?.response?.data?.message || error?.response?.data?.title || 'حدث خطأ أثناء اقتراح المشرف'
+        const errorMessage = error?.response?.data?.message || error?.response?.data?.title || t('projectLifecycle.step.proposeSupervisor.messages.proposeSupervisorError')
         toast.error(errorMessage)
       },
     }
@@ -65,7 +67,7 @@ export default function ProposeSupervisorModal({ project, staff, onClose }: Prop
     e.preventDefault()
 
     if (!supervisorStaffId) {
-      toast.error('يرجى اختيار المشرف')
+      toast.error(t('projectLifecycle.step.proposeSupervisor.messages.pleasChooseSupervisor'))
       return
     }
 
@@ -81,7 +83,7 @@ export default function ProposeSupervisorModal({ project, staff, onClose }: Prop
         <div className="px-6 py-4 rounded-t-2xl relative overflow-hidden" style={{ backgroundColor: 'var(--color-primary)' }}>
           <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent"></div>
           <div className="flex justify-between items-center relative z-10">
-            <h3 className="text-xl font-bold text-white drop-shadow-lg">اقتراح مشرف</h3>
+            <h3 className="text-xl font-bold text-white drop-shadow-lg">{t('projectLifecycle.step.proposeSupervisor.proposeSupervisor')}</h3>
             <button 
               onClick={onClose} 
               className="text-white hover:bg-white/20 rounded-xl p-2 transition-all duration-200 hover:scale-110 backdrop-blur-sm border border-white/30"
@@ -93,18 +95,18 @@ export default function ProposeSupervisorModal({ project, staff, onClose }: Prop
 
         <form onSubmit={handleSubmit} className="p-6 space-y-6">
           <div className="rounded-lg p-4 border" style={{ backgroundColor: 'var(--color-primary-soft)', borderColor: 'var(--color-primary)' }}>
-            <p className="text-sm font-semibold mb-2" style={{ color: 'var(--color-primary-dark)' }}>المشروع:</p>
+            <p className="text-sm font-semibold mb-2" style={{ color: 'var(--color-primary-dark)' }}>{t('projectLifecycle.step.proposeSupervisor.titleProject')}</p>
             <p style={{ color: 'var(--color-text)' }}>{project.title}</p>
           </div>
 
           <div>
             <label className="block text-sm font-semibold mb-2" style={{ color: 'var(--color-text)' }}>
-              المشرف
+              {t('projectLifecycle.step.proposeSupervisor.titleSupervisor')}
             </label>
             {availableStaff.length === 0 ? (
               <div className="rounded-lg p-4 text-center border" style={{ backgroundColor: 'rgba(249, 115, 22, 0.1)', borderColor: 'var(--color-warning)' }}>
                 <p className="text-sm" style={{ color: 'var(--color-warning)' }}>
-                  جميع المشرفين المتاحين تم اقتراحهم مسبقاً لهذا المشروع
+                  {t('projectLifecycle.step.proposeSupervisor.allSupervisorsIsnotAvailable')}
                 </p>
               </div>
             ) : (
@@ -119,7 +121,7 @@ export default function ProposeSupervisorModal({ project, staff, onClose }: Prop
                       setSearchQuery(e.target.value)
                       setShowAll(false)
                     }}
-                    placeholder="ابحث عن المشرف (الاسم، القسم، الرتبة، الرقم)"
+                    placeholder={t('projectLifecycle.step.proposeSupervisor.searchPlaceholder')}
                     className="input-field pr-10"
                   />
                 </div>
@@ -127,7 +129,7 @@ export default function ProposeSupervisorModal({ project, staff, onClose }: Prop
                 {/* Staff list */}
                 {filteredStaff.length === 0 ? (
                   <div className="rounded-lg p-4 text-center border" style={{ backgroundColor: 'var(--color-surface-2)', borderColor: 'var(--color-border)' }}>
-                    <p className="text-sm" style={{ color: 'var(--color-muted)' }}>لم يتم العثور على مشرفين</p>
+                    <p className="text-sm" style={{ color: 'var(--color-muted)' }}>{t('projectLifecycle.step.proposeSupervisor.notFound')}</p>
                   </div>
                 ) : (
                   <div className="space-y-2 max-h-64 overflow-y-auto border rounded-lg p-2" style={{ borderColor: 'var(--color-border)' }}>
@@ -183,7 +185,7 @@ export default function ProposeSupervisorModal({ project, staff, onClose }: Prop
                           e.currentTarget.style.color = 'var(--color-primary)'
                         }}
                       >
-                        عرض المزيد ({filteredStaff.length - 5} مشرف إضافي)
+                        {t('projectLifecycle.step.proposeSupervisor.showMore')} ({filteredStaff.length - 5} {t('projectLifecycle.step.proposeSupervisor.additionalSupervisor')})
                       </button>
                     )}
                     
@@ -203,7 +205,7 @@ export default function ProposeSupervisorModal({ project, staff, onClose }: Prop
                           e.currentTarget.style.color = 'var(--color-muted)'
                         }}
                       >
-                        إخفاء
+                        {t('projectLifecycle.step.proposeSupervisor.hide')}
                       </button>
                     )}
                   </div>
@@ -214,7 +216,7 @@ export default function ProposeSupervisorModal({ project, staff, onClose }: Prop
 
           {project.supervisors && project.supervisors.length > 0 && (
             <div className="rounded-lg p-4 border" style={{ backgroundColor: 'var(--color-surface-2)', borderColor: 'var(--color-border)' }}>
-              <p className="text-sm font-semibold mb-2" style={{ color: 'var(--color-text)' }}>المشرفون المقترحون مسبقاً:</p>
+              <p className="text-sm font-semibold mb-2" style={{ color: 'var(--color-text)' }}>{t('projectLifecycle.step.proposeSupervisor.alreadyProposed')}</p>
               <div className="space-y-2">
                 {project.supervisors.map((supervisor) => (
                   <div key={supervisor.id} className="flex items-center justify-between text-sm">
@@ -226,7 +228,7 @@ export default function ProposeSupervisorModal({ project, staff, onClose }: Prop
                         color: 'var(--color-warning)'
                       }}
                     >
-                      في انتظار الموافقة
+                      {t('projectLifecycle.step.proposeSupervisor.status.pendingApproval')}
                     </span>
                   </div>
                 ))}
@@ -234,20 +236,23 @@ export default function ProposeSupervisorModal({ project, staff, onClose }: Prop
             </div>
           )}
 
-          <div className="flex justify-end space-x-2 space-x-reverse pt-4 border-t" style={{ borderColor: 'var(--color-border)' }}>
+          <div className="flex justify-end gap-2 pt-4 border-t" style={{ borderColor: 'var(--color-border)' }}>
             <button 
               type="button" 
               onClick={onClose} 
-              className="btn-secondary px-6"
+              className={`px-6 py-2 rounded-lg font-medium ${isRTL ? 'order-2' : 'order-1'}`}
+              style={{ backgroundColor: 'var(--color-surface)', color: 'var(--color-text)', border: '1px solid var(--color-border)', minWidth: '110px' }}
             >
-              إلغاء
+              {t('common.cancel')}
             </button>
             <button
               type="submit"
-              className="btn-primary px-6 shadow-lg hover:shadow-xl transition-shadow"
+              className={`btn-primary px-6 shadow-lg hover:shadow-xl transition-shadow ${isRTL ? 'order-1' : 'order-2'}`}
+              style={{ minWidth: '110px' }}
               disabled={proposeMutation.isLoading}
             >
-              {proposeMutation.isLoading ? 'جاري الاقتراح...' : 'اقتراح'}
+              {proposeMutation.isLoading ? 
+              t('projectLifecycle.step.proposeSupervisor.propsaling') : t('projectLifecycle.step.proposeSupervisor.proposaled')}
             </button>
           </div>
         </form>

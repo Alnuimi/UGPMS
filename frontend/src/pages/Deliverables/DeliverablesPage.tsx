@@ -6,6 +6,7 @@ import { graduationProjectsService } from '../../services/graduationProjectsServ
 import { teamsService } from '../../services/teamsService'
 import { DeliverableDto, DeliverableEvaluationDto, DELIVERABLE_TYPES } from '../../types/deliverable'
 import { GraduationProjectDto } from '../../types/graduationProject'
+
 import { 
   Plus, FileText, ExternalLink, Clock, CheckCircle, XCircle, 
   RefreshCw, MessageSquare, Upload, LayoutGrid, Table2,
@@ -14,6 +15,7 @@ import {
 import SubmitDeliverableModal from './SubmitDeliverableModal'
 import { useAuth } from '../../auth/useAuth'
 import { getStaffIdFromToken } from '../../utils/jwtUtils'
+import { useTranslation } from '../../i18n/useTranslation'
 
 interface DeliverablesPageProps {
   projectId?: string
@@ -33,28 +35,28 @@ const STATUS_CONFIG: Record<DeliveryStatus, {
   borderColor: string
 }> = {
   pending: {
-    label: 'قيد المراجعة',
+    label:'deliverables.status.pending',
     icon: Clock,
     bgColor: 'bg-amber-50',
     textColor: 'text-amber-700',
     borderColor: 'border-amber-200'
   },
   revision_requested: {
-    label: 'مطلوب تعديل',
+    label:'deliverables.status.revision_requested',
     icon: RefreshCw,
     bgColor: 'bg-orange-50',
     textColor: 'text-orange-700',
     borderColor: 'border-orange-200'
   },
   approved: {
-    label: 'مقبول',
+    label: 'deliverables.status.approved',
     icon: CheckCircle,
     bgColor: 'bg-emerald-50',
     textColor: 'text-emerald-700',
     borderColor: 'border-emerald-200'
   },
   rejected: {
-    label: 'مرفوض',
+    label: 'deliverables.status.rejected',
     icon: XCircle,
     bgColor: 'bg-red-50',
     textColor: 'text-red-700',
@@ -97,6 +99,8 @@ function getLatestEvaluation(evaluations: DeliverableEvaluationDto[]): Deliverab
 export default function DeliverablesPage({ projectId: propProjectId, projectName: propProjectName, teamName: propTeamName }: DeliverablesPageProps) {
   const queryClient = useQueryClient()
   const { hasAnyRole } = useAuth()
+  const { t, dir } = useTranslation()
+  const isRTL = dir === 'rtl'
   const [showSubmitModal, setShowSubmitModal] = useState(false)
   const [resubmitDeliverable, setResubmitDeliverable] = useState<DeliverableDto | null>(null)
   const [statusFilter, setStatusFilter] = useState<DeliveryStatus | 'all'>('all')
@@ -185,7 +189,7 @@ export default function DeliverablesPage({ projectId: propProjectId, projectName
       return { 
         id: availableProjects[0].id, 
         name: availableProjects[0].title, 
-        teamName: myTeams?.[0]?.leaderName ? `فريق ${myTeams[0].leaderName}` : undefined 
+        teamName: myTeams?.[0]?.leaderName ? t('deliverables.teamLabel', { leaderName: myTeams[0].leaderName }) : undefined 
       }
     }
 
@@ -213,12 +217,12 @@ export default function DeliverablesPage({ projectId: propProjectId, projectName
       }),
     {
       onSuccess: () => {
-        toast.success('تم اعتماد التسليم بنجاح')
+        toast.success(t('deliverables.toast.approveSuccess'))
         queryClient.invalidateQueries(['deliverables', projectId])
         closeEvaluationModal()
       },
       onError: (error: any) => {
-        toast.error(error?.response?.data?.error?.message || 'حدث خطأ أثناء اعتماد التسليم')
+        toast.error(error?.response?.data?.error?.message || t('deliverables.toast.approveError'))
       }
     }
   )
@@ -232,12 +236,12 @@ export default function DeliverablesPage({ projectId: propProjectId, projectName
       }),
     {
       onSuccess: () => {
-        toast.success('تم رفض التسليم')
+        toast.success(t('deliverables.toast.rejectSuccess'))
         queryClient.invalidateQueries(['deliverables', projectId])
         closeEvaluationModal()
       },
       onError: (error: any) => {
-        toast.error(error?.response?.data?.error?.message || 'حدث خطأ أثناء رفض التسليم')
+        toast.error(error?.response?.data?.error?.message || t('deliverables.toast.rejectError'))
       }
     }
   )
@@ -251,12 +255,12 @@ export default function DeliverablesPage({ projectId: propProjectId, projectName
       }),
     {
       onSuccess: () => {
-        toast.success('تم طلب تعديل على التسليم')
+        toast.success(t('deliverables.toast.revisionSuccess'))
         queryClient.invalidateQueries(['deliverables', projectId])
         closeEvaluationModal()
       },
       onError: (error: any) => {
-        toast.error(error?.response?.data?.error?.message || 'حدث خطأ أثناء طلب التعديل')
+        toast.error(error?.response?.data?.error?.message || t('deliverables.toast.revisionError'))
       }
     }
   )
@@ -273,7 +277,7 @@ export default function DeliverablesPage({ projectId: propProjectId, projectName
 
     if (evaluationAction === 'approve') {
       if (evaluationScore < 0 || evaluationScore > 100) {
-        toast.error('الدرجة يجب أن تكون بين 0 و 100')
+        toast.error(t('deliverables.validation.scoreRange'))
         return
       }
       approveMutation.mutate({
@@ -283,7 +287,7 @@ export default function DeliverablesPage({ projectId: propProjectId, projectName
       })
     } else if (evaluationAction === 'reject') {
       if (!evaluationComments.trim()) {
-        toast.error('يرجى إدخال سبب الرفض')
+        toast.error(t('deliverables.validation.rejectReason'))
         return
       }
       rejectMutation.mutate({
@@ -292,7 +296,7 @@ export default function DeliverablesPage({ projectId: propProjectId, projectName
       })
     } else if (evaluationAction === 'revision') {
       if (!evaluationComments.trim()) {
-        toast.error('يرجى إدخال ملاحظات التعديل المطلوب')
+        toast.error(t('deliverables.validation.revisionComments'))
         return
       }
       revisionMutation.mutate({
@@ -355,12 +359,12 @@ export default function DeliverablesPage({ projectId: propProjectId, projectName
       <div className="card text-center py-12">
         <AlertCircle className="w-16 h-16 mx-auto mb-4 text-amber-400" />
         <h3 className="text-xl font-semibold mb-2" style={{ color: 'var(--color-text)' }}>
-          لا يوجد مشروع
+          {t('deliverables.noProject.title')}
         </h3>
         <p style={{ color: 'var(--color-muted)' }}>
           {isStudent 
-            ? 'لا يوجد لديك مشروع حالياً. يرجى الانضمام لفريق أو إنشاء مشروع جديد.'
-            : 'يرجى اختيار مشروع لعرض التسليمات'}
+            ? t('deliverables.noProject.studentMessage')
+            : t('deliverables.noProject.supervisorMessage')}
         </p>
       </div>
     )
@@ -370,7 +374,7 @@ export default function DeliverablesPage({ projectId: propProjectId, projectName
     return (
       <div className="flex items-center justify-center py-12">
         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
-        <span className="mr-3" style={{ color: 'var(--color-muted)' }}>جاري تحميل التسليمات...</span>
+        <span className="mr-3" style={{ color: 'var(--color-muted)' }}>{t('deliverables.loading')}</span>
       </div>
     )
   }
@@ -381,13 +385,13 @@ export default function DeliverablesPage({ projectId: propProjectId, projectName
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
           <h2 className="text-2xl font-bold" style={{ color: 'var(--color-text)' }}>
-            التسليمات
+            {t('deliverables.pageTitle')}
           </h2>
           {/* Project Selector for Supervisor - show dropdown if more than one project */}
           {isSupervisorOrAdmin && availableProjects.length > 1 && !propProjectId && (
             <div className="mt-2">
               <label className="block text-xs mb-1" style={{ color: 'var(--color-muted)' }}>
-                اختر المشروع:
+                {t('deliverables.selectProjectLabel')}
               </label>
               <select
                 value={selectedProjectId || currentProject?.id || ''}
@@ -420,7 +424,7 @@ export default function DeliverablesPage({ projectId: propProjectId, projectName
           {/* Debug info for supervisor with no projects */}
           {isSupervisorOrAdmin && availableProjects.length === 0 && !propProjectId && !isLoading && (
             <p className="text-sm mt-1 text-amber-600">
-              لا توجد مشاريع مُشرف عليها حالياً
+              {t('deliverables.noSupervisedProjects')}
             </p>
           )}
         </div>
@@ -435,7 +439,7 @@ export default function DeliverablesPage({ projectId: propProjectId, projectName
                   ? 'bg-primary text-white' 
                   : 'text-gray-500 hover:bg-gray-100'
               }`}
-              title="عرض بطاقات"
+              title={t('deliverables.view.cards')}
             >
               <LayoutGrid className="w-4 h-4" />
             </button>
@@ -446,7 +450,7 @@ export default function DeliverablesPage({ projectId: propProjectId, projectName
                   ? 'bg-primary text-white' 
                   : 'text-gray-500 hover:bg-gray-100'
               }`}
-              title="عرض جدول"
+              title={t('deliverables.view.table')}
             >
               <Table2 className="w-4 h-4" />
             </button>
@@ -459,7 +463,7 @@ export default function DeliverablesPage({ projectId: propProjectId, projectName
               className="btn-primary flex items-center gap-2"
             >
               <Plus className="w-4 h-4" />
-              <span className="hidden sm:inline">تسليم جديد</span>
+              <span className="hidden sm:inline">{t('deliverables.submitNew')}</span>
             </button>
           )}
         </div>
@@ -472,35 +476,35 @@ export default function DeliverablesPage({ projectId: propProjectId, projectName
           style={{ borderColor: statusFilter === 'all' ? 'var(--color-primary)' : 'var(--color-border)', borderWidth: '2px' }}
         >
           <p className="text-2xl font-bold" style={{ color: 'var(--color-primary)' }}>{stats.total}</p>
-          <p className="text-xs" style={{ color: 'var(--color-muted)' }}>الكل</p>
+          <p className="text-xs" style={{ color: 'var(--color-muted)' }}>{t('deliverables.stats.all')}</p>
         </div>
         <div className="card p-4 text-center cursor-pointer hover:shadow-md transition-shadow"
           onClick={() => setStatusFilter('pending')}
           style={{ borderColor: statusFilter === 'pending' ? '#f59e0b' : 'var(--color-border)', borderWidth: '2px' }}
         >
           <p className="text-2xl font-bold text-amber-600">{stats.pending}</p>
-          <p className="text-xs" style={{ color: 'var(--color-muted)' }}>قيد المراجعة</p>
+          <p className="text-xs" style={{ color: 'var(--color-muted)' }}>{t('deliverables.stats.pending')}</p>
         </div>
         <div className="card p-4 text-center cursor-pointer hover:shadow-md transition-shadow"
           onClick={() => setStatusFilter('revision_requested')}
           style={{ borderColor: statusFilter === 'revision_requested' ? '#f97316' : 'var(--color-border)', borderWidth: '2px' }}
         >
           <p className="text-2xl font-bold text-orange-600">{stats.revision}</p>
-          <p className="text-xs" style={{ color: 'var(--color-muted)' }}>مطلوب تعديل</p>
+          <p className="text-xs" style={{ color: 'var(--color-muted)' }}>{t('deliverables.stats.revision')}</p>
         </div>
         <div className="card p-4 text-center cursor-pointer hover:shadow-md transition-shadow"
           onClick={() => setStatusFilter('approved')}
           style={{ borderColor: statusFilter === 'approved' ? '#10b981' : 'var(--color-border)', borderWidth: '2px' }}
         >
           <p className="text-2xl font-bold text-emerald-600">{stats.approved}</p>
-          <p className="text-xs" style={{ color: 'var(--color-muted)' }}>مقبول</p>
+          <p className="text-xs" style={{ color: 'var(--color-muted)' }}>{t('deliverables.stats.approved')}</p>
         </div>
         <div className="card p-4 text-center cursor-pointer hover:shadow-md transition-shadow"
           onClick={() => setStatusFilter('rejected')}
           style={{ borderColor: statusFilter === 'rejected' ? '#ef4444' : 'var(--color-border)', borderWidth: '2px' }}
         >
           <p className="text-2xl font-bold text-red-600">{stats.rejected}</p>
-          <p className="text-xs" style={{ color: 'var(--color-muted)' }}>مرفوض</p>
+          <p className="text-xs" style={{ color: 'var(--color-muted)' }}>{t('deliverables.stats.rejected')}</p>
         </div>
       </div>
 
@@ -511,9 +515,9 @@ export default function DeliverablesPage({ projectId: propProjectId, projectName
           className="w-full flex items-center justify-between p-3 rounded-lg border"
           style={{ borderColor: 'var(--color-border)', backgroundColor: 'var(--color-surface)' }}
         >
-          <span className="flex items-center gap-2">
+            <span className="flex items-center gap-2">
             <Filter className="w-4 h-4" />
-            {statusFilter === 'all' ? 'كل الحالات' : STATUS_CONFIG[statusFilter].label}
+            {statusFilter === 'all' ? t('deliverables.filter.allStatuses') : t(`deliverables.status.${statusFilter}`)}
           </span>
           <ChevronDown className={`w-4 h-4 transition-transform ${isFilterOpen ? 'rotate-180' : ''}`} />
         </button>
@@ -522,11 +526,11 @@ export default function DeliverablesPage({ projectId: propProjectId, projectName
             style={{ borderColor: 'var(--color-border)', backgroundColor: 'var(--color-surface)' }}
           >
             {[
-              { value: 'all', label: 'كل الحالات' },
-              { value: 'pending', label: 'قيد المراجعة' },
-              { value: 'revision_requested', label: 'مطلوب تعديل' },
-              { value: 'approved', label: 'مقبول' },
-              { value: 'rejected', label: 'مرفوض' }
+              { value: 'all', label: t('deliverables.filter.allStatuses') },
+              { value: 'pending', label: t('deliverables.status.pending') },
+              { value: 'revision_requested', label: t('deliverables.status.revision_requested') },
+              { value: 'approved', label: t('deliverables.status.approved') },
+              { value: 'rejected', label: t('deliverables.status.rejected') }
             ].map(option => (
               <button
                 key={option.value}
@@ -548,12 +552,12 @@ export default function DeliverablesPage({ projectId: propProjectId, projectName
         <div className="card text-center py-12">
           <FileText className="w-16 h-16 mx-auto mb-4 text-gray-300" />
           <h3 className="text-xl font-semibold text-gray-700 mb-2">
-            {statusFilter === 'all' ? 'لا توجد تسليمات' : `لا توجد تسليمات ${STATUS_CONFIG[statusFilter]?.label || ''}`}
+            {statusFilter === 'all' ? t('deliverables.emptyState.title') : `${t('deliverables.emptyState.title')} ${t(`deliverables.status.${statusFilter}`)}`}
           </h3>
           <p className="text-gray-500 mb-4">
             {statusFilter === 'all' 
-              ? (isStudent ? 'ابدأ بإضافة تسليم جديد' : 'لا توجد تسليمات لهذا المشروع')
-              : 'جرب تغيير الفلتر'}
+              ? (isStudent ? t('deliverables.emptyState.studentMessage') : t('deliverables.emptyState.noDeliverablesForProject'))
+              : t('deliverables.emptyState.tryChangeFilter')}
           </p>
         </div>
       ) : viewMode === 'cards' ? (
@@ -634,6 +638,7 @@ interface CardsViewProps {
 }
 
 function CardsView({ deliverables, getTypeLabel, isStudent, isSupervisor, onResubmit, onEvaluate }: CardsViewProps) {
+  const { t } = useTranslation()
   const [showCommentsModal, setShowCommentsModal] = useState<string | null>(null)
   const [expandedDescriptions, setExpandedDescriptions] = useState<Set<string>>(new Set())
   
@@ -693,7 +698,7 @@ function CardsView({ deliverables, getTypeLabel, isStudent, isSupervisor, onResu
                     className="text-xs mt-1 font-medium hover:underline"
                     style={{ color: 'var(--color-primary)' }}
                   >
-                    {expandedDescriptions.has(deliverable.id) ? 'عرض أقل' : 'عرض المزيد'}
+                    {expandedDescriptions.has(deliverable.id) ? t('common.showLess') : t('common.showMore')}
                   </button>
                 )}
               </div>
@@ -702,7 +707,7 @@ function CardsView({ deliverables, getTypeLabel, isStudent, isSupervisor, onResu
               <div className={`flex items-center gap-2 px-3 py-2 rounded-lg mb-3 ${statusConfig.bgColor}`}>
                 <StatusIcon className={`w-4 h-4 ${statusConfig.textColor}`} />
                 <span className={`font-medium text-sm ${statusConfig.textColor}`}>
-                  {statusConfig.label}
+                  {t(statusConfig.label)}
                 </span>
               </div>
 
@@ -711,16 +716,16 @@ function CardsView({ deliverables, getTypeLabel, isStudent, isSupervisor, onResu
                 <div className="text-xs mb-3 p-2 rounded" style={{ backgroundColor: 'var(--color-surface-2)' }}>
                   {latestEvaluation.status === 'Approved' && latestEvaluation.score !== null && (
                     <p style={{ color: 'var(--color-text)' }}>
-                      <span className="font-medium">الدرجة:</span> {latestEvaluation.score}/100
+                      <span className="font-medium">{t('deliverables.evaluation.scoreLabel')}</span> {latestEvaluation.score}/100
                     </p>
                   )}
                   {latestEvaluation.comments && (
                     <p className="mt-1 line-clamp-2" style={{ color: 'var(--color-muted)' }}>
-                      <span className="font-medium">ملاحظات:</span> {latestEvaluation.comments}
+                      <span className="font-medium">{t('deliverables.evaluation.commentsLabel')}</span> {latestEvaluation.comments}
                     </p>
                   )}
                   <p className="mt-1" style={{ color: 'var(--color-muted)' }}>
-                    تم التقييم: {new Date(latestEvaluation.evaluationDate).toLocaleDateString('ar-SA')}
+                    {t('deliverables.evaluation.evaluatedOn', { date: new Date(latestEvaluation.evaluationDate).toLocaleDateString('ar-SA') })}
                   </p>
                 </div>
               )}
@@ -740,14 +745,14 @@ function CardsView({ deliverables, getTypeLabel, isStudent, isSupervisor, onResu
                     target="_blank"
                     rel="noopener noreferrer"
                     className="p-1.5 rounded hover:bg-gray-100 transition-colors"
-                    title="عرض الملف"
+                    title={t('deliverables.actions.view')}
                   >
                     <ExternalLink className="w-4 h-4" style={{ color: 'var(--color-primary)' }} />
                   </a>
 
                   {status === 'pending' && !isSupervisor && (
                     <span className="text-xs px-2 py-1 rounded bg-amber-100 text-amber-700">
-                      بانتظار المراجعة
+                      {t('deliverables.status.pending')}
                     </span>
                   )}
                   
@@ -757,7 +762,7 @@ function CardsView({ deliverables, getTypeLabel, isStudent, isSupervisor, onResu
                       className="btn-primary text-xs flex items-center gap-1.5 py-1.5 px-3"
                     >
                       <CheckCircle className="w-3.5 h-3.5" />
-                      تقييم
+                      {t('deliverables.actions.evaluate')}
                     </button>
                   )}
                   
@@ -767,14 +772,14 @@ function CardsView({ deliverables, getTypeLabel, isStudent, isSupervisor, onResu
                       className="btn-primary text-xs flex items-center gap-1 py-1.5 px-3"
                     >
                       <Upload className="w-3 h-3" />
-                      إعادة تسليم
+                      {t('deliverables.actions.resubmit')}
                     </button>
                   )}
                   
                   {status === 'approved' && (
                     <span className="text-xs px-2 py-1 rounded bg-emerald-100 text-emerald-700 flex items-center gap-1">
                       <CheckCircle className="w-3 h-3" />
-                      مقبول
+                      {t('deliverables.status.approved')}
                     </span>
                   )}
                   
@@ -784,7 +789,7 @@ function CardsView({ deliverables, getTypeLabel, isStudent, isSupervisor, onResu
                       className="btn-secondary text-xs flex items-center gap-1 py-1.5 px-3 text-red-600"
                     >
                       <MessageSquare className="w-3 h-3" />
-                      عرض الملاحظات
+                      {t('deliverables.actions.viewComments')}
                     </button>
                   )}
                 </div>
@@ -813,13 +818,14 @@ interface CommentsModalProps {
 
 function CommentsModal({ deliverable, onClose }: CommentsModalProps) {
   const latestEvaluation = getLatestEvaluation(deliverable.evaluations)
-  
+  const { t } = useTranslation()
+
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
       <div className="card max-w-md w-full p-6">
         <div className="flex justify-between items-start mb-4">
           <h3 className="text-lg font-bold" style={{ color: 'var(--color-text)' }}>
-            ملاحظات التقييم
+            {t('deliverables.evaluation.commentsTitle')}
           </h3>
           <button onClick={onClose} className="p-1 hover:bg-gray-100 rounded">
             <XCircle className="w-5 h-5 text-gray-400" />
@@ -828,7 +834,7 @@ function CommentsModal({ deliverable, onClose }: CommentsModalProps) {
         
         <div className="mb-4">
           <p className="text-sm font-medium mb-1" style={{ color: 'var(--color-muted)' }}>
-            التسليم:
+            {t('labels.deliverable')}:
           </p>
           <p className="font-medium" style={{ color: 'var(--color-text)' }}>
             {deliverable.title}
@@ -842,19 +848,19 @@ function CommentsModal({ deliverable, onClose }: CommentsModalProps) {
                 الملاحظات:
               </p>
               <p className="p-3 rounded-lg" style={{ backgroundColor: 'var(--color-surface-2)', color: 'var(--color-text)' }}>
-                {latestEvaluation.comments || 'لا توجد ملاحظات'}
+                {latestEvaluation.comments || t('emptyComments')}
               </p>
             </div>
 
             <div className="text-xs" style={{ color: 'var(--color-muted)' }}>
-              تم التقييم بواسطة: {latestEvaluation.evaluatedByName || 'المشرف'} - {new Date(latestEvaluation.evaluationDate).toLocaleDateString('ar-SA')}
+              {t('evaluationMeta.evaluatedBy', { name: latestEvaluation.evaluatedByName || t('navbar.accept') /* fallback label */ , date: new Date(latestEvaluation.evaluationDate).toLocaleDateString('ar-SA') })}
             </div>
           </>
         )}
 
         <div className="mt-6 flex justify-end">
           <button onClick={onClose} className="btn-secondary">
-            إغلاق
+            {t('common.close')}
           </button>
         </div>
       </div>
@@ -876,6 +882,7 @@ function TableView({ deliverables, getTypeLabel, projectName, teamName, isSuperv
   const [sortField, setSortField] = useState<'date' | 'type' | 'status'>('date')
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc')
   const [viewingDetails, setViewingDetails] = useState<DeliverableDto | null>(null)
+  const { t } = useTranslation()
 
   const sortedDeliverables = useMemo(() => {
     return [...deliverables].sort((a, b) => {
@@ -911,15 +918,15 @@ function TableView({ deliverables, getTypeLabel, projectName, teamName, isSuperv
           <thead>
             <tr style={{ backgroundColor: 'var(--color-surface-2)' }}>
               <th className="px-4 py-3 text-right text-xs font-semibold" style={{ color: 'var(--color-muted)' }}>
-                عنوان التسليم
+                {t('deliverables.table.title')}
               </th>
               {isSupervisor && (
                 <>
                   <th className="px-4 py-3 text-right text-xs font-semibold" style={{ color: 'var(--color-muted)' }}>
-                    المشروع
+                    {t('deliverables.table.project') || 'Project'}
                   </th>
                   <th className="px-4 py-3 text-right text-xs font-semibold" style={{ color: 'var(--color-muted)' }}>
-                    الفريق
+                    {t('deliverables.table.team') || 'Team'}
                   </th>
                 </>
               )}
@@ -928,24 +935,24 @@ function TableView({ deliverables, getTypeLabel, projectName, teamName, isSuperv
                 style={{ color: 'var(--color-muted)' }}
                 onClick={() => handleSort('type')}
               >
-                النوع {sortField === 'type' && (sortOrder === 'asc' ? '↑' : '↓')}
+                {t('deliverables.table.type')} {sortField === 'type' && (sortOrder === 'asc' ? '↑' : '↓')}
               </th>
               <th 
                 className="px-4 py-3 text-right text-xs font-semibold cursor-pointer hover:text-gray-700"
                 style={{ color: 'var(--color-muted)' }}
                 onClick={() => handleSort('date')}
               >
-                تاريخ التسليم {sortField === 'date' && (sortOrder === 'asc' ? '↑' : '↓')}
+                {t('deliverables.table.submittedDate')} {sortField === 'date' && (sortOrder === 'asc' ? '↑' : '↓')}
               </th>
               <th 
                 className="px-4 py-3 text-right text-xs font-semibold cursor-pointer hover:text-gray-700"
                 style={{ color: 'var(--color-muted)' }}
                 onClick={() => handleSort('status')}
               >
-                الحالة {sortField === 'status' && (sortOrder === 'asc' ? '↑' : '↓')}
+                {t('deliverables.table.status')} {sortField === 'status' && (sortOrder === 'asc' ? '↑' : '↓')}
               </th>
               <th className="px-4 py-3 text-right text-xs font-semibold" style={{ color: 'var(--color-muted)' }}>
-                إجراء
+                {t('deliverables.table.actions')}
               </th>
             </tr>
           </thead>
@@ -976,7 +983,7 @@ function TableView({ deliverables, getTypeLabel, projectName, teamName, isSuperv
                               className="text-xs font-medium hover:underline flex-shrink-0"
                               style={{ color: 'var(--color-primary)' }}
                             >
-                              عرض التفاصيل
+                              {t('deliverables.actions.viewDetails')}
                             </button>
                           )}
                         </div>
@@ -1016,7 +1023,7 @@ function TableView({ deliverables, getTypeLabel, projectName, teamName, isSuperv
                   <td className="px-4 py-3">
                     <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium ${statusConfig.bgColor} ${statusConfig.textColor}`}>
                       <StatusIcon className="w-3 h-3" />
-                      {statusConfig.label}
+                      {t(statusConfig.label)}
                     </span>
                   </td>
                   <td className="px-4 py-3">
@@ -1026,7 +1033,7 @@ function TableView({ deliverables, getTypeLabel, projectName, teamName, isSuperv
                         target="_blank"
                         rel="noopener noreferrer"
                         className="p-1.5 rounded hover:bg-gray-100 transition-colors"
-                        title="عرض الملف"
+                        title={t('deliverables.actions.view')}
                       >
                         <ExternalLink className="w-4 h-4" style={{ color: 'var(--color-primary)' }} />
                       </a>
@@ -1036,7 +1043,7 @@ function TableView({ deliverables, getTypeLabel, projectName, teamName, isSuperv
                           className="text-xs px-2 py-1 rounded bg-primary text-white hover:bg-primary-dark transition-colors flex items-center gap-1"
                         >
                           <CheckCircle className="w-3 h-3" />
-                          تقييم
+                            {t('deliverables.actions.evaluate')}
                         </button>
                       )}
                     </div>
@@ -1072,6 +1079,7 @@ function DeliverableDetailsModal({ deliverable, getTypeLabel, onClose }: Deliver
   const statusConfig = STATUS_CONFIG[status]
   const StatusIcon = statusConfig.icon
   const latestEvaluation = getLatestEvaluation(deliverable.evaluations)
+  const { t } = useTranslation()
 
   return (
     <div 
@@ -1100,7 +1108,7 @@ function DeliverableDetailsModal({ deliverable, getTypeLabel, onClose }: Deliver
               </span>
               <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium ${statusConfig.bgColor} ${statusConfig.textColor}`}>
                 <StatusIcon className="w-3 h-3" />
-                {statusConfig.label}
+                {t(statusConfig.label)}
               </span>
               <span className="text-xs flex items-center gap-1" style={{ color: 'var(--color-muted)' }}>
                 <Calendar className="w-3 h-3" />
@@ -1119,7 +1127,7 @@ function DeliverableDetailsModal({ deliverable, getTypeLabel, onClose }: Deliver
         {/* Description */}
         <div className="mb-4">
           <h4 className="text-sm font-semibold mb-2" style={{ color: 'var(--color-text)' }}>
-            الوصف
+            {t('deliverables.details.descriptionTitle')}
           </h4>
           <p 
             className="text-sm p-3 rounded-lg whitespace-pre-wrap" 
@@ -1133,7 +1141,7 @@ function DeliverableDetailsModal({ deliverable, getTypeLabel, onClose }: Deliver
         {latestEvaluation && (
           <div className="mb-4">
             <h4 className="text-sm font-semibold mb-2" style={{ color: 'var(--color-text)' }}>
-              معلومات التقييم
+              {t('deliverables.details.evaluationInfoTitle')}
             </h4>
             <div className="p-3 rounded-lg" style={{ backgroundColor: 'var(--color-surface-2)' }}>
               {latestEvaluation.status === 'Approved' && latestEvaluation.score !== null && (
@@ -1143,14 +1151,14 @@ function DeliverableDetailsModal({ deliverable, getTypeLabel, onClose }: Deliver
               )}
               {latestEvaluation.comments && (
                 <div className="mb-2">
-                  <span className="text-sm font-medium" style={{ color: 'var(--color-text)' }}>ملاحظات:</span>
+                  <span className="text-sm font-medium" style={{ color: 'var(--color-text)' }}>{t('deliverables.details.commentsLabel')}</span>
                   <p className="text-sm mt-1 whitespace-pre-wrap" style={{ color: 'var(--color-muted)' }}>
                     {latestEvaluation.comments}
                   </p>
                 </div>
               )}
               <p className="text-xs" style={{ color: 'var(--color-muted)' }}>
-                تم التقييم بواسطة: {latestEvaluation.evaluatedByName || 'المشرف'} - {new Date(latestEvaluation.evaluationDate).toLocaleDateString('ar-SA')}
+                {t('deliverables.details.evaluatedBy')} {latestEvaluation.evaluatedByName || t('deliverables.details.supervisorFallback')} - {new Date(latestEvaluation.evaluationDate).toLocaleDateString('ar-SA')}
               </p>
             </div>
           </div>
@@ -1165,10 +1173,10 @@ function DeliverableDetailsModal({ deliverable, getTypeLabel, onClose }: Deliver
             className="btn-primary flex items-center gap-2"
           >
             <ExternalLink className="w-4 h-4" />
-            عرض الملف
+            {t('deliverables.actions.view')}
           </a>
           <button onClick={onClose} className="btn-secondary">
-            إغلاق
+            {t('common.close')}
           </button>
         </div>
       </div>
@@ -1204,6 +1212,7 @@ function EvaluationModal({
   onSubmit,
   onClose
 }: EvaluationModalProps) {
+  const { t } = useTranslation()
   return (
     <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
       <div 
@@ -1213,7 +1222,7 @@ function EvaluationModal({
         {/* Header */}
         <div className="p-5 border-b" style={{ borderColor: 'var(--color-border)' }}>
           <h3 className="text-lg font-bold" style={{ color: 'var(--color-text)' }}>
-            تقييم التسليم
+            {t('deliverables.evaluation.title')}
           </h3>
           <p className="text-sm mt-1" style={{ color: 'var(--color-muted)' }}>
             {deliverable.title} - {getTypeLabel(deliverable.type)}
@@ -1225,7 +1234,7 @@ function EvaluationModal({
           {/* Action Selection */}
           <div>
             <label className="block text-sm font-medium mb-3" style={{ color: 'var(--color-text)' }}>
-              نوع التقييم
+              {t('deliverables.evaluation.typeLabel')}
             </label>
             <div className="grid grid-cols-3 gap-2">
               <button
@@ -1238,7 +1247,7 @@ function EvaluationModal({
                 }`}
               >
                 <CheckCircle className="w-5 h-5" />
-                <span className="text-sm font-medium">قبول</span>
+                <span className="text-sm font-medium">{t('deliverables.evaluation.actions.approve')}</span>
               </button>
               <button
                 type="button"
@@ -1250,7 +1259,7 @@ function EvaluationModal({
                 }`}
               >
                 <RefreshCw className="w-5 h-5" />
-                <span className="text-sm font-medium">طلب تعديل</span>
+                <span className="text-sm font-medium">{t('deliverables.evaluation.actions.revision')}</span>
               </button>
               <button
                 type="button"
@@ -1262,7 +1271,7 @@ function EvaluationModal({
                 }`}
               >
                 <XCircle className="w-5 h-5" />
-                <span className="text-sm font-medium">رفض</span>
+                <span className="text-sm font-medium">{t('deliverables.evaluation.actions.reject')}</span>
               </button>
             </div>
           </div>
@@ -1271,7 +1280,7 @@ function EvaluationModal({
           {evaluationAction === 'approve' && (
             <div>
               <label className="block text-sm font-medium mb-2" style={{ color: 'var(--color-text)' }}>
-                الدرجة (من 100)
+                {t('deliverables.evaluation.scoreHint')}
               </label>
               <input
                 type="number"
@@ -1285,7 +1294,7 @@ function EvaluationModal({
                   borderColor: 'var(--color-border)',
                   color: 'var(--color-text)'
                 }}
-                placeholder="أدخل الدرجة..."
+                placeholder={t('deliverables.evaluation.scorePlaceholder')}
               />
             </div>
           )}
@@ -1293,9 +1302,9 @@ function EvaluationModal({
           {/* Comments */}
           <div>
             <label className="block text-sm font-medium mb-2" style={{ color: 'var(--color-text)' }}>
-              {evaluationAction === 'approve' ? 'ملاحظات (اختياري)' : 'الملاحظات (مطلوب)'}
+              {evaluationAction === 'approve' ? t('deliverables.evaluation.commentsOptional') : t('deliverables.evaluation.commentsRequired')}
             </label>
-            <textarea
+              <textarea
               value={evaluationComments}
               onChange={(e) => onCommentsChange(e.target.value)}
               rows={4}
@@ -1307,10 +1316,10 @@ function EvaluationModal({
               }}
               placeholder={
                 evaluationAction === 'approve' 
-                  ? 'أضف ملاحظاتك هنا...'
+                  ? t('deliverables.evaluation.addNotesPlaceholder')
                   : evaluationAction === 'revision'
-                  ? 'اذكر التعديلات المطلوبة...'
-                  : 'اذكر سبب الرفض...'
+                  ? t('deliverables.evaluation.revisionPlaceholder')
+                  : t('deliverables.evaluation.rejectPlaceholder')
               }
             />
           </div>
@@ -1325,7 +1334,7 @@ function EvaluationModal({
               style={{ color: 'var(--color-primary)' }}
             >
               <ExternalLink className="w-4 h-4" />
-              عرض ملف التسليم للمراجعة
+              {t('deliverables.actions.viewFile')}
             </a>
           </div>
         </div>
@@ -1337,7 +1346,7 @@ function EvaluationModal({
             disabled={isLoading}
             className="btn-secondary"
           >
-            إلغاء
+            {t('common.cancel')}
           </button>
           <button
             onClick={onSubmit}
@@ -1349,12 +1358,12 @@ function EvaluationModal({
             {isLoading ? (
               <>
                 <RefreshCw className="w-4 h-4 animate-spin" />
-                جاري الحفظ...
+                {t('common.saving')}
               </>
             ) : (
               <>
                 <CheckCircle className="w-4 h-4" />
-                حفظ التقييم
+                {t('deliverables.evaluation.save')}
               </>
             )}
           </button>

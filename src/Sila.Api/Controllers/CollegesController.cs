@@ -8,6 +8,7 @@ using Sila.Application.Features.Academic.Colleges.Dtos;
 using Sila.Application.Features.Academic.Colleges.Queries.GetAllColleges;
 using Sila.Application.Features.Academic.Colleges.Queries.GetCollegeById;
 using Microsoft.AspNetCore.Authorization;
+using Sila.Application.Features.Academic.Colleges.Queries.GetPagedColleges;
 
 namespace Sila.Api.Controllers;
 
@@ -28,6 +29,25 @@ public class CollegesController : ControllerBase
     public async Task<ActionResult<List<CollegeDto>>> GetAll()
     {
         var result = await _mediator.Send(new GetAllCollegesQuery());
+        return result.ToActionResult();
+    }
+
+    [HttpGet("paged")]
+    [Authorize(Policy = "Permission:Colleges.Read")]
+    public async Task<ActionResult<PagedCollegesDto>> GetAll(
+        [FromQuery] int pageNumber = 1, 
+        [FromQuery] int pageSize = 10,
+        [FromQuery] string? searchTerm = null)
+    {
+        var query = new GetPagedCollegesQuery
+        {
+          PageNumber = pageNumber,
+          PageSize = pageSize,
+          SearchTerm = searchTerm  
+        };
+
+        var result = await _mediator.Send(query);
+
         return result.ToActionResult();
     }
 

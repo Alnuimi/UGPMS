@@ -13,11 +13,12 @@ import { teamsService } from '../services/teamsService'
 import { deliverablesService } from '../services/deliverablesService'
 import { getStudentIdFromToken, getStaffIdFromToken } from '../utils/jwtUtils'
 import { useMemo } from 'react'
-import { 
-  Building2, 
-  GraduationCap, 
-  Users, 
-  FolderKanban, 
+
+import {
+  Building2,
+  GraduationCap,
+  Users,
+  FolderKanban,
   UserCheck,
   UsersRound,
   FileText,
@@ -35,6 +36,9 @@ import {
 } from 'lucide-react'
 import { GraduationProjectDto } from '../types/graduationProject'
 import { DeliverableDto } from '../types/deliverable'
+import { DepartmentHeadDashboard } from '../components/Dashboard/DepartmentHead/DepartmentHeadDashboard'
+
+import { AdminDashboard } from '../components/Dashboard/Admin/AdminDashboard'
 
 export default function Dashboard() {
   const { t, dir } = useTranslation()
@@ -47,6 +51,7 @@ export default function Dashboard() {
     if (!user) return null
     if (user.userType === 'Admin') return 'admin'
     if (user.userType === 'Staff' && hasRole('Supervisor')) return 'supervisor'
+    if (user.userType === 'Staff' && hasRole('DepartmentHead')) return 'departmentHead'
     if (user.userType === 'Student') return 'student'
     if (user.userType === 'Staff') return 'staff' // Staff but not supervisor
     return null
@@ -56,13 +61,13 @@ export default function Dashboard() {
   const staffId = useMemo(() => getStaffIdFromToken(), [])
 
   // Fetch all data (conditional based on role)
-  const { data: colleges, isLoading: collegesLoading } = useQuery('colleges', collegesService.getAll, { enabled: userRole === 'admin' })
-  const { data: departments, isLoading: departmentsLoading } = useQuery('departments', departmentsService.getAll, { enabled: userRole === 'admin' })
-  const { data: students, isLoading: studentsLoading } = useQuery('students', studentsService.getAll, { enabled: userRole === 'admin' })
-  const { data: staff, isLoading: staffLoading } = useQuery('universityStaff', universityStaffService.getAll, { enabled: userRole === 'admin' })
-  const { data: allProjects, isLoading: projectsLoading } = useQuery('graduationProjects', graduationProjectsService.getAll)
-  const { data: proposals, isLoading: proposalsLoading } = useQuery('proposals', projectProposalsService.getAll, { enabled: userRole === 'admin' })
+  // Note: specific dashboards now handle their own data fetching
   
+  const { data: students, isLoading: studentsLoading } = useQuery('students', studentsService.getAll, { enabled: false })
+  
+
+  const { data: proposals, isLoading: proposalsLoading } = useQuery('proposals', projectProposalsService.getAll, { enabled: false })
+
   // Student-specific data
   const { data: myTeams, isLoading: teamsLoading } = useQuery('myTeams', teamsService.getMyTeams, { enabled: userRole === 'student' && !!studentId })
   const { data: myProjects, isLoading: myProjectsLoading } = useQuery(
@@ -108,7 +113,7 @@ export default function Dashboard() {
     async () => {
       if (!supervisedProjects || supervisedProjects.length === 0) return []
       const deliverables = await Promise.all(
-        supervisedProjects.map(project => 
+        supervisedProjects.map(project =>
           deliverablesService.getByProject(project.id).catch(() => [])
         )
       )
@@ -117,9 +122,8 @@ export default function Dashboard() {
     { enabled: userRole === 'supervisor' && !!supervisedProjects && supervisedProjects.length > 0 }
   )
 
-  const isLoading = collegesLoading || departmentsLoading || studentsLoading || staffLoading || 
-                   projectsLoading || proposalsLoading || teamsLoading || notificationsLoading ||
-                   myProjectsLoading || supervisedProjectsLoading || deliverablesLoading
+  const isLoading = teamsLoading || notificationsLoading ||
+    myProjectsLoading || supervisedProjectsLoading || deliverablesLoading
 
   // Supervisor-specific computed values (must be at top level, not conditional)
   const deliverablesPendingReview = useMemo(() => {
@@ -176,15 +180,28 @@ export default function Dashboard() {
     )
   }
 
+  console.log('Role:', userRole)
+
+  // ========== SYSTEM ADMIN DASHBOARD ==========
+  if (userRole === 'admin') {
+    return <AdminDashboard />
+  }
+
+  // ========== DEPARTMENT HEAD DASHBOARD ==========
+  if (userRole === 'departmentHead') {
+    return <DepartmentHeadDashboard />
+  }
+
   // ========== STUDENT DASHBOARD ==========
   if (userRole === 'student') {
+    console.log('Student Role:', userRole)
     const currentProject = myProjects?.[0] || null
     const projectDeliverables = currentProject ? (allDeliverables?.filter(d => d.projectId === currentProject.id) || []) : []
     const completedDeliverables = projectDeliverables.filter(d => d.evaluations && d.evaluations.length > 0)
     const pendingDeliverables = projectDeliverables.filter(d => !d.evaluations || d.evaluations.length === 0)
-    
+
     // Find nearest deadline (simplified - using submittedDate as deadline reference)
-    const nearestDeadline = projectDeliverables.length > 0 
+    const nearestDeadline = projectDeliverables.length > 0
       ? projectDeliverables.sort((a, b) => new Date(a.submittedDate).getTime() - new Date(b.submittedDate).getTime())[0]
       : null
 
@@ -246,7 +263,7 @@ export default function Dashboard() {
             const props = kpi.link ? { to: kpi.link } : {}
             
             return (
-              <Component
+              <div
                 key={kpi.title}
                 {...props}
                 className="group card rounded-lg sm:rounded-xl p-3 sm:p-4 lg:p-6 shadow-md hover:shadow-xl transition-all duration-300"
@@ -277,7 +294,7 @@ export default function Dashboard() {
                   <p className="text-xs sm:text-sm mb-1 line-clamp-1" style={{ color: 'var(--color-muted)' }}>{kpi.title}</p>
                   <p className="text-xl sm:text-2xl lg:text-3xl font-bold" style={{ color: 'var(--color-text)' }}>{kpi.value}</p>
                 </div>
-              </Component>
+              </div>
             )
           })}
         </div>
@@ -338,7 +355,7 @@ export default function Dashboard() {
                 </Link>
               )}
             </div>
-            
+
             {latestSubmissions.length > 0 ? (
               <div className="space-y-2 sm:space-y-3">
                 {latestSubmissions.map((deliverable) => (
@@ -412,7 +429,7 @@ export default function Dashboard() {
                 <ArrowRight className={`w-3 h-3 sm:w-4 sm:h-4 ${isRTL ? 'rotate-180' : ''}`} />
               </Link>
             </div>
-            
+
             {recentNotifications.length > 0 ? (
               <div className="space-y-2 sm:space-y-3">
                 {recentNotifications.map((notification) => (
@@ -564,7 +581,7 @@ export default function Dashboard() {
                 <ArrowRight className={`w-3 h-3 sm:w-4 sm:h-4 ${isRTL ? 'rotate-180' : ''}`} />
               </Link>
             </div>
-            
+
             {reviewQueue.length > 0 ? (
               <div className="space-y-2 sm:space-y-3">
                 {reviewQueue.map((project) => (
@@ -622,7 +639,7 @@ export default function Dashboard() {
                 <span className="truncate">مواعيد قريبة</span>
               </h3>
             </div>
-            
+
             {nearDeadlines.length > 0 ? (
               <div className="space-y-2 sm:space-y-3">
                 {nearDeadlines.map((project) => (
@@ -664,6 +681,216 @@ export default function Dashboard() {
     )
   }
 
+  if (userRole === 'staff') {
+
+    const supervisorKPIs = [
+      {
+        title: 'بانتظار التقييم',
+        value: deliverablesPendingReview.length,
+        icon: Clock,
+        link: '/supervisor/projects',
+      },
+      {
+        title: 'اقتراحاتي',
+        value: supervisedProjects?.length || 0,
+        icon: GraduationCap,
+        link: '/supervisor/projects',
+      },
+      {
+        title: 'متأخرة',
+        value: overdueProjects.length,
+        icon: AlertCircle,
+        link: '/supervisor/projects',
+      },
+      {
+        title: 'تقييمات هذا الأسبوع',
+        value: thisWeekEvaluations,
+        icon: CheckCircle,
+        link: '/supervisor/projects',
+      },
+    ]
+
+    // Review queue (projects with pending deliverables, last 5)
+    const reviewQueue = projectsWithPendingDeliverables.slice(0, 5)
+
+    // Near deadlines (projects with upcoming deadlines - simplified)
+    const nearDeadlines = supervisedProjects
+      ?.filter(p => p.status === 'InProgress')
+      .slice(0, 3) || []
+
+    const recentNotifications = notifications?.slice(0, 3) || []
+
+    return (
+      <div className="space-y-4 sm:space-y-6">
+        {/* Welcome Section */}
+        <div className="rounded-lg sm:rounded-xl p-4 sm:p-6 lg:p-8 text-white shadow-lg" style={{ backgroundColor: 'var(--color-primary)' }}>
+          <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold mb-1 sm:mb-2">
+            {t('dashboard.welcome')}, {user?.username || 'User'} 👋
+          </h1>
+          <p className="text-xs sm:text-sm lg:text-base" style={{ color: 'rgba(255, 255, 255, 0.9)' }}>
+            لوحة تحكم الأكاديميين - إدارة المقترحات والتقييمات
+          </p>
+        </div>
+
+        {/* KPIs Grid */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4 lg:gap-6">
+          {supervisorKPIs.map((kpi) => {
+            const Icon = kpi.icon
+            return (
+              <Link
+                key={kpi.title}
+                to={kpi.link}
+                className="group card rounded-lg sm:rounded-xl p-3 sm:p-4 lg:p-6 shadow-md hover:shadow-xl transition-all duration-300"
+                style={{
+                  borderColor: 'var(--color-border)'
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.borderColor = 'var(--color-primary)'
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.borderColor = 'var(--color-border)'
+                }}
+              >
+                <div className="flex items-center justify-between mb-3 sm:mb-4">
+                  <div className="p-2 sm:p-3 rounded-lg group-hover:scale-110 transition-transform" style={{ backgroundColor: 'var(--color-primary)' }}>
+                    <Icon className="w-4 h-4 sm:w-5 sm:h-5 lg:w-6 lg:h-6 text-white" />
+                  </div>
+                  <ArrowRight className={`w-3 h-3 sm:w-4 sm:h-4 transition-colors ${isRTL ? 'rotate-180' : ''}`} style={{ color: 'var(--color-muted)' }} />
+                </div>
+                <div>
+                  <p className="text-xs sm:text-sm mb-1 line-clamp-1" style={{ color: 'var(--color-muted)' }}>{kpi.title}</p>
+                  <p className="text-xl sm:text-2xl lg:text-3xl font-bold" style={{ color: 'var(--color-text)' }}>{kpi.value}</p>
+                </div>
+              </Link>
+            )
+          })}
+        </div>
+
+        {/* Review Queue + Near Deadlines Grid */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
+          {/* Review Queue - spans 2 columns */}
+          <div className="lg:col-span-2 card rounded-lg sm:rounded-xl p-3 sm:p-4 lg:p-6">
+            <div className="flex items-center justify-between mb-3 sm:mb-4">
+              <h3 className="text-base sm:text-lg lg:text-xl font-bold flex items-center gap-2" style={{ color: 'var(--color-text)' }}>
+                <Eye className="w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0" style={{ color: 'var(--color-primary)' }} />
+                <span className="truncate">قائمة المراجعة</span>
+              </h3>
+              <Link
+                to="/supervisor/projects"
+                className="text-xs sm:text-sm font-medium flex items-center gap-1 flex-shrink-0"
+                style={{ color: 'var(--color-primary)' }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.color = 'var(--color-primary-dark)'
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.color = 'var(--color-primary)'
+                }}
+              >
+                <span className="hidden sm:inline">{t('dashboard.viewAll')}</span>
+                <ArrowRight className={`w-3 h-3 sm:w-4 sm:h-4 ${isRTL ? 'rotate-180' : ''}`} />
+              </Link>
+            </div>
+
+            {reviewQueue.length > 0 ? (
+              <div className="space-y-2 sm:space-y-3">
+                {reviewQueue.map((project) => (
+                  <div
+                    key={project.id}
+                    className="p-2 sm:p-3 rounded-lg border transition-all group"
+                    style={{
+                      borderColor: 'var(--color-border)',
+                      backgroundColor: 'transparent'
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.borderColor = 'var(--color-primary)'
+                      e.currentTarget.style.backgroundColor = 'var(--color-primary-soft)'
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.borderColor = 'var(--color-border)'
+                      e.currentTarget.style.backgroundColor = 'transparent'
+                    }}
+                  >
+                    <div className="flex items-center justify-between mb-1">
+                      <p className="font-medium text-sm sm:text-base line-clamp-1" style={{ color: 'var(--color-text)' }}>
+                        {project.title}
+                      </p>
+                      <button
+                        onClick={() => navigate(`/supervisor/projects/${project.id}`)}
+                        className="btn-primary text-xs px-3 py-1"
+                      >
+                        قيّم الآن
+                      </button>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs px-2 py-1 rounded-full" style={getStatusColor(project.status)}>
+                        {project.status}
+                      </span>
+                      <span className="text-xs" style={{ color: 'var(--color-muted)' }}>
+                        {project.studentName || 'غير محدد'}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="text-center py-6 sm:py-8" style={{ color: 'var(--color-muted)' }}>
+                <Eye className="w-10 h-10 sm:w-12 sm:h-12 mx-auto mb-2" style={{ color: 'var(--color-border)' }} />
+                <p className="text-xs sm:text-sm">لا توجد مشاريع تحتاج مراجعة</p>
+              </div>
+            )}
+          </div>
+
+          {/* Near Deadlines - spans 1 column */}
+          <div className="lg:col-span-1 card rounded-lg sm:rounded-xl p-3 sm:p-4 lg:p-6">
+            <div className="flex items-center justify-between mb-3 sm:mb-4">
+              <h3 className="text-base sm:text-lg lg:text-xl font-bold flex items-center gap-2" style={{ color: 'var(--color-text)' }}>
+                <Calendar className="w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0" style={{ color: 'var(--color-primary)' }} />
+                <span className="truncate">مواعيد قريبة</span>
+              </h3>
+            </div>
+
+            {nearDeadlines.length > 0 ? (
+              <div className="space-y-2 sm:space-y-3">
+                {nearDeadlines.map((project) => (
+                  <Link
+                    key={project.id}
+                    to={`/supervisor/projects/${project.id}`}
+                    className="block p-2 sm:p-3 rounded-lg border transition-all group"
+                    style={{
+                      borderColor: 'var(--color-border)',
+                      backgroundColor: 'transparent'
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.borderColor = 'var(--color-primary)'
+                      e.currentTarget.style.backgroundColor = 'var(--color-primary-soft)'
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.borderColor = 'var(--color-border)'
+                      e.currentTarget.style.backgroundColor = 'transparent'
+                    }}
+                  >
+                    <p className="font-medium text-sm sm:text-base mb-1 line-clamp-1 group-hover:transition-colors" style={{ color: 'var(--color-text)' }}>
+                      {project.title}
+                    </p>
+                    <span className="text-xs" style={{ color: 'var(--color-muted)' }}>
+                      {project.studentName || 'غير محدد'}
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            ) : (
+              <div className="text-center py-6 sm:py-8" style={{ color: 'var(--color-muted)' }}>
+                <Calendar className="w-10 h-10 sm:w-12 sm:h-12 mx-auto mb-2" style={{ color: 'var(--color-border)' }} />
+                <p className="text-xs sm:text-sm">لا توجد مواعيد قريبة</p>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  const { data: allProjects, isLoading: projectsLoading } = useQuery('graduationProjects', graduationProjectsService.getAll)
   // ========== ADMIN DASHBOARD ==========
   const activeProjects = allProjects?.filter(p => p.status !== 'Completed' && p.status !== 'Cancelled').length || 0
   const completedProjects = allProjects?.filter(p => p.status === 'Completed').length || 0
@@ -773,7 +1000,7 @@ export default function Dashboard() {
               <ArrowRight className={`w-3 h-3 sm:w-4 sm:h-4 ${isRTL ? 'rotate-180' : ''}`} />
             </Link>
           </div>
-          
+
           {recentProjects.length > 0 ? (
             <div className="space-y-2 sm:space-y-3">
               {recentProjects.map((project) => (
@@ -838,7 +1065,7 @@ export default function Dashboard() {
               <ArrowRight className={`w-3 h-3 sm:w-4 sm:h-4 ${isRTL ? 'rotate-180' : ''}`} />
             </Link>
           </div>
-          
+
           {recentNotifications.length > 0 ? (
             <div className="space-y-2 sm:space-y-3">
               {recentNotifications.map((notification) => (

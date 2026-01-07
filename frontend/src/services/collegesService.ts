@@ -1,9 +1,17 @@
 import api from './api'
-import { CollegeDto } from '../types/college'
+import { CollegeDto,PagedCollegesResponse } from '../types/college'
 
 export const collegesService = {
   getAll: async (): Promise<CollegeDto[]> => {
     const response = await api.get<CollegeDto[]>('/Colleges')
+    return response.data
+  },
+
+
+  getPagedAll: async (pageNumber: number = 1, pageSize: number = 10, searchTerm?: string): Promise<PagedCollegesResponse> => {
+    const response = await api.get<PagedCollegesResponse>('/Colleges/paged',
+      { params: { pageNumber, pageSize, searchTerm } }
+    )
     return response.data
   },
 

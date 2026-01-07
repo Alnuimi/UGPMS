@@ -12,6 +12,7 @@ public interface IGraduationProjectRepository
     Task<IEnumerable<GraduationProject>> GetByStudentIdAsync(Guid studentId, CancellationToken cancellationToken = default);
     Task<IEnumerable<GraduationProject>> GetBySupervisorIdAsync(Guid supervisorId, CancellationToken cancellationToken = default);
     Task<IEnumerable<GraduationProject>> GetAllAsync(CancellationToken cancellationToken = default);
+    Task<IEnumerable<GraduationProject>> GetByDepartmentAsync(Guid departmentId, CancellationToken cancellationToken = default);
     Task<Dictionary<Guid, string>> GetProjectTitlesByIdsAsync(IEnumerable<Guid> projectIds, CancellationToken cancellationToken = default);
     Task<bool> ExistsAsync(Guid id, CancellationToken cancellationToken = default);
     

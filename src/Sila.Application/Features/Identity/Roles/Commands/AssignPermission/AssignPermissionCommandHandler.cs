@@ -28,7 +28,7 @@ internal sealed class AssignPermissionCommandHandler : IRequestHandler<AssignPer
 
     public async Task<Result> Handle(AssignPermissionCommand request, CancellationToken cancellationToken)
     {
-        var role = await _roleRepository.GetByIdAsync(request.RoleId, cancellationToken);
+        var role = await _roleRepository.GetByIdWithPermissionsAsync(request.RoleId, cancellationToken);
         if (role == null)
         {
             return Result.Failure(Error.NotFound(
@@ -61,7 +61,7 @@ internal sealed class AssignPermissionCommandHandler : IRequestHandler<AssignPer
         var rolePermission = RolePermission.Create(role.Id, permission.Id);
         role.AddPermission(rolePermission);
 
-        _roleRepository.Update(role);
+        // _roleRepository.Update(role);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         // Log audit entry

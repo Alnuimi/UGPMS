@@ -98,13 +98,13 @@ export default function ProjectProposalsPage() {
               <div key={proposal.id} className="card hover:shadow-lg transition-shadow">
                 <div className="flex justify-between items-start mb-3">
                   <h3 className="text-lg font-bold" style={{ color: 'var(--color-text)' }}>{proposal.title}</h3>
-                  <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-semibold border" style={typeInfo.style}>
+                  <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-semibold border" >
                     {typeInfo.label}
                   </span>
                 </div>
                 <p className="text-sm mb-4 line-clamp-3" style={{ color: 'var(--color-muted)' }}>{proposal.description}</p>
                 <div className="flex items-center justify-between">
-                  <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-semibold border" style={statusInfo.style}>
+                  <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-semibold border">
                     {statusInfo.label}
                   </span>
                   {proposal.proposedByStaffName && (

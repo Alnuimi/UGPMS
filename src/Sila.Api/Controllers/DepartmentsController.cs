@@ -8,6 +8,7 @@ using Sila.Application.Features.Academic.Departments.Dtos;
 using Sila.Application.Features.Academic.Departments.Queries.GetAllDepartments;
 using Sila.Application.Features.Academic.Departments.Queries.GetDepartmentById;
 using Microsoft.AspNetCore.Authorization;
+using Sila.Application.Features.Academic.Departments.Queries.GetPagedDepartments;
 
 namespace Sila.Api.Controllers;
 
@@ -28,6 +29,25 @@ public class DepartmentsController : ControllerBase
     public async Task<ActionResult<List<DepartmentDto>>> GetAll()
     {
         var result = await _mediator.Send(new GetAllDepartmentsQuery());
+        return result.ToActionResult();
+    }
+
+    [HttpGet("paged")]
+    [Authorize(Policy = "Permission:Departments.Read")]
+    public async Task<ActionResult<PagedDepartmentsDto>> GetAll(
+        [FromQuery] int pageNumber = 1, 
+        [FromQuery] int pageSize = 10,
+        [FromQuery] string? searchTerm = null)
+    {
+        var query = new GetPagedDepartmentsQuery
+        {
+          PageNumber = pageNumber,
+          PageSize = pageSize,
+          SearchTerm = searchTerm  
+        };
+
+        var result = await _mediator.Send(query);
+
         return result.ToActionResult();
     }
 

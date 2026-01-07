@@ -7,17 +7,17 @@ export interface Permission {
   category: string
 }
 
-export interface Role {
+export interface Role<TPermission = string> {
   id: string
   name: string
   description: string
   isSystemRole: boolean
   permissionCount?: number
-  permissions?: string[]
+  permissions?:  TPermission[]
 }
 
-export interface RoleDetail extends Role {
-  permissions: PermissionDto[]
+export interface RoleDetail extends Role<PermissionDto> {} {
+ 
 }
 
 export interface PermissionDto {

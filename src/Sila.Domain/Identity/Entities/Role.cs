@@ -85,7 +85,7 @@ public class Role : BaseEntity
             throw new InvalidOperationException("Permission already assigned to this role");
 
         _rolePermissions.Add(rolePermission);
-        MarkAsUpdated();
+        // MarkAsUpdated();
     }
 
     public void RemovePermission(Guid permissionId)

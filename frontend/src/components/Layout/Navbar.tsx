@@ -1,10 +1,10 @@
-import { useNavigate } from 'react-router-dom'
-import { GraduationCap, User, LogOut, Menu } from 'lucide-react'
+import { useNavigate, useLocation } from 'react-router-dom'
+import { GraduationCap, User, LogOut, Menu, Search, Settings } from 'lucide-react'
 import { useAuth } from '../../auth/useAuth'
 import LanguageSwitcher from '../LanguageSwitcher'
 import NotificationBell from '../NotificationBell'
 import { useTranslation } from '../../i18n/useTranslation'
-import { useState } from 'react'
+import { useState, useRef, useEffect, useMemo } from 'react'
 import toast from 'react-hot-toast'
 
 interface NavbarProps {
@@ -15,8 +15,111 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
   const { user, logout } = useAuth()
   const { t, dir } = useTranslation()
   const navigate = useNavigate()
+  const location = useLocation()
   const [isLoggingOut, setIsLoggingOut] = useState(false)
+  const [searchTerm, setSearchTerm] = useState('')
+  const [isUserMenuOpen, setIsUserMenuOpen] = useState(false)
   const isRTL = dir === 'rtl'
+  const menuRef = useRef<HTMLDivElement>(null)
+
+  // Get breadcrumbs and page title from current path
+  const { breadcrumbs, pageTitle } = useMemo(() => {
+    const path = location.pathname
+    const pathSegments = path.split('/').filter(Boolean)
+    
+    // Map paths to translations
+    const pathMap: Record<string, { breadcrumb: string; title: string; category?: string }> = {
+      'dashboard': { breadcrumb: t('sidebar.dashboard'), title: t('sidebar.dashboard'), category: 'dashboard' },
+      'project-lifecycle': { breadcrumb: t('sidebar.projectLifecycle'), title: t('sidebar.projectLifecycle'), category: 'projectManagement' },
+      'projects': { breadcrumb: t('sidebar.projects'), title: t('sidebar.projects'), category: 'projectManagement' },
+      'project-proposals': { breadcrumb: t('sidebar.proposals'), title: t('sidebar.proposals'), category: 'projectManagement' },
+      'deliverables': { breadcrumb: t('sidebar.deliverables'), title: t('sidebar.deliverables'), category: 'deliverablesTracking' },
+      'teams': { breadcrumb: t('sidebar.teams'), title: t('sidebar.teams'), category: 'administration' },
+      'notifications': { breadcrumb: t('sidebar.notifications'), title: t('sidebar.notifications'), category: 'deliverablesTracking' },
+      'colleges': { breadcrumb: t('sidebar.colleges'), title: t('sidebar.colleges'), category: 'administration' },
+      'departments': { breadcrumb: t('sidebar.departments'), title: t('sidebar.departments'), category: 'administration' },
+      'students': { breadcrumb: t('sidebar.students'), title: t('sidebar.students'), category: 'administration' },
+      'staff': { breadcrumb: t('sidebar.staff'), title: t('sidebar.staff'), category: 'administration' },
+      'settings': { breadcrumb: t('sidebar.settings'), title: t('sidebar.settings'), category: 'settings' },
+      'admin': { breadcrumb: t('sidebar.admin'), title: t('sidebar.admin'), category: 'administration' },
+      'department-head': { breadcrumb: t('sidebar.departmentHeadProposals'), title: t('sidebar.departmentHeadProposals'), category: 'projectManagement' },
+      'supervisor': { breadcrumb: t('sidebar.supervisorProjects'), title: t('sidebar.supervisorProjects'), category: 'projectManagement' },
+    }
+
+    const breadcrumbItems = [
+      { label: t('navbar.home') || 'Home', path: '/dashboard' }
+    ]
+
+    if (pathSegments.length > 0) {
+      const firstSegment = pathSegments[0]
+      const pathInfo = pathMap[firstSegment]
+      
+      if (pathInfo) {
+        // Add category if exists
+        if (pathInfo.category) {
+          const categoryLabel = t(`sidebar.groups.${pathInfo.category}`) || pathInfo.category
+          breadcrumbItems.push({ 
+            label: categoryLabel, 
+            path: `/${firstSegment}` 
+          })
+        }
+        
+        // Add current page
+        breadcrumbItems.push({ 
+          label: pathInfo.breadcrumb, 
+          path: `/${firstSegment}` 
+        })
+        
+        // Handle nested routes (e.g., /teams/:id)
+        if (pathSegments.length > 1) {
+          const secondSegment = pathSegments[1]
+          // For dynamic routes, show the segment as is or try to get more info
+          breadcrumbItems.push({ 
+            label: secondSegment, 
+            path: `/${firstSegment}/${secondSegment}` 
+          })
+        }
+      } else {
+        // Fallback for unknown paths
+        breadcrumbItems.push({ 
+          label: firstSegment, 
+          path: `/${firstSegment}` 
+        })
+      }
+    } else {
+      // Dashboard page
+      breadcrumbItems.push({ 
+        label: t('navbar.dashboards') || 'Dashboards', 
+        path: '/dashboard' 
+      })
+      breadcrumbItems.push({ 
+        label: t('sidebar.dashboard'), 
+        path: '/dashboard' 
+      })
+    }
+
+    const currentPageTitle = pathSegments.length > 0 
+      ? (pathMap[pathSegments[0]]?.title || pathSegments[0])
+      : t('sidebar.dashboard')
+
+    return {
+      breadcrumbs: breadcrumbItems,
+      pageTitle: currentPageTitle
+    }
+  }, [location.pathname, t])
+
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
+        setIsUserMenuOpen(false)
+      }
+    }
+    
+    if (isUserMenuOpen) {
+      document.addEventListener('mousedown', handleClickOutside)
+      return () => document.removeEventListener('mousedown', handleClickOutside)
+    }
+  }, [isUserMenuOpen])
 
   const handleLogout = async () => {
     setIsLoggingOut(true)
@@ -41,60 +144,195 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
   }
 
   return (
-    <nav className="shadow-2xl relative overflow-hidden" style={{ backgroundColor: 'var(--color-primary)', borderBottom: '4px solid var(--color-accent)' }}>
-      <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent animate-pulse"></div>
-      <div className={`px-3 sm:px-4 lg:px-6 py-3 sm:py-4 relative z-10`}>
-        <div className="flex items-center justify-between">
-          {/* Left side - Logo + Menu button */}
-          <div className={`flex items-center ${isRTL ? 'gap-2 sm:gap-3' : 'gap-2 sm:gap-3'}`}>
+    <nav 
+      className="shadow-lg relative"
+      style={{ 
+        backgroundColor: 'var(--color-surface)', 
+        borderBottom: '1px solid var(--color-border)'
+      }}
+    >
+      <div className={`px-3 sm:px-4 lg:px-6 py-3 sm:py-4`}>
+        <div className="flex items-center justify-between gap-4">
+          {/* Left side - Logo + Menu button + Breadcrumbs + Title */}
+          <div className={`flex items-center ${isRTL ? 'gap-2 sm:gap-3' : 'gap-2 sm:gap-3'} flex-1 min-w-0`}>
             {/* Menu button for mobile */}
             <button
               onClick={onMenuClick}
-              className="lg:hidden p-2 text-white hover:bg-white/20 rounded-lg transition-all"
+              className="lg:hidden p-2 rounded-lg transition-colors"
+              style={{ 
+                color: 'var(--color-text)',
+                backgroundColor: 'transparent'
+              }}
+              onMouseEnter={(e) => e.currentTarget.style.backgroundColor = 'var(--color-surface-2)'}
+              onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
               aria-label="Toggle menu"
             >
               <Menu className="w-5 h-5" />
             </button>
             
-            <div className="bg-white/20 backdrop-blur-md rounded-xl sm:rounded-2xl p-2 sm:p-3 shadow-xl transform hover:scale-110 hover:rotate-3 transition-all duration-300 border border-white/30">
-              <GraduationCap className="w-5 h-5 sm:w-6 sm:h-6 lg:w-7 lg:h-7 text-white" />
+            {/* Logo - Hidden on small screens when menu is visible */}
+            <div 
+              className="hidden lg:block rounded-xl p-2 shadow-lg border"
+              style={{
+                backgroundColor: 'var(--color-primary-soft)',
+                borderColor: 'var(--color-border)',
+                boxShadow: 'var(--shadow-md)'
+              }}
+            >
+              <GraduationCap 
+                className="w-5 h-5" 
+                style={{ color: 'var(--color-primary)' }}
+              />
             </div>
-            <div className="hidden sm:block">
-              <h1 className="text-xl sm:text-2xl font-bold text-white drop-shadow-lg">صلة</h1>
-              <p className="text-xs text-purple-100 font-medium hidden md:block">{t('navbar.tagline')}</p>
+            
+            {/* Breadcrumbs - Hidden on small screens */}
+            <div className={`hidden sm:flex items-center gap-1 text-sm ${isRTL ? 'flex-row-reverse' : ''}`} style={{ color: 'var(--color-muted)' }}>
+              {breadcrumbs.map((item, index) => (
+                <span key={index} className={isRTL ? 'flex-row-reverse' : ''}>
+                  {index > 0 && <span className="mx-1">/</span>}
+                  {index === breadcrumbs.length - 1 ? (
+                    <span style={{ color: 'var(--color-text)' }}>{item.label}</span>
+                  ) : (
+                    <span 
+                      className="cursor-pointer hover:opacity-70"
+                      onClick={() => navigate(item.path)}
+                    >
+                      {item.label}
+                    </span>
+                  )}
+                </span>
+              ))}
             </div>
+            
+            {/* Title */}
+            <h1 className="text-lg sm:text-xl font-bold truncate" style={{ color: 'var(--color-text)' }}>
+              {pageTitle}
+            </h1>
           </div>
           
-          {/* Right side - Actions */}
-          <div className={`flex items-center ${isRTL ? 'gap-2 sm:gap-3 lg:gap-4' : 'gap-2 sm:gap-3 lg:gap-4'}`}>
+          {/* Right side - Search + Icons */}
+          <div className={`flex items-center ${isRTL ? 'gap-2 sm:gap-3' : 'gap-2 sm:gap-3'}`}>
             <LanguageSwitcher />
             
-            {user && (
+            {/* Search Input - Hidden on mobile */}
+            <div className={`relative hidden md:block ${isRTL ? 'order-last' : ''}`}>
+              <Search 
+                className={`absolute top-1/2 transform -translate-y-1/2 w-4 h-4 ${isRTL ? 'right-3' : 'left-3'}`}
+                style={{ color: 'var(--color-muted)' }}
+              />
+              <input
+                type="text"
+                placeholder={t('navbar.searchPlaceholder') || 'Type here...'}
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className={`${isRTL ? 'pr-10 pl-4' : 'pl-10 pr-4'} py-2 rounded-lg border text-sm`}
+                style={{
+                  backgroundColor: 'var(--color-surface)',
+                  borderColor: 'var(--color-border)',
+                  color: 'var(--color-text)',
+                  minWidth: '200px',
+                  maxWidth: '300px'
+                }}
+              />
+            </div>
+
+            {user ? (
               <>
-                <NotificationBell />
-                
-                {/* User info - Hidden on small screens */}
-                <div className="hidden md:flex items-center gap-2 lg:gap-3 bg-white/20 backdrop-blur-md px-3 lg:px-4 py-2 rounded-xl border border-white/30 shadow-lg">
-                  <div className="bg-white/30 rounded-full p-1.5 lg:p-2">
-                    <User className="w-3 h-3 lg:w-4 lg:h-4 text-white" />
-                  </div>
-                  <div className={isRTL ? 'text-left' : 'text-right'}>
-                    <p className="text-xs lg:text-sm font-semibold text-white">{user.username}</p>
-                    <p className="text-xs text-purple-100 hidden lg:block">{getUserTypeLabel(user.userType)}</p>
-                  </div>
+                {/* User Menu Button */}
+                <div ref={menuRef} className="relative">
+                  <button
+                    onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
+                    className="flex items-center gap-2 px-2 sm:px-3 py-2 rounded-lg transition-colors"
+                    style={{ 
+                      color: 'var(--color-text)',
+                      backgroundColor: isUserMenuOpen ? 'var(--color-surface-2)' : 'transparent'
+                    }}
+                    onMouseEnter={(e) => {
+                      if (!isUserMenuOpen) {
+                        e.currentTarget.style.backgroundColor = 'var(--color-surface-2)'
+                      }
+                    }}
+                    onMouseLeave={(e) => {
+                      if (!isUserMenuOpen) {
+                        e.currentTarget.style.backgroundColor = 'transparent'
+                      }
+                    }}
+                  >
+                    <User className="w-5 h-5" />
+                    <span className="hidden lg:inline text-sm font-medium">{user.username}</span>
+                  </button>
+
+                  {/* User Menu Dropdown */}
+                  {isUserMenuOpen && (
+                    <div 
+                      className={`absolute top-full mt-2 min-w-[200px] rounded-lg shadow-xl border py-2 z-50 ${isRTL ? 'left-0' : 'right-0'}`}
+                      style={{
+                        backgroundColor: 'var(--color-surface)',
+                        borderColor: 'var(--color-border)'
+                      }}
+                    >
+                      <div className="px-4 py-2 border-b" style={{ borderColor: 'var(--color-border)' }}>
+                        <p className="text-sm font-semibold" style={{ color: 'var(--color-text)' }}>{user.username}</p>
+                        <p className="text-xs" style={{ color: 'var(--color-muted)' }}>{getUserTypeLabel(user.userType)}</p>
+                      </div>
+                      <button
+                        onClick={() => { navigate('/profile'); setIsUserMenuOpen(false) }}
+                        className="w-full flex items-center gap-3 px-4 py-2.5 transition-colors"
+                        style={{ color: 'var(--color-text)' }}
+                        onMouseEnter={(e) => e.currentTarget.style.backgroundColor = 'var(--color-surface-2)'}
+                        onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
+                      >
+                        <User className="w-4 h-4" />
+                        <span className="text-sm">{t('sidebar.profile')}</span>
+                      </button>
+                      <div className="border-t my-1" style={{ borderColor: 'var(--color-border)' }} />
+                      <button
+                        onClick={handleLogout}
+                        disabled={isLoggingOut}
+                        className="w-full flex items-center gap-3 px-4 py-2.5 transition-colors"
+                        style={{ color: 'var(--color-danger)' }}
+                        onMouseEnter={(e) => e.currentTarget.style.backgroundColor = 'rgba(244, 63, 94, 0.1)'}
+                        onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
+                      >
+                        <LogOut className="w-4 h-4" />
+                        <span className="text-sm">{isLoggingOut ? t('common.loading') : t('navbar.logout')}</span>
+                      </button>
+                    </div>
+                  )}
                 </div>
-                
-                {/* Logout button - Icon only on mobile */}
+
+                {/* Settings Icon */}
                 <button
-                  onClick={handleLogout}
-                  disabled={isLoggingOut}
-                  className="flex items-center gap-1 sm:gap-2 px-2 sm:px-4 py-2 text-white hover:bg-white/20 rounded-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed border border-white/30"
-                  title={t('navbar.logout')}
+                  onClick={() => navigate('/settings')}
+                  className="p-2 rounded-lg transition-colors"
+                  style={{ 
+                    color: 'var(--color-text)',
+                    backgroundColor: 'transparent'
+                  }}
+                  onMouseEnter={(e) => e.currentTarget.style.backgroundColor = 'var(--color-surface-2)'}
+                  onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
+                  title={t('sidebar.settings')}
                 >
-                  <LogOut className="w-4 h-4" />
-                  <span className="text-sm font-medium hidden sm:inline">{t('navbar.logout')}</span>
+                  <Settings className="w-5 h-5" />
                 </button>
+
+                {/* Notifications Icon */}
+                <NotificationBell />
               </>
+            ) : (
+              <button
+                onClick={() => navigate('/login')}
+                className="flex items-center gap-2 px-2 sm:px-3 py-2 rounded-lg transition-colors"
+                style={{ 
+                  color: 'var(--color-text)',
+                  backgroundColor: 'transparent'
+                }}
+                onMouseEnter={(e) => e.currentTarget.style.backgroundColor = 'var(--color-surface-2)'}
+                onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
+              >
+                <User className="w-5 h-5" />
+                <span className="hidden sm:inline text-sm font-medium">{t('auth.login.signIn')}</span>
+              </button>
             )}
           </div>
         </div>

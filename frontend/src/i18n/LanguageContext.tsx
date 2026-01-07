@@ -3,7 +3,7 @@ import arTranslations from './translations/ar.json'
 import enTranslations from './translations/en.json'
 
 type Language = 'ar' | 'en'
-type Translations = typeof arTranslations
+// type Translations = typeof arTranslations
 
 interface LanguageContextType {
   language: Language
@@ -11,7 +11,9 @@ interface LanguageContextType {
   t: (key: string, params?: Record<string, string | number>) => string
   dir: 'rtl' | 'ltr'
 }
-
+type Translations = {
+  [key: string]: string | Translations
+}
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined)
 
 const translations: Record<Language, Translations> = {

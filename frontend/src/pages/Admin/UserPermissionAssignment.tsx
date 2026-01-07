@@ -7,7 +7,8 @@ import { Search, UserCircle, Plus, X, Loader2, Key, ChevronDown, ChevronUp } fro
 import { UserWithRoles, Permission } from '../../types/admin'
 
 export default function UserPermissionAssignment() {
-  const { t, isRTL } = useTranslation()
+  const { t, dir } = useTranslation()
+   const isRTL = dir === 'rtl'
   const { 
     users, 
     permissions, 

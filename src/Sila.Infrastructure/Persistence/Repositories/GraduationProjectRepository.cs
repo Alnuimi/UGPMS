@@ -53,6 +53,33 @@ internal sealed class GraduationProjectRepository : IGraduationProjectRepository
             .ToListAsync(cancellationToken);
     }
 
+    public async Task<IEnumerable<GraduationProject>> GetByDepartmentAsync(Guid departmentId, CancellationToken cancellationToken = default)
+    {
+        var studentIds = await _context.Students
+            .Where(s => s.DepartmentId == departmentId)
+            .Select(s => s.Id)
+            .Distinct()
+            .ToListAsync(cancellationToken);
+
+        if (!studentIds.Any())
+        {
+            return Enumerable.Empty<GraduationProject>();
+        }
+
+        var teamIds = await _context.Teams
+            .Where(t => t.LeaderId.HasValue && studentIds.Contains(t.LeaderId.Value))
+            .Select(t => t.Id)
+            .Distinct()
+            .ToListAsync(cancellationToken);
+
+        return await _context.GraduationProjects
+            .Where(p => (p.TeamId.HasValue && teamIds.Contains(p.TeamId.Value)) || 
+                        (p.StudentId.HasValue && studentIds.Contains(p.StudentId.Value)))
+            .Include(p => p.Supervisors)
+            .Include(p => p.DiscussionCommittees)
+            .ToListAsync(cancellationToken);
+    }
+
     public async Task<Dictionary<Guid, string>> GetProjectTitlesByIdsAsync(IEnumerable<Guid> projectIds, CancellationToken cancellationToken = default)
     {
         var projectList = await _context.GraduationProjects
@@ -175,6 +202,6 @@ internal sealed class GraduationProjectRepository : IGraduationProjectRepository
         _context.DiscussionCommittees.Remove(committee);
     }
 
-  
+    
 }
 

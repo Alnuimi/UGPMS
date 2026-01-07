@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Sila.Application.Features.Notifications.Commands.MarkNotificationAsRead;
 using Sila.Application.Features.Notifications.Dtos;
 using Sila.Application.Features.Notifications.Queries.GetUserNotifications;
+using Sila.Application.Features.Notifications.Commands.SendBatchNotifications;
 using Microsoft.AspNetCore.Authorization;
 
 namespace Sila.Api.Controllers;
@@ -33,6 +34,12 @@ public class NotificationsController : ControllerBase
     {
         await _mediator.Send(new MarkNotificationAsReadCommand { Id = id });
         return NoContent();
+    }
+    [HttpPost("send-batch")]
+    public async Task<IActionResult> SendBatch([FromBody] SendBatchNotificationsCommand command)
+    {
+        await _mediator.Send(command);
+        return Ok();
     }
 }
 

@@ -8,6 +8,8 @@ using Sila.Application.Features.Academic.Students.Dtos;
 using Sila.Application.Features.Academic.Students.Queries.GetAllStudents;
 using Sila.Application.Features.Academic.Students.Queries.GetStudentById;
 using Microsoft.AspNetCore.Authorization;
+using Sila.Application.Features.Academic.Students.Queries.GetPagedStudents;
+using Sila.Application.Features.Academic.Students.Queries.GetPagedStudentsByDepartment;
 
 namespace Sila.Api.Controllers;
 
@@ -28,6 +30,47 @@ public class StudentsController : ControllerBase
     public async Task<ActionResult<List<StudentDto>>> GetAll()
     {
         var result = await _mediator.Send(new GetAllStudentsQuery());
+        return result.ToActionResult();
+    }
+
+    [HttpGet("paged")]
+    [Authorize(Policy = "Permission:Students.Read")]
+    public async Task<ActionResult<PagedStudentsDto>> GetAll(
+        [FromQuery] int pageNumber = 1, 
+        [FromQuery] int pageSize = 10,
+        [FromQuery] string? searchTerm = null,
+        [FromQuery] Guid? departmentId = null)
+    {
+        var query = new GetPagedStudentsQuery
+        {
+          PageNumber = pageNumber,
+          PageSize = pageSize,
+          SearchTerm = searchTerm,
+          DepartmentId = departmentId
+        };
+
+        var result = await _mediator.Send(query);
+
+        return result.ToActionResult();
+    }
+     [HttpGet("by-department/{departmentId}")]
+    [Authorize(Policy = "Permission:Students.Read")]
+    public async Task<ActionResult<PagedStudentsDto>> GetStudentsByDepartment(
+        Guid departmentId,
+        [FromQuery] int pageNumber = 1, 
+        [FromQuery] int pageSize = 10,
+        [FromQuery] string? searchTerm = null)
+    {
+        var query = new GetPagedStudentsByDepartmentQuery
+        {
+          PageNumber = pageNumber,
+          PageSize = pageSize,
+          SearchTerm = searchTerm,
+          DepartmentId = departmentId
+        };
+
+        var result = await _mediator.Send(query);
+
         return result.ToActionResult();
     }
 

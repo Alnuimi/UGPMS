@@ -5,6 +5,7 @@ import { graduationProjectsService } from '../../services/graduationProjectsServ
 import { studentsService } from '../../services/studentsService'
 import { GraduationProjectDto } from '../../types/graduationProject'
 import { X } from 'lucide-react'
+import { useTranslation } from '../../i18n/useTranslation'
 
 interface ProjectModalProps {
   project: GraduationProjectDto | null
@@ -16,6 +17,7 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
   const [description, setDescription] = useState('')
   const [studentId, setStudentId] = useState('')
   const queryClient = useQueryClient()
+  const { t } = useTranslation()
 
   const { data: students } = useQuery('students', studentsService.getAll)
 
@@ -34,11 +36,11 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
   const createMutation = useMutation(graduationProjectsService.create, {
     onSuccess: () => {
       queryClient.invalidateQueries('graduationProjects')
-      toast.success('تم إنشاء المشروع بنجاح')
+      toast.success(t('admin.projectsPage.modal.createSuccess'))
       onClose()
     },
     onError: (error: any) => {
-      toast.error(error?.response?.data?.message || 'حدث خطأ أثناء إنشاء المشروع')
+      toast.error(error?.response?.data?.message || t('admin.projectsPage.modal.createError'))
     },
   })
 
@@ -48,11 +50,11 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
     {
       onSuccess: () => {
         queryClient.invalidateQueries('graduationProjects')
-        toast.success('تم تحديث المشروع بنجاح')
+        toast.success(t('admin.projectsPage.modal.updateSuccess'))
         onClose()
       },
       onError: (error: any) => {
-        toast.error(error?.response?.data?.message || 'حدث خطأ أثناء تحديث المشروع')
+        toast.error(error?.response?.data?.message || t('admin.projectsPage.modal.updateError'))
       },
     }
   )
@@ -64,11 +66,11 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
       await updateMutation.mutateAsync({ id: project.id, title, description })
     } else {
       if (!studentId) {
-        toast.error('يرجى اختيار الطالب')
+        toast.error(t('admin.projectsPage.modal.errors.selectStudent'))
         return
       }
       if (title.length < 5) {
-        toast.error('عنوان المشروع يجب أن يكون 5 أحرف على الأقل')
+        toast.error(t('admin.projectsPage.modal.errors.titleLength'))
         return
       }
       await createMutation.mutateAsync({ title, description, studentId })
@@ -82,7 +84,7 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
           <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent"></div>
           <div className="flex justify-between items-center relative z-10">
             <h3 className="text-xl font-bold text-white drop-shadow-lg">
-              {project ? 'تعديل المشروع' : 'إضافة مشروع جديد'}
+              {project ? t('admin.projectsPage.modal.editTitle') : t('admin.projectsPage.modal.createTitle')}
             </h3>
             <button 
               onClick={onClose} 
@@ -97,7 +99,7 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
           {!project && (
             <div>
               <label className="block text-sm font-semibold mb-2" style={{ color: 'var(--color-text)' }}>
-                الطالب
+                {t('admin.projectsPage.modal.studentLabel')}
               </label>
               <select
                 value={studentId}
@@ -106,7 +108,7 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
                 required={!project}
                 disabled={!!project}
               >
-                <option value="">اختر الطالب</option>
+                <option value="">{t('admin.projectsPage.modal.chooseStudent')}</option>
                 {students?.map((student) => (
                   <option key={student.id} value={student.id}>
                     {student.name} ({student.studentNumber}) - {student.departmentName}
@@ -118,52 +120,54 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
 
           <div>
             <label className="block text-sm font-semibold mb-2" style={{ color: 'var(--color-text)' }}>
-              عنوان المشروع
+              {t('admin.projectsPage.modal.titleLabel')}
             </label>
             <input
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               className="input-field focus:ring-indigo-500 focus:border-indigo-500"
-              placeholder="أدخل عنوان المشروع"
+              placeholder={t('admin.projectsPage.modal.titlePlaceholder')}
               required
               minLength={5}
               maxLength={200}
             />
-            <p className="text-xs text-gray-500 mt-1">يجب أن يكون العنوان بين 5 و 200 حرف</p>
+            <p className="text-xs text-gray-500 mt-1">{t('admin.projectsPage.modal.titleHelp')}</p>
           </div>
 
           <div>
             <label className="block text-sm font-semibold mb-2" style={{ color: 'var(--color-text)' }}>
-              وصف المشروع
+              {t('admin.projectsPage.modal.descriptionLabel')}
             </label>
             <textarea
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               className="input-field focus:ring-indigo-500 focus:border-indigo-500 min-h-[120px] resize-none"
-              placeholder="أدخل وصف المشروع"
+              placeholder={t('admin.projectsPage.modal.descriptionPlaceholder')}
               required
             />
           </div>
 
-          <div className="flex justify-end space-x-2 space-x-reverse pt-4 border-t" style={{ borderColor: 'var(--color-border)' }}>
+          <div className="flex justify-end gap-2 pt-4 border-t" style={{ borderColor: 'var(--color-border)' }}>
             <button 
               type="button" 
               onClick={onClose} 
               className="btn-secondary px-6"
+               style={{ backgroundColor: 'var(--color-surface)', color: 'var(--color-text)', border: '1px solid var(--color-border)', minWidth: '110px' }}
             >
-              إلغاء
+              {t('common.cancel')}
             </button>
             <button
               type="submit"
-              className="btn-primary px-6 shadow-lg hover:shadow-xl transition-shadow"
+              className="btn-primary px-6 py-2 shadow-lg hover:shadow-xl transition-shadow"
+              style={{ minWidth: '110px' }}
               disabled={createMutation.isLoading || updateMutation.isLoading}
             >
               {createMutation.isLoading || updateMutation.isLoading
-                ? 'جاري الحفظ...'
+                ? t('saving')
                 : project
-                ? 'تحديث'
-                : 'إضافة'}
+                ? t('admin.projectsPage.modal.update')
+                : t('admin.projectsPage.modal.create')}
             </button>
           </div>
         </form>

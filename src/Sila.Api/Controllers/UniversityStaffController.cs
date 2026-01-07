@@ -7,7 +7,9 @@ using Sila.Application.Features.Academic.UniversityStaff.Commands.UpdateUniversi
 using Sila.Application.Features.Academic.UniversityStaff.Dtos;
 using Sila.Application.Features.Academic.UniversityStaff.Queries.GetAllUniversityStaff;
 using Sila.Application.Features.Academic.UniversityStaff.Queries.GetUniversityStaffById;
+using Sila.Application.Features.Academic.UniversityStaff.Queries.GetUniversityStaffByDepartmentId;
 using Microsoft.AspNetCore.Authorization;
+using Sila.Application.Features.Academic.UniversityStaff.Queries.GetPagedUniversityStaffs;
 
 namespace Sila.Api.Controllers;
 
@@ -31,11 +33,38 @@ public class UniversityStaffController : ControllerBase
         return result.ToActionResult();
     }
 
+    [HttpGet("paged")]
+    [Authorize(Policy = "Permission:UniversityStaff.Read")]
+    public async Task<ActionResult<PagedUniversityStaffsDto>> GetAll(
+        [FromQuery] int pageNumber = 1, 
+        [FromQuery] int pageSize = 10,
+        [FromQuery] string? searchTerm = null)
+    {
+        var query = new GetPagedUniversityStaffsQuery
+        {
+          PageNumber = pageNumber,
+          PageSize = pageSize,
+          SearchTerm = searchTerm  
+        };
+
+        var result = await _mediator.Send(query);
+
+        return result.ToActionResult();
+    }
+
     [HttpGet("{id}")]
     [Authorize(Policy = "Permission:UniversityStaff.Read")]
     public async Task<ActionResult<UniversityStaffDto>> GetById(Guid id)
     {
         var result = await _mediator.Send(new GetUniversityStaffByIdQuery { Id = id });
+        return result.ToActionResult();
+    }
+
+    [HttpGet("department/{departmentId}")]
+    [Authorize] // ✅ بدون صلاحية UniversityStaff.Read - أي مستخدم مسجل يمكنه الوصول
+    public async Task<ActionResult<List<UniversityStaffDto>>> GetByDepartmentId(Guid departmentId)
+    {
+        var result = await _mediator.Send(new GetUniversityStaffByDepartmentIdQuery(departmentId));
         return result.ToActionResult();
     }
 

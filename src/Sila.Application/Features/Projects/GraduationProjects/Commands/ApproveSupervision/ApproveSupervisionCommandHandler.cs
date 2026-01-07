@@ -82,26 +82,26 @@ internal sealed class ApproveSupervisionCommandHandler : IRequestHandler<Approve
                 }
 
                 // Send notification to team members about final approval
-                if (proposal.AssignedTeamId.HasValue)
-                {
-                    var proposalTeam = await _teamRepository.GetByIdAsync(proposal.AssignedTeamId.Value, cancellationToken);
-                    if (proposalTeam != null)
-                    {
-                        foreach (var member in proposalTeam.Members)
-                        {
-                            var notification = Domain.Common.Entities.Notification.Create(
-                                member.StudentId,
-                                Domain.Common.ValueObjects.UserType.Student,
-                                "الموافقة النهائية على المشروع",
-                                $"تمت الموافقة النهائية على مشروع '{proposal.Title}'. يمكنكم الآن البدء في العمل.",
-                                Domain.Common.ValueObjects.NotificationType.ProposalApproved,
-                                proposal.Id,
-                                "ProjectProposal"
-                            );
-                            await _notificationRepository.AddAsync(notification, cancellationToken);
-                        }
-                    }
-                }
+                // if (proposal.AssignedTeamId.HasValue)
+                // {
+                //     var proposalTeam = await _teamRepository.GetByIdAsync(proposal.AssignedTeamId.Value, cancellationToken);
+                //     if (proposalTeam != null)
+                //     {
+                //         foreach (var member in proposalTeam.Members)
+                //         {
+                //             var notification = Domain.Common.Entities.Notification.Create(
+                //                 member.StudentId,
+                //                 Domain.Common.ValueObjects.UserType.Student,
+                //                 "الموافقة النهائية على المشروع",
+                //                 $"تمت الموافقة النهائية على مشروع '{proposal.Title}'. يمكنكم الآن البدء في العمل.",
+                //                 Domain.Common.ValueObjects.NotificationType.ProposalApproved,
+                //                 proposal.Id,
+                //                 "ProjectProposal"
+                //             );
+                //             await _notificationRepository.AddAsync(notification, cancellationToken);
+                //         }
+                //     }
+                // }
             }
         }
         

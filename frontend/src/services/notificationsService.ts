@@ -10,5 +10,9 @@ export const notificationsService = {
   markAsRead: async (id: string): Promise<void> => {
     await api.put(`/Notifications/${id}/read`)
   },
+
+  send: async (data: { userIds: string[]; title: string; message: string; type: string }): Promise<void> => {
+    await api.post('/Notifications/send-batch', data)
+  },
 }
 

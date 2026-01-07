@@ -6,6 +6,7 @@ public class TeamDto
     public Guid? CreatorId { get; set; }
     public Guid? LeaderId { get; set; }
     public string? LeaderName { get; set; }
+    public Guid? DepartmentId { get; set; }
     public Guid? ProjectId { get; set; }
     public string? ProjectTitle { get; set; }
     public string JoinLink { get; set; } = string.Empty;

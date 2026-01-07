@@ -8,6 +8,7 @@ public class GraduationProjectDto
     public string Status { get; set; } = string.Empty;
     public Guid StudentId { get; set; }
     public string? StudentName { get; set; }
+    public string? DepartmentName { get; set; }
     public Guid? TeamId { get; set; }
     public Guid? ProjectProposalId { get; set; }
     public DateTime CreatedDate { get; set; }

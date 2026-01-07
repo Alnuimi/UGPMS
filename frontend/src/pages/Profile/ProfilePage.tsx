@@ -6,7 +6,8 @@ import { useNavigate } from 'react-router-dom'
 import { User, Mail, Phone, Hash, Users, FileText, Lock, Save, Edit2, X, Palette } from 'lucide-react'
 import { teamsService } from '../../services/teamsService'
 import { graduationProjectsService } from '../../services/graduationProjectsService'
-
+import { getStudentIdFromToken, getStaffIdFromToken } from '../../utils/jwtUtils'
+import { GraduationProjectDto } from '../../types/graduationProject'
 type Theme = 'themeH' | 'light' | 'dark'
 
 export default function ProfilePage() {
@@ -20,7 +21,7 @@ export default function ProfilePage() {
     confirmPassword: ''
   })
   const [currentTheme, setCurrentTheme] = useState<Theme>('themeH')
-
+  const [email, setEmail] = useState(user?.email || '')
   // Load theme from localStorage on mount
   useEffect(() => {
     const savedTheme = (localStorage.getItem('app-theme') || 'themeH') as Theme
@@ -28,31 +29,66 @@ export default function ProfilePage() {
     document.documentElement.setAttribute('data-theme', savedTheme)
   }, [])
 
+  useEffect(() => {
+    setEmail(user?.email || '')
+  }, [user])
   const handleThemeChange = (theme: Theme) => {
     setCurrentTheme(theme)
     document.documentElement.setAttribute('data-theme', theme)
     localStorage.setItem('app-theme', theme)
     toast.success('تم تغيير الثيم بنجاح')
   }
-
+const studentId = user?.userType === 'Student' ? getStudentIdFromToken() : null;
+const staffId = user?.userType === 'Staff' ? getStaffIdFromToken() : null;
   // Get user's team
   const { data: teams } = useQuery(
     'myTeams',
     () => teamsService.getMyTeams(),
-    { enabled: !!user?.studentId }
+    { enabled: !!studentId }
   )
 
   const currentTeam = teams?.[0] // Assuming student has only one team
 
+  
+  const { data: projectsForStudent } = useQuery(
+    ['graduationProjects', currentTeam?.id],
+    () => {
+      if (!currentTeam?.id) {
+        return Promise.resolve([] as GraduationProjectDto[])
+      }
+      return graduationProjectsService.getProjectsByTeam(currentTeam.id)
+    },
+    {
+      enabled: !!currentTeam?.id,
+      placeholderData: [] as GraduationProjectDto[]
+    }
+  )  
+
+   const { data: supervisedProjects } = useQuery(
+    ['supervisedProjects', staffId],
+    () => {
+      if (!staffId) {
+        return Promise.resolve([] as GraduationProjectDto[])
+      }
+      return graduationProjectsService.getSupervisedProjects(staffId)
+    },
+    {
+      enabled: !!staffId,
+      placeholderData: [] as GraduationProjectDto[]
+    }
+  ) 
+  //getSupervisedProjects
   // Get user's project
-  const { data: projects } = useQuery(
-    'graduationProjects',
-    () => graduationProjectsService.getAll(),
-    { enabled: !!user?.studentId }
-  )
+  // const { data: projects } = useQuery(
+  //   'graduationProjects',
+  //   () => graduationProjectsService.getAll(),
+  //   { enabled: !!user?.studentId }
+  // )
 
-  const currentProject = projects?.find(p => p.teamId === currentTeam?.id)
+  const currentProject = user?.userType === 'Student' ? projectsForStudent?.find(p => p.teamId === currentTeam?.id) || null : 
+    user?.userType === 'Staff' ? supervisedProjects || null : null;
 
+    console.log('Current Project:', currentProject)
   const handlePasswordChange = async (e: React.FormEvent) => {
     e.preventDefault()
     
@@ -80,7 +116,16 @@ export default function ProfilePage() {
       </div>
     )
   }
-
+  if (Array.isArray(currentProject)) {
+    currentProject.forEach(project => {
+      console.log('Current array Team:', project)
+      console.log('studentId:', studentId)
+    })
+  } else if (currentProject) {
+    // single project (for student) — keep logging for debugging
+    console.log('Current not array Team:', currentProject)
+    console.log('studentId:', studentId)
+  }
   return (
     <div className="min-h-screen py-8" style={{ backgroundColor: 'var(--color-bg)' }}>
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -133,7 +178,8 @@ export default function ProfilePage() {
                   </label>
                   <input
                     type="email"
-                    value={user.email}
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
                     readOnly={!isEditing}
                     className="input-field"
                   />
@@ -154,7 +200,7 @@ export default function ProfilePage() {
                   </div>
                 )}
 
-                {user.studentId && (
+                {studentId && (
                   <div>
                     <label className="block text-sm font-semibold mb-2" style={{ color: 'var(--color-text)' }}>
                       <Hash className="w-4 h-4 inline-block mr-2" />
@@ -162,7 +208,7 @@ export default function ProfilePage() {
                     </label>
                     <input
                       type="text"
-                      value={user.studentId}
+                      value={currentTeam?.members.find(m => m.studentId === studentId)?.studentNumber || ''}
                       readOnly
                       className="input-field"
                       style={{ backgroundColor: 'var(--color-surface-2)' }}
@@ -299,7 +345,10 @@ export default function ProfilePage() {
             )}
 
             {/* Current Project */}
-            {currentProject && (
+            {currentProject &&
+              !Array.isArray(currentProject) &&
+            (
+             
               <div className="card">
                 <h3 className="text-lg font-bold mb-4 flex items-center gap-2" style={{ color: 'var(--color-text)' }}>
                   <FileText className="w-5 h-5" />
@@ -311,11 +360,38 @@ export default function ProfilePage() {
                     الحالة: {currentProject.status}
                   </p>
                   <button
-                    onClick={() => navigate(`/project-lifecycle?projectId=${currentProject.id}`)}
+                    onClick={(user?.userType === 'Student' ? () => navigate(`/project-lifecycle?projectId=${currentProject.id}`) :
+                     user?.userType === 'Staff' ? () => navigate(`/supervisor/projects/?projectId=${currentProject.id}`) : null) || (() => {})}
                     className="w-full mt-4 btn-secondary text-sm"
                   >
                     عرض تفاصيل المشروع
                   </button>
+                </div>
+              </div>
+            )}
+            {currentProject && Array.isArray(currentProject) && (
+              <div className="card">
+                <h3 className="text-lg font-bold mb-4 flex items-center gap-2" style={{ color: 'var(--color-text)' }}>
+                  <FileText className="w-5 h-5" />
+                  المشاريع الحالية
+                </h3>
+                <div className="space-y-2">
+                  {currentProject.map((project) => (
+                    <div key={project.id} className="border rounded-lg p-4">
+                      <p className="text-sm font-semibold" style={{ color: 'var(--color-text)' }}>{project.title}</p>
+                      <p className="text-xs" style={{ color: 'var(--color-muted)' }}>
+                        الحالة: {project.status}
+                      </p>
+                      <button
+                      onClick={(user?.userType === 'Student' ? () => navigate(`/project-lifecycle?projectId=${project.id}`) :
+                     user?.userType === 'Staff' ? () => navigate(`/supervisor/projects/?projectId=${project.id}`) : null) || (() => {})}
+                    className="w-full mt-4 btn-secondary text-sm"
+                       
+                      >
+                        عرض تفاصيل المشروع
+                      </button>
+                    </div>
+                  ))}
                 </div>
               </div>
             )}

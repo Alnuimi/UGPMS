@@ -4,6 +4,7 @@ import toast from 'react-hot-toast'
 import { graduationProjectsService } from '../../services/graduationProjectsService'
 import { GraduationProjectDto } from '../../types/graduationProject'
 import { X, Clock, User, Users } from 'lucide-react'
+import { useTranslation } from '../../i18n/useTranslation'
 
 interface ScheduleDiscussionModalProps {
   project: GraduationProjectDto
@@ -17,6 +18,7 @@ export default function ScheduleDiscussionModal({ project, staff, onClose }: Sch
   const [chairpersonId, setChairpersonId] = useState('')
   const [selectedMemberIds, setSelectedMemberIds] = useState<string[]>([])
   const queryClient = useQueryClient()
+  const { t } = useTranslation()
 
   const scheduleMutation = useMutation(
     (data: { projectId: string; discussionDate: string; chairpersonId: string; memberIds: string[] }) =>
@@ -24,11 +26,11 @@ export default function ScheduleDiscussionModal({ project, staff, onClose }: Sch
     {
       onSuccess: () => {
         queryClient.invalidateQueries('graduationProjects')
-        toast.success('تم تحديد موعد المناقشة بنجاح')
+        toast.success(t('projectLifecycle.step.scheduleDiscussion.success'))
         onClose()
       },
       onError: (error: any) => {
-        const errorMessage = error?.response?.data?.message || error?.response?.data?.title || 'حدث خطأ أثناء تحديد موعد المناقشة'
+        const errorMessage = error?.response?.data?.message || error?.response?.data?.title || t('projectLifecycle.step.scheduleDiscussion.errorDefault')
         toast.error(errorMessage)
       },
     }
@@ -40,7 +42,7 @@ export default function ScheduleDiscussionModal({ project, staff, onClose }: Sch
         return prev.filter(id => id !== memberId)
       } else {
         if (prev.length >= 5) {
-          toast.error('لا يمكن اختيار أكثر من 5 أعضاء')
+          toast.error(t('projectLifecycle.step.scheduleDiscussion.cannotSelectMoreThanFive'))
           return prev
         }
         return [...prev, memberId]
@@ -52,27 +54,27 @@ export default function ScheduleDiscussionModal({ project, staff, onClose }: Sch
     e.preventDefault()
 
     if (!discussionDate || !discussionTime) {
-      toast.error('يرجى تحديد التاريخ والوقت')
+      toast.error(t('projectLifecycle.step.scheduleDiscussion.selectDateTime'))
       return
     }
 
     if (!chairpersonId) {
-      toast.error('يرجى اختيار رئيس اللجنة')
+      toast.error(t('projectLifecycle.step.scheduleDiscussion.selectChairperson'))
       return
     }
 
     if (selectedMemberIds.length < 2) {
-      toast.error('يرجى اختيار عضوين على الأقل')
+      toast.error(t('projectLifecycle.step.scheduleDiscussion.selectAtLeastTwo'))
       return
     }
 
     if (selectedMemberIds.length > 5) {
-      toast.error('لا يمكن اختيار أكثر من 5 أعضاء')
+      toast.error(t('projectLifecycle.step.scheduleDiscussion.selectNoMoreThanFive'))
       return
     }
 
     if (selectedMemberIds.includes(chairpersonId)) {
-      toast.error('رئيس اللجنة لا يمكن أن يكون في قائمة الأعضاء')
+      toast.error(t('projectLifecycle.step.scheduleDiscussion.chairpersonCannotBeMember'))
       return
     }
 
@@ -92,10 +94,10 @@ export default function ScheduleDiscussionModal({ project, staff, onClose }: Sch
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4 overflow-y-auto">
       <div className="card rounded-2xl shadow-2xl w-full max-w-3xl transform transition-all border my-8" style={{ borderColor: 'var(--color-border)' }}>
-        <div className="px-6 py-4 rounded-t-2xl relative overflow-hidden" style={{ backgroundColor: 'var(--color-accent)' }}>
+        <div className="px-6 py-4 rounded-t-2xl relative overflow-hidden" style={{ backgroundColor: 'var(--color-primary)' }}>
           <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent"></div>
           <div className="flex justify-between items-center relative z-10">
-            <h3 className="text-xl font-bold text-white drop-shadow-lg">تحديد موعد المناقشة</h3>
+            <h3 className="text-xl font-bold text-white drop-shadow-lg">{t('projectLifecycle.step.scheduleDiscussion.title')}</h3>
             <button 
               onClick={onClose} 
               className="text-white rounded-xl p-2 transition-all duration-200 hover:scale-110 backdrop-blur-sm border"
@@ -117,7 +119,7 @@ export default function ScheduleDiscussionModal({ project, staff, onClose }: Sch
 
         <form onSubmit={handleSubmit} className="p-6 space-y-6">
           <div className="rounded-lg p-4 border" style={{ backgroundColor: 'var(--color-primary-soft)', borderColor: 'var(--color-primary)' }}>
-            <p className="text-sm font-semibold mb-2" style={{ color: 'var(--color-primary-dark)' }}>المشروع:</p>
+            <p className="text-sm font-semibold mb-2" style={{ color: 'var(--color-primary-dark)' }}>{t('projectLifecycle.step.scheduleDiscussion.projectLabel')}</p>
             <p className="font-medium" style={{ color: 'var(--color-text)' }}>{project.title}</p>
             <p className="text-sm mt-2" style={{ color: 'var(--color-muted)' }}>{project.description}</p>
           </div>
@@ -127,7 +129,7 @@ export default function ScheduleDiscussionModal({ project, staff, onClose }: Sch
             <div>
               <label className="block text-sm font-semibold mb-2" style={{ color: 'var(--color-text)' }}>
                 <Clock className="w-4 h-4 inline ml-1" />
-                تاريخ المناقشة
+                {t('projectLifecycle.step.scheduleDiscussion.dateLabel')}
               </label>
               <input
                 type="date"
@@ -141,7 +143,7 @@ export default function ScheduleDiscussionModal({ project, staff, onClose }: Sch
             <div>
               <label className="block text-sm font-semibold mb-2" style={{ color: 'var(--color-text)' }}>
                 <Clock className="w-4 h-4 inline ml-1" />
-                وقت المناقشة
+                {t('projectLifecycle.step.scheduleDiscussion.timeLabel')}
               </label>
               <input
                 type="time"
@@ -157,7 +159,7 @@ export default function ScheduleDiscussionModal({ project, staff, onClose }: Sch
           <div>
             <label className="block text-sm font-semibold mb-2" style={{ color: 'var(--color-text)' }}>
               <User className="w-4 h-4 inline ml-1" />
-              رئيس اللجنة <span style={{ color: 'var(--color-danger)' }}>*</span>
+              {t('projectLifecycle.step.scheduleDiscussion.chairpersonLabel')} <span style={{ color: 'var(--color-danger)' }}>*</span>
             </label>
             <select
               value={chairpersonId}
@@ -165,7 +167,7 @@ export default function ScheduleDiscussionModal({ project, staff, onClose }: Sch
               className="input-field"
               required
             >
-              <option value="">اختر رئيس اللجنة</option>
+              <option value="">{t('projectLifecycle.step.scheduleDiscussion.chooseChairperson')}</option>
               {availableStaff.map((person) => (
                 <option key={person.id} value={person.id}>
                   {person.name} {person.email && `(${person.email})`}
@@ -178,12 +180,12 @@ export default function ScheduleDiscussionModal({ project, staff, onClose }: Sch
           <div>
             <label className="block text-sm font-semibold mb-2" style={{ color: 'var(--color-text)' }}>
               <Users className="w-4 h-4 inline ml-1" />
-              أعضاء اللجنة ({selectedMemberIds.length}/5) <span style={{ color: 'var(--color-danger)' }}>*</span>
-              <span className="text-xs mr-2" style={{ color: 'var(--color-muted)' }}>(اختر عضوين على الأقل)</span>
+              {t('projectLifecycle.step.scheduleDiscussion.committeeMembers')} ({selectedMemberIds.length}/5) <span style={{ color: 'var(--color-danger)' }}>*</span>
+              <span className="text-xs mr-2" style={{ color: 'var(--color-muted)' }}>({t('projectLifecycle.step.scheduleDiscussion.chooseAtLeastTwo')})</span>
             </label>
             <div className="border rounded-lg p-4 max-h-64 overflow-y-auto" style={{ borderColor: 'var(--color-border)' }}>
               {availableStaff.length === 0 ? (
-                <p className="text-sm" style={{ color: 'var(--color-muted)' }}>لا يوجد أعضاء متاحين</p>
+                <p className="text-sm" style={{ color: 'var(--color-muted)' }}>{t('projectLifecycle.step.scheduleDiscussion.noAvailableMembers')}</p>
               ) : (
                 <div className="space-y-2">
                   {availableStaff
@@ -212,7 +214,7 @@ export default function ScheduleDiscussionModal({ project, staff, onClose }: Sch
                           checked={selectedMemberIds.includes(person.id)}
                           onChange={() => handleMemberToggle(person.id)}
                           className="w-4 h-4 border-gray-300 rounded focus:ring-2 ml-3"
-                          style={{ accentColor: 'var(--color-primary)', focusRingColor: 'var(--color-primary)' }}
+                          style={{ accentColor: 'var(--color-primary)' }}
                         />
                         <div className="flex-1">
                           <p className="font-medium" style={{ color: 'var(--color-text)' }}>{person.name}</p>
@@ -227,33 +229,33 @@ export default function ScheduleDiscussionModal({ project, staff, onClose }: Sch
             </div>
           </div>
 
-          <div className="flex justify-end space-x-2 space-x-reverse pt-4 border-t" style={{ borderColor: 'var(--color-border)' }}>
+          <div className="flex justify-end gap-2 pt-4 border-t" style={{ borderColor: 'var(--color-border)' }}>
             <button 
               type="button" 
               onClick={onClose} 
               className="btn-secondary px-6"
             >
-              إلغاء
+              {t('common.cancel')}
             </button>
             <button
               type="submit"
               className="px-6 py-2.5 text-white rounded-lg font-medium shadow-lg hover:shadow-xl transition-shadow disabled:opacity-50 disabled:cursor-not-allowed"
-              style={{ backgroundColor: 'var(--color-accent)' }}
+              style={{ backgroundColor: 'var(--color-primary)' }}
               onMouseEnter={(e) => {
                 if (!scheduleMutation.isLoading) {
-                  e.currentTarget.style.backgroundColor = 'var(--color-accent)'
+                  e.currentTarget.style.backgroundColor = 'var(--color-primary-dark)'
                   e.currentTarget.style.opacity = '0.9'
                 }
               }}
               onMouseLeave={(e) => {
                 if (!scheduleMutation.isLoading) {
-                  e.currentTarget.style.backgroundColor = 'var(--color-accent)'
+                  e.currentTarget.style.backgroundColor = 'var(--color-primary)'
                   e.currentTarget.style.opacity = '1'
                 }
               }}
               disabled={scheduleMutation.isLoading}
             >
-              {scheduleMutation.isLoading ? 'جاري المعالجة...' : 'تحديد الموعد'}
+              {scheduleMutation.isLoading ? t('projectLifecycle.step.scheduleDiscussion.processing') : t('projectLifecycle.step.scheduleDiscussion.scheduleButton')}
             </button>
           </div>
         </form>

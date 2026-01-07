@@ -69,7 +69,8 @@
     "expand": "توسيع",
     "collapse": "طي",
     "next": "التالي",
-    "previous": "السابق"
+    "previous": "السابق",
+    "printReport":"طباعة تقرير"
   },
   "api": {
     "errors": {
@@ -99,7 +100,135 @@
     "noNotifications": "لا توجد إشعارات",
     "status": "الحالة",
     "viewAll": "عرض الكل",
-    "loading": "جاري التحميل..."
+    "loading": "جاري التحميل...",
+    "departmentHead": {
+      "title": "لوحة تحكم رئيس القسم",
+      "subtitle": "نظرة عامة على أداء القسم والمشاريع",
+      "totalProjects": "إجمالي المشاريع",
+      "activeProjects": "مشاريع نشطة",
+      "delayedProjects": "مشاريع متأخرة",
+      "readyForDefense": "جاهزة للمناقشة",
+      "totalStudents": "عدد الطلاب",
+      "totalSupervisors": "عدد المشرفين",
+      "projectStatusDistribution": "توزيع حالة المشاريع",
+      "needsAttention": "بحاجة إلى انتباهك",
+      "noAlerts": "كل شيء يبدو جيداً!",
+      "items": "عنصر",
+      "supervisorPerformance": "أداء المشرفين",
+      "supervisorName": "اسم المشرف",
+      "projectCount": "المشاريع",
+      "completionRate": "نسبة الإنجاز",
+      "statusLabel": "الحالة",
+      "projectsNearDefense": "مشاريع قريبة من المناقشة",
+      "noProjectsNearDefense": "لا توجد مشاريع قريبة من المناقشة",
+      "quickActions": "إجراءات سريعة",
+      "status": {
+        "inProgress": "قيد التنفيذ",
+        "pendingApproval": "بانتظار الاعتماد",
+        "pendingCommittee": "بانتظار اللجنة",
+        "completed": "مكتملة",
+        "delayed": "متأخرة"
+      },
+      "alerts": {
+        "delayedProjects": "مشاريع متأخرة",
+        "overloadedSupervisors": "مشرفين بضغط عالي"
+      },
+      "performance": {
+        "Good": "جيد",
+        "Warning": "يحتاج متابعة",
+        "Danger": "خطر"
+      },
+      "actions": {
+        "assignSupervisor": "تعيين مشرف",
+        "formCommittee": "تشكيل لجنة",
+        "approveProject": "اعتماد مشروع",
+        "sendNotification": "إرسال تنبيه"
+      },
+      "actionsCards": {
+        "common": {
+          "close": "إغلاق",
+          "cancel": "إلغاء"
+        },
+        "assignSupervisor": {
+          "description": " مشاريع بانتظار تعيين مشرف",
+          "searchPlaceholder": "بحث عن مشروع أو طالب...",
+          "notFound": "لا توجد مشاريع تحتاج إلى مشرف حالياً",
+          "teamName": " :الفريق",
+          "selectSupervisor": "اختر مشرفاً...",
+          "notSepecifc": "غير محدد",
+          "select": "تعيين",
+          "selecting": "جاري الحفظ..."
+        },
+        "sendNotification": {
+          "messages": {
+            "validation": "الرجاء تعبئة جميع الحقول",
+            "errorGetTeam": "فشل تحميل بيانات الفريق",
+            "usersNotSelected": "لا يوجد مستلمين محددين",
+            "falidSendNotification": "فشل إرسال الإشعار"
+          },
+          "description": "إرسال إشعارات للطلاب والمشرفين",
+          "questionToSend": "لمن تريد إرسال الإشعار؟",
+          "allStudent": "جميع الطلاب",
+          "allSupervisors": "جميع المشرفين",
+          "specificProject": "مشروع محدد",
+          "specificSupervisor": "مشرف محدد",
+          "selectProject": "اختر المشروع",
+          "select": "اختر...",
+          "selectSupervisor": "اختر المشرف",
+          "titleNotfifcation": "عنوان الإشعار",
+          "placeholderNotification": "مثال: تذكير بموعد التسليم",
+          "messageBody": "نص الرسالة",
+          "placeholderMessage": "اكتب رسالتك هنا...",
+          "send": "إرسال"
+        }
+      }
+    }
+  },
+  "adminDashboard": {
+    "title": "لوحة تحكم مدير النظام",
+    "subtitle": "مراقبة صحة النظام، الأمان، ونشاطات المستخدمين",
+    "health": {
+      "status": "حالة النظام",
+      "status_Online": "متصل",
+      "status_Degraded": "متأثر",
+      "status_Down": "متوقف",
+      "activeUsers": "مستخدمين نشطين",
+      "dailyOps": "عمليات يومية",
+      "errors": "أخطاء حرجة",
+      "responseTime": "زمن الاستجابة"
+    },
+    "roles": {
+      "title": "نظرة عامة على الأدوار والصلاحيات",
+      "totalRoles": "إجمالي الأدوار",
+      "totalPermissions": "إجمالي الصلاحيات",
+      "assignedRoles": "أدوار معينة",
+      "emptyRoles": "أدوار فارغة"
+    },
+    "security": {
+      "title": "تنبيهات أمنية",
+      "noAlerts": "لا توجد تنبيهات أمنية"
+    },
+    "activities": {
+      "title": "نشاطات حساسة",
+      "actor": "المنفذ",
+      "action": "الإجراء",
+      "target": "الهدف",
+      "time": "الوقت",
+      "status": "الحالة"
+    },
+    "users": {
+      "title": "نظرة عامة على المستخدمين",
+      "total": "إجمالي المستخدمين",
+      "suspended": "معلقين",
+      "inactive": "غير نشطين",
+      "admins": "مدراء نشطين"
+    },
+    "actions": {
+      "createRole": "إنشاء دور",
+      "manageUsers": "إدارة المستخدمين",
+      "auditLog": "سجل التدقيق",
+      "systemSettings": "إعدادات النظام"
+    }
   },
   "sidebar": {
     "menu": "القائمة",
@@ -133,6 +262,9 @@
     "notifications": "الإشعارات",
     "logout": "تسجيل الخروج",
     "tagline": "نظام إدارة مشاريع التخرج",
+    "searchPlaceholder": "ابحث هنا...",
+    "home": "الرئيسية",
+    "dashboards": "لوحات التحكم",
     "markAllAsRead": "تحديد الكل كمقروء",
     "viewAllNotifications": "عرض جميع الإشعارات",
     "accepting": "جاري القبول...",
@@ -153,6 +285,239 @@
     "message": "ليس لديك الصلاحية للوصول إلى هذه الصفحة",
     "contactAdmin": "إذا كنت تعتقد أن هذا خطأ، يرجى الاتصال بالمسؤول",
     "backToDashboard": "العودة للوحة التحكم"
+  },
+  "projectLifecycle": {
+    "title": "دورة حياة مشروع التخرج",
+    "description": "إدارة جميع مراحل دورة حياة مشروع التخرج",
+    "nextStep": "الانتقال للمرحلة التالية",
+    "step": {
+      "messages": {
+        "completePreviousStep": "يجب إكمال المرحلة الحالية أولاً قبل الانتقال إلى هذه المرحلة"
+      },
+      "proposal": {
+        "title": "المرحلة 1: اقتراح المشروع",
+        "shortTitle": "الاقتراح",
+        "description": "انشاء مقترح فكرتك",
+        "typeGeneral": "اقتراح عام",
+        "typeTeamSpecific": "اقتراح خاص بالفريق",
+        "typeAll": "جميع أنواع الاقتراحات",
+        "createProposal": "إنشاء مقترح",
+        "notFoundProposals": "لا توجد مقترحات بعد",
+        "startCreating": "ابدأ بإنشاء مقترح مشروع جديد",
+        "createFirstProposal": "ابدأ بإنشاء اقتراحك الأول للمشروع.",
+        "searchPlaceholder": "بحث في المقترحات...",
+        "messages": {
+          "createProposalSuccess": "تم إنشاء الاقتراح العام بنجاح",
+          "createProposalError": "حدث خطأ أثناء إنشاء الاقتراح",
+          "createProposalTeamSuccess": "تم إنشاء الاقتراح الخاص بالفريق بنجاح"
+        }
+      },
+      "team": {
+        "title": "المرحلة 2: تشكيل الفريق",
+        "shortTitle": "الفريق",
+        "description": "إنشاء أو الانضمام لفريق",
+        "members": "أعضاء",
+        "messages": {
+          "errorNotFinshedPart1": "يجب إكمال الفريق أولاً. الفريق يحتاج ",
+          "errorNotFinshedPart2": "عضو/أعضاء إضافيين",
+          "enterTeamCode": "يرجى إدخال كود الفريق للانضمام",
+          "findingTeamSuccess": "تم العثور على الفريق بنجاح",
+          "linkinvitatIsRong": "رابط الدعوة غير صالح",
+          "createTeamSuccess": "تم إنشاء الفريق بنجاح. يمكنك إضافة الأعضاء لاحقاً وتعيين قائد.",
+          "createTeamError": "حدث خطأ أثناء إنشاء الفريق",
+          "errorJoiningTeam": "رابط الانضمام غير صالح",
+          "noteTitle": "ملاحظة حول إنشاء الفريق",
+          "noteCreateTeam": "سيتم إنشاء فريق فارغ بدون أعضاء. يمكنك إضافة الأعضاء لاحقاً عبر دعوة أو طلب انضمام، ثم تعيين قائد من الأعضاء الموجودين.",
+          "createTeamInfo": "ملاحظة: سيتم إنشاء رابط انضمام تلقائياً بعد إنشاء الفريق."
+        },
+        "createTeam": "إنشاء فريق جديد",
+        "joinByLink": "الانضمام عبر رابط الدعوة",
+        "joinTeam": "انضمام",
+        "joinTeamPlaceholder": "...ادخل رابط الدعوة للانضمام إلى الفريق",
+        "notFoundTeam": "لا يوجد فريق بعد",
+        "createFirstTeam": "ابدأ بإنشاء فريقك أو انضم لفريق موجود.",
+        "create": "إنشاء",
+        "creating": "جاري الإنشاء..."
+      },
+      "selectProposal": {
+        "title": "المرحلة 3: اختيار المقترح",
+        "shortTitle": "الاختيار",
+        "description": "اختيار مقترح المشروع من قبل الفريق",
+        "searchPlaceholder": "ابحث عن مشروع...",
+        "notFoundProposals": "لا توجد مقترحات متاحة",
+        "notFoundProposalsDescription": "لا توجد مقترحات متاحة للاختيار حالياً",
+        "choose": "اختيار",
+        "typeGeneral": "عام",
+        "typeTeamSpecific": "خاص بالفريق",
+        "messages": {
+          "chooseProposalSuccess": "تم اختيار الاقتراح وإنشاء المشروع بنجاح",
+          "chooseProposalError": "حدث خطأ أثناء اختيار الاقتراح"
+        }
+      },
+      "proposeSupervisor": {
+        "title": "المرحلة 4: اقتراح المشرف",
+        "shortTitle": "المشرف",
+        "description": "اقتراح مشرف للفريق",
+        "searchPlaceholder": "ابحث عن المشرف (الاسم، القسم، الرتبة، الرقم)...",
+        "messages": {
+          "proposeSupervisorSuccess": "تم اقتراح المشرف بنجاح",
+          "proposeSupervisorError": "حدث خطأ أثناء اقتراح المشرف",
+          "skipSuccessMessageToDepartmenHead": "تم تخطي اقتراح المشرف. سيتم ترك اختيار المشرف لرئيس القسم.",
+          "pleasChooseSupervisor": "يرجى اختيار مشرف أو تخطي هذه الخطوة"
+        },
+        "proposeSupervisor": "اقتراح مشرف",
+        "skip": "تخطي هذه الخطوة",
+        "superviseProposed": "تم اقتراح مشرف",
+        "notFoundProjectYet": "لم يتم إنشاء مشروع بعد. يرجى اختيار اقتراح أولاً.",
+        "titleProject": "المشروع:",
+        "titleSupervisor": "المشرف المقترح:",
+        "allSupervisorsIsnotAvailable": "لايوجد مشرفين متاحين للاقتراح",
+        "proposaled": "اقتراح",
+        "propsaling": "جارٍ الاقتراح...",
+        "status": {
+          "pendingApproval": "في انتظار الموافقة"
+        },
+        "alreadyProposed": "المشرفون المقترحون مسبقاً:",
+        "hide": "إخفاء",
+        "showMore": "عرض المزيد ",
+        "additionalSupervisor": "مشرف إضافي",
+        "notFound": "لم يتم العثور على مشرفين"
+      },
+      "submitProposal": {
+        "title": "المرحلة 5: تقديم الفكرة",
+        "shortTitle": "التقديم",
+        "description": "تقديم المقترح للمراجعة من قبل رئيس القسم",
+        "mustSelectedPoposal": "يرجى اختيار اقتراح أولاً",
+        "messages": {
+          "submitProposalSuccess": "تم تقديم الفكرة لرئيس القسم بنجاح",
+          "submitProposalError": "حدث خطأ أثناء تقديم الفكرة"
+        },
+        "submitProposal": "تقديم لرئيس القسم",
+        "submitting": "جاري التقديم...",
+        "mustSelectSelectedStatus": "تم تقديم هذا الاقتراح بالفعل أو في حالة أخرى"
+      },
+      "departmentHeadApproval": {
+        "title": "المرحلة 6: مراجعة وموافقة/رفض رئيس القسم",
+        "shortTitle": "القسم ",
+        "description": "مراجعة وموافقة/رفض المقترح من قبل رئيس القسم",
+        "status": {
+          "approved": "تمت الموافقة على المقترح",
+          "pendingApproval": "في انتظار موافقة رئيس القسم",
+          "approvedDescription": " تمت موافقة رئيس القسم على الاقتراح",
+          "rejected": "تم رفض المقترح",
+          "review": "قيد المراجعة",
+          "reviewDescription": "الاقتراح قيد مراجعة رئيس القسم"
+        },
+        "mustSubmitForApproval": " يرجى تقديم الاقتراح لرئيس القسم أولاً"
+      },
+      "supervisorApproval": {
+        "title": "المرحلة 7: مراجعة وموافقة/رفض الإشراف",
+        "shortTitle": "الموافقة",
+        "description": "مراجعة وموافقة/رفض الإشراف من قبل المشرف المقترح",
+        "status": {
+          "pendingApproval": " بانتظار موافقة المشرف",
+          "okStart": "المشروع جاهز للبدء",
+          "approved": "تمت الموافقة على المشرف",
+          "rejected": "تم رفض المشرف"
+        },
+        "waitingApproval": "إرسال طلب الإشراف للمشرف المقترح",
+        "mustApproveDepartmentHead": " يجب الحصول على موافقة رئيس القسم أولا"
+      },
+      "startProject": {
+        "title": "المرحلة 8: بدء المشروع",
+        "shortTitle": "البدء",
+        "description": "بدء العمل على المشروع بعد الموافقة النهائية",
+        "notFoundProject": "لم يتم إنشاء مشروع بعد",
+        "team": "الفريق:",
+        "statusDesc": "الحالة: ",
+        "status": {
+          "executing": "قيد التنفيذ",
+          "readyToStart": "جاهز للبدء",
+          "executingProject": "المشروع قيد التنفيذ"
+        },
+        "canStart": "بدء المشروع",
+        "mustGetAllApprovals": "يجب الحصول على جميع الموافقات قبل البدء"
+      },
+      "deliverables": {
+        "title": "المرحلة 9: تقديم التسليمات",
+        "shortTitle": "التسليمات",
+        "description": "تقديم تسليمات المشروع للمراجعة والتقييم",
+        "notFoundPorject": "لم يتم اختيار مشروع بعد",
+        "create": "تقديم تسليم جديد",
+        "notFound": "لا توجد تسليمات بعد",
+        "createFirstDeliverable": " ابدأ بتقديم أول تسليم لمشروعك",
+        "status": {
+          "pendingReview": "بانتظار المراجعة",
+          "evaluated": "تم التقييم",
+          "pendingEvaluation": "بانتظار التقييم"
+        },
+        "messages": {
+          "createDeliverableSuccess": "تم تقديم التسليم بنجاح",
+          "createDeliverableError": "حدث خطأ أثناء تقديم التسليم",
+          "mustSelectType": "يرجى اختيار نوع التسليم",
+          "mustEnterFileLink": "يرجى إدخال رابط الملف"
+        }
+      },
+      "evaluation": {
+        "title": "المرحلة 10: تقييم المشروع",
+        "shortTitle": "التقييم",
+        "description": "تقييم المشروع النهائي من قبل المشرف",
+        "notFoundEvaluations": "لا توجد تقييمات بعد",
+        "notFoundEvaluationsDescription": "لم يتم تقييم أي تسليمات بعد",
+        "status": {
+          "evaluated": "تم التقييم",
+          "pendingEvaluation": "بانتظار التقييم"
+        },
+        "degree": "الدرجة:"
+      },
+      "scheduleDiscussion": {
+        "title": "المرحلة 11: جدولة مناقشة المشروع",
+        "shortTitle": "المناقشة",
+        "description": "جدولة مناقشة المشروع النهائي",
+        "notFoundDiscussion": "لم يتم جدولة مناقشة بعد",
+        "scheduleDiscussion": " تحديد موعد المناقشة",
+        "scheduleDescription": " حدد موعداً لمناقشة مشروعك مع لجنة التحكيم",
+        "Schedule": " تحديد الموعد",
+        "success": "تم تحديد موعد المناقشة بنجاح",
+        "errorDefault": "حدث خطأ أثناء تحديد موعد المناقشة",
+        "cannotSelectMoreThanFive": "لا يمكن اختيار أكثر من 5 أعضاء",
+        "selectDateTime": "يرجى تحديد التاريخ والوقت",
+        "selectChairperson": "يرجى اختيار رئيس اللجنة",
+        "selectAtLeastTwo": "يرجى اختيار عضوين على الأقل",
+        "selectNoMoreThanFive": "لا يمكن اختيار أكثر من 5 أعضاء",
+        "chairpersonCannotBeMember": "رئيس اللجنة لا يمكن أن يكون في قائمة الأعضاء",
+        "projectLabel": "المشروع:",
+        "dateLabel": "تاريخ المناقشة",
+        "timeLabel": "وقت المناقشة",
+        "chairpersonLabel": "رئيس اللجنة",
+        "chooseChairperson": "اختر رئيس اللجنة",
+        "committeeMembers": "أعضاء اللجنة",
+        "chooseAtLeastTwo": "اختر عضوين على الأقل",
+        "noAvailableMembers": "لا يوجد أعضاء متاحين",
+        "scheduleButton": "تحديد الموعد",
+        "processing": "جاري المعالجة..."
+      },
+      "completion": {
+        "title": "المرحلة 12: إكمال المشروع",
+        "shortTitle": "الإكمال",
+        "description": "إكمال جميع متطلبات مشروع التخرج"
+      }
+    }
+  },
+  "proposalStep": {
+    "title": "المرحلة 1: تقديم مقترح المشروع",
+    "description": "انشاء مقترح فكرتك",
+    "type": "نوع الاقتراح",
+    "general": "اقتراح عام",
+    "teamSpecific": "اقتراح خاص بالفريق",
+    "titleLabel": "عنوان المقترح",
+    "titlePlaceholder": "أدخل عنوان المقترح",
+    "descriptionLabel": "وصف المقترح",
+    "descriptionPlaceholder": "أدخل وصفاً مفصلاً للمقترح...",
+    "createProposal": "إنشاء المقترح",
+    "creatingProposal": "جاري إنشاء المقترح...",
+    "success": "تم إنشاء المقترح بنجاح",
+    "error": "حدث خطأ أثناء إنشاء المقترح"
   },
   "supervisorApproval": {
     "title": "مراجعة وموافقة/رفض الإشراف",
@@ -392,6 +757,49 @@
   "deliverables": {
     "stage9Title": "المرحلة 9: تقديم التسليمات",
     "stage9Description": "قم برفع تسليمك قبل الموعد ليتم تقييمه.",
+    "pageTitle": "التسليمات",
+    "noProject": {
+      "title": "لا يوجد مشروع",
+      "studentMessage": "لا يوجد لديك مشروع حالياً. يرجى الانضمام لفريق أو إنشاء مشروع جديد.",
+      "supervisorMessage": "يرجى اختيار مشروع لعرض التسليمات"
+    },
+    "loading": "جاري تحميل التسليمات...",
+    "toast": {
+      "approveSuccess": "تم اعتماد التسليم بنجاح",
+      "approveError": "حدث خطأ أثناء اعتماد التسليم",
+      "rejectSuccess": "تم رفض التسليم",
+      "rejectError": "حدث خطأ أثناء رفض التسليم",
+      "revisionSuccess": "تم طلب تعديل على التسليم",
+      "revisionError": "حدث خطأ أثناء طلب التعديل"
+    },
+    "validation": {
+      "scoreRange": "الدرجة يجب أن تكون بين 0 و 100",
+      "rejectReason": "يرجى إدخال سبب الرفض",
+      "revisionComments": "يرجى إدخال ملاحظات التعديل المطلوب"
+    },
+    "view": {
+      "cards": "عرض بطاقات",
+      "table": "عرض جدول"
+    },
+    "selectProjectLabel": "اختر المشروع:",
+    "teamLabel": "فريق {{leaderName}}",
+    "noSupervisedProjects": "لا توجد مشاريع مُشرف عليها حالياً",
+    "stats": {
+      "all": "الكل",
+      "pending": "قيد المراجعة",
+      "revision": "مطلوب تعديل",
+      "approved": "مقبول",
+      "rejected": "مرفوض"
+    },
+    "filter": {
+      "allStatuses": "كل الحالات"
+    },
+    "status": {
+      "pending": "قيد المراجعة",
+      "revision_requested": "مطلوب تعديل",
+      "approved": "مقبول",
+      "rejected": "مرفوض"
+    },
     "submitNew": "تقديم تسليم جديد",
     "selectProjectFirst": "يرجى اختيار مشروع أولاً",
     "selectProjectDescription": "اختر مشروع من المرحلة السابقة لعرض التسليمات",
@@ -411,6 +819,9 @@
     "emptyState": {
       "title": "لا يوجد تسليمات بعد",
       "description": "ابدأ برفع أول تسليم. يمكنك إعادة الرفع قبل الموعد.",
+      "studentMessage": "ابدأ بإضافة تسليم جديد",
+      "noDeliverablesForProject": "لا توجد تسليمات لهذا المشروع",
+      "tryChangeFilter": "جرب تغيير الفلتر",
       "submitNow": "رفع تسليم الآن"
     },
     "deadline": {
@@ -422,10 +833,16 @@
     "actions": {
       "view": "عرض",
       "download": "تحميل الملفات",
-      "resubmit": "إعادة الرفع"
+      "resubmit": "إعادة الرفع",
+      "evaluate": "تقييم",
+      "viewComments": "عرض الملاحظات",
+      "viewDetails": "عرض التفاصيل",
+      "viewFile": "عرض ملف التسليم للمراجعة"
     },
     "table": {
       "title": "العنوان",
+      "project": "المشروع",
+      "team": "الفريق",
       "type": "النوع",
       "submittedDate": "تاريخ الرفع",
       "status": "الحالة",
@@ -448,6 +865,28 @@
       "descriptionLabel": "وصف التسليم",
       "descriptionPlaceholder": "وصف مفصل للتسليم...",
       "typeLabel": "نوع التسليم",
+      "types": {
+        "Report": {
+          "label": "تقرير",
+          "description": "ملف وثائقي يشرح تفاصيل المشروع والتقدم المحرز"
+        },
+        "Presentation": {
+          "label": "عرض تقديمي",
+          "description": "عرض تقديمي للمشروع"
+        },
+        "Code": {
+          "label": "كود",
+          "description": "كود برمجي للمشروع"
+        },
+        "Documentation": {
+          "label": "وثائق",
+          "description": "وثائق تقنية المشروع"
+        },
+        "Other": {
+          "label": "أخرى",
+          "description": "نوع آخر من التسليمات"
+        }
+      },
       "fileMethodLabel": "طريقة إضافة الملف",
       "linkMethod": "رابط",
       "uploadMethod": "رفع ملف",
@@ -489,7 +928,41 @@
         "description": "راجع المعلومات قبل الإرسال",
         "label": "المراجعة"
       }
+    },
+    "evaluation": {
+      "scoreLabel": "الدرجة:",
+      "commentsLabel": "ملاحظات:",
+      "evaluatedOn": "تم التقييم: {date}",
+      "title": "تقييم التسليم",
+      "typeLabel": "نوع التقييم",
+      "actions": {
+        "approve": "قبول",
+        "revision": "طلب تعديل",
+        "reject": "رفض"
+      },
+      "scoreHint": "الدرجة (من 100)",
+      "scorePlaceholder": "أدخل الدرجة...",
+      "commentsOptional": "ملاحظات (اختياري)",
+      "commentsRequired": "الملاحظات (مطلوب)",
+      "addNotesPlaceholder": "أضف ملاحظاتك هنا...",
+      "revisionPlaceholder": "اذكر التعديلات المطلوبة...",
+      "rejectPlaceholder": "اذكر سبب الرفض...",
+      "save": "حفظ التقييم"
+    },
+    "details": {
+      "descriptionTitle": "الوصف",
+      "evaluationInfoTitle": "معلومات التقييم",
+      "commentsLabel": "ملاحظات:",
+      "evaluatedBy": "تم التقييم بواسطة:",
+      "supervisorFallback": "المشرف"
     }
+  },
+  "evaluationMeta": {
+    "evaluatedBy": "تم التقييم بواسطة: {name} - {date}"
+  },
+  "emptyComments": "لا توجد ملاحظات",
+  "labels": {
+    "deliverable": "التسليم"
   },
   "colleges": {
     "title": "إدارة الكليات",
@@ -500,7 +973,7 @@
     "delete": "حذف الكلية",
     "code": "الكود",
     "name": "الاسم",
-    "numberDepartments": "عدد الأقسام",
+    "countDepartments": "عدد الأقسام",
     "namePlaceholder": "أدخل اسم الكلية",
     "codePlaceholder": "مثال: CS, IT, etc.",
     "codeRequired": "يجب أن يكون كود الكلية مطلوب",
@@ -513,29 +986,333 @@
     "startCreating": "ابدأ بإضافة كلية جديدة",
     "createdAt": "تاريخ الإنشاء",
     "actions": "الإجراءات",
-    "department": "قسم",
+    "department": "اقسام",
     "deleteConfirm": "تأكيد الحذف",
     "deleteConfirmMessage": "هل أنت متأكد من حذف هذه الكلية؟",
     "college": "الكلية",
+    "searchPlaceholder":"البحث بالكود او اسم الكلية...",
+   
+    "reportTitle": "تقرير كليات الجامعة",
+    "printDate": "تاريخ الطباعة",
+    "collegeLabel": "الجامعة",
+    "colleges": "الكليات",
+
     "messages": {
-      "create":{
+      "error": "حدث خطأ اثناء جلب البيانات",
+      "notAuthorized": "ليس لديك صلاحية",
+      "create": {
         "success": "تم إنشاء الكلية بنجاح",
         "notAuthorized": "ليس لديك صلاحية لإنشاء الكليات",
         "noPermission": "ليس لديك صلاحية لإنشاء الكليات",
         "error": "حدث خطأ أثناء إنشاء الكلية"
       },
-      "edit":{
+      "edit": {
         "success": "تم تحديث الكلية بنجاح",
         "notAuthorized": "ليس لديك صلاحية لتحديث الكليات",
         "noPermission": "ليس لديك صلاحية لتحديث الكليات",
         "error": "حدث خطأ أثناء تحديث الكلية"
       },
-      "delete":{
+      "delete": {
         "success": "تم حذف الكلية بنجاح",
         "notAuthorized": "ليس لديك صلاحية لحذف الكليات",
         "noPermission": "ليس لديك صلاحية لحذف الكليات",
         "error": "حدث خطأ أثناء حذف الكلية"
       }
+    }
+  },
+   "departments": {
+    "title": "إدارة الأقسام",
+    "description": "إدارة وتنظيم الأقسام في الكليات",
+    "create": "إضافة قسم جديد",
+    "edit": "تعديل القسم",
+    "update": "تحديث القسم",
+    "delete": "حذف القسم",
+    "code": "الكود",
+    "name": "الاسم",
+    "collegeName": "الكلية",
+    "countStudents": "عدد الطلاب",
+    "selectCollege": "أختر الكلية",
+    "namePlaceholder": "أدخل اسم القسم",
+    "codePlaceholder": "مثال: CS, IT, etc.",
+    "codeRequired": "يجب أن يكون كود القسم مطلوب",
+    "nameRequired": "يجب أن يكون اسم القسم مطلوب",
+    "codeUnique": "يجب أن يكون كود القسم فريداً",
+    "nameUnique": "يجب أن يكون اسم القسم فريداً",
+    "codeMinLength": "يجب أن يكون كود القسم لا يقل عن 3 أحرف",
+    "nameMinLength": "يجب أن يكون اسم القسم لا يقل عن 3 أحرف",
+    "noDepartments": "لا توجد أقسام",
+    "startCreating": "ابدأ بإضافة قسم جديد",
+    "createdAt": "تاريخ الإنشاء",
+    "actions": "الإجراءات",
+    "department": "قسم",
+    "deleteConfirm": "تأكيد الحذف",
+    "deleteConfirmMessage": "هل أنت متأكد من حذف هذا القسم؟",
+    "student": "طلاب",
+    "searchPlaceholder":"البحث بالكود او اسم القسم او اسم الكلية...",
+   
+    "reportTitle": "تقرير اقسام الكلية",
+    "printDate": "تاريخ الطباعة",
+    "departmentLabel": "الكلية",
+    "departments": "الاقسام",
+
+    "messages": {
+      "mustChooseCollege":"يرجى اختيار الكلية",
+      "error": "حدث خطأ اثناء جلب البيانات",
+      "notAuthorized": "ليس لديك صلاحية",
+      "create": {
+        "success": "تم إنشاء القسم بنجاح",
+        "notAuthorized": "ليس لديك صلاحية لإنشاء قسم",
+        "noPermission": "ليس لديك صلاحية لإنشاء قسم",
+        "error": "حدث خطأ أثناء إنشاء القسم"
+      },
+      "edit": {
+        "success": "تم تحديث القسم بنجاح",
+        "notAuthorized": "ليس لديك صلاحية لتحديث الاقسام",
+        "noPermission": "ليس لديك صلاحية لتحديث الاقسام",
+        "error": "حدث خطأ أثناء تحديث القسم"
+      },
+      "delete": {
+        "success": "تم حذف الكلية القسم",
+        "notAuthorized": "ليس لديك صلاحية لحذف الاقسام",
+        "noPermission": "ليس لديك صلاحية لحذف الاقسام",
+        "error": "حدث خطأ أثناء حذف القسم"
+      }
+    }
+  },
+  "staffs": {
+    "title": "إدارة هيئة التدريس",
+    "description": "إدارة وتنظيم أعضاء هيئة التدريس في الأقسام",
+    "create": "انشاء موطف",
+    "edit": "تعديل القسم",
+    "update": "تحديث القسم",
+    "delete": "حذف القسم",
+    "number": "الرقم الاكاديمي",
+    "name": "الاسم",
+    "email": "البريد الإلكتروني",
+    "rank": "الرتبة الأكاديمية",
+
+    "dept": "القسم",
+    "countStudents": "عدد الطلاب",
+    "selectCollege": "أختر القسم",
+    "namePlaceholder": "أدخل اسم الموظف",
+    "codePlaceholder": "مثال: CS, IT, etc.",
+    "codeRequired": "يجب أن يكون اسم الموظف مطلوب",
+    "nameRequired": "يجب أن يكون اسم القسم مطلوب",
+    "codeUnique": "يجب أن يكون كود القسم فريداً",
+    "nameUnique": "يجب أن يكون اسم القسم فريداً",
+    "codeMinLength": "يجب أن يكون كود القسم لا يقل عن 3 أحرف",
+    "nameMinLength": "يجب أن يكون اسم القسم لا يقل عن 3 أحرف",
+    "noDepartments": "لا يوجد أعضاء هيئة تدريس",
+    "startCreating": "ابدأ بإضافة موظف جديد",
+    "createdAt": "تاريخ الإنشاء",
+    "actions": "الإجراءات",
+    "department": "قسم",
+    "deleteConfirm": "تأكيد الحذف",
+    "deleteConfirmMessage": "هل أنت متأكد من حذف هذا القسم؟",
+    "student": "طلاب",
+    "searchPlaceholder":"البحث بالكود او اسم القسم او اسم الكلية...",
+   
+    "reportTitle": "تقرير أعضاء هيئة التدريس ",
+    "printDate": "تاريخ الطباعة",
+    "departmentLabel": "الكلية",
+    "departments": "الاقسام",
+
+    "messages": {
+      "mustChooseCollege":"يرجى اختيار الكلية",
+      "error": "حدث خطأ اثناء جلب البيانات",
+      "notAuthorized": "ليس لديك صلاحية",
+      "create": {
+        "success": "تم إنشاء القسم بنجاح",
+        "notAuthorized": "ليس لديك صلاحية لإنشاء قسم",
+        "noPermission": "ليس لديك صلاحية لإنشاء قسم",
+        "error": "حدث خطأ أثناء إنشاء القسم"
+      },
+      "edit": {
+        "success": "تم تحديث القسم بنجاح",
+        "notAuthorized": "ليس لديك صلاحية لتحديث الاقسام",
+        "noPermission": "ليس لديك صلاحية لتحديث الاقسام",
+        "error": "حدث خطأ أثناء تحديث القسم"
+      },
+      "delete": {
+        "success": "تم حذف الكلية القسم",
+        "notAuthorized": "ليس لديك صلاحية لحذف الاقسام",
+        "noPermission": "ليس لديك صلاحية لحذف الاقسام",
+        "error": "حدث خطأ أثناء حذف القسم"
+      }
+    }
+  },
+  "students": {
+    "title": "إدارة الطلاب",
+    "description": "إدارة وتنظيم الطلاب المسجلين في الأقسام",
+    "addNew": "إضافة طالب جديد",
+    "edit": "تعديل بيانات الطالب",
+    "delete":"حذف الطالب",
+    "noStudents": "لا يوجد طلاب",
+    "startAdding": "ابدأ بإضافة طالب جديد",
+    "loading": "جاري التحميل...",
+    "notSpecified": "غير محدد",
+    "reportTitle": "تقرير بالطلاب المسجلين في القسم ",
+    "reportSubtitle": "تقرير الطلاب",
+    "departments": "القسم ",
+    "printDate": "تاريخ الطباعة",
+    "searchPlaceholder":"البحث برقم الطالب, اسمه, بريده الالكتروني او القسم...",
+    "table": {
+      "studentNumber": "رقم الطالب",
+      "name": "الاسم",
+      "email": "البريد الإلكتروني",
+      "department": "القسم",
+      "enrollmentDate": "تاريخ التسجيل",
+      "actions": "الإجراءات"
+    },
+    "actions": {
+      "edit": "تعديل",
+      "delete": "حذف"
+    },
+    "messages": {
+      "loadError": "حدث خطأ أثناء تحميل الطلاب",
+      "deleteSuccess": "تم حذف الطالب بنجاح",
+      "deleteError": "حدث خطأ أثناء حذف الطالب"
+    },
+    "deleteModal": {
+      "title": "تأكيد الحذف",
+      "message": "هل أنت متأكد من حذف هذا الطالب؟",
+      "itemName": "الطالب: "
+    }
+  },
+  "teamsPage": {
+    "loading": "جاري التحميل...",
+    "title": "إدارة الفرق",
+    "subtitle": "عرض وإدارة فرقك ومشاريع التخرج",
+    "createTeam": "إنشاء فريق جديد",
+    "createSuccess": "تم إنشاء الفريق بنجاح",
+    "createError": "حدث خطأ أثناء إنشاء الفريق",
+    "acceptSuccess": "تم قبول الدعوة بنجاح",
+    "acceptError": "حدث خطأ أثناء قبول الدعوة",
+    "rejectSuccess": "تم رفض الدعوة",
+    "rejectError": "حدث خطأ أثناء رفض الدعوة",
+    "thisTeam": "هذا الفريق",
+    "enterJoinLink": "يرجى إدخال رابط الانضمام",
+    "joinByLink": {
+      "title": "الانضمام لفريق برابط",
+      "placeholder": "أدخل رابط الانضمام...",
+      "button": "انضم للفريق"
+    },
+    "searchPlaceholder": "ابحث في الفرق...",
+    "empty": {
+      "title": "لا توجد فرق",
+      "description": "لم تنضم إلى أي فريق بعد. يمكنك إنشاء فريق جديد أو الانضمام لفريق موجود برابط.",
+      "addButton": "إنشاء فريق جديد"
+    },
+    "noResults": {
+      "title": "لا توجد نتائج",
+      "description": "لم يتم العثور على فرق تطابق البحث"
+    },
+    "teamOf": "فريق {{leaderName}}",
+    "noLeader": "فريق بدون قائد",
+    "stats": {
+      "members": "الأعضاء",
+      "createdDate": "تاريخ الإنشاء"
+    },
+    "membersLabel": "الأعضاء:",
+    "joinLink": {
+      "label": "رابط الانضمام",
+      "hint": "شارك هذا الرابط مع الطلاب الذين تريد دعوتهم للانضمام للفريق"
+    },
+    "copyLink": "نسخ الرابط",
+    "linkCopied": "تم نسخ رابط الانضمام",
+    "viewDetails": "عرض التفاصيل",
+    "confirm": {
+      "acceptTitle": "قبول دعوة الانضمام",
+      "acceptMessage": "هل أنت متأكد من قبول دعوة الانضمام إلى فريق \"{{teamName}}\"؟ سيتم إضافتك كعضو في الفريق.",
+      "accept": "قبول الدعوة",
+      "rejectTitle": "رفض دعوة الانضمام",
+      "rejectMessage": "هل أنت متأكد من رفض دعوة الانضمام إلى فريق \"{{teamName}}\"؟ لن تتمكن من الانضمام إلى هذا الفريق بعد الرفض.",
+      "reject": "رفض الدعوة"
+    },
+    "requestApproveSuccess": "تم قبول طلب الانضمام",
+    "requestApproveError": "حدث خطأ أثناء قبول الطلب",
+    "requestRejectSuccess": "تم رفض طلب الانضمام",
+    "requestRejectError": "حدث خطأ أثناء رفض الطلب",
+    "leaveSuccess": "تم مغادرة الفريق",
+    "leaveError": "حدث خطأ أثناء مغادرة الفريق",
+    "removeMemberSuccess": "تم إزالة العضو من الفريق",
+    "removeMemberError": "حدث خطأ أثناء إزالة العضو",
+    "assignLeaderSuccess": "تم تعيين القائد بنجاح",
+    "assignLeaderError": "حدث خطأ أثناء تعيين القائد",
+    "rejectMessagePrompt": "رسالة الرفض (اختياري):",
+    "cannotRemoveLeader": "لا يمكن إزالة قائد الفريق. يجب نقل القيادة أولاً",
+    "cannotLeaderLeave": "لا يمكن للقائد مغادرة الفريق. يجب نقل القيادة أولاً",
+    "invitationNotFound": "لم يتم العثور على الدعوة",
+    "notFoundTitle": "الفريق غير موجود",
+    "backToTeams": "العودة للفرق",
+    "invite": {
+      "title": "دعوة للانضمام إلى فريق",
+      "subtitle": "لديك دعوة للانضمام إلى هذا الفريق",
+      "noteAfterAccept": "بعد قبول الدعوة، سيتم إضافتك كعضو في الفريق وستتمكن من الوصول إلى معلوماته."
+    },
+    "details": {
+      "infoTitle": "معلومات الفريق",
+      "pageTitle": "تفاصيل الفريق",
+      "membersCountLabel": "عدد الأعضاء:",
+      "leaderLabel": "القائد:",
+      "projectLabel": "المشروع:",
+      "membersTitle": "أعضاء الفريق",
+      "noMembers": "لا يوجد أعضاء في الفريق",
+      "inviteFirstMember": "دعوة أول عضو",
+      "noPendingRequests": "لا توجد طلبات انضمام قيد الانتظار",
+      "requestType": "نوع الطلب",
+      "requestDate": "تاريخ الطلب",
+      "respondedDate": "تاريخ الرد",
+      "linkedProjectTitle": "المشروع المرتبط",
+      "noTitle": "بدون عنوان",
+      "viewProject": "عرض تفاصيل المشروع →",
+      "noSentInvitations": "لا توجد دعوات مرسلة",
+      "sentInvitationsInfo": "ستظهر الدعوات المرسلة هنا"
+    },
+    "requestType": {
+      "invitation": "دعوة",
+      "joinRequest": "طلب انضمام"
+    },
+    "assignLeaderButton": "تعيين قائد",
+    "warning": {
+      "title": "لا يوجد قائد",
+      "message": "لا يوجد قائد معين لهذا الفريق. يرجى تعيين قائد لتمكين إجراءات الإدارة."
+    },
+    "accepting": "جاري القبول...",
+    "rejecting": "جاري الرفض...",
+    "noAccessTitle": "لا توجد صلاحية",
+    "noAccessMessage": "ليس لديك صلاحية عرض هذا الفريق",
+    "actions": {
+      "accept": "قبول",
+      "reject": "رفض",
+      "sendInvitation": "إرسال دعوة",
+      "inviteMember": "دعوة عضو",
+      "leave": "مغادرة"
+    },
+    "status": {
+      "pending": "قيد الانتظار",
+      "approved": "مقبولة",
+      "rejected": "مرفوضة"
+    },
+    "member": "الأعضاء",
+    "notSpecified": "غير محدد",
+    "joinedOn": "انضم في:",
+    "role": {
+      "leader": "قائد",
+      "member": "عضو"
+    },
+    "tooltips": {
+      "removeMember": "إزالة العضو"
+    },
+    "copied": "تم النسخ",
+    "copy": "نسخ",
+    "copyLink": "نسخ الرابط",
+    "copySuccess": "تم النسخ",
+    "confirm": {
+      "removeMember": "هل أنت متأكد من إزالة {{memberName}} من الفريق؟",
+      "leaveTitle": "مغادرة الفريق",
+      "leaveMessage": "هل أنت متأكد من مغادرة الفريق؟ لن تتمكن من الوصول إلى معلومات الفريق بعد المغادرة.",
+      "leave": "مغادرة"
     }
   },
   "admin": {
@@ -645,6 +1422,82 @@
         "userPermissionRemoved": "إزالة صلاحية من مستخدم"
       }
     },
+    "projectsPage": {
+      "loading": "جاري التحميل...",
+      "title": "إدارة مشاريع التخرج",
+      "subtitle": "إدارة وتنظيم مشاريع التخرج للطلاب",
+      "addProject": "إضافة مشروع جديد",
+      "empty": {
+        "title": "لا يوجد مشاريع",
+        "description": "ابدأ بإضافة مشروع جديد",
+        "addButton": "إضافة مشروع جديد"
+      },
+      "searchPlaceholder": "البحث بالعنوان أو اسم الطالب...",
+      "filterDepartment": "الفلترة حسب القسم",
+      "allDepartments": "كل الأقسام",
+      "reportTitle": "تقرير مشاريع التخرج",
+      "departments":"القسم",
+      "printDate": "تاريخ الطباعة",
+      "departmentLabel": "القسم",
+      "notSpecified": "غير محدد",
+      "supervisorsCount": "{{count}} مشرف",
+      "reportSubtitle":"تقرير مشاريع التخرج",
+      
+      "tooltips": {
+        "changeStatus": "تغيير الحالة",
+        "edit": "تعديل",
+        "delete": "حذف"
+      },
+      "table": {
+        "title": "العنوان",
+        "student": "الطالب",
+        "department": "القسم",
+        "status": "الحالة",
+        "createdDate": "تاريخ الإنشاء",
+        "supervisors": "المشرفين",
+        "actions": "الإجراءات"
+      },
+      "deleteConfirm": {
+        "title": "تأكيد الحذف",
+        "message": "هل أنت متأكد من حذف هذا المشروع؟",
+        "itemPrefix": "المشروع:"
+      },
+      "statusChange": {
+        "title": "تغيير حالة المشروع",
+        "current": "الحالة الحالية",
+        "new": "الحالة الجديدة",
+        "update": "تحديث",
+        "updating": "جاري التحديث..."
+      },
+      "pagination": {
+        "page": "صفحة",
+        "of": "من",
+        "next": "التالي",
+        "previous": "السابق",
+        "total": "الإجمالي: {{count}}"
+      },
+      "modal": {
+        "createTitle": "إضافة مشروع جديد",
+        "editTitle": "تعديل المشروع",
+        "studentLabel": "الطالب",
+        "chooseStudent": "اختر طالبًا",
+        "titleLabel": "عنوان المشروع",
+        "titlePlaceholder": "أدخل عنوان المشروع",
+        "titleHelp": "يجب أن يكون العنوان بين 5 و200 حرف",
+        "descriptionLabel": "وصف المشروع",
+        "descriptionPlaceholder": "أدخل وصف المشروع",
+        "create": "إنشاء",
+        "update": "تحديث",
+        "createSuccess": "تم إنشاء المشروع بنجاح",
+        "createError": "حدث خطأ أثناء إنشاء المشروع",
+        "updateSuccess": "تم تحديث المشروع بنجاح",
+        "updateError": "حدث خطأ أثناء تحديث المشروع",
+        "errors": {
+          "selectStudent": "يرجى اختيار طالب",
+          "titleLength": "يجب أن يكون العنوان 5 أحرف على الأقل"
+        }
+      }
+    },
     "confirm": {
       "title": "تأكيد التغييرات",
       "message": "هل أنت متأكد من تطبيق التغييرات التالية؟",
@@ -686,4 +1539,3 @@
     }
   }
 }
-

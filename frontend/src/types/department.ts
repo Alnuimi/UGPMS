@@ -11,6 +11,16 @@ export interface DepartmentDto {
   studentCount: number
 }
 
+export interface PagedDepartmentsResponse{
+  items: DepartmentDto[],
+  totalCount: number
+  pageNumber: number
+  pageSize: number
+  totalPages: number
+  hasPreviousPage: boolean
+  hasNextPage: boolean
+}
+
 export interface CreateDepartmentRequest {
   name: string
   code: string

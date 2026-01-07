@@ -15,7 +15,16 @@ using Sila.Api.Hubs;
 using Sila.Api.Services;
 using Sila.Application.Common.Interfaces;
 
-var builder = WebApplication.CreateBuilder(args);
+// var builder = WebApplication.CreateBuilder(args){
+//     ContentRootPath = Directory.GetCurrentDirectory(),
+//     WebRootPath = Directory.GetCurrentDirectory()
+//
+// };
+var builder = WebApplication.CreateBuilder(new WebApplicationOptions
+{
+    ContentRootPath = Directory.GetCurrentDirectory(),
+    WebRootPath = Directory.GetCurrentDirectory()
+});
 
 builder.Host.UseSerilog((context, loggerConfig) =>
     loggerConfig.ReadFrom.Configuration(context.Configuration));
@@ -88,11 +97,10 @@ builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowFrontend", policy =>
     {
-        policy.WithOrigins("http://localhost:3000", "http://localhost:5173")
-              .AllowAnyMethod()
-              .AllowAnyHeader()
-              .AllowCredentials()
-              .WithExposedHeaders("*");
+        policy.WithOrigins("http://silaapi.runasp.net", "https://silaapi.runasp.net")
+            .AllowAnyHeader()
+            .AllowAnyMethod()
+            .AllowCredentials(); // ضروري لـ SignalR
     });
 });
 
@@ -101,7 +109,11 @@ var app = builder.Build();
 
 // CORS must be before UseHttpsRedirection
 app.UseCors("AllowFrontend");
-
+app.UseDefaultFiles(new DefaultFilesOptions
+{
+    DefaultFileNames = new List<string> { "index.html" }
+});
+app.UseStaticFiles();
 // Handle preflight OPTIONS requests explicitly
 app.Use(async (context, next) =>
 {
@@ -166,7 +178,8 @@ app.UseMiddleware<JwtAuthenticationMiddleware>();
 // app.UseMiddleware<ExceptionHandlingMiddleware>();
 // app.UseMiddleware<CorrelationIdMiddleware>();
 // app.UseMiddleware<RequestLoggingMiddleware>();
-
+app.UseDefaultFiles();   // ⭐ مهم
+app.UseStaticFiles();    // ⭐ مهم
 app.MapControllers();
 
 // Map SignalR Hubs
@@ -221,4 +234,29 @@ app.MapHub<NotificationHub>("/hubs/notifications");
 //     }
 // }
 
+
+using(var scope = app.Services.CreateScope())
+{
+    var services = scope.ServiceProvider;
+    var logger = services.GetRequiredService<ILogger<Program>>();
+    try
+    {
+        var context = services.GetRequiredService<ApplicationDbContext>();
+        // Apply migrations and seed data
+        var canConnect = await context.Database.CanConnectAsync();
+        if (canConnect)
+        {
+            logger.LogInformation("Seeding database...");
+            await DbSeeder.SeedAsync(context, logger);
+            logger.LogInformation("Database seeded successfully.");
+        }
+    }
+    catch (Exception ex)
+    {
+        logger.LogError(ex, "An error occurred while migrating or seeding the database.");
+        // Don't throw in production - allow app to start even if seeding fails
+        // throw; // Uncomment this line if you want to prevent app from starting with invalid database state
+    }
+}
+app.MapFallbackToFile("index.html");
 app.Run();

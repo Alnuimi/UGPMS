@@ -69,7 +69,8 @@
     "expand": "Expand",
     "collapse": "Collapse",
     "next": "Next",
-    "previous": "Previous"
+    "previous": "Previous",
+    "printReport":"Print Report"
   },
   "api": {
     "errors": {
@@ -99,7 +100,135 @@
     "noNotifications": "No notifications",
     "status": "Status",
     "viewAll": "View All",
-    "loading": "Loading..."
+    "loading": "Loading...",
+    "departmentHead": {
+      "title": "Department Head Dashboard",
+      "subtitle": "Overview of department performance and projects",
+      "totalProjects": "Total Projects",
+      "activeProjects": "Active Projects",
+      "delayedProjects": "Delayed Projects",
+      "readyForDefense": "Ready for Defense",
+      "totalStudents": "Total Students",
+      "totalSupervisors": "Total Supervisors",
+      "projectStatusDistribution": "Project Status Distribution",
+      "needsAttention": "Needs Attention",
+      "noAlerts": "Everything looks good!",
+      "items": "items",
+      "supervisorPerformance": "Supervisor Performance",
+      "supervisorName": "Supervisor Name",
+      "projectCount": "Projects",
+      "completionRate": "Completion Rate",
+      "statusLabel": "Status",
+      "projectsNearDefense": "Projects Near Defense",
+      "noProjectsNearDefense": "No projects near defense",
+      "quickActions": "Quick Actions",
+      "status": {
+        "inProgress": "In Progress",
+        "pendingApproval": "Pending Approval",
+        "pendingCommittee": "Pending Committee",
+        "completed": "Completed",
+        "delayed": "Delayed"
+      },
+      "alerts": {
+        "delayedProjects": "Delayed Projects",
+        "overloadedSupervisors": "Overloaded Supervisors"
+      },
+      "performance": {
+        "Good": "Good",
+        "Warning": "Follow Up",
+        "Danger": "At Risk"
+      },
+      "actions": {
+        "assignSupervisor": "Assign Supervisor",
+        "formCommittee": "Form Committee",
+        "approveProject": "Approve Project",
+        "sendNotification": "Send Notification"
+      },
+      "actionsCards": {
+        "common": {
+          "close": "Close",
+          "cancel": "Cancel"
+        },
+        "assignSupervisor": {
+          "description": "Projects awaiting supervisor appointment ",
+          "searchPlaceholder": "Searching for a project or team...",
+          "notFound": "There are no projects currently requiring a supervisor.",
+          "teamName": "Team: ",
+          "selectSupervisor": "Choose a supervisor...",
+          "notSepecifc": "Not Specific",
+          "select": "Hiring",
+          "selecting": "Saving..."
+        },
+        "sendNotification": {
+          "messages": {
+            "validation": "Please fill out all fields",
+            "errorGetTeam": "Failed to load team data",
+            "usersNotSelected": "No specific recipients",
+            "falidSendNotification": "Failed to send notification"
+          },
+          "description": "Sending notifications to students and supervisors",
+          "questionToSend": "Who do you want to send the notification to?",
+          "allStudent": "All students",
+          "allSupervisors": "All supervisors",
+          "specificProject": "Specific project",
+          "specificSupervisor": "Specific supervisor",
+          "selectProject": "Select project",
+          "select": "Choose...",
+          "selectSupervisor": "Choose supervisor",
+          "titleNotfifcation": "Notice title",
+          "placeholderNotification": "Example: Reminder of delivery date",
+          "messageBody": "Message text",
+          "placeholderMessage": "Write your message here...",
+          "send": "Send"
+        }
+      }
+    }
+  },
+  "adminDashboard": {
+    "title": "System Admin Dashboard",
+    "subtitle": "Monitor system health, security, and user activities",
+    "health": {
+      "status": "System Status",
+      "status_Online": "Online",
+      "status_Degraded": "Degraded",
+      "status_Down": "Down",
+      "activeUsers": "Active Users",
+      "dailyOps": "Daily Operations",
+      "errors": "Critical Errors",
+      "responseTime": "Response Time"
+    },
+    "roles": {
+      "title": "Roles & Permissions Overview",
+      "totalRoles": "Total Roles",
+      "totalPermissions": "Total Permissions",
+      "assignedRoles": "Assigned Roles",
+      "emptyRoles": "Empty Roles"
+    },
+    "security": {
+      "title": "Security Alerts",
+      "noAlerts": "No security alerts detected"
+    },
+    "activities": {
+      "title": "Sensitive Activities",
+      "actor": "Actor",
+      "action": "Action",
+      "target": "Target",
+      "time": "Time",
+      "status": "Status"
+    },
+    "users": {
+      "title": "Users Overview",
+      "total": "Total Users",
+      "suspended": "Suspended",
+      "inactive": "Inactive",
+      "admins": "Active Admins"
+    },
+    "actions": {
+      "createRole": "Create Role",
+      "manageUsers": "Manage Users",
+      "auditLog": "Audit Log",
+      "systemSettings": "System Settings"
+    }
   },
   "sidebar": {
     "menu": "Menu",
@@ -133,6 +262,9 @@
     "notifications": "Notifications",
     "logout": "Logout",
     "tagline": "Graduation Projects Management System",
+    "searchPlaceholder": "Type here...",
+    "home": "Home",
+    "dashboards": "Dashboards",
     "markAllAsRead": "Mark all as read",
     "viewAllNotifications": "View all notifications",
     "accepting": "Accepting...",
@@ -153,6 +285,240 @@
     "message": "You do not have permission to access this page",
     "contactAdmin": "If you think this is an error, please contact the administrator",
     "backToDashboard": "Back to Dashboard"
+  },
+  "projectLifecycle": {
+    "title": "Project Lifecycle Management",
+    "description": "Manage and track the lifecycle of graduation projects",
+    "nextStep": "Next Step",
+    "step": {
+      "messages": {
+        "completePreviousStep": "You must complete the current step first before moving to this step"
+      },
+      "proposal": {
+        "title": "Stage 1: Proposal Submission",
+        "shortTitle": "Proposal",
+        "description": "Submit project proposal for approval",
+        "typeGeneral": "General Proposal",
+        "typeTeamSpecific": "Team Specific Proposal",
+        "typeAll": "All Proposal Types",
+        "createProposal": "Create Proposal",
+        "notFoundProposals": "No proposals yet",
+        "startCreating": "Start by creating a new project proposal",
+        "createFirstProposal": "Start by creating your first project proposal.",
+        "searchPlaceholder": "Search proposals...",
+        "messages": {
+          "createProposalSuccess": "General proposal created successfully",
+          "createProposalError": "Error occurred while creating proposal",
+          "createProposalTeamSuccess": "Team specific proposal created successfully"
+        }
+      },
+      "team": {
+        "title": "Stage 2: Create Team",
+        "shortTitle": "Team",
+        "description": "Create a team for the project",
+        "members": "Members",
+        "messages": {
+          "errorNotFinshedPart1": "You must complete the team first. The team needs ",
+          "errorNotFinshedPart2": " more member(s)",
+          "enterTeamCode": "Please enter team code to join",
+          "findingTeamSuccess": "Team found successfully",
+          "linkinvitatIsRong": "Invitation link is invalid",
+          "createTeamSuccess": "Team created successfully. You can add members later and assign a leader.",
+          "createTeamError": "Error occurred while creating team",
+          "errorJoiningTeam": "Invitation link is invalid",
+          "noteTitle": "Note on Creating Team",
+          "noteCreateTeam": "An empty team will be created without members. You can add members later via invitation or join request, then assign a leader from the existing members.",
+          "createTeamInfo": "Note: An invitation link will be automatically created after creating the team."
+        },
+        "createTeam": "Create New Team",
+        "joinByLink": "Join via Invitation Link",
+        "joinTeam": "Join Team",
+        "joinTeamPlaceholder": "Enter invitation link to join team...",
+        "notFoundTeam": "No team found yet",
+        "createFirstTeam": "Start by creating your first project team.",
+        "create": "Create",
+        "creating": "Creating..."
+      },
+      "selectProposal": {
+        "title": "Stage 3: Select Proposal",
+        "shortTitle": "Select Proposal",
+        "description": "Select an approved proposal for the team",
+        "searchPlaceholder": "Search for a project...",
+        "notFoundProposals": "No proposals available",
+        "notFoundProposalsDescription": "No proposals are currently available for selection",
+        "choose": "Select",
+        "typeGeneral": "General",
+        "typeTeamSpecific": "Team Specific",
+        "messages": {
+          "chooseProposalSuccess": "Proposal selected and project created successfully",
+          "chooseProposalError": "Error occurred while choosing proposal"
+        }
+      },
+      "proposeSupervisor": {
+        "title": "Stage 4: Propose Supervisor",
+        "shortTitle": "Propose Supervisor",
+        "description": "Propose a supervisor for the project",
+        "searchPlaceholder": "Search for a staff member (name, department, rank, number)...",
+        "messages": {
+          "proposeSupervisorSuccess": "Supervisor proposed successfully",
+          "proposeSupervisorError": "Error occurred while proposing supervisor",
+          "skipSuccessMessageToDepartmenHead": "Supervisor proposal skipped. Supervisor selection will be handled by the department head.",
+          "pleasChooseSupervisor": "Please choose a supervisor or skip this step"
+        },
+        "proposeSupervisor": "Propose Supervisor",
+        "skip": "Skip this step",
+        "superviseProposed": "Supervisor Proposed",
+        "notFoundProjectYet": "No project created yet. Please select a proposal first.",
+        "titleProject": "The Project:",
+        "titleSupervisor": "Proposed Supervisor:",
+        "allSupervisorsIsnotAvailable": "No supervisors available for proposal",
+        "proposaled": "Proposed",
+        "propsaling": "Proposing...",
+        "status": {
+          "pendingApproval": "Pending Approval",
+          "approved": "Supervisor Approved"
+        },
+        "alreadyProposed": "Previously Proposed Supervisors:",
+        "hide": "Hide",
+        "showMore": "Show More",
+        "additionalSupervisor": "Additional Supervisor",
+        "notFound": "No supervisors found"
+      },
+      "submitProposal": {
+        "title": "Stage 5: Submit Proposal for Approval",
+        "shortTitle": "Submit Proposal",
+        "description": "Submit the proposal for department head approval",
+        "mustSelectedPoposal": "Please select a proposal first",
+        "messages": {
+          "submitProposalSuccess": "Proposal submitted to department head successfully",
+          "submitProposalError": "Error occurred while submitting proposal"
+        },
+        "submitProposal": "Submit to Department Head",
+        "submitting": "Submitting...",
+        "mustSelectSelectedStatus": "This proposal has already been submitted or in another status"
+      },
+      "departmentHeadApproval": {
+        "title": "Stage 6: Department Head Approval",
+        "shortTitle": "Dept. Head Approval",
+        "description": "Department head reviews and approves/rejects the proposal",
+        "status": {
+          "approved": "Proposal Approved",
+          "pendingApproval": "Pending Approval",
+          "approvedDescription": "Department head approved the proposal",
+          "rejected": "Proposal Rejected",
+          "review": "In Review",
+          "reviewDescription": "Proposal is under review by department head"
+        },
+        "mustSubmitForApproval": " Please submit the proposal to the department head first"
+      },
+      "supervisorApproval": {
+        "title": "Stage 7: Supervisor Approval",
+        "shortTitle": "Supervisor Approval",
+        "description": "Supervisor reviews and approves/rejects the supervision",
+        "status": {
+          "pendingApproval": "Pending Approval",
+          "approved": "Supervisor Approved",
+          "okStart": "The Project is Ready to Start",
+          "rejected": "Supervisor Rejected"
+        },
+        "waitingApproval": "Send Supervision Request to Proposed Supervisor",
+        "mustApproveDepartmentHead": "Department head approval must be obtained first"
+      },
+      "startProject": {
+        "title": "Stage 8: Start Project",
+        "shortTitle": "Start",
+        "description": "Start working on the project after final approval",
+        "notFoundProject": "No project created yet. Please complete previous steps first.",
+        "team": "The Team:",
+        "statusDesc": "The Satatus: ",
+        "status": {
+          "executing": "In Progress",
+          "readyToStart": "Ready to Start",
+          "executingProject": "Project In Progress"
+        },
+        "canStart": "Start Project",
+        "mustGetAllApprovals": "You must obtain all necessary approvals before starting the project"
+      },
+      "deliverables": {
+        "title": "Stage 9: Submit Deliverables",
+        "shortTitle": "Deliverables",
+        "description": "Submit project deliverables for review and evaluation",
+        "notFoundPorject": "No project selected yet",
+        "create": "Submit New Deliverable",
+        "notFound": "No deliverables yet",
+        "createFirstDeliverable": "Start by submitting your first project deliverable",
+        "status": {
+          "pendingReview": "Pending Review",
+          "evaluated": "Evaluated",
+          "pendingEvaluation": "Pending Evaluation"
+        },
+        "messages": {
+          "submitDeliverableSuccess": "Deliverable submitted successfully",
+          "submitDeliverableError": "Error occurred while submitting deliverable",
+          "mustSelectType": "Please select a deliverable type",
+          "mustEnterFileLink": "Please enter the file link"
+        }
+      },
+      "evaluation": {
+        "title": "Stage 10: Project Evaluation",
+        "shortTitle": "Evaluation",
+        "description": "Final project evaluation by the supervisor",
+        "notFoundEvaluations": "No evaluations yet",
+        "notFoundEvaluationsDescription": "No deliverables have been evaluated yet",
+        "status": {
+          "evaluated": "Evaluated",
+          "pendingEvaluation": "Pending Evaluation"
+        },
+        "degree": "Degree:"
+      },
+      "scheduleDiscussion": {
+        "title": "Stage 11: Schedule Discussion",
+        "shortTitle": "Schedule Discussion",
+        "description": "Schedule project discussion session",
+        "notFoundDiscussion": "No discussion scheduled yet",
+        "scheduleDiscussion": "Schedule Discussion",
+        "scheduleDescription": "Schedule a discussion session for your project with the evaluation committee",
+        "Schedule": "Schedule",
+        "success": "Discussion scheduled successfully",
+        "errorDefault": "Error occurred while scheduling discussion",
+        "cannotSelectMoreThanFive": "Cannot select more than 5 members",
+        "selectDateTime": "Please select date and time",
+        "selectChairperson": "Please select a chairperson",
+        "selectAtLeastTwo": "Please select at least two members",
+        "selectNoMoreThanFive": "You cannot select more than 5 members",
+        "chairpersonCannotBeMember": "Chairperson cannot be in members list",
+        "projectLabel": "Project:",
+        "dateLabel": "Discussion Date",
+        "timeLabel": "Discussion Time",
+        "chairpersonLabel": "Chairperson",
+        "chooseChairperson": "Choose chairperson",
+        "committeeMembers": "Committee Members",
+        "chooseAtLeastTwo": "Choose at least two",
+        "noAvailableMembers": "No available members",
+        "scheduleButton": "Schedule Discussion",
+        "processing": "Processing..."
+      },
+      "completion": {
+        "title": "Stage 12: Project Completion",
+        "shortTitle": "Completion",
+        "description": "Mark the project as completed"
+      }
+    }
+  },
+  "proposalStep": {
+    "title": "Stage 1: Submit Project Proposal",
+    "description": "Create project idea proposal",
+    "type": "Proposal Type",
+    "general": "General Proposal",
+    "teamSpecific": "Team Specific Proposal",
+    "titleLabel": "Proposal Title",
+    "titlePlaceholder": "Enter proposal title",
+    "descriptionLabel": "Proposal Description",
+    "descriptionPlaceholder": "Enter detailed proposal description...",
+    "createProposal": "Create Proposal",
+    "creatingProposal": "Creating Proposal...",
+    "success": "Proposal created successfully",
+    "error": "Error occurred while creating proposal"
   },
   "supervisorApproval": {
     "title": "Review and Approve/Reject Supervision",
@@ -392,6 +758,49 @@
   "deliverables": {
     "stage9Title": "Stage 9: Submitting Deliverables",
     "stage9Description": "Upload your deliverable before the deadline to be evaluated.",
+    "pageTitle": "Deliverables",
+    "noProject": {
+      "title": "No Project",
+      "studentMessage": "You don't have a project currently. Please join a team or create a new project.",
+      "supervisorMessage": "Please select a project to view its deliverables"
+    },
+    "loading": "Loading deliverables...",
+    "toast": {
+      "approveSuccess": "Deliverable approved successfully",
+      "approveError": "Error occurred while approving the deliverable",
+      "rejectSuccess": "Deliverable rejected",
+      "rejectError": "Error occurred while rejecting the deliverable",
+      "revisionSuccess": "Revision requested for the deliverable",
+      "revisionError": "Error occurred while requesting revision"
+    },
+    "validation": {
+      "scoreRange": "Score must be between 0 and 100",
+      "rejectReason": "Please enter a rejection reason",
+      "revisionComments": "Please enter revision comments"
+    },
+    "view": {
+      "cards": "Cards view",
+      "table": "Table view"
+    },
+    "selectProjectLabel": "Select project:",
+    "teamLabel": "Team {{leaderName}}",
+    "noSupervisedProjects": "No supervised projects found currently",
+    "stats": {
+      "all": "All",
+      "pending": "Pending",
+      "revision": "Revision Requested",
+      "approved": "Approved",
+      "rejected": "Rejected"
+    },
+    "filter": {
+      "allStatuses": "All statuses"
+    },
+    "status": {
+      "pending": "Pending Review",
+      "revision_requested": "Revision Requested",
+      "approved": "Approved",
+      "rejected": "Rejected"
+    },
     "submitNew": "Submit New Deliverable",
     "selectProjectFirst": "Please select a project first",
     "selectProjectDescription": "Select a project from the previous stage to view deliverables",
@@ -411,6 +820,9 @@
     "emptyState": {
       "title": "No Deliverables Yet",
       "description": "Start by uploading your first deliverable. You can resubmit before the deadline.",
+      "studentMessage": "Start by adding a new deliverable",
+      "noDeliverablesForProject": "No deliverables for this project",
+      "tryChangeFilter": "Try changing the filter",
       "submitNow": "Upload Deliverable Now"
     },
     "deadline": {
@@ -422,10 +834,16 @@
     "actions": {
       "view": "View",
       "download": "Download Files",
-      "resubmit": "Resubmit"
+      "resubmit": "Resubmit",
+      "evaluate": "Evaluate",
+      "viewComments": "View Comments",
+      "viewDetails": "View Details",
+      "viewFile": "View Deliverable File"
     },
     "table": {
       "title": "Title",
+      "project": "Project",
+      "team": "Team",
       "type": "Type",
       "submittedDate": "Submitted Date",
       "status": "Status",
@@ -448,6 +866,28 @@
       "descriptionLabel": "Deliverable Description",
       "descriptionPlaceholder": "Detailed description of the deliverable...",
       "typeLabel": "Deliverable Type",
+      "types": {
+        "Report": {
+          "label": "Report",
+          "description": "Written report document"
+        },
+        "Presentation": {
+          "label": "Presentation",
+          "description": "Presentation slides or video"
+        },
+        "Code": {
+          "label": "Code",
+          "description": "Source code files"
+        },
+        "Documentation": {
+          "label": "Documentation",
+          "description": "Project documentation"
+        },
+        "Other": {
+          "label": "Other",
+          "description": "Other deliverable types"
+        }
+      },
       "fileMethodLabel": "File Upload Method",
       "linkMethod": "Link",
       "uploadMethod": "Upload File",
@@ -489,17 +929,52 @@
         "description": "Review the information before submitting",
         "label": "Review"
       }
+    },
+    "evaluation": {
+      "scoreLabel": "Score:",
+      "commentsLabel": "Comments:",
+      "evaluatedOn": "Evaluated: {date}",
+      "title": "Evaluate Deliverable",
+      "typeLabel": "Evaluation Type",
+      "actions": {
+        "approve": "Approve",
+        "revision": "Request Revision",
+        "reject": "Reject"
+      },
+      "scoreHint": "Score (out of 100)",
+      "scorePlaceholder": "Enter score...",
+      "commentsOptional": "Comments (optional)",
+      "commentsRequired": "Comments (required)",
+      "addNotesPlaceholder": "Add your notes here...",
+      "revisionPlaceholder": "List required revisions...",
+      "rejectPlaceholder": "Enter rejection reason...",
+      "save": "Save Evaluation"
+    },
+    "details": {
+      "descriptionTitle": "Description",
+      "evaluationInfoTitle": "Evaluation Information",
+      "commentsLabel": "Comments:",
+      "evaluatedBy": "Evaluated by:",
+      "supervisorFallback": "Supervisor"
     }
+  },
+  "evaluationMeta": {
+    "evaluatedBy": "Evaluated by: {name} - {date}"
+  },
+  "emptyComments": "No comments",
+  "labels": {
+    "deliverable": "Deliverable"
   },
   "colleges": {
     "title": "College Management",
-    "description":"Management and organization of colleges in the system",
+    "description": "Management and organization of colleges in the system",
     "create": "Create College",
     "edit": "Edit College",
     "update": "Update College",
     "delete": "Delete College",
     "code": "Code",
     "name": "Name",
+   
     "countDepartments": "Count of Departments",
     "namePlaceholder": "Example: Computer Science, Information Technology, etc.",
     "codePlaceholder": "Example: CS, IT, etc.",
@@ -517,26 +992,321 @@
     "deleteConfirm": "Delete Confirm",
     "deleteConfirmMessage": "Are you sure you want to delete this college?",
     "college": "College",
+    "searchPlaceholder": "Search by code or college name...",
+    "reportTitle": "University Colleges Report",
+    "printDate": "Print Date",
+    "collegeLabel": "University",
+    "colleges": "Colleges",
     "messages": {
-      "create":{
+      "error": "Erorr when fetch data",
+      "notAuthorized": "You do not have permission",
+      "create": {
         "success": "College created successfully",
         "notAuthorized": "You are not authorized to create colleges",
         "noPermission": "You do not have permission to create colleges",
         "error": "Error occurred while creating college"
       },
-      "edit":{
+      "edit": {
         "success": "College updated successfully",
         "notAuthorized": "You are not authorized to update colleges",
         "noPermission": "You do not have permission to update colleges",
         "error": "Error occurred while updating college"
       },
-      "delete":{
+      "delete": {
         "success": "College deleted successfully",
         "notAuthorized": "You are not authorized to delete colleges",
         "noPermission": "You do not have permission to delete colleges",
         "error": "Error occurred while deleting college"
       }
     }
+  },
+   "departments": {
+    "title": "Department Management",
+    "description": "Management and organization of departments in the collage",
+    "create": "Create Department",
+    "edit": "Edit Department",
+    "update": "Update Department",
+    "delete": "Delete Department",
+    "code": "Code",
+    "name": "Name",
+     "collegeName": "College",
+    "countStudents": "Count of Students",
+    "selectCollege": "Select the college",
+    "namePlaceholder": "Example: Computer Science, Information Technology, etc.",
+    "codePlaceholder": "Example: CS, IT, etc.",
+    "codeRequired": "Department code is required",
+    "nameRequired": "Department name is required",
+    "codeUnique": "Department code must be unique",
+    "nameUnique": "Department name must be unique",
+    "codeMinLength": "Department code must be at least 3 characters",
+    "nameMinLength": "CollDepartmentege name must be at least 3 characters",
+    "actions": "Actions",
+    "noDepartments": "No Departments found",
+    "startCreating": "Start creating a new department",
+    "createdAt": "Created At",
+    "department": "Department",
+    "deleteConfirm": "Delete Confirm",
+    "deleteConfirmMessage": "Are you sure you want to delete this department?",
+    "student": "Students",
+    "searchPlaceholder": "Search by code, department name, or college name...",
+    "reportTitle": "College Departments Report",
+    "printDate": "Print Date",
+    "departmentLabel": "College",
+    "departments": "Departments",
+    "messages": {
+      "mustChooseCollege": "You are must selecting college",
+       "error": "Erorr when fetch data",
+       "notAuthorized": "You do not have permission",
+      "create": {
+        "success": "Department created successfully",
+        "notAuthorized": "You are not authorized to create departments",
+        "noPermission": "You do not have permission to create departments",
+        "error": "Error occurred while creating department"
+      },
+      "edit": {
+        "success": "Department updated successfully",
+        "notAuthorized": "You are not authorized to update departments",
+        "noPermission": "You do not have permission to update departments",
+        "error": "Error occurred while updating department"
+      },
+      "delete": {
+        "success": "Department deleted successfully",
+        "notAuthorized": "You are not authorized to delete departments",
+        "noPermission": "You do not have permission to delete departments",
+        "error": "Error occurred while deleting department"
+      }
+    }
+  },
+   "staffs": {
+    "title": "Faculty  Management",
+    "description": "Departmental management and organization of faculty members",
+    "create": "Create Employee",
+    "edit": "Edit Employee",
+    "update": "Update Employee",
+    "delete": "Delete Employee",
+    "name": "Name",
+    "number": "The Number",
+    "email": "Email",
+     "dept": "Department",
+    "countStudents": "Count of Students",
+    "selectDepartment": "Select the department",
+    "namePlaceholder": "Example: Computer Science, Information Technology, etc.",
+    "codePlaceholder": "Example: CS, IT, etc.",
+    "codeRequired": "Department code is required",
+    "nameRequired": "Department name is required",
+    "codeUnique": "Department code must be unique",
+    "nameUnique": "Department name must be unique",
+    "codeMinLength": "Department code must be at least 3 characters",
+    "nameMinLength": "CollDepartmentege name must be at least 3 characters",
+    "actions": "Actions",
+    "noDepartments": "No Employees found",
+    "startCreating": "Start creating a new employee",
+    "createdAt": "Created At",
+    "department": "Department",
+    "deleteConfirm": "Delete Confirm",
+    "deleteConfirmMessage": "Are you sure you want to delete this employee?",
+    "student": "Students",
+    "searchPlaceholder": "Search by code, department name, or employee name...",
+    "reportTitle": "Faculty Members Report",
+    "printDate": "Print Date",
+    "departmentLabel": "Department",
+    "departments": "Employees",
+    "messages": {
+      "mustChooseCollege": "You are must selecting employee",
+       "error": "Erorr when fetch data",
+       "notAuthorized": "You do not have permission",
+      "create": {
+        "success": "Employee created successfully",
+        "notAuthorized": "You are not authorized to create employees",
+        "noPermission": "You do not have permission to create employees",
+        "error": "Error occurred while creating employee"
+      },
+      "edit": {
+        "success": "Employee updated successfully",
+        "notAuthorized": "You are not authorized to update employees",
+        "noPermission": "You do not have permission to update employees",
+        "error": "Error occurred while updating employee"
+      },
+      "delete": {
+        "success": "Employee deleted successfully",
+        "notAuthorized": "You are not authorized to delete employees",
+        "noPermission": "You do not have permission to delete employees",
+        "error": "Error occurred while deleting employee"
+      }
+    }
+  },
+  "students": {
+    "title": "Students Management",
+    "description": "Manage and organize students registered in departments",
+    "addNew": "Add New Student",
+    "edit": "Edit Student",
+     "delete": "Delete Student",
+    "noStudents": "No students found",
+    "startAdding": "Start by adding a new student",
+    "loading": "Loading...",
+    "notSpecified": "Not specified",
+    "reportTitle":"Departments Students Report",
+    "reportSubtitle": "Student Report",
+    "departments": "Department ",
+    "printDate":"Print Date",
+     "searchPlaceholder": "Search by number, name, email or department name...",
+    "table": {
+      "studentNumber": "Student ID",
+      "name": "Name",
+      "email": "Email",
+      "department": "Department",
+      "enrollmentDate": "Enrollment Date",
+      "actions": "Actions"
+    },
+    "actions": {
+      "edit": "Edit",
+      "delete": "Delete",
+      "create": "Add New Student"
+    },
+    "messages": {
+      "loadError": "An error occurred while loading students",
+      "deleteSuccess": "Student deleted successfully",
+      "deleteError": "An error occurred while deleting the student"
+    },
+    "deleteModal": {
+      "title": "Confirm Delete",
+      "message": "Are you sure you want to delete this student?",
+      "itemName": "Student: "
+    }
+  },
+  "teamsPage": {
+    "loading": "Loading...",
+    "title": "Teams Management",
+    "subtitle": "View and manage your teams and graduation projects",
+    "createTeam": "Create New Team",
+    "createSuccess": "Team created successfully",
+    "createError": "Error occurred while creating team",
+    "acceptSuccess": "Invitation accepted successfully",
+    "acceptError": "Error occurred while accepting invitation",
+    "rejectSuccess": "Invitation rejected",
+    "rejectError": "Error occurred while rejecting invitation",
+    "thisTeam": "this team",
+    "enterJoinLink": "Please enter the join link",
+    "joinByLink": {
+      "title": "Join a Team by Link",
+      "placeholder": "Enter the join link...",
+      "button": "Join Team"
+    },
+    "searchPlaceholder": "Search teams...",
+    "empty": {
+      "title": "No Teams",
+      "description": "You haven't joined any team yet. You can create a new team or join an existing one by link.",
+      "addButton": "Create New Team"
+    },
+    "noResults": {
+      "title": "No Results",
+      "description": "No teams match your search"
+    },
+    "teamOf": "Team {{leaderName}}",
+    "noLeader": "Team without leader",
+    "stats": {
+      "members": "Members",
+      "createdDate": "Created Date"
+    },
+    "membersLabel": "Members:",
+    "joinLink": {
+      "label": "Join Link",
+      "hint": "Share this link with students you want to invite to join the team"
+    },
+    "copyLink": "Copy link",
+    "linkCopied": "Join link copied",
+    "viewDetails": "View Details",
+    "confirm": {
+      "acceptTitle": "Accept Invitation",
+      "acceptMessage": "Are you sure you want to accept the invitation to join \"{{teamName}}\"? You will be added as a member of the team.",
+      "accept": "Accept Invitation",
+      "rejectTitle": "Reject Invitation",
+      "rejectMessage": "Are you sure you want to reject the invitation to join \"{{teamName}}\"? You will not be able to join this team after rejecting.",
+      "reject": "Reject Invitation",
+      "removeMember": "Are you sure you want to remove {{memberName}} from the team?",
+      "leaveTitle": "Leave Team",
+      "leaveMessage": "Are you sure you want to leave the team? You will lose access to team information after leaving.",
+      "leave": "Leave"
+    },
+    "requestApproveSuccess": "Join request approved",
+    "requestApproveError": "Error approving join request",
+    "requestRejectSuccess": "Join request rejected",
+    "requestRejectError": "Error rejecting join request",
+    "leaveSuccess": "Left team successfully",
+    "leaveError": "Error leaving team",
+    "removeMemberSuccess": "Member removed from team",
+    "removeMemberError": "Error removing member",
+    "assignLeaderSuccess": "Leader assigned successfully",
+    "assignLeaderError": "Error assigning leader",
+    "rejectMessagePrompt": "Rejection message (optional):",
+    "cannotRemoveLeader": "Cannot remove the leader. Transfer leadership first.",
+    "cannotLeaderLeave": "Leader cannot leave the team. Transfer leadership first.",
+    "invitationNotFound": "Invitation not found",
+    "notFoundTitle": "Team Not Found",
+    "backToTeams": "Back to Teams",
+    "invite": {
+      "title": "Team Invitation",
+      "subtitle": "You have an invitation to join this team",
+      "noteAfterAccept": "After accepting, you will be added to the team and gain access to its information."
+    },
+    "details": {
+      "infoTitle": "Team Information",
+      "pageTitle": "Team Details",
+      "membersCountLabel": "Members count:",
+      "leaderLabel": "Leader:",
+      "projectLabel": "Project:",
+      "membersTitle": "Team Members",
+      "noMembers": "No members in the team",
+      "inviteFirstMember": "Invite first member",
+      "noPendingRequests": "No pending join requests",
+      "requestType": "Request Type",
+      "requestDate": "Request Date",
+      "respondedDate": "Responded Date",
+      "linkedProjectTitle": "Linked Project",
+      "noTitle": "No title",
+      "viewProject": "View Project Details →",
+      "noSentInvitations": "No sent invitations",
+      "sentInvitationsInfo": "Sent invitations to students will appear here"
+    },
+    "assignLeaderButton": "Assign Leader",
+    "warning": {
+      "title": "No Leader Assigned",
+      "message": "This team does not have a leader. Assign a leader to enable management actions."
+    },
+    "accepting": "Accepting...",
+    "rejecting": "Rejecting...",
+    "noAccessTitle": "No Access",
+    "noAccessMessage": "You do not have access to view this team",
+    "requestType": {
+      "invitation": "Invitation",
+      "joinRequest": "Join Request"
+    },
+    "actions": {
+      "accept": "Accept",
+      "reject": "Reject",
+      "sendInvitation": "Send Invitation",
+      "inviteMember": "Invite Member",
+      "leave": "Leave"
+    },
+    "status": {
+      "pending": "Pending",
+      "approved": "Approved",
+      "rejected": "Rejected"
+    },
+    "member": "Members",
+    "notSpecified": "Not specified",
+    "joinedOn": "Joined on:",
+    "role": {
+      "leader": "Leader",
+      "member": "Member"
+    },
+    "tooltips": {
+      "removeMember": "Remove member"
+    },
+    "copied": "Copied",
+    "copy": "Copy",
+    "copyLink": "Copy link",
+    "copySuccess": "Copied"
   },
   "admin": {
     "title": "Roles & Permissions Management",
@@ -645,6 +1415,81 @@
         "userPermissionRemoved": "User Permission Removed"
       }
     },
+    "projectsPage": {
+      "loading": "Loading...",
+      "title": "Graduation Projects Management",
+      "subtitle": "Manage and organize graduation projects for students",
+      "addProject": "Add New Project",
+      "empty": {
+        "title": "No Projects",
+        "description": "Start by adding a new project",
+        "addButton": "Add New Project"
+      },
+      "searchPlaceholder": "Search by title or student name...",
+      "filterDepartment": "Filter by Department",
+      "allDepartments": "All Departments",
+      "reportTitle": "Departments Graduation Projects Report ",
+      "departments":"Department",
+      "printDate": "Print Date",
+      "departmentLabel": "Department",
+      "notSpecified": "Not specified",
+      "supervisorsCount": "{{count}} supervisor(s)",
+      "reportSubtitle":"Graduation Projects Report",
+      "tooltips": {
+        "changeStatus": "Change Status",
+        "edit": "Edit",
+        "delete": "Delete"
+      },
+      "table": {
+        "title": "Title",
+        "student": "Student",
+        "department": "Department",
+        "status": "Status",
+        "createdDate": "Created Date",
+        "supervisors": "Supervisors",
+        "actions": "Actions"
+      },
+      "deleteConfirm": {
+        "title": "Delete Confirm",
+        "message": "Are you sure you want to delete this project?",
+        "itemPrefix": "Project:"
+      },
+      "statusChange": {
+        "title": "Change Project Status",
+        "current": "Current Status",
+        "new": "New Status",
+        "update": "Update",
+        "updating": "Updating..."
+      },
+      "pagination": {
+        "page": "Page",
+        "of": "of",
+        "next": "Next",
+        "previous": "Previous",
+        "total": "Total: {{count}}"
+      },
+      "modal": {
+        "createTitle": "Add New Project",
+        "editTitle": "Edit Project",
+        "studentLabel": "Student",
+        "chooseStudent": "Choose student",
+        "titleLabel": "Project Title",
+        "titlePlaceholder": "Enter project title",
+        "titleHelp": "Title must be between 5 and 200 characters",
+        "descriptionLabel": "Project Description",
+        "descriptionPlaceholder": "Enter project description",
+        "create": "Create",
+        "update": "Update",
+        "createSuccess": "Project created successfully",
+        "createError": "Error occurred while creating project",
+        "updateSuccess": "Project updated successfully",
+        "updateError": "Error occurred while updating project",
+        "errors": {
+          "selectStudent": "Please select a student",
+          "titleLength": "Title must be at least 5 characters"
+        }
+      }
+    },
     "confirm": {
       "title": "Confirm Changes",
       "message": "Are you sure you want to apply the following changes?",
@@ -686,4 +1531,3 @@
     }
   }
 }
-

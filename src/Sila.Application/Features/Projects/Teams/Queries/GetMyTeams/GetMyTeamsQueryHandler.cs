@@ -80,6 +80,11 @@ internal sealed class GetMyTeamsQueryHandler : IRequestHandler<GetMyTeamsQuery, 
             ? await _studentRepository.GetStudentNumbersByIdsAsync(studentIds, cancellationToken)
             : new Dictionary<Guid, string>();
 
+        // Get department IDs for leaders (only IDs, no full student data needed)
+        var departmentIds = studentIds.Any()
+            ? await _studentRepository.GetStudentDepartmentIdsByIdsAsync(studentIds, cancellationToken)
+            : new Dictionary<Guid, Guid>();
+
         // Get project titles in a single query
         var projectTitles = projectIds.Any()
             ? await _projectRepository.GetProjectTitlesByIdsAsync(projectIds, cancellationToken)
@@ -93,6 +98,11 @@ internal sealed class GetMyTeamsQueryHandler : IRequestHandler<GetMyTeamsQuery, 
             {
                 leaderName = studentNames.TryGetValue(team.LeaderId.Value, out var name) ? name : null;
             }
+            Guid? departmentId = null;
+            if (team.LeaderId.HasValue && departmentIds.TryGetValue(team.LeaderId.Value, out var leaderDeptId))
+            {
+                departmentId = leaderDeptId;
+            }
             var projectTitle = team.ProjectId.HasValue && projectTitles.TryGetValue(team.ProjectId.Value, out var title) ? title : null;
 
             return new TeamDto
@@ -101,6 +111,7 @@ internal sealed class GetMyTeamsQueryHandler : IRequestHandler<GetMyTeamsQuery, 
                 CreatorId = team.CreatorId,
                 LeaderId = team.LeaderId,
                 LeaderName = leaderName,
+                DepartmentId = departmentId,
                 ProjectId = team.ProjectId,
                 ProjectTitle = projectTitle,
                 JoinLink = team.JoinLink,

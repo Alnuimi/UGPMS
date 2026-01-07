@@ -5,6 +5,7 @@ import { departmentsService } from '../../services/departmentsService'
 import { collegesService } from '../../services/collegesService'
 import { DepartmentDto } from '../../types/department'
 import { X } from 'lucide-react'
+import { useTranslation } from '../../i18n/useTranslation'
 
 interface DepartmentModalProps {
   department: DepartmentDto | null
@@ -12,12 +13,13 @@ interface DepartmentModalProps {
 }
 
 export default function DepartmentModal({ department, onClose }: DepartmentModalProps) {
+  const { t } = useTranslation()
   const [name, setName] = useState('')
   const [code, setCode] = useState('')
   const [collegeId, setCollegeId] = useState('')
   const queryClient = useQueryClient()
 
-  const { data: colleges } = useQuery('colleges', collegesService.getAll)
+  const { data: colleges } = useQuery('departments', collegesService.getAll)
 
   useEffect(() => {
     if (department) {
@@ -34,11 +36,15 @@ export default function DepartmentModal({ department, onClose }: DepartmentModal
   const createMutation = useMutation(departmentsService.create, {
     onSuccess: () => {
       queryClient.invalidateQueries('departments')
-      toast.success('تم إنشاء القسم بنجاح')
+      toast.success(t('departments.messages.create.success'))
       onClose()
     },
     onError: (error: any) => {
-      toast.error(error?.response?.data?.message || 'حدث خطأ أثناء إنشاء القسم')
+       if(error?.response?.status === 403) {
+        toast.error(t('departments.messages.create.notAuthorized'))
+        return
+      }
+      toast.error(error?.response?.data?.message || t('departments.messages.create.success'))
     },
   })
 
@@ -48,11 +54,15 @@ export default function DepartmentModal({ department, onClose }: DepartmentModal
     {
       onSuccess: () => {
         queryClient.invalidateQueries('departments')
-        toast.success('تم تحديث القسم بنجاح')
+        toast.success(t('departments.messages.edit.success'))
         onClose()
       },
       onError: (error: any) => {
-        toast.error(error?.response?.data?.message || 'حدث خطأ أثناء تحديث القسم')
+         if(error?.response?.status === 403) {
+          toast.error(t('departments.messages.edit.notAuthorized'))
+          return
+        }
+        toast.error(error?.response?.data?.message ||  t('departments.messages.edit.error'))
       },
     }
   )
@@ -64,7 +74,7 @@ export default function DepartmentModal({ department, onClose }: DepartmentModal
       await updateMutation.mutateAsync({ id: department.id, name, code })
     } else {
       if (!collegeId) {
-        toast.error('يرجى اختيار الكلية')
+        toast.error( t('departments.messages.mustChooseCollege'))
         return
       }
       await createMutation.mutateAsync({ name, code, collegeId })
@@ -78,7 +88,7 @@ export default function DepartmentModal({ department, onClose }: DepartmentModal
           <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent"></div>
           <div className="flex justify-between items-center relative z-10">
             <h3 className="text-xl font-bold text-white drop-shadow-lg">
-              {department ? 'تعديل القسم' : 'إضافة قسم جديد'}
+              {department ? t('departments.edit') : t('departments.create')}
             </h3>
             <button 
               onClick={onClose} 
@@ -103,7 +113,7 @@ export default function DepartmentModal({ department, onClose }: DepartmentModal
           {!department && (
             <div>
               <label className="block text-sm font-semibold mb-2" style={{ color: 'var(--color-text)' }}>
-                الكلية
+                {t('departments.collegeName')}
               </label>
               <select
                 value={collegeId}
@@ -112,7 +122,7 @@ export default function DepartmentModal({ department, onClose }: DepartmentModal
                 required={!department}
                 disabled={!!department}
               >
-                <option value="">اختر الكلية</option>
+                <option value="">{t('departments.selectCollege')}</option>
                 {colleges?.map((college) => (
                   <option key={college.id} value={college.id}>
                     {college.name}
@@ -124,31 +134,31 @@ export default function DepartmentModal({ department, onClose }: DepartmentModal
 
           <div>
             <label className="block text-sm font-semibold mb-2" style={{ color: 'var(--color-text)' }}>
-              اسم القسم
+             {t('departments.name')}
             </label>
             <input
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
               className="input-field focus:ring-indigo-500 focus:border-indigo-500"
-              placeholder="أدخل اسم القسم"
+              placeholder={t('departments.namePlaceholder')}
               required
             />
           </div>
 
           <div>
             <label className="block text-sm font-semibold mb-2" style={{ color: 'var(--color-text)' }}>
-              كود القسم
+             {t('departments.code')}
             </label>
             <input
               type="text"
               value={code}
               onChange={(e) => setCode(e.target.value.toUpperCase())}
               className="input-field focus:ring-indigo-500 focus:border-indigo-500 font-mono"
-              placeholder="مثال: CS"
+              placeholder={t('departments.codePlaceholder')}
               required
             />
-            <p className="text-xs text-gray-500 mt-1">يجب أن يكون الكود فريداً</p>
+            <p className="text-xs text-gray-500 mt-1">{t('departments.codeUnique')}</p>
           </div>
 
           <div className="flex justify-end space-x-2 space-x-reverse pt-4 border-t" style={{ borderColor: 'var(--color-border)' }}>
@@ -157,7 +167,7 @@ export default function DepartmentModal({ department, onClose }: DepartmentModal
               onClick={onClose} 
               className="btn-secondary px-6"
             >
-              إلغاء
+              {t('common.cancel')}
             </button>
             <button
               type="submit"
@@ -165,10 +175,10 @@ export default function DepartmentModal({ department, onClose }: DepartmentModal
               disabled={createMutation.isLoading || updateMutation.isLoading}
             >
               {createMutation.isLoading || updateMutation.isLoading
-                ? 'جاري الحفظ...'
+                ? t('common.saving')
                 : department
-                ? 'تحديث'
-                : 'إضافة'}
+                ? t('departments.update')
+                : t('departments.create')}
             </button>
           </div>
         </form>

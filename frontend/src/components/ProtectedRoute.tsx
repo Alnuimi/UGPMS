@@ -17,7 +17,7 @@ export default function ProtectedRoute({
   requiredAnyRole
 }: ProtectedRouteProps) {
   const { isAuthenticated, isLoading, hasPermission, hasRole, hasAnyPermission, hasAnyRole } = useAuth()
-
+// console.log('Required role not found:', requiredRole, requiredAnyPermission, requiredAnyRole)
   if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
@@ -37,6 +37,7 @@ export default function ProtectedRoute({
 
   // Check role
   if (requiredRole && !hasRole(requiredRole)) {
+    
     return <Navigate to="/unauthorized" replace />
   }
 

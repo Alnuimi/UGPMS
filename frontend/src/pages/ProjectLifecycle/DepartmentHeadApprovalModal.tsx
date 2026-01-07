@@ -4,10 +4,10 @@ import toast from 'react-hot-toast'
 import { projectProposalsService } from '../../services/projectProposalsService'
 import { teamsService } from '../../services/teamsService'
 import { graduationProjectsService } from '../../services/graduationProjectsService'
+import { universityStaffService } from '../../services/universityStaffService'
 import { studentsService } from '../../services/studentsService'
 import { ProjectProposalDto } from '../../types/projectProposal'
-import { TeamDto } from '../../types/team'
-import { GraduationProjectDto } from '../../types/graduationProject'
+
 import { getStaffIdFromToken } from '../../utils/jwtUtils'
 import { X, CheckCircle, XCircle, Users, UserCheck, Loader2, UserPlus } from 'lucide-react'
 import DepartmentHeadProposeSupervisorModal from './DepartmentHeadProposeSupervisorModal'
@@ -25,7 +25,10 @@ export default function DepartmentHeadApprovalModal({ proposal, onClose }: Depar
 
   // استخراج StaffId تلقائياً من JWT Token
   const departmentHeadId = useMemo(() => getStaffIdFromToken(), [])
-
+   const { data: staffDept, isLoading: staffDeptLoading } = useQuery(
+        'staffDept', () =>
+        universityStaffService.getById(departmentHeadId!)
+    )
   // جلب معلومات الفريق
   const { data: team, isLoading: teamLoading } = useQuery(
     ['team', proposal.assignedTeamId],
@@ -34,7 +37,14 @@ export default function DepartmentHeadApprovalModal({ proposal, onClose }: Depar
   )
 
   // جلب معلومات المشروع
-  const { data: projects } = useQuery('graduationProjects', graduationProjectsService.getAll)
+  const { data: projects, isLoading: projectsLoading } = useQuery(
+    
+        ['myProjects', staffDept],
+        () => graduationProjectsService
+   
+            .getProjectsByDepartment(staffDept!.departmentId)
+    )
+  // const { data: projects } = useQuery('graduationProjects', graduationProjectsService.getAll)
   const project = useMemo(() => {
     if (!projects || !proposal) return null
     // البحث عن المشروع باستخدام title و description من proposal

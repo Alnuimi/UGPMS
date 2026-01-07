@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
-import { NavLink, useLocation, useNavigate } from 'react-router-dom'
+import { NavLink, useLocation } from 'react-router-dom'
 import { useTranslation } from '../../i18n/useTranslation'
 import { 
   LayoutDashboard, 
@@ -18,15 +18,10 @@ import {
   ChevronDown,
   Settings,
   Briefcase,
-  User,
-  LogOut,
-  Globe,
   Menu,
   Shield
 } from 'lucide-react'
 import { useAuth } from '../../auth/useAuth'
-import NotificationBell from '../NotificationBell'
-import toast from 'react-hot-toast'
 
 // ============================================================================
 // Types
@@ -75,11 +70,11 @@ const menuGroups: MenuGroup[] = [
     icon: Briefcase,
     requiresPermission: true,
     items: [
-      { path: '/project-lifecycle', labelKey: 'sidebar.projectLifecycle', icon: Workflow, permission: 'Projects.Read' },
+      { path: '/project-lifecycle', labelKey: 'sidebar.projectLifecycle', icon: Workflow, role: 'Student' },
       { path: '/projects', labelKey: 'sidebar.projects', icon: GraduationCap, permission: 'Projects.Read' },
       { path: '/proposals', labelKey: 'sidebar.proposals', icon: FileText, permission: 'Proposals.Read' },
-      { path: '/department-head/proposals', labelKey: 'sidebar.departmentHeadProposals', icon: ClipboardCheck, permission: 'Proposals.Read' },
-      { path: '/supervisor/projects', labelKey: 'sidebar.supervisorProjects', icon: UserCheck, permission: 'UniversityStaff.Read' },
+      { path: '/department-head/proposals', labelKey: 'sidebar.departmentHeadProposals', icon: ClipboardCheck, permission: 'Proposals.Read', role: 'DepartmentHead'},
+      { path: '/supervisor/projects', labelKey: 'sidebar.supervisorProjects', icon: UserCheck, role: 'Supervisor' },
     ]
   },
   {
@@ -395,230 +390,6 @@ function SidebarGroup({
 }
 
 // ============================================================================
-// User Menu Component
-// ============================================================================
-
-interface UserMenuProps {
-  isRTL: boolean
-  isCollapsed?: boolean
-}
-
-function UserMenu({ isRTL, isCollapsed }: UserMenuProps) {
-  const { user, logout } = useAuth()
-  const { t, language, setLanguage } = useTranslation()
-  const navigate = useNavigate()
-  const [isOpen, setIsOpen] = useState(false)
-  const [isLoggingOut, setIsLoggingOut] = useState(false)
-  const menuRef = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
-      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
-        setIsOpen(false)
-      }
-    }
-    
-    if (isOpen) {
-      document.addEventListener('mousedown', handleClickOutside)
-      return () => document.removeEventListener('mousedown', handleClickOutside)
-    }
-  }, [isOpen])
-
-  const handleLogout = async () => {
-    setIsLoggingOut(true)
-    try {
-      await logout()
-      toast.success(t('navbar.logoutSuccess'))
-      navigate('/login')
-    } catch (error) {
-      toast.error(t('navbar.logoutError'))
-    } finally {
-      setIsLoggingOut(false)
-    }
-  }
-
-  const toggleLanguage = () => {
-    setLanguage(language === 'ar' ? 'en' : 'ar')
-    setIsOpen(false)
-  }
-
-  const getUserTypeLabel = (userType: string) => {
-    const types: Record<string, string> = {
-      Student: t('auth.register.student'),
-      UniversityStaff: t('auth.register.staff'),
-      Admin: 'Admin'
-    }
-    return types[userType] || userType
-  }
-
-  if (!user) return null
-
-  if (isCollapsed) {
-    return (
-      <div ref={menuRef} className="relative">
-        <button
-          onClick={() => setIsOpen(!isOpen)}
-          className="w-full flex items-center justify-center p-3 rounded-lg transition-colors"
-          style={{
-            backgroundColor: isOpen ? 'var(--color-primary-soft)' : 'transparent',
-            color: 'var(--color-text)'
-          }}
-          onMouseEnter={(e) => {
-            if (!isOpen) {
-              e.currentTarget.style.backgroundColor = 'var(--color-surface-2)'
-            }
-          }}
-          onMouseLeave={(e) => {
-            if (!isOpen) {
-              e.currentTarget.style.backgroundColor = 'transparent'
-            }
-          }}
-        >
-          <div 
-            className="w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold"
-            style={{ backgroundColor: 'var(--color-primary)', color: 'white' }}
-          >
-            {user.username?.[0]?.toUpperCase() || 'U'}
-          </div>
-        </button>
-        
-        {isOpen && (
-          <div 
-            className="absolute bottom-full mb-2 left-0 right-0 min-w-[200px] rounded-lg shadow-xl border py-2 z-50"
-            style={{
-              backgroundColor: 'var(--color-surface)',
-              borderColor: 'var(--color-border)',
-              [isRTL ? 'right' : 'left']: '100%',
-              [isRTL ? 'left' : 'right']: 'auto',
-              marginLeft: isRTL ? 0 : '8px',
-              marginRight: isRTL ? '8px' : 0
-            }}
-          >
-            <div className="px-3 py-2 border-b" style={{ borderColor: 'var(--color-border)' }}>
-              <p className="text-sm font-semibold" style={{ color: 'var(--color-text)' }}>{user.username}</p>
-              <p className="text-xs" style={{ color: 'var(--color-muted)' }}>{getUserTypeLabel(user.userType)}</p>
-            </div>
-            <button
-              onClick={toggleLanguage}
-              className="w-full flex items-center gap-3 px-3 py-2 transition-colors"
-              style={{ color: 'var(--color-text)' }}
-              onMouseEnter={(e) => e.currentTarget.style.backgroundColor = 'var(--color-surface-2)'}
-              onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
-            >
-              <Globe className="w-4 h-4" />
-              <span className="text-sm">{language === 'ar' ? 'English' : 'العربية'}</span>
-            </button>
-            <button
-              onClick={() => { navigate('/profile'); setIsOpen(false) }}
-              className="w-full flex items-center gap-3 px-3 py-2 transition-colors"
-              style={{ color: 'var(--color-text)' }}
-              onMouseEnter={(e) => e.currentTarget.style.backgroundColor = 'var(--color-surface-2)'}
-              onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
-            >
-              <User className="w-4 h-4" />
-              <span className="text-sm">{t('sidebar.profile')}</span>
-            </button>
-            <div className="border-t my-1" style={{ borderColor: 'var(--color-border)' }} />
-            <button
-              onClick={handleLogout}
-              disabled={isLoggingOut}
-              className="w-full flex items-center gap-3 px-3 py-2 transition-colors"
-              style={{ color: 'var(--color-danger)' }}
-              onMouseEnter={(e) => e.currentTarget.style.backgroundColor = 'rgba(244, 63, 94, 0.1)'}
-              onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
-            >
-              <LogOut className="w-4 h-4" />
-              <span className="text-sm">{isLoggingOut ? t('common.loading') : t('navbar.logout')}</span>
-            </button>
-          </div>
-        )}
-      </div>
-    )
-  }
-
-  return (
-    <div ref={menuRef} className="relative">
-      <button
-        onClick={() => setIsOpen(!isOpen)}
-        className="w-full flex items-center gap-3 p-3 rounded-lg transition-colors"
-        style={{
-          backgroundColor: isOpen ? 'var(--color-primary-soft)' : 'transparent',
-          color: 'var(--color-text)'
-        }}
-        onMouseEnter={(e) => {
-          if (!isOpen) {
-            e.currentTarget.style.backgroundColor = 'var(--color-surface-2)'
-          }
-        }}
-        onMouseLeave={(e) => {
-          if (!isOpen) {
-            e.currentTarget.style.backgroundColor = 'transparent'
-          }
-        }}
-      >
-        <div 
-          className="w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0"
-          style={{ backgroundColor: 'var(--color-primary)', color: 'white' }}
-        >
-          {user.username?.[0]?.toUpperCase() || 'U'}
-        </div>
-        <div className={`flex-1 min-w-0 ${isRTL ? 'text-right' : 'text-left'}`}>
-          <p className="text-sm font-semibold truncate" style={{ color: 'var(--color-text)' }}>{user.username}</p>
-          <p className="text-xs truncate" style={{ color: 'var(--color-muted)' }}>{getUserTypeLabel(user.userType)}</p>
-        </div>
-        <ChevronDown 
-          className={`w-4 h-4 flex-shrink-0 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
-          style={{ color: 'var(--color-muted)' }}
-        />
-      </button>
-      
-      {isOpen && (
-        <div 
-          className="absolute bottom-full mb-2 left-0 right-0 rounded-lg shadow-xl border py-2 z-50"
-          style={{
-            backgroundColor: 'var(--color-surface)',
-            borderColor: 'var(--color-border)'
-          }}
-        >
-          <button
-            onClick={toggleLanguage}
-            className="w-full flex items-center gap-3 px-4 py-2.5 transition-colors"
-            style={{ color: 'var(--color-text)' }}
-            onMouseEnter={(e) => e.currentTarget.style.backgroundColor = 'var(--color-surface-2)'}
-            onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
-          >
-            <Globe className="w-4 h-4" />
-            <span className="text-sm">{language === 'ar' ? 'English' : 'العربية'}</span>
-          </button>
-          <button
-            onClick={() => { navigate('/profile'); setIsOpen(false) }}
-            className="w-full flex items-center gap-3 px-4 py-2.5 transition-colors"
-            style={{ color: 'var(--color-text)' }}
-            onMouseEnter={(e) => e.currentTarget.style.backgroundColor = 'var(--color-surface-2)'}
-            onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
-          >
-            <User className="w-4 h-4" />
-            <span className="text-sm">{t('sidebar.profile')}</span>
-          </button>
-          <div className="border-t my-1" style={{ borderColor: 'var(--color-border)' }} />
-          <button
-            onClick={handleLogout}
-            disabled={isLoggingOut}
-            className="w-full flex items-center gap-3 px-4 py-2.5 transition-colors"
-            style={{ color: 'var(--color-danger)' }}
-            onMouseEnter={(e) => e.currentTarget.style.backgroundColor = 'rgba(244, 63, 94, 0.1)'}
-            onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
-          >
-            <LogOut className="w-4 h-4" />
-            <span className="text-sm">{isLoggingOut ? t('common.loading') : t('navbar.logout')}</span>
-          </button>
-        </div>
-      )}
-    </div>
-  )
-}
-
-// ============================================================================
 // Main Sidebar Component
 // ============================================================================
 
@@ -749,13 +520,6 @@ export default function Sidebar({ onClose, isCollapsed = false, onMenuClick }: S
             </button>
           )}
         </div>
-        
-        {/* Quick actions in header */}
-        {!isCollapsed && user && (
-          <div className="flex items-center gap-2 mt-3">
-            <NotificationBell variant="sidebar" />
-          </div>
-        )}
       </div>
       
       {/* Navigation */}
@@ -776,20 +540,6 @@ export default function Sidebar({ onClose, isCollapsed = false, onMenuClick }: S
         </div>
       </nav>
       
-      {/* Footer - User Menu */}
-      {user && (
-        <div 
-          className={`flex-shrink-0 border-t ${isCollapsed ? 'p-2' : 'p-3'}`}
-          style={{ borderTopColor: 'var(--color-border)' }}
-        >
-          {isCollapsed && (
-            <div className="flex justify-center mb-2">
-              <NotificationBell variant="sidebar" />
-            </div>
-          )}
-          <UserMenu isRTL={isRTL} isCollapsed={isCollapsed} />
-        </div>
-      )}
     </aside>
   )
 }

@@ -1,5 +1,5 @@
 import api from './api'
-import { GraduationProjectDto, ChangeProjectStatusRequest, ProposeSupervisorRequest, ApproveSupervisionRequest, RejectSupervisionRequest, StartProjectRequest, ScheduleDiscussionRequest } from '../types/graduationProject'
+import { GraduationProjectDto, ChangeProjectStatusRequest, ProposeSupervisorRequest, ApproveSupervisionRequest, RejectSupervisionRequest, StartProjectRequest, ScheduleDiscussionRequest, PagedGraduationProjectsResponse } from '../types/graduationProject'
 
 export const graduationProjectsService = {
   getAll: async (): Promise<GraduationProjectDto[]> => {
@@ -7,8 +7,21 @@ export const graduationProjectsService = {
     return response.data
   },
 
+  getPagedAll: async (pageNumber: number = 1, pageSize: number = 10, searchTerm?: string, departmentId?: string): Promise<PagedGraduationProjectsResponse> => {
+    const response = await api.get<PagedGraduationProjectsResponse>('/GraduationProjects/getAll-new', {
+      params: { pageNumber, pageSize, searchTerm, departmentId }
+    })
+    return response.data
+  },
+
   getById: async (id: string): Promise<GraduationProjectDto> => {
     const response = await api.get<GraduationProjectDto>(`/GraduationProjects/${id}`)
+    return response.data
+  },
+
+
+  getSupervisorProjectById: async (supervisorStaffId: string, id: string): Promise<GraduationProjectDto> => {
+    const response = await api.get<GraduationProjectDto>(`/GraduationProjects/${supervisorStaffId}/${id}`)
     return response.data
   },
 
@@ -32,7 +45,20 @@ export const graduationProjectsService = {
     )
     return response.data
   },
-
+  getProjectsByDepartment: async (deoartmentId: string)
+    : Promise<GraduationProjectDto[]> => {
+    const response = await api.get<GraduationProjectDto[]>(
+      `/GraduationProjects/by-department/${deoartmentId}`
+    )
+    return response.data
+  },
+  getPagedByDepartment: async (departmentId: string, pageNumber: number = 1, pageSize: number = 10, searchTerm?: string): Promise<PagedGraduationProjectsResponse> => {
+    const response = await api.get<PagedGraduationProjectsResponse>(
+      `/GraduationProjects/by-department-new/${departmentId}`,
+      { params: { pageNumber, pageSize, searchTerm } }
+    )
+    return response.data
+  },
   create: async (data: { title: string; description: string; studentId?: string; teamId?: string; projectProposalId?: string }): Promise<string> => {
     const response = await api.post<string>('/GraduationProjects', data)
     return response.data

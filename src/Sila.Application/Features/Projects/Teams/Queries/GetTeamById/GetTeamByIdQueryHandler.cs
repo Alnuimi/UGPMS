@@ -73,6 +73,19 @@ internal sealed class GetTeamByIdQueryHandler : IRequestHandler<GetTeamByIdQuery
         // Get student numbers in a single query
         var studentNumbers = await _studentRepository.GetStudentNumbersByIdsAsync(studentIds, cancellationToken);
 
+        // Get department IDs for leader (only ID, no full student data needed)
+        Guid? departmentId = null;
+        if (team.LeaderId.HasValue)
+        {
+            var departmentIds = await _studentRepository.GetStudentDepartmentIdsByIdsAsync(
+                new[] { team.LeaderId.Value }, 
+                cancellationToken);
+            if (departmentIds.TryGetValue(team.LeaderId.Value, out var leaderDeptId))
+            {
+                departmentId = leaderDeptId;
+            }
+        }
+
         // Get project title if exists
         string? projectTitle = null;
         if (team.ProjectId.HasValue)
@@ -93,6 +106,7 @@ internal sealed class GetTeamByIdQueryHandler : IRequestHandler<GetTeamByIdQuery
             CreatorId = team.CreatorId,
             LeaderId = team.LeaderId,
             LeaderName = leaderName,
+            DepartmentId = departmentId,
             ProjectId = team.ProjectId,
             ProjectTitle = projectTitle,
             JoinLink = team.JoinLink,

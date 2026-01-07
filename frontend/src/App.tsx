@@ -26,6 +26,7 @@ import SupervisorProjectsPage from './pages/Supervisor/SupervisorProjectsPage'
 import SupervisorProjectDetailsPage from './pages/Supervisor/SupervisorProjectDetailsPage'
 import SettingsPage from './pages/Settings/SettingsPage'
 import AdminPage from './pages/Admin/AdminPage'
+import ProfilePage from './pages/Profile/ProfilePage'
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -172,7 +173,7 @@ function App() {
             <Route
               path="/project-lifecycle"
               element={
-                <ProtectedRoute requiredPermission="Projects.Read">
+                <ProtectedRoute requiredRole="Student">
                   <Layout>
                     <ProjectLifecyclePage />
                   </Layout>
@@ -192,7 +193,7 @@ function App() {
             <Route
               path="/department-head/proposals"
               element={
-                <ProtectedRoute requiredPermission="Proposals.Read">
+                <ProtectedRoute requiredPermission="Proposals.Read" requiredRole='DepartmentHead'>
                   <Layout>
                     <SubmittedProposalsPage />
                   </Layout>
@@ -202,7 +203,7 @@ function App() {
             <Route
               path="/supervisor/projects"
               element={
-                <ProtectedRoute requiredPermission="UniversityStaff.Read">
+                <ProtectedRoute requiredPermission="Projects.Supervised.Read" >
                   <Layout>
                     <SupervisorProjectsPage />
                   </Layout>
@@ -212,7 +213,7 @@ function App() {
             <Route
               path="/supervisor/projects/:id"
               element={
-                <ProtectedRoute requiredPermission="UniversityStaff.Read">
+                <ProtectedRoute requiredPermission="Projects.Supervised.Read">
                   <Layout>
                     <SupervisorProjectDetailsPage />
                   </Layout>
@@ -235,6 +236,16 @@ function App() {
                 <ProtectedRoute>
                   <Layout>
                     <SettingsPage />
+                  </Layout>
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/profile"
+              element={
+                <ProtectedRoute>
+                  <Layout>
+                    <ProfilePage />
                   </Layout>
                 </ProtectedRoute>
               }

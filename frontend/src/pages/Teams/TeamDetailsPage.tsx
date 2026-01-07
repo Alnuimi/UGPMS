@@ -13,11 +13,13 @@ import {
 import InviteMemberModal from './InviteMemberModal'
 import AssignLeaderModal from './AssignLeaderModal'
 import ConfirmModal from '../../components/ConfirmModal'
+import { useTranslation } from '../../i18n/useTranslation'
 
 export default function TeamDetailsPage() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
   const { user, isAuthenticated } = useAuth()
+  const { t } = useTranslation()
   const [copied, setCopied] = useState(false)
   const [activeTab, setActiveTab] = useState<'members' | 'requests' | 'invitations' | 'info'>('members')
   const [showInviteModal, setShowInviteModal] = useState(false)
@@ -33,7 +35,7 @@ export default function TeamDetailsPage() {
   // الحصول على studentId من JWT token إذا لم يكن موجودًا في user object
   // يجب تعريفه قبل استخدامه في useQuery
   const currentStudentId = useMemo(() => {
-    return user?.studentId || getStudentIdFromToken()
+    return  getStudentIdFromToken()
   }, [user])
 
   const { data: team, isLoading, refetch } = useQuery(
@@ -117,7 +119,7 @@ export default function TeamDetailsPage() {
       const fullLink = `${team.joinLink}`
       navigator.clipboard.writeText(fullLink)
       setCopied(true)
-      toast.success('تم نسخ رابط الانضمام')
+      toast.success(t('teamsPage.linkCopied'))
       setTimeout(() => setCopied(false), 2000)
     }
   }
@@ -130,13 +132,13 @@ export default function TeamDetailsPage() {
     }),
     {
       onSuccess: () => {
-        toast.success('تم قبول طلب الانضمام')
+        toast.success(t('teamsPage.requestApproveSuccess'))
         refetch()
         queryClient.invalidateQueries(['team', id])
         queryClient.invalidateQueries('myTeams')
       },
       onError: (error: any) => {
-        toast.error(error?.response?.data?.message || 'حدث خطأ أثناء قبول الطلب')
+        toast.error(error?.response?.data?.message || t('teamsPage.requestApproveError'))
       }
     }
   )
@@ -150,12 +152,12 @@ export default function TeamDetailsPage() {
       }),
     {
       onSuccess: () => {
-        toast.success('تم رفض طلب الانضمام')
+        toast.success(t('teamsPage.requestRejectSuccess'))
         refetch()
         queryClient.invalidateQueries(['team', id])
       },
       onError: (error: any) => {
-        toast.error(error?.response?.data?.message || 'حدث خطأ أثناء رفض الطلب')
+        toast.error(error?.response?.data?.message || t('teamsPage.requestRejectError'))
       }
     }
   )
@@ -167,12 +169,12 @@ export default function TeamDetailsPage() {
     }),
     {
       onSuccess: () => {
-        toast.success('تم مغادرة الفريق')
+        toast.success(t('teamsPage.leaveSuccess'))
         queryClient.invalidateQueries('myTeams')
         navigate('/teams')
       },
       onError: (error: any) => {
-        toast.error(error?.response?.data?.message || 'حدث خطأ أثناء مغادرة الفريق')
+        toast.error(error?.response?.data?.message || t('teamsPage.leaveError'))
       }
     }
   )
@@ -184,13 +186,13 @@ export default function TeamDetailsPage() {
     }),
     {
       onSuccess: () => {
-        toast.success('تم إزالة العضو من الفريق')
+        toast.success(t('teamsPage.removeMemberSuccess'))
         refetch()
         queryClient.invalidateQueries(['team', id])
         queryClient.invalidateQueries('myTeams')
       },
       onError: (error: any) => {
-        toast.error(error?.response?.data?.message || 'حدث خطأ أثناء إزالة العضو')
+        toast.error(error?.response?.data?.message || t('teamsPage.removeMemberError'))
       }
     }
   )
@@ -202,14 +204,14 @@ export default function TeamDetailsPage() {
     }),
     {
       onSuccess: () => {
-        toast.success('تم تعيين القائد بنجاح')
+        toast.success(t('teamsPage.assignLeaderSuccess'))
         refetch()
         queryClient.invalidateQueries(['team', id])
         queryClient.invalidateQueries('myTeams')
         setShowAssignLeaderModal(false)
       },
       onError: (error: any) => {
-        toast.error(error?.response?.data?.message || 'حدث خطأ أثناء تعيين القائد')
+        toast.error(error?.response?.data?.message || t('teamsPage.assignLeaderError'))
       }
     }
   )
@@ -219,23 +221,23 @@ export default function TeamDetailsPage() {
   }
 
   const handleRejectRequest = (request: TeamJoinRequestDto) => {
-    const message = prompt('رسالة الرفض (اختياري):')
+    const message = prompt(t('teamsPage.rejectMessagePrompt'))
     rejectRequestMutation.mutate({ requestId: request.id, message: message || undefined })
   }
 
   const handleRemoveMember = (member: TeamMemberDto) => {
     if (member.role === 'Leader') {
-      toast.error('لا يمكن إزالة قائد الفريق. يجب نقل القيادة أولاً')
+      toast.error(t('teamsPage.cannotRemoveLeader'))
       return
     }
-    if (confirm(`هل أنت متأكد من إزالة ${member.studentName} من الفريق؟`)) {
+    if (confirm(t('teamsPage.confirm.removeMember', { memberName: member.studentName ?? '' }))) {
       removeMemberMutation.mutate(member.id)
     }
   }
 
   const handleLeaveTeam = () => {
     if (isLeader) {
-      toast.error('لا يمكن للقائد مغادرة الفريق. يجب نقل القيادة أولاً')
+      toast.error(t('teamsPage.cannotLeaderLeave'))
       return
     }
     setShowLeaveConfirm(true)
@@ -250,7 +252,7 @@ export default function TeamDetailsPage() {
     (invitationId: string) => teamsService.acceptInvitation({ invitationId }),
     {
       onSuccess: async () => {
-        toast.success('تم قبول الدعوة بنجاح')
+        toast.success(t('teamsPage.acceptSuccess'))
         // إبطال جميع الـ queries المتعلقة بالفرق والدعوات
         await Promise.all([
           queryClient.invalidateQueries('myInvitations'),
@@ -264,7 +266,7 @@ export default function TeamDetailsPage() {
         // سيتم إعادة توجيه تلقائياً لأن hasPendingInvitation سيصبح false
       },
       onError: (error: any) => {
-        toast.error(error?.response?.data?.message || 'حدث خطأ أثناء قبول الدعوة')
+        toast.error(error?.response?.data?.message || t('teamsPage.acceptError'))
       }
     }
   )
@@ -273,13 +275,13 @@ export default function TeamDetailsPage() {
     (invitationId: string) => teamsService.rejectInvitation({ invitationId }),
     {
       onSuccess: () => {
-        toast.success('تم رفض الدعوة')
+        toast.success(t('teamsPage.rejectSuccess'))
         queryClient.invalidateQueries('myInvitations')
         // بعد رفض الدعوة، إعادة توجيه إلى صفحة الفرق
         navigate('/teams')
       },
       onError: (error: any) => {
-        toast.error(error?.response?.data?.message || 'حدث خطأ أثناء رفض الدعوة')
+        toast.error(error?.response?.data?.message || t('teamsPage.rejectError'))
       }
     }
   )
@@ -288,7 +290,7 @@ export default function TeamDetailsPage() {
     if (pendingInvitationId) {
       setShowAcceptInvitationConfirm(true)
     } else {
-      toast.error('لم يتم العثور على الدعوة')
+      toast.error(t('teamsPage.invitationNotFound'))
     }
   }
 
@@ -296,7 +298,7 @@ export default function TeamDetailsPage() {
     if (pendingInvitationId) {
       setShowRejectInvitationConfirm(true)
     } else {
-      toast.error('لم يتم العثور على الدعوة')
+      toast.error(t('teamsPage.invitationNotFound'))
     }
   }
 
@@ -319,7 +321,7 @@ export default function TeamDetailsPage() {
       <div className="flex items-center justify-center min-h-screen">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 mx-auto mb-4" style={{ borderColor: 'var(--color-primary)', borderTopColor: 'transparent' }}></div>
-          <p style={{ color: 'var(--color-muted)' }}>جاري التحميل...</p>
+          <p style={{ color: 'var(--color-muted)' }}>{t('teamsPage.loading')}</p>
         </div>
       </div>
     )
@@ -330,9 +332,9 @@ export default function TeamDetailsPage() {
       <div className="flex items-center justify-center min-h-screen">
         <div className="text-center">
           <AlertCircle className="w-16 h-16 text-red-500 mx-auto mb-4" />
-          <h2 className="text-2xl font-bold mb-2" style={{ color: 'var(--color-text)' }}>الفريق غير موجود</h2>
+          <h2 className="text-2xl font-bold mb-2" style={{ color: 'var(--color-text)' }}>{t('teamsPage.notFoundTitle')}</h2>
           <button onClick={() => navigate('/teams')} className="btn-primary mt-4">
-            العودة للفرق
+            {t('teamsPage.backToTeams')}
           </button>
         </div>
       </div>
@@ -348,20 +350,20 @@ export default function TeamDetailsPage() {
           <div className="card rounded-xl shadow-lg p-6 mb-6">
             <div className="text-center">
               <Mail className="w-16 h-16 mx-auto mb-4" style={{ color: 'var(--color-primary)' }} />
-              <h1 className="text-3xl font-bold mb-2" style={{ color: 'var(--color-text)' }}>دعوة للانضمام إلى فريق</h1>
-              <p style={{ color: 'var(--color-muted)' }}>لديك دعوة للانضمام إلى هذا الفريق</p>
+              <h1 className="text-3xl font-bold mb-2" style={{ color: 'var(--color-text)' }}>{t('teamsPage.invite.title')}</h1>
+              <p style={{ color: 'var(--color-muted)' }}>{t('teamsPage.invite.subtitle')}</p>
             </div>
           </div>
 
           {/* Team Info Card (Read-only) */}
           <div className="card rounded-xl shadow-lg p-6 mb-6">
-            <h2 className="text-xl font-bold mb-4" style={{ color: 'var(--color-text)' }}>معلومات الفريق</h2>
+            <h2 className="text-xl font-bold mb-4" style={{ color: 'var(--color-text)' }}>{t('teamsPage.details.infoTitle')}</h2>
             
             <div className="space-y-4">
               <div className="flex items-center gap-4">
                 <Users className="w-5 h-5" style={{ color: 'var(--color-muted)' }} />
                 <div>
-                  <span className="text-sm" style={{ color: 'var(--color-muted)' }}>عدد الأعضاء:</span>
+                  <span className="text-sm" style={{ color: 'var(--color-muted)' }}>{t('teamsPage.details.membersCountLabel')}</span>
                   <span className="font-semibold mr-2" style={{ color: 'var(--color-text)' }}>{team.currentMemberCount} / {team.maxMembers}</span>
                 </div>
               </div>
@@ -370,27 +372,27 @@ export default function TeamDetailsPage() {
                 <div className="flex items-center gap-4">
                   <Crown className="w-5 h-5" style={{ color: 'var(--color-warning)' }} />
                   <div>
-                    <span className="text-sm" style={{ color: 'var(--color-muted)' }}>القائد:</span>
+                      <span className="text-sm" style={{ color: 'var(--color-muted)' }}>{t('teamsPage.details.leaderLabel')}</span>
                     <span className="font-semibold mr-2" style={{ color: 'var(--color-text)' }}>{team.leaderName}</span>
                   </div>
-                </div>
-              )}
+                          </div>
+                    )}
 
-              {team.projectTitle && (
-                <div className="flex items-center gap-4">
-                  <FileText className="w-5 h-5" style={{ color: 'var(--color-muted)' }} />
-                  <div>
-                    <span className="text-sm" style={{ color: 'var(--color-muted)' }}>المشروع:</span>
-                    <span className="font-semibold mr-2" style={{ color: 'var(--color-text)' }}>{team.projectTitle}</span>
-                  </div>
-                </div>
-              )}
+                    {team.projectTitle && (
+                      <div className="flex items-center gap-4">
+                        <FileText className="w-5 h-5" style={{ color: 'var(--color-muted)' }} />
+                        <div>
+                          <span className="text-sm" style={{ color: 'var(--color-muted)' }}>{t('teamsPage.details.projectLabel')}</span>
+                          <span className="font-semibold mr-2" style={{ color: 'var(--color-text)' }}>{team.projectTitle}</span>
+                        </div>
+                      </div>
+                    )}
             </div>
 
             {/* Members List (Read-only) */}
             {team.members && team.members.length > 0 && (
               <div className="mt-6">
-                <h3 className="text-lg font-semibold mb-3" style={{ color: 'var(--color-text)' }}>أعضاء الفريق</h3>
+                <h3 className="text-lg font-semibold mb-3" style={{ color: 'var(--color-text)' }}>{t('teamsPage.details.membersTitle')}</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   {team.members.map((member) => (
                     <div
@@ -402,7 +404,7 @@ export default function TeamDetailsPage() {
                         {member.role === 'Leader' && (
                           <Crown className="w-4 h-4" style={{ color: 'var(--color-warning)' }} />
                         )}
-                        <span className="font-medium" style={{ color: 'var(--color-text)' }}>{member.studentName || 'غير محدد'}</span>
+                        <span className="font-medium" style={{ color: 'var(--color-text)' }}>{member.studentName || t('teamsPage.notSpecified')}</span>
                       </div>
                       <p className="text-sm mt-1" style={{ color: 'var(--color-muted)' }}>{member.studentNumber}</p>
                     </div>
@@ -423,12 +425,12 @@ export default function TeamDetailsPage() {
                 {acceptInvitationMutation.isLoading ? (
                   <>
                     <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
-                    <span>جاري القبول...</span>
+                    <span>{t('teamsPage.accepting')}</span>
                   </>
                 ) : (
                   <>
                     <CheckCircle className="w-5 h-5" />
-                    قبول الدعوة
+                    {t('teamsPage.confirm.accept')}
                   </>
                 )}
               </button>
@@ -441,18 +443,18 @@ export default function TeamDetailsPage() {
                 {rejectInvitationMutation.isLoading ? (
                   <>
                     <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-red-600"></div>
-                    <span>جاري الرفض...</span>
+                    <span>{t('teamsPage.rejecting')}</span>
                   </>
                 ) : (
                   <>
                     <X className="w-5 h-5" />
-                    رفض الدعوة
+                    {t('teamsPage.confirm.reject')}
                   </>
                 )}
               </button>
             </div>
             <p className="text-sm text-center mt-4" style={{ color: 'var(--color-muted)' }}>
-              ملاحظة: بعد قبول الدعوة، سيتم إضافتك كعضو في الفريق ويمكنك عرض جميع التفاصيل
+              {t('teamsPage.invite.noteAfterAccept')}
             </p>
           </div>
         </div>
@@ -460,10 +462,10 @@ export default function TeamDetailsPage() {
         {/* Confirmation Modals for Invitation */}
         {showAcceptInvitationConfirm && (
           <ConfirmModal
-            title="قبول دعوة الانضمام"
-            message="هل أنت متأكد من قبول دعوة الانضمام إلى هذا الفريق؟ سيتم إضافتك كعضو في الفريق."
-            confirmText="قبول الدعوة"
-            cancelText="إلغاء"
+            title={t('teamsPage.confirm.acceptTitle')}
+            message={t('teamsPage.confirm.acceptMessage', { teamName: team?.name || t('teamsPage.thisTeam') })}
+            confirmText={t('teamsPage.confirm.accept')}
+            cancelText={t('common.cancel')}
             onConfirm={handleConfirmAcceptInvitation}
             onCancel={() => setShowAcceptInvitationConfirm(false)}
             variant="info"
@@ -472,10 +474,10 @@ export default function TeamDetailsPage() {
 
         {showRejectInvitationConfirm && (
           <ConfirmModal
-            title="رفض دعوة الانضمام"
-            message="هل أنت متأكد من رفض دعوة الانضمام إلى هذا الفريق؟ لن تتمكن من الانضمام إلى هذا الفريق بعد الرفض."
-            confirmText="رفض الدعوة"
-            cancelText="إلغاء"
+            title={t('teamsPage.confirm.rejectTitle')}
+            message={t('teamsPage.confirm.rejectMessage', { teamName: team?.name || t('teamsPage.thisTeam') })}
+            confirmText={t('teamsPage.confirm.reject')}
+            cancelText={t('common.cancel')}
             onConfirm={handleConfirmRejectInvitation}
             onCancel={() => setShowRejectInvitationConfirm(false)}
             variant="warning"
@@ -492,15 +494,15 @@ export default function TeamDetailsPage() {
       <div className="flex items-center justify-center min-h-screen" style={{ backgroundColor: 'var(--color-bg)' }}>
         <div className="text-center card rounded-xl shadow-lg p-8 max-w-md mx-4">
           <Lock className="w-16 h-16 mx-auto mb-4" style={{ color: 'var(--color-muted)' }} />
-          <h3 className="text-xl font-semibold mb-2" style={{ color: 'var(--color-text)' }}>لا توجد صلاحية للوصول</h3>
+          <h3 className="text-xl font-semibold mb-2" style={{ color: 'var(--color-text)' }}>{t('teamsPage.noAccessTitle')}</h3>
           <p className="mb-6" style={{ color: 'var(--color-muted)' }}>
-            أنت لست عضوًا في هذا الفريق وليس لديك دعوة للانضمام إليه. لا يمكنك عرض تفاصيل الفريق.
+            {t('teamsPage.noAccessMessage')}
           </p>
           <button
             onClick={() => navigate('/teams')}
             className="btn-primary"
           >
-            العودة إلى الفرق
+            {t('teamsPage.backToTeams')}
           </button>
         </div>
       </div>
@@ -518,16 +520,16 @@ export default function TeamDetailsPage() {
         <div className="card rounded-xl shadow-lg p-6 mb-6">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div>
-              <h1 className="text-3xl font-bold mb-2" style={{ color: 'var(--color-text)' }}>تفاصيل الفريق</h1>
+              <h1 className="text-3xl font-bold mb-2" style={{ color: 'var(--color-text)' }}>{t('teamsPage.details.pageTitle')}</h1>
               <div className="flex items-center gap-4 text-sm" style={{ color: 'var(--color-muted)' }}>
                 <div className="flex items-center gap-2">
                   <Users className="w-4 h-4" />
-                  <span>{team.currentMemberCount} / {team.maxMembers} عضو</span>
+                  <span>{team.currentMemberCount} / {team.maxMembers} {t('teamsPage.member')}</span>
                 </div>
                 {team.leaderName && (
                   <div className="flex items-center gap-2">
                     <Crown className="w-4 h-4" style={{ color: 'var(--color-warning)' }} />
-                    <span>القائد: {team.leaderName}</span>
+                    <span>{t('teamsPage.details.leaderLabel')} {team.leaderName}</span>
                   </div>
                 )}
                 {!team.leaderId && (
@@ -538,12 +540,12 @@ export default function TeamDetailsPage() {
                       color: 'var(--color-warning)'
                     }}
                   >
-                    بدون قائد
+                    {t('teamsPage.noLeader')}
                   </span>
                 )}
               </div>
             </div>
-            <div className="flex items-center gap-3">
+              <div className="flex items-center gap-3">
               {canManage && (
                 <button
                   onClick={() => setShowInviteModal(true)}
@@ -551,7 +553,7 @@ export default function TeamDetailsPage() {
                   disabled={team.currentMemberCount >= team.maxMembers}
                 >
                   <UserPlus className="w-4 h-4" />
-                  دعوة عضو
+                  {t('teamsPage.actions.inviteMember')}
                 </button>
               )}
               {!isLeader && currentMember && (
@@ -560,7 +562,7 @@ export default function TeamDetailsPage() {
                   className="btn-secondary flex items-center gap-2 text-red-600 hover:bg-red-50"
                 >
                   <LogOut className="w-4 h-4" />
-                  مغادرة الفريق
+                  {t('teamsPage.actions.leave')}
                 </button>
               )}
             </div>
@@ -591,9 +593,9 @@ export default function TeamDetailsPage() {
                   }
                 }}
               >
-                <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2">
                   <Users className="w-4 h-4" />
-                  الأعضاء ({team.members.length})
+                  {t('teamsPage.tabs.members')} ({team.members.length})
                 </div>
               </button>
               {canManage && (
@@ -620,7 +622,7 @@ export default function TeamDetailsPage() {
                   >
                     <div className="flex items-center gap-2">
                       <Clock className="w-4 h-4" />
-                      طلبات الانضمام
+                      {t('teamsPage.tabs.requests')}
                       {pendingRequests.length > 0 && (
                         <span className="text-white text-xs rounded-full px-2 py-0.5" style={{ backgroundColor: 'var(--color-danger)' }}>
                           {pendingRequests.length}
@@ -650,7 +652,7 @@ export default function TeamDetailsPage() {
                   >
                     <div className="flex items-center gap-2">
                       <Mail className="w-4 h-4" />
-                      الدعوات المرسلة
+                      {t('teamsPage.tabs.invitations')}
                       {pendingSentInvitations.length > 0 && (
                         <span className="bg-blue-500 text-white text-xs rounded-full px-2 py-0.5">
                           {pendingSentInvitations.length}
@@ -682,7 +684,7 @@ export default function TeamDetailsPage() {
               >
                 <div className="flex items-center gap-2">
                   <FileText className="w-4 h-4" />
-                  المعلومات
+                  {t('teamsPage.tabs.info')}
                 </div>
               </button>
             </nav>
@@ -695,13 +697,13 @@ export default function TeamDetailsPage() {
                 {team.members.length === 0 ? (
                   <div className="text-center py-12" style={{ color: 'var(--color-muted)' }}>
                     <Users className="w-16 h-16 mx-auto mb-4" style={{ color: 'var(--color-border)' }} />
-                    <p>لا يوجد أعضاء في الفريق</p>
+                    <p>{t('teamsPage.details.noMembers')}</p>
                     {canManage && (
                       <button
                         onClick={() => setShowInviteModal(true)}
                         className="btn-primary mt-4"
                       >
-                        دعوة أول عضو
+                        {t('teamsPage.details.inviteFirstMember')}
                       </button>
                     )}
                   </div>
@@ -725,14 +727,14 @@ export default function TeamDetailsPage() {
                         <div className="flex items-start justify-between">
                           <div className="flex-1">
                             <div className="flex items-center gap-2 mb-2">
-                              <h3 className="font-semibold" style={{ color: 'var(--color-text)' }}>{member.studentName || 'غير محدد'}</h3>
+                              <h3 className="font-semibold" style={{ color: 'var(--color-text)' }}>{member.studentName || t('teamsPage.notSpecified')}</h3>
                               {member.role === 'Leader' && (
                                 <Crown className="w-4 h-4" style={{ color: 'var(--color-warning)' }} />
                               )}
                             </div>
                             <p className="text-sm mb-1" style={{ color: 'var(--color-muted)' }}>{member.studentNumber}</p>
                             <p className="text-xs" style={{ color: 'var(--color-muted)' }}>
-                              انضم في: {new Date(member.joinedDate).toLocaleDateString('ar-SA')}
+                              {t('teamsPage.joinedOn')} {new Date(member.joinedDate).toLocaleDateString('ar-SA')}
                             </p>
                           </div>
                           <div className="flex items-center gap-2">
@@ -743,14 +745,14 @@ export default function TeamDetailsPage() {
                                 color: member.role === 'Leader' ? 'white' : 'var(--color-muted)'
                               }}
                             >
-                              {member.role === 'Leader' ? 'قائد' : 'عضو'}
+                              {member.role === 'Leader' ? t('teamsPage.role.leader') : t('teamsPage.role.member')}
                             </span>
                             {canManage && member.role !== 'Leader' && (
                               <button
                                 onClick={() => handleRemoveMember(member)}
                                 className="p-1 rounded transition-colors hover:bg-red-100"
                                 style={{ color: 'var(--color-danger)' }}
-                                title="إزالة العضو"
+                                title={t('teamsPage.tooltips.removeMember')}
                               >
                                 <UserMinus className="w-4 h-4" />
                               </button>
@@ -766,7 +768,7 @@ export default function TeamDetailsPage() {
                             className="mt-3 w-full text-sm btn-secondary flex items-center justify-center gap-2"
                           >
                             <Crown className="w-4 h-4" />
-                            تعيين كقائد
+                                {t('teamsPage.assignLeaderButton')}
                           </button>
                         )}
                       </div>
@@ -777,16 +779,16 @@ export default function TeamDetailsPage() {
                   <div className="mt-6 p-4 rounded-lg border" style={{ backgroundColor: 'rgba(245, 158, 11, 0.1)', borderColor: 'var(--color-warning)' }}>
                     <div className="flex items-center gap-2 mb-2" style={{ color: 'var(--color-warning)' }}>
                       <AlertCircle className="w-5 h-5" />
-                      <span className="font-semibold">تحذير</span>
+                      <span className="font-semibold">{t('teamsPage.warning.title')}</span>
                     </div>
                     <p className="text-sm" style={{ color: 'var(--color-text)' }}>
-                      الفريق لا يملك قائد. يجب تعيين قائد من الأعضاء الموجودين قبل المتابعة.
+                      {t('teamsPage.warning.message')}
                     </p>
                     <button
                       onClick={() => setShowAssignLeaderModal(true)}
                       className="mt-3 btn-primary"
                     >
-                      تعيين قائد
+                      {t('teamsPage.assignLeaderButton')}
                     </button>
                   </div>
                 )}
@@ -799,7 +801,7 @@ export default function TeamDetailsPage() {
                 {pendingRequests.length === 0 ? (
                   <div className="text-center py-12" style={{ color: 'var(--color-muted)' }}>
                     <Clock className="w-16 h-16 mx-auto mb-4" style={{ color: 'var(--color-border)' }} />
-                    <p>لا توجد طلبات انضمام قيد الانتظار</p>
+                    <p>{t('teamsPage.details.noPendingRequests')}</p>
                   </div>
                 ) : (
                   <div className="space-y-3">
@@ -812,23 +814,23 @@ export default function TeamDetailsPage() {
                         <div className="flex items-start justify-between">
                           <div className="flex-1">
                             <h3 className="font-semibold mb-1" style={{ color: 'var(--color-text)' }}>
-                              {request.studentName || 'غير محدد'}
+                              {request.studentName || t('teamsPage.notSpecified')}
                             </h3>
                             <p className="text-sm mb-2" style={{ color: 'var(--color-muted)' }}>{request.studentNumber}</p>
                             <div className="flex items-center gap-4 text-xs" style={{ color: 'var(--color-muted)' }}>
-                              <span>نوع الطلب: {request.requestType === 'Invitation' ? 'دعوة' : 'طلب انضمام'}</span>
-                              <span>تاريخ الطلب: {new Date(request.requestedDate).toLocaleDateString('ar-SA')}</span>
+                              <span>{t('teamsPage.details.requestType')}: {request.requestType === 'Invitation' ? t('teamsPage.requestType.invitation') : t('teamsPage.requestType.joinRequest')}</span>
+                              <span>{t('teamsPage.details.requestDate')}: {new Date(request.requestedDate).toLocaleDateString('ar-SA')}</span>
                             </div>
                           </div>
                           {canManage && (
                             <div className="flex items-center gap-2">
-                              <button
+                                <button
                                 onClick={() => handleApproveRequest(request)}
                                 disabled={approveRequestMutation.isLoading}
                                 className="btn-primary flex items-center gap-2 px-4 py-2"
                               >
                                 <Check className="w-4 h-4" />
-                                قبول
+                                {t('teamsPage.actions.accept')}
                               </button>
                               <button
                                 onClick={() => handleRejectRequest(request)}
@@ -836,7 +838,7 @@ export default function TeamDetailsPage() {
                                 className="btn-secondary flex items-center gap-2 px-4 py-2 text-red-600 hover:bg-red-50"
                               >
                                 <X className="w-4 h-4" />
-                                رفض
+                                {t('teamsPage.actions.reject')}
                               </button>
                             </div>
                           )}
@@ -854,16 +856,16 @@ export default function TeamDetailsPage() {
                 {sentInvitations.length === 0 ? (
                   <div className="text-center py-12" style={{ color: 'var(--color-muted)' }}>
                     <Mail className="w-16 h-16 mx-auto mb-4" style={{ color: 'var(--color-border)' }} />
-                    <p>لا توجد دعوات مرسلة</p>
+                    <p>{t('teamsPage.details.noSentInvitations')}</p>
                     <p className="text-sm mt-2" style={{ color: 'var(--color-muted)' }}>
-                      الدعوات المرسلة للطلاب ستظهر هنا
+                      {t('teamsPage.details.sentInvitationsInfo')}
                     </p>
                     {canManage && (
                       <button
                         onClick={() => setShowInviteModal(true)}
                         className="btn-primary mt-4"
                       >
-                        إرسال دعوة جديدة
+                        {t('teamsPage.actions.sendInvitation')}
                       </button>
                     )}
                   </div>
@@ -881,25 +883,25 @@ export default function TeamDetailsPage() {
                         <div className="flex items-start justify-between">
                           <div className="flex-1">
                             <div className="flex items-center gap-2 mb-2">
-                              <h3 className="font-semibold" style={{ color: 'var(--color-text)' }}>
-                                {invitation.studentName || 'غير محدد'}
-                              </h3>
-                              <span 
-                                className="px-2 py-1 rounded-full text-xs font-semibold"
-                                style={{
-                                  backgroundColor: invitation.status === 'Pending' ? 'var(--color-primary)' : invitation.status === 'Approved' ? 'var(--color-success)' : 'var(--color-danger)',
-                                  color: 'white'
-                                }}
-                              >
-                                {invitation.status === 'Pending' ? 'قيد الانتظار' : invitation.status === 'Approved' ? 'مقبولة' : 'مرفوضة'}
-                              </span>
+                                        <h3 className="font-semibold" style={{ color: 'var(--color-text)' }}>
+                                          {invitation.studentName || t('teamsPage.notSpecified')}
+                                        </h3>
+                                        <span 
+                                          className="px-2 py-1 rounded-full text-xs font-semibold"
+                                          style={{
+                                            backgroundColor: invitation.status === 'Pending' ? 'var(--color-primary)' : invitation.status === 'Approved' ? 'var(--color-success)' : 'var(--color-danger)',
+                                            color: 'white'
+                                          }}
+                                        >
+                                          {invitation.status === 'Pending' ? t('teamsPage.status.pending') : invitation.status === 'Approved' ? t('teamsPage.status.approved') : t('teamsPage.status.rejected')}
+                                        </span>
                             </div>
                             <p className="text-sm mb-2" style={{ color: 'var(--color-muted)' }}>{invitation.studentNumber}</p>
                             <div className="flex items-center gap-4 text-xs" style={{ color: 'var(--color-muted)' }}>
-                              <span>نوع الطلب: دعوة</span>
-                              <span>تاريخ الطلب: {new Date(invitation.requestedDate).toLocaleDateString('ar-SA')}</span>
+                              <span>{t('teamsPage.details.requestType')}: {t('teamsPage.requestType.invitation')}</span>
+                              <span>{t('teamsPage.details.requestDate')}: {new Date(invitation.requestedDate).toLocaleDateString('ar-SA')}</span>
                               {invitation.respondedDate && (
-                                <span>تاريخ الرد: {new Date(invitation.respondedDate).toLocaleDateString('ar-SA')}</span>
+                                <span>{t('teamsPage.details.respondedDate')}: {new Date(invitation.respondedDate).toLocaleDateString('ar-SA')}</span>
                               )}
                             </div>
                             {invitation.responseMessage && (
@@ -922,35 +924,35 @@ export default function TeamDetailsPage() {
                 {/* Join Link */}
                 <div>
                   <label className="block text-sm font-semibold mb-2" style={{ color: 'var(--color-text)' }}>
-                    رابط الانضمام
+                    {t('teamsPage.joinLink.label')}
                   </label>
                   <div className="flex items-center gap-2">
                     <input
-                      type="text"
-                      value={`${window.location.origin}/teams/join/${team.joinLink}`}
-                      readOnly
-                      className="input-field font-mono flex-1"
-                      style={{ backgroundColor: 'var(--color-surface-2)' }}
-                    />
-                    <button
-                      onClick={copyJoinLink}
-                      className="btn-secondary flex items-center gap-2 px-4"
-                    >
-                      {copied ? (
-                        <>
-                          <CheckCircle className="w-4 h-4" />
-                          <span>تم النسخ</span>
-                        </>
-                      ) : (
-                        <>
-                          <Copy className="w-4 h-4" />
-                          <span>نسخ</span>
-                        </>
-                      )}
-                    </button>
+                        type="text"
+                        value={`${window.location.origin}/teams/join/${team.joinLink}`}
+                        readOnly
+                        className="input-field font-mono flex-1"
+                        style={{ backgroundColor: 'var(--color-surface-2)' }}
+                      />
+                      <button
+                        onClick={copyJoinLink}
+                        className="btn-secondary flex items-center gap-2 px-4"
+                      >
+                        {copied ? (
+                          <>
+                            <CheckCircle className="w-4 h-4" />
+                            <span>{t('teamsPage.copied')}</span>
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="w-4 h-4" />
+                            <span>{t('teamsPage.copy')}</span>
+                          </>
+                        )}
+                      </button>
                   </div>
                   <p className="text-xs mt-2" style={{ color: 'var(--color-muted)' }}>
-                    شارك هذا الرابط مع الطلاب الذين تريد دعوتهم للانضمام للفريق
+                    {t('teamsPage.joinLink.hint')}
                   </p>
                 </div>
 
@@ -959,16 +961,16 @@ export default function TeamDetailsPage() {
                   <div className="rounded-lg p-4 border" style={{ backgroundColor: 'var(--color-primary-soft)', borderColor: 'var(--color-primary)' }}>
                     <div className="flex items-center gap-2 mb-2" style={{ color: 'var(--color-primary-dark)' }}>
                       <Users className="w-5 h-5" />
-                      <span className="font-semibold">الأعضاء</span>
+                      <span className="font-semibold">{t('teamsPage.stats.members')}</span>
                     </div>
                     <p className="text-2xl font-bold" style={{ color: 'var(--color-primary-dark)' }}>
                       {team.currentMemberCount} / {team.maxMembers}
                     </p>
                   </div>
                   <div className="rounded-lg p-4 border" style={{ backgroundColor: 'rgba(34, 197, 94, 0.1)', borderColor: 'var(--color-success)' }}>
-                    <div className="flex items-center gap-2 mb-2" style={{ color: 'var(--color-success)' }}>
+                      <div className="flex items-center gap-2 mb-2" style={{ color: 'var(--color-success)' }}>
                       <Calendar className="w-5 h-5" />
-                      <span className="font-semibold">تاريخ الإنشاء</span>
+                      <span className="font-semibold">{t('teamsPage.stats.createdDate')}</span>
                     </div>
                     <p className="text-sm" style={{ color: 'var(--color-text)' }}>
                       {new Date(team.createdAt).toLocaleDateString('ar-SA', {
@@ -980,9 +982,9 @@ export default function TeamDetailsPage() {
                   </div>
                   {team.projectTitle && (
                     <div className="rounded-lg p-4 border" style={{ backgroundColor: 'rgba(139, 92, 246, 0.1)', borderColor: 'var(--color-accent)' }}>
-                      <div className="flex items-center gap-2 mb-2" style={{ color: 'var(--color-accent)' }}>
+                        <div className="flex items-center gap-2 mb-2" style={{ color: 'var(--color-accent)' }}>
                         <FileText className="w-5 h-5" />
-                        <span className="font-semibold">المشروع</span>
+                        <span className="font-semibold">{t('teamsPage.details.projectLabel')}</span>
                       </div>
                       <p className="text-sm" style={{ color: 'var(--color-text)' }}>{team.projectTitle}</p>
                     </div>
@@ -992,8 +994,8 @@ export default function TeamDetailsPage() {
                 {/* Project Info */}
                 {team.projectId && (
                   <div className="rounded-lg p-4 border" style={{ backgroundColor: 'var(--color-surface-2)', borderColor: 'var(--color-border)' }}>
-                    <h3 className="font-semibold mb-2" style={{ color: 'var(--color-text)' }}>المشروع المرتبط</h3>
-                    <p style={{ color: 'var(--color-text)' }}>{team.projectTitle || 'بدون عنوان'}</p>
+                    <h3 className="font-semibold mb-2" style={{ color: 'var(--color-text)' }}>{t('teamsPage.details.linkedProjectTitle')}</h3>
+                    <p style={{ color: 'var(--color-text)' }}>{team.projectTitle || t('teamsPage.details.noTitle')}</p>
                     <button
                       onClick={() => navigate(`/projects/${team.projectId}`)}
                       className="mt-2 text-sm transition-colors"
@@ -1005,7 +1007,7 @@ export default function TeamDetailsPage() {
                         e.currentTarget.style.color = 'var(--color-primary)'
                       }}
                     >
-                      عرض تفاصيل المشروع →
+                      {t('teamsPage.details.viewProject')}
                     </button>
                   </div>
                 )}
@@ -1040,10 +1042,10 @@ export default function TeamDetailsPage() {
 
       {showLeaveConfirm && (
         <ConfirmModal
-          title="مغادرة الفريق"
-          message="هل أنت متأكد من مغادرة الفريق؟ لن تتمكن من الوصول إلى معلومات الفريق بعد المغادرة."
-          confirmText="مغادرة"
-          cancelText="إلغاء"
+          title={t('teamsPage.confirm.leaveTitle')}
+          message={t('teamsPage.confirm.leaveMessage')}
+          confirmText={t('teamsPage.confirm.leave')}
+          cancelText={t('common.cancel')}
           onConfirm={handleConfirmLeave}
           onCancel={() => setShowLeaveConfirm(false)}
           variant="danger"
@@ -1052,10 +1054,10 @@ export default function TeamDetailsPage() {
 
       {showAcceptInvitationConfirm && (
         <ConfirmModal
-          title="قبول دعوة الانضمام"
-          message="هل أنت متأكد من قبول دعوة الانضمام إلى هذا الفريق؟ سيتم إضافتك كعضو في الفريق."
-          confirmText="قبول الدعوة"
-          cancelText="إلغاء"
+          title={t('teamsPage.confirm.acceptTitle')}
+          message={t('teamsPage.confirm.acceptMessage', { teamName: team?.name || t('teamsPage.thisTeam') })}
+          confirmText={t('teamsPage.confirm.accept')}
+          cancelText={t('common.cancel')}
           onConfirm={handleConfirmAcceptInvitation}
           onCancel={() => setShowAcceptInvitationConfirm(false)}
           variant="info"
@@ -1064,10 +1066,10 @@ export default function TeamDetailsPage() {
 
       {showRejectInvitationConfirm && (
         <ConfirmModal
-          title="رفض دعوة الانضمام"
-          message="هل أنت متأكد من رفض دعوة الانضمام إلى هذا الفريق؟ لن تتمكن من الانضمام إلى هذا الفريق بعد الرفض."
-          confirmText="رفض الدعوة"
-          cancelText="إلغاء"
+          title={t('teamsPage.confirm.rejectTitle')}
+          message={t('teamsPage.confirm.rejectMessage', { teamName: team?.name || t('teamsPage.thisTeam') })}
+          confirmText={t('teamsPage.confirm.reject')}
+          cancelText={t('common.cancel')}
           onConfirm={handleConfirmRejectInvitation}
           onCancel={() => setShowRejectInvitationConfirm(false)}
           variant="warning"

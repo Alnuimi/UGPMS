@@ -7,8 +7,8 @@
     {
       "RoleName": "Staff",
       "PermissionNames": [
-        "UniversityStaff.Read",
-        "Projects.Read",
+       "Proposals.Read",
+       "Proposals.Create",
         "Notifications.Read"
       ]
     },
@@ -39,25 +39,19 @@
         "Proposals.Assign",
         "Proposals.Approve",
         "Proposals.Reject",
-        "Deliverables.Read",
-        "Deliverables.Evaluate",
-        "Users.Read",
-        "Roles.Read",
         "Notifications.Send"
       ]
     },
     {
       "RoleName": "Supervisor",
       "PermissionNames": [
-        "UniversityStaff.Read",
-        "Projects.Read",
+    
+        "Projects.Supervised.Read",
         "Projects.ApproveSupervision",
         "Projects.RejectSupervision",
         "Projects.ScheduleDiscussion",
-        "Notifications.Read",
         "Projects.Update",
         "Teams.Read",
-        "Proposals.Read",
         "Deliverables.Read",
         "Deliverables.Evaluate",
         "Notifications.Send"
@@ -75,7 +69,7 @@
     {
       "RoleName": "Student",
       "PermissionNames": [
-        "Projects.Read",
+        "Projects.Team.Read",
         "Projects.ProposeSupervisor",
         "Projects.Start",
         "Projects.ScheduleDiscussion",

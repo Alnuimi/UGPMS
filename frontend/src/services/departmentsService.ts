@@ -1,9 +1,16 @@
 import api from './api'
-import { DepartmentDto } from '../types/department'
+import { DepartmentDto, PagedDepartmentsResponse } from '../types/department'
 
 export const departmentsService = {
   getAll: async (): Promise<DepartmentDto[]> => {
     const response = await api.get<DepartmentDto[]>('/Departments')
+    return response.data
+  },
+
+  getPagedAll: async (pageNumber: number = 1, pageSize: number = 10, searchTerm?: string): Promise<PagedDepartmentsResponse> => {
+    const response = await api.get<PagedDepartmentsResponse>('/Departments/paged',
+      { params: { pageNumber, pageSize, searchTerm } }
+    )
     return response.data
   },
 
