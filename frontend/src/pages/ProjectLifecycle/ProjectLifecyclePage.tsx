@@ -32,9 +32,12 @@ import {
   Eye,
   AlertCircle,
   ChevronLeft,
-  ChevronRight
+  ChevronRight,
+  Calendar,
+  MapPin
 } from 'lucide-react'
 import { useTranslation } from '../../i18n/useTranslation'
+import { getStaffIdFromToken, getStudentIdFromToken } from '../../utils/jwtUtils'
 import ProposalModal from './ProposalModal'
 import TeamModal from './TeamModal'
 import ProjectModal from './ProjectModal'
@@ -42,7 +45,7 @@ import SubmitDeliverableModal from '../Deliverables/SubmitDeliverableModal'
 import ProposeSupervisorModal from './ProposeSupervisorModal'
 import DepartmentHeadApprovalModal from './DepartmentHeadApprovalModal'
 import SupervisorApprovalModal from './SupervisorApprovalModal'
-import ScheduleDiscussionModal from './ScheduleDiscussionModal'
+import ProposeDiscussionModal from './ProposeDiscussionModal'
 import StartProjectConfirmationModal from './StartProjectConfirmationModal'
 
 
@@ -226,7 +229,7 @@ export default function ProjectLifecyclePage() {
   const [isProposeSupervisorModalOpen, setIsProposeSupervisorModalOpen] = useState(false)
   const [isDepartmentHeadApprovalModalOpen, setIsDepartmentHeadApprovalModalOpen] = useState(false)
   const [isSupervisorApprovalModalOpen, setIsSupervisorApprovalModalOpen] = useState(false)
-  const [isScheduleDiscussionModalOpen, setIsScheduleDiscussionModalOpen] = useState(false)
+  const [isProposeDiscussionModalOpen, setIsProposeDiscussionModalOpen] = useState(false)
   const [isStartProjectConfirmationModalOpen, setIsStartProjectConfirmationModalOpen] = useState(false)
   const [isStartingProject, setIsStartingProject] = useState(false)
   const [isManualStepChange, setIsManualStepChange] = useState(false) // ✅ لتتبع التغيير اليدوي
@@ -252,7 +255,7 @@ export default function ProjectLifecyclePage() {
     activeStep === 'proposeSupervisor' || 
     activeStep === 'scheduleDiscussion' || 
     isProposeSupervisorModalOpen || 
-    isScheduleDiscussionModalOpen
+    isProposeDiscussionModalOpen
   const { data: staff } = useQuery(
     ['universityStaffByDepartment', selectedTeam?.departmentId],
     () => universityStaffService.getByDepartmentId(selectedTeam!.departmentId!),
@@ -337,11 +340,82 @@ export default function ProjectLifecyclePage() {
     }
   }, [selectedTeam, proposals, projects, selectedProposal, selectedProject])
 
+  // Update selectedProject when projects are updated (e.g., after discussion approval)
+  React.useEffect(() => {
+    if (projects && selectedProject) {
+      const updatedProject = projects.find(p => p.id === selectedProject.id)
+      if (updatedProject) {
+        // Only update if the project has actually changed (e.g., discussion status changed, project status changed)
+        const hasNewApprovedDiscussion = updatedProject.discussionCommittees?.some(
+          dc => dc.status?.toLowerCase() === 'approved' && dc.scheduledDate
+        )
+        const hadApprovedDiscussion = selectedProject.discussionCommittees?.some(
+          dc => dc.status?.toLowerCase() === 'approved' && dc.scheduledDate
+        )
+        
+        // Check if status changed to ScheduledForDiscussion
+        const statusChangedToScheduled = updatedProject.status === 'ScheduledForDiscussion' && 
+                                          selectedProject.status !== 'ScheduledForDiscussion'
+        
+        const statusChanged = updatedProject.status !== selectedProject.status
+        const discussionCommitteesChanged = JSON.stringify(updatedProject.discussionCommittees) !== JSON.stringify(selectedProject.discussionCommittees)
+        
+        if (hasNewApprovedDiscussion !== hadApprovedDiscussion || 
+            statusChanged ||
+            statusChangedToScheduled ||
+            discussionCommitteesChanged) {
+          setSelectedProject(updatedProject)
+        }
+      } else {
+        // If project not found in projects list, refetch
+        if (selectedProject?.teamId) {
+          queryClient.invalidateQueries(['graduationProjects', selectedProject.teamId])
+        }
+      }
+    }
+  }, [projects, selectedProject, queryClient])
+  
+  // Also listen for project status changes via query invalidation
+  // This ensures that when ApproveDiscussionModal invalidates queries, we refetch
+  React.useEffect(() => {
+    const handleFocus = () => {
+      // Refetch projects when window regains focus (user might have approved discussion in another tab)
+      if (selectedProject?.teamId) {
+        queryClient.invalidateQueries(['graduationProjects', selectedProject.teamId])
+      }
+    }
+    
+    window.addEventListener('focus', handleFocus)
+    return () => window.removeEventListener('focus', handleFocus)
+  }, [selectedProject?.teamId, queryClient])
+
   // Determine current step based on project and proposal status
   // Priority: Project Status > Proposal Status > Default Step
   const determineCurrentStep = useMemo((): Step => {
+
     if (selectedProject?.status === 'Completed') {
       return 'completion'
+    }
+
+    // Check if there's an approved discussion (regardless of project status)
+    const discussionCommittees = selectedProject?.discussionCommittees || []
+    
+    const hasApprovedDiscussion = discussionCommittees.some(
+      dc => {
+        // Use case-insensitive comparison for status
+        const isApproved = dc.status?.toLowerCase() === 'approved'
+        const hasScheduledDate = !!dc.scheduledDate
+        return isApproved && hasScheduledDate
+      }
+    )
+
+    // Show scheduleDiscussion step if:
+    // 1. Project status is ScheduledForDiscussion, OR
+    // 2. Project status is InProgress AND there's an approved discussion
+    if (selectedProject?.status === 'ScheduledForDiscussion' || 
+        (selectedProject?.status === 'InProgress' && hasApprovedDiscussion)) {
+      console.log('determineCurrentStep - returning scheduleDiscussion')
+      return 'scheduleDiscussion'
     }
 
     if (selectedProject?.status === 'InProgress') {
@@ -358,6 +432,7 @@ export default function ProjectLifecyclePage() {
     if (selectedProposal) {
       if (selectedProposal.status === 'Approved') {
         if (selectedProject) {
+          // Don't return startProject if status is ScheduledForDiscussion (already handled above)
           if (selectedProject.status === 'InProgress' || selectedProject.status === 'Defended') {
             return 'startProject'
           }
@@ -613,13 +688,26 @@ export default function ProjectLifecyclePage() {
       return selectedProposal?.status === 'Approved' ? 'completed' : 'pending'
     }
     if (step === 'startProject') {
-      return selectedProject?.status === 'InProgress' ? 'completed' : 'pending'
+      // Consider startProject as completed if project is InProgress, ScheduledForDiscussion, or Defended
+      // This ensures the progress percentage doesn't decrease when status changes to ScheduledForDiscussion
+      return selectedProject?.status === 'InProgress' || 
+             selectedProject?.status === 'ScheduledForDiscussion' || 
+             selectedProject?.status === 'Defended' 
+             ? 'completed' 
+             : 'pending'
     }
     if (step === 'deliverables') {
       return deliverables && deliverables.length > 0 ? 'completed' : 'pending'
     }
     if (step === 'evaluation') {
       return deliverables?.some(d => d.evaluations && d.evaluations.length > 0) ? 'completed' : 'pending'
+    }
+    if (step === 'scheduleDiscussion') {
+      // Consider scheduleDiscussion as completed if there's an approved discussion
+      const hasApprovedDiscussion = selectedProject?.discussionCommittees?.some(
+        dc => dc.status?.toLowerCase() === 'approved' && dc.scheduledDate
+      )
+      return hasApprovedDiscussion ? 'completed' : 'pending'
     }
     if (step === 'completion') {
       return selectedProject?.status === 'Completed' ? 'completed' : 'pending'
@@ -951,7 +1039,7 @@ export default function ProjectLifecyclePage() {
         {activeStep === 'scheduleDiscussion' && (
           <ScheduleDiscussionSection
             project={selectedProject}
-            onSchedule={() => setIsScheduleDiscussionModalOpen(true)}
+            onSchedule={() => setIsProposeDiscussionModalOpen(true)}
           />
         )}
 
@@ -1031,11 +1119,43 @@ export default function ProjectLifecyclePage() {
         />
       )}
 
-      {isScheduleDiscussionModalOpen && selectedProject && (
-        <ScheduleDiscussionModal
+      {isProposeDiscussionModalOpen && selectedProject && (
+        <ProposeDiscussionModal
           project={selectedProject}
           staff={staff || []}
-          onClose={() => setIsScheduleDiscussionModalOpen(false)}
+          onClose={async () => {
+            setIsProposeDiscussionModalOpen(false)
+            // Update selectedProject after discussion proposal
+            if (selectedProject?.teamId) {
+              await queryClient.invalidateQueries(['graduationProjects', selectedProject.teamId])
+              const updatedProjects = await queryClient.fetchQuery(
+                ['graduationProjects', selectedProject.teamId],
+                () => graduationProjectsService.getProjectsByTeam(selectedProject.teamId!)
+              )
+              if (updatedProjects && selectedProject) {
+                const updatedProject = updatedProjects.find(p => p.id === selectedProject.id)
+                if (updatedProject) {
+                  setSelectedProject(updatedProject)
+                }
+              }
+            }
+          }}
+          onSuccess={async () => {
+            // Update selectedProject after successful proposal
+            if (selectedProject?.teamId) {
+              await queryClient.invalidateQueries(['graduationProjects', selectedProject.teamId])
+              const updatedProjects = await queryClient.fetchQuery(
+                ['graduationProjects', selectedProject.teamId],
+                () => graduationProjectsService.getProjectsByTeam(selectedProject.teamId!)
+              )
+              if (updatedProjects && selectedProject) {
+                const updatedProject = updatedProjects.find(p => p.id === selectedProject.id)
+                if (updatedProject) {
+                  setSelectedProject(updatedProject)
+                }
+              }
+            }
+          }}
         />
       )}
 
@@ -2019,7 +2139,7 @@ const EvaluationSection = React.memo(function EvaluationSection({
   )
 })
 
-// Schedule Discussion Section Component
+// Schedule Discussion Section Component (Now uses Propose Discussion)
 const ScheduleDiscussionSection = React.memo(function ScheduleDiscussionSection({
   project,
   onSchedule
@@ -2028,6 +2148,161 @@ const ScheduleDiscussionSection = React.memo(function ScheduleDiscussionSection(
   onSchedule: () => void
 }) {
   const { t } = useTranslation()
+  const queryClient = useQueryClient()
+  const [isChangingDiscussion, setIsChangingDiscussion] = useState(false)
+
+  // Find approved discussion (case-insensitive status check)
+  const approvedDiscussion = project?.discussionCommittees?.find(
+    dc => dc.status?.toLowerCase() === 'approved' && dc.scheduledDate
+  )
+
+  const changeDiscussionMutation = useMutation(
+    (data: { discussionId: string; newDate?: string; newRoomId?: string; reason?: string }) => {
+      if (!project) throw new Error('Project not found')
+      return graduationProjectsService.changeDiscussion(project.id, data.discussionId, {
+        projectId: project.id,
+        discussionId: data.discussionId,
+        changedBy: getStaffIdFromToken() || getStudentIdFromToken() || '',
+        newDate: data.newDate,
+        newRoomId: data.newRoomId,
+        reason: data.reason
+      })
+    },
+    {
+      onSuccess: () => {
+        queryClient.invalidateQueries(['graduationProjects', project?.teamId])
+        toast.success(t('discussions.change.success') || 'تم تغيير موعد المناقشة بنجاح')
+        setIsChangingDiscussion(false)
+      },
+      onError: (error: any) => {
+        toast.error(error?.response?.data?.message || t('discussions.change.error') || 'حدث خطأ أثناء تغيير موعد المناقشة')
+      }
+    }
+  )
+
+  if (approvedDiscussion) {
+    const scheduledDate = new Date(approvedDiscussion.scheduledDate!)
+    const daysUntil = Math.ceil((scheduledDate.getTime() - Date.now()) / (1000 * 60 * 60 * 24))
+
+    return (
+      <div className="space-y-6">
+        <div 
+          className="p-6 rounded-xl"
+          style={{ backgroundColor: 'rgba(16, 185, 129, 0.1)', border: '1px solid var(--color-success)' }}
+        >
+          <div className="flex items-center gap-3 mb-4">
+            <CheckCircle className="w-8 h-8" style={{ color: 'var(--color-success)' }} />
+            <h4 className="text-xl font-bold" style={{ color: 'var(--color-text)' }}>
+              {t('discussions.approved.title') || 'تم اعتماد موعد المناقشة'}
+            </h4>
+          </div>
+          
+          <div className="space-y-4">
+            <div className="flex items-center gap-3">
+              <Calendar className="w-5 h-5" style={{ color: 'var(--color-primary)' }} />
+              <div>
+                <p className="text-sm font-semibold" style={{ color: 'var(--color-muted)' }}>
+                  {t('discussions.approved.date') || 'تاريخ ووقت المناقشة'}
+                </p>
+                <p className="font-medium" style={{ color: 'var(--color-text)' }}>
+                  {scheduledDate.toLocaleDateString('ar-SA', { 
+                    weekday: 'long', 
+                    year: 'numeric', 
+                    month: 'long', 
+                    day: 'numeric' 
+                  })} - {scheduledDate.toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' })}
+                </p>
+              </div>
+            </div>
+
+            {approvedDiscussion.roomName && (
+              <div className="flex items-center gap-3">
+                <MapPin className="w-5 h-5" style={{ color: 'var(--color-primary)' }} />
+                <div>
+                  <p className="text-sm font-semibold" style={{ color: 'var(--color-muted)' }}>
+                    {t('discussions.approved.room') || 'القاعة'}
+                  </p>
+                  <p className="font-medium" style={{ color: 'var(--color-text)' }}>
+                    {approvedDiscussion.roomName}
+                  </p>
+                </div>
+              </div>
+            )}
+
+            {approvedDiscussion.chairpersonName && (
+              <div className="flex items-center gap-3">
+                <Users className="w-5 h-5" style={{ color: 'var(--color-primary)' }} />
+                <div>
+                  <p className="text-sm font-semibold" style={{ color: 'var(--color-muted)' }}>
+                    {t('discussions.approved.chairperson') || 'رئيس اللجنة'}
+                  </p>
+                  <p className="font-medium" style={{ color: 'var(--color-text)' }}>
+                    {approvedDiscussion.chairpersonName}
+                  </p>
+                </div>
+              </div>
+            )}
+
+            {approvedDiscussion.memberNames && approvedDiscussion.memberNames.length > 0 && (
+              <div className="flex items-center gap-3">
+                <Users className="w-5 h-5" style={{ color: 'var(--color-primary)' }} />
+                <div>
+                  <p className="text-sm font-semibold" style={{ color: 'var(--color-muted)' }}>
+                    {t('discussions.approved.members') || 'أعضاء اللجنة'}
+                  </p>
+                  <p className="font-medium" style={{ color: 'var(--color-text)' }}>
+                    {approvedDiscussion.memberNames.join(', ')}
+                  </p>
+                </div>
+              </div>
+            )}
+
+            <div className="flex items-center gap-3">
+              <Clock className="w-5 h-5" style={{ color: daysUntil <= 7 ? 'var(--color-danger)' : 'var(--color-warning)' }} />
+              <div>
+                <p className="text-sm font-semibold" style={{ color: 'var(--color-muted)' }}>
+                  {t('discussions.approved.timeRemaining') || 'الوقت المتبقي'}
+                </p>
+                <p className="font-medium" style={{ color: daysUntil <= 7 ? 'var(--color-danger)' : 'var(--color-warning-dark)' }}>
+                  {daysUntil > 0 
+                    ? `${daysUntil} ${t('discussions.approved.days') || 'يوم'}`
+                    : t('discussions.approved.today') || 'اليوم'}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-6 flex gap-2">
+            <button 
+              onClick={() => setIsChangingDiscussion(true)} 
+              className="btn-secondary flex-1"
+            >
+              {t('discussions.approved.changeButton') || 'تغيير الموعد'}
+            </button>
+            <button 
+              onClick={onSchedule} 
+              className="btn-primary flex-1"
+            >
+              {t('discussions.approved.viewDetails') || 'عرض التفاصيل'}
+            </button>
+          </div>
+        </div>
+
+        {isChangingDiscussion && project && approvedDiscussion && (
+          <ProposeDiscussionModal
+            project={project}
+            staff={[]}
+            onClose={() => setIsChangingDiscussion(false)}
+            onSuccess={() => {
+              queryClient.invalidateQueries(['graduationProjects', project?.teamId])
+              queryClient.invalidateQueries(['project', project.id])
+              setIsChangingDiscussion(false)
+            }}
+          />
+        )}
+      </div>
+    )
+  }
 
   return (
     <div className="space-y-6">
@@ -2037,13 +2312,13 @@ const ScheduleDiscussionSection = React.memo(function ScheduleDiscussionSection(
       >
         <Clock className="w-16 h-16 mx-auto mb-3" style={{ color: 'var(--color-accent)' }} />
         <h4 className="text-xl font-bold mb-2" style={{ color: 'var(--color-text)' }}>
-          {t('projectLifecycle.step.scheduleDiscussion.scheduleDiscussion')}
+          {t('projectLifecycle.step.proposeDiscussion.title') || t('projectLifecycle.step.scheduleDiscussion.scheduleDiscussion')}
         </h4>
         <p className="text-sm mb-4" style={{ color: 'var(--color-muted)' }}>
-          {t('projectLifecycle.step.scheduleDiscussion.scheduleDescription')}
+          {t('projectLifecycle.step.proposeDiscussion.description') || t('projectLifecycle.step.scheduleDiscussion.scheduleDescription')}
         </p>
         <button onClick={onSchedule} className="btn-primary">
-          {t('projectLifecycle.step.scheduleDiscussion.Schedule')}
+          {t('projectLifecycle.step.proposeDiscussion.proposeButton') || t('projectLifecycle.step.scheduleDiscussion.Schedule')}
         </button>
       </div>
     </div>

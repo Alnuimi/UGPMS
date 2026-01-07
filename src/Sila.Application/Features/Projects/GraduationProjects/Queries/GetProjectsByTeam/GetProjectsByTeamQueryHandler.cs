@@ -84,14 +84,27 @@ internal sealed class GetProjectsByTeamQueryHandler : IRequestHandler<GetProject
             .Distinct()
             .ToList();
 
+        // Get all unique staff IDs from discussion committees (chairpersons and members)
+        var discussionStaffIds = teamProjects
+            .SelectMany(p => p.DiscussionCommittees ?? Enumerable.Empty<Domain.Projects.Entities.DiscussionCommittee>())
+            .SelectMany(c => new[] { c.ChairpersonId }.Concat(c.MemberIds))
+            .Distinct()
+            .ToList();
+
+        // Combine all staff IDs (supervisors + discussion committee members)
+        var allStaffIds = supervisorStaffIds
+            .Concat(discussionStaffIds)
+            .Distinct()
+            .ToList();
+
         // Get student names in a single query
         var studentNames = studentIds.Any()
             ? await _studentRepository.GetStudentNamesByIdsAsync(studentIds, cancellationToken)
             : new Dictionary<Guid, string>();
 
-        // Get staff names in a single query
-        var staffNames = supervisorStaffIds.Any()
-            ? await _staffRepository.GetStaffNamesByIdsAsync(supervisorStaffIds, cancellationToken)
+        // Get staff names in a single query (for both supervisors and discussion committee members)
+        var staffNames = allStaffIds.Any()
+            ? await _staffRepository.GetStaffNamesByIdsAsync(allStaffIds, cancellationToken)
             : new Dictionary<Guid, string>();
 
         // Create DTOs
@@ -120,8 +133,21 @@ internal sealed class GetProjectsByTeamQueryHandler : IRequestHandler<GetProject
             {
                 Id = c.Id,
                 ChairpersonId = c.ChairpersonId,
+                ChairpersonName = staffNames.TryGetValue(c.ChairpersonId, out var chairpersonName) ? chairpersonName : null,
                 MemberIds = c.MemberIds?.Select(m => m.ToString()).ToList() ?? new List<string>(),
-                ScheduledDate = c.ScheduledDate
+                MemberNames = c.MemberIds?.Select(m => staffNames.TryGetValue(m, out var memberName) ? memberName : null)
+                    .Where(name => !string.IsNullOrEmpty(name))
+                    .Cast<string>()
+                    .ToList() ?? new List<string>(),
+                ScheduledDate = c.ScheduledDate,
+                Status = c.Status.Value,
+                RoomId = c.RoomId,
+                ProposedBy = c.ProposedBy,
+                ApprovedBy = c.ApprovedBy,
+                ApprovedAt = c.ApprovedAt,
+                CancellationReason = c.CancellationReason,
+                ChangedBy = c.ChangedBy,
+                ChangedAt = c.ChangedAt
             }).ToList() ?? new List<DiscussionCommitteeDto>()
         }).ToList();
 

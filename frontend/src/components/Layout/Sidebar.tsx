@@ -74,6 +74,7 @@ const menuGroups: MenuGroup[] = [
       { path: '/projects', labelKey: 'sidebar.projects', icon: GraduationCap, permission: 'Projects.Read' },
       { path: '/proposals', labelKey: 'sidebar.proposals', icon: FileText, permission: 'Proposals.Read' },
       { path: '/department-head/proposals', labelKey: 'sidebar.departmentHeadProposals', icon: ClipboardCheck, permission: 'Proposals.Read', role: 'DepartmentHead'},
+      { path: '/department-head/pending-discussions', labelKey: 'sidebar.pendingDiscussions', icon: ClipboardCheck, permission: 'Projects.ReadPendingDiscussions', role: 'DepartmentHead'},
       { path: '/supervisor/projects', labelKey: 'sidebar.supervisorProjects', icon: UserCheck, role: 'Supervisor' },
     ]
   },
@@ -97,6 +98,7 @@ const menuGroups: MenuGroup[] = [
       { path: '/departments', labelKey: 'sidebar.departments', icon: Building2, permission: 'Departments.Read' },
       { path: '/staff', labelKey: 'sidebar.staff', icon: UserCheck, permission: 'UniversityStaff.Read' },
       { path: '/students', labelKey: 'sidebar.students', icon: Users, permission: 'Students.Read' },
+      { path: '/rooms', labelKey: 'sidebar.rooms', icon: Building2, permission: 'Rooms.Read' },
       { path: '/teams', labelKey: 'sidebar.teams', icon: UsersRound, permission: 'Teams.Read' },
       { path: '/admin', labelKey: 'sidebar.admin', icon: Shield, permission: 'Roles.Read' },
     ]

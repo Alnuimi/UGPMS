@@ -28,6 +28,13 @@ internal sealed class DepartmentRepository : IDepartmentRepository
             .FirstOrDefaultAsync(d => d.Code == code, cancellationToken);
     }
 
+    public async Task<Department?> GetByHeadIdAsync(Guid headId, CancellationToken cancellationToken = default)
+    {
+        return await _context.Departments
+            .Include(d => d.Students)
+            .FirstOrDefaultAsync(d => d.HeadId == headId, cancellationToken);
+    }
+
     public async Task<IEnumerable<Department>> GetByCollegeIdAsync(Guid collegeId, CancellationToken cancellationToken = default)
     {
         return await _context.Departments

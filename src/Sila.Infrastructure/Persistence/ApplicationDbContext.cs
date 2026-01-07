@@ -44,6 +44,7 @@ public class ApplicationDbContext : DbContext
     public DbSet<GraduationProject> GraduationProjects { get; set; }
     public DbSet<Supervisor> Supervisors { get; set; }
     public DbSet<DiscussionCommittee> DiscussionCommittees { get; set; }
+    public DbSet<Room> Rooms { get; set; }
     public DbSet<Team> Teams { get; set; }
     public DbSet<TeamMember> TeamMembers { get; set; }
     public DbSet<TeamJoinRequest> TeamJoinRequests { get; set; }

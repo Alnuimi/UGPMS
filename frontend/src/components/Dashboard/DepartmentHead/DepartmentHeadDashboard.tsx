@@ -6,6 +6,7 @@ import { SmartAlerts } from './SmartAlerts'
 import { SupervisorPerformance } from './SupervisorPerformance'
 import { ProjectsNearDefense } from './ProjectsNearDefense'
 import { QuickActions } from './QuickActions'
+import { PendingDiscussionsWidget } from './PendingDiscussionsWidget'
 import { useTranslation } from '../../../i18n/useTranslation'
 
 export const DepartmentHeadDashboard: React.FC = () => {
@@ -57,10 +58,15 @@ export const DepartmentHeadDashboard: React.FC = () => {
                     <SmartAlerts alerts={stats.alerts} />
                 </div>
 
-                {/* Projects Near Defense - 1 col */}
+                {/* Pending Discussions - 1 col */}
                 <div className="lg:col-span-1">
-                    <ProjectsNearDefense projects={stats.nearDefense} />
+                    <PendingDiscussionsWidget />
                 </div>
+            </div>
+
+            {/* 2.5. Projects Near Defense */}
+            <div className="grid grid-cols-1 lg:grid-cols-1 gap-6">
+                <ProjectsNearDefense projects={stats.nearDefense} />
             </div>
 
             {/* 3. Supervisor Performance & Quick Actions */}

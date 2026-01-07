@@ -13,6 +13,7 @@ public class ProjectStatus : ValueObject
     public static readonly ProjectStatus Approved = new(nameof(Approved));
     public static readonly ProjectStatus Rejected = new(nameof(Rejected));
     public static readonly ProjectStatus InProgress = new(nameof(InProgress));
+    public static readonly ProjectStatus ScheduledForDiscussion = new(nameof(ScheduledForDiscussion));
     public static readonly ProjectStatus Defended = new(nameof(Defended));
     public static readonly ProjectStatus Completed = new(nameof(Completed));
 
@@ -33,6 +34,7 @@ public class ProjectStatus : ValueObject
             "approved" => Approved,
             "rejected" => Rejected,
             "inprogress" => InProgress,
+            "scheduledfordiscussion" => ScheduledForDiscussion,
             "defended" => Defended,
             "completed" => Completed,
             _ => throw new ArgumentException($"Invalid project status: {value}", nameof(value))
@@ -42,7 +44,7 @@ public class ProjectStatus : ValueObject
     public static bool IsValid(string value)
     {
         return value.ToLowerInvariant() is "draft" or "submitted" or "underreview" or 
-               "approved" or "rejected" or "inprogress" or "defended" or "completed";
+               "approved" or "rejected" or "inprogress" or "scheduledfordiscussion" or "defended" or "completed";
     }
 
     /// <summary>
@@ -57,7 +59,8 @@ public class ProjectStatus : ValueObject
             "UnderReview" => newStatus.Value is "Approved" or "Rejected" or "UnderReview",
             "Approved" => newStatus.Value is "InProgress" or "Approved",
             "Rejected" => newStatus.Value is "Draft" or "Rejected",
-            "InProgress" => newStatus.Value is "Defended" or "InProgress",
+            "InProgress" => newStatus.Value is "ScheduledForDiscussion" or "Defended" or "InProgress",
+            "ScheduledForDiscussion" => newStatus.Value is "Defended" or "InProgress" or "ScheduledForDiscussion",
             "Defended" => newStatus.Value is "Completed" or "Defended",
             "Completed" => newStatus.Value == "Completed",
             _ => false

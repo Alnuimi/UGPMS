@@ -15,7 +15,6 @@ using Sila.Application.Features.Projects.ProjectProposals.Queries.GetAllProposal
 using Sila.Application.Features.Projects.ProjectProposals.Queries.GetGeneralProposals;
 using Sila.Application.Features.Projects.ProjectProposals.Queries.GetProposalById;
 using Sila.Application.Features.Projects.ProjectProposals.Queries.GetSubmittedProposalsForDepartmentHead;
-using Microsoft.AspNetCore.Authorization;
 
 namespace Sila.Api.Controllers;
 

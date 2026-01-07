@@ -234,6 +234,10 @@ public class GraduationProject : AggregateRoot
 
         _discussionCommittees.Add(committee);
         AddDomainEvent(new CommitteeAssignedEvent(Id, committee.Id, committee.ChairpersonId, DateTime.UtcNow));
+        
+        // DO NOT call MarkAsUpdated() here
+        // Adding a child entity to a collection should NOT update the parent entity
+        // EF Core will automatically track the new committee addition without updating the project
     }
 
     public void RemoveDiscussionCommittee(DiscussionCommittee committee)
@@ -333,7 +337,9 @@ public class GraduationProject : AggregateRoot
 
     /// <summary>
     /// Schedule discussion date (updates existing committee or creates new one)
+    /// Legacy method - kept for backward compatibility
     /// </summary>
+    [Obsolete("Use ProposeDiscussion instead. This method is kept for backward compatibility.")]
     public void ScheduleDiscussion(DateTime discussionDate, Guid chairpersonId, IEnumerable<Guid> memberIds)
     {
         if (discussionDate < DateTime.UtcNow)
@@ -346,7 +352,7 @@ public class GraduationProject : AggregateRoot
         var committee = _discussionCommittees.FirstOrDefault();
         if (committee != null)
         {
-            committee.UpdateScheduledDate(discussionDate);
+            committee.UpdateScheduledDate(discussionDate, Guid.Empty);
             if (committee.ChairpersonId != chairpersonId)
             {
                 committee.ChangeChairperson(chairpersonId);
@@ -362,6 +368,191 @@ public class GraduationProject : AggregateRoot
         {
             Status = ProjectStatus.Defended;
         }
+
+        MarkAsUpdated();
+    }
+
+    /// <summary>
+    /// Propose a discussion (creates new committee with Proposed status)
+    /// </summary>
+    public void ProposeDiscussion(
+        DateTime discussionDate,
+        Guid chairpersonId,
+        IEnumerable<Guid> memberIds,
+        Guid? roomId = null,
+        Guid? proposedBy = null)
+    {
+        if (discussionDate < DateTime.UtcNow)
+            throw new ArgumentException("Discussion date cannot be in the past", nameof(discussionDate));
+
+        if (Status != ProjectStatus.InProgress && Status != ProjectStatus.Defended)
+            throw new InvalidOperationException($"Cannot propose discussion for project with status {Status.Value}");
+
+        // Check if there's already a pending or approved discussion
+        var existingCommittee = _discussionCommittees
+            .FirstOrDefault(c => c.Status.Value != "Cancelled");
+        
+        if (existingCommittee != null)
+            throw new InvalidOperationException("A discussion committee already exists for this project. Use ChangeDiscussion instead.");
+
+        var committee = DiscussionCommittee.Create(Id, chairpersonId, memberIds, discussionDate, roomId, proposedBy);
+        committee.MarkAsPendingReview(); // Auto-transition to pending review
+        
+        AssignDiscussionCommittee(committee);
+
+        // Raise domain events
+        AddDomainEvent(new DomainEvents.DiscussionProposedEvent(
+            Id,
+            committee.Id,
+            discussionDate,
+            chairpersonId,
+            memberIds.ToList(),
+            roomId,
+            proposedBy ?? Guid.Empty));
+
+        AddDomainEvent(new DomainEvents.DiscussionPendingReviewEvent(Id, committee.Id));
+
+        // DO NOT call MarkAsUpdated() here
+        // Adding a child entity (DiscussionCommittee) should NOT update the parent entity
+        // EF Core will automatically track the new committee addition without updating the project
+    }
+
+    /// <summary>
+    /// Raise domain events for discussion proposal without modifying the collection
+    /// This is used when adding the committee directly to DbContext to avoid UPDATE on parent entity
+    /// </summary>
+    public void RaiseDiscussionProposedEvents(
+        Guid committeeId,
+        DateTime discussionDate,
+        Guid chairpersonId,
+        List<Guid> memberIds,
+        Guid? roomId,
+        Guid proposedBy)
+    {
+        AddDomainEvent(new DomainEvents.DiscussionProposedEvent(
+            Id,
+            committeeId,
+            discussionDate,
+            chairpersonId,
+            memberIds,
+            roomId,
+            proposedBy));
+
+        AddDomainEvent(new DomainEvents.DiscussionPendingReviewEvent(Id, committeeId));
+    }
+
+    /// <summary>
+    /// Approve a proposed discussion (by department head)
+    /// </summary>
+    public void ApproveDiscussion(Guid discussionId, Guid approvedBy)
+    {
+        var committee = _discussionCommittees.FirstOrDefault(c => c.Id == discussionId);
+        if (committee == null)
+            throw new InvalidOperationException("Discussion committee not found");
+
+        committee.Approve(approvedBy);
+
+        AddDomainEvent(new DomainEvents.DiscussionApprovedEvent(
+            Id,
+            discussionId,
+            approvedBy,
+            committee.ApprovedAt!.Value,
+            committee.ScheduledDate!.Value));
+
+        MarkAsUpdated();
+    }
+
+    /// <summary>
+    /// Change discussion date/committee/room
+    /// </summary>
+    public void ChangeDiscussion(
+        Guid discussionId,
+        Guid changedBy,
+        DateTime? newDate = null,
+        Guid? newChairpersonId = null,
+        IEnumerable<Guid>? newMemberIds = null,
+        Guid? newRoomId = null,
+        string? reason = null)
+    {
+        var committee = _discussionCommittees.FirstOrDefault(c => c.Id == discussionId);
+        if (committee == null)
+            throw new InvalidOperationException("Discussion committee not found");
+
+        var oldDate = committee.ScheduledDate;
+        var oldRoomId = committee.RoomId;
+
+        // Update date if provided
+        if (newDate.HasValue)
+        {
+            committee.UpdateScheduledDate(newDate.Value, changedBy, reason);
+        }
+
+        // Update chairperson if provided
+        if (newChairpersonId.HasValue && newChairpersonId.Value != committee.ChairpersonId)
+        {
+            committee.ChangeChairperson(newChairpersonId.Value);
+        }
+
+        // Update members if provided
+        if (newMemberIds != null)
+        {
+            var newMembersList = newMemberIds.ToList();
+            var currentMembers = committee.MemberIds.ToList();
+
+            // Remove members not in new list
+            foreach (var member in currentMembers)
+            {
+                if (!newMembersList.Contains(member))
+                {
+                    committee.RemoveMember(member);
+                }
+            }
+
+            // Add new members
+            foreach (var member in newMembersList)
+            {
+                if (!currentMembers.Contains(member))
+                {
+                    committee.AddMember(member);
+                }
+            }
+        }
+
+        // Update room if provided
+        if (newRoomId != committee.RoomId)
+        {
+            committee.AssignRoom(newRoomId, changedBy);
+        }
+
+        AddDomainEvent(new DomainEvents.DiscussionChangedEvent(
+            Id,
+            discussionId,
+            oldDate,
+            committee.ScheduledDate,
+            oldRoomId,
+            committee.RoomId,
+            changedBy,
+            reason));
+
+        MarkAsUpdated();
+    }
+
+    /// <summary>
+    /// Cancel a discussion
+    /// </summary>
+    public void CancelDiscussion(Guid discussionId, Guid cancelledBy, string? reason = null)
+    {
+        var committee = _discussionCommittees.FirstOrDefault(c => c.Id == discussionId);
+        if (committee == null)
+            throw new InvalidOperationException("Discussion committee not found");
+
+        committee.Cancel(cancelledBy, reason);
+
+        AddDomainEvent(new DomainEvents.DiscussionCancelledEvent(
+            Id,
+            discussionId,
+            cancelledBy,
+            reason));
 
         MarkAsUpdated();
     }

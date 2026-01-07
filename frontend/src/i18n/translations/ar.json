@@ -121,6 +121,11 @@
       "statusLabel": "الحالة",
       "projectsNearDefense": "مشاريع قريبة من المناقشة",
       "noProjectsNearDefense": "لا توجد مشاريع قريبة من المناقشة",
+      "pendingDiscussions": {
+        "title": "المناقشات المعلقة",
+        "noDiscussions": "لا توجد مناقشات معلقة",
+        "viewAll": "عرض الكل"
+      },
       "quickActions": "إجراءات سريعة",
       "status": {
         "inProgress": "قيد التنفيذ",
@@ -239,11 +244,13 @@
     "departments": "الأقسام",
     "students": "الطلاب",
     "staff": "أعضاء هيئة التدريس",
+    "rooms": "القاعات",
     "projectLifecycle": "دورة حياة المشروع",
     "teams": "الفرق",
     "projects": "مشاريع التخرج",
     "proposals": "مقترحات المشاريع",
     "departmentHeadProposals": "مراجعة المشاريع المقدمة",
+    "pendingDiscussions": "المناقشات المعلقة",
     "supervisorProjects": "مشاريعي للإشراف",
     "deliverables": "التسليمات",
     "notifications": "الإشعارات",
@@ -497,6 +504,36 @@
         "scheduleButton": "تحديد الموعد",
         "processing": "جاري المعالجة..."
       },
+      "proposeDiscussion": {
+        "title": "اقتراح موعد المناقشة",
+        "description": "اقتراح موعد لمناقشة مشروعك مع لجنة التحكيم",
+        "projectLabel": "المشروع",
+        "dateLabel": "التاريخ",
+        "timeLabel": "الوقت",
+        "chairpersonLabel": "رئيس اللجنة",
+        "chooseChairperson": "اختر رئيس اللجنة",
+        "committeeMembers": "أعضاء اللجنة",
+        "chooseAtLeastTwo": "اختر عضوين على الأقل",
+        "noAvailableMembers": "لا يوجد أعضاء متاحين",
+        "roomLabel": "القاعة",
+        "chooseRoom": "اختر قاعة (اختياري)",
+        "capacity": "مقعد",
+        "noAvailableRooms": "لا توجد قاعات متاحة في هذا التاريخ والوقت",
+        "proposeButton": "اقتراح المناقشة",
+        "processing": "جاري المعالجة...",
+        "success": "تم اقتراح موعد المناقشة بنجاح",
+        "errorDefault": "حدث خطأ أثناء اقتراح موعد المناقشة",
+        "fillAllFields": "يرجى ملء جميع الحقول المطلوبة",
+        "selectDateTime": "يرجى اختيار التاريخ والوقت",
+        "selectChairperson": "يرجى اختيار رئيس اللجنة",
+        "selectAtLeastTwo": "يرجى اختيار عضوين على الأقل",
+        "selectNoMoreThanFive": "لا يمكن اختيار أكثر من 5 أعضاء",
+        "chairpersonCannotBeMember": "رئيس اللجنة لا يمكن أن يكون عضواً",
+        "cannotSelectMoreThanFive": "لا يمكن اختيار أكثر من 5 أعضاء",
+        "checkAvailability": "التحقق من التوافر",
+        "committeeAvailable": "أعضاء اللجنة متاحين",
+        "committeeNotAvailable": "أعضاء اللجنة غير متاحين في هذا التاريخ"
+      },
       "completion": {
         "title": "المرحلة 12: إكمال المشروع",
         "shortTitle": "الإكمال",
@@ -613,6 +650,13 @@
   "supervisor": {
     "projectsTitle": "المشاريع المشرفة عليها",
     "projectsDescription": "متابعة ومراجعة جميع المشاريع التي تشرف عليها",
+    "dashboard": {
+      "pendingDiscussions": {
+        "title": "المناقشات المعلقة",
+        "noDiscussions": "لا توجد مناقشات معلقة لمشاريعك",
+        "viewAll": "عرض الكل"
+      }
+    },
     "projectTabs": "تصنيف المشاريع",
     "allProjects": "جميع المشاريع",
     "pendingApproval": "معلقة",
@@ -1141,6 +1185,56 @@
       }
     }
   },
+  "rooms": {
+    "title": "إدارة القاعات",
+    "description": "إدارة قاعات المناقشات والمحاضرات",
+    "create": "إضافة قاعة",
+    "edit": "تعديل قاعة",
+    "update": "تحديث القاعة",
+    "delete": "حذف القاعة",
+    "name": "اسم القاعة",
+    "location": "الموقع",
+    "capacity": "السعة",
+    "availableFrom": "متاحة من",
+    "availableTo": "متاحة إلى",
+    "status": "الحالة",
+    "active": "نشطة",
+    "inactive": "غير نشطة",
+    "isActive": "قاعة نشطة",
+    "namePlaceholder": "مثال: قاعة 101",
+    "locationPlaceholder": "مثال: المبنى الرئيسي - الطابق الأول",
+    "noRooms": "لا توجد قاعات",
+    "startCreating": "ابدأ بإنشاء قاعة جديدة",
+    "actions": "الإجراءات",
+    "room": "القاعة",
+    "deleteConfirm": "تأكيد الحذف",
+    "deleteConfirmMessage": "هل أنت متأكد من حذف هذه القاعة؟",
+    "searchPlaceholder": "البحث عن قاعة...",
+    "activeOnly": "القاعات النشطة فقط",
+    "totalRooms": "إجمالي القاعات: {{count}}",
+    "printDate": "تاريخ الطباعة",
+    "reportTitle": "تقرير القاعات",
+    "reportSubtitle": "قائمة جميع القاعات",
+    "messages": {
+      "error": "حدث خطأ أثناء تحميل القاعات",
+      "notAuthorized": "غير مصرح لك بالوصول",
+      "create": {
+        "success": "تم إنشاء القاعة بنجاح",
+        "notAuthorized": "غير مصرح لك بإنشاء قاعة",
+        "error": "حدث خطأ أثناء إنشاء القاعة"
+      },
+      "update": {
+        "success": "تم تحديث القاعة بنجاح",
+        "notAuthorized": "غير مصرح لك بتحديث القاعة",
+        "error": "حدث خطأ أثناء تحديث القاعة"
+      },
+      "delete": {
+        "success": "تم حذف القاعة بنجاح",
+        "notAuthorized": "غير مصرح لك بحذف القاعة",
+        "error": "حدث خطأ أثناء حذف القاعة"
+      }
+    }
+  },
   "students": {
     "title": "إدارة الطلاب",
     "description": "إدارة وتنظيم الطلاب المسجلين في الأقسام",
@@ -1536,6 +1630,50 @@
         "missingRolePermissions": "الملف لا يحتوي على بيانات rolePermissions",
         "invalidJson": "الملف ليس بصيغة JSON صالحة"
       }
+    }
+  },
+  "discussions": {
+    "pending": {
+      "title": "المناقشات المعلقة للمراجعة",
+      "subtitle": "المناقشات التي تحتاج إلى اعتماد من رئيس القسم",
+      "count": "مناقشة معلقة",
+      "noDiscussions": "لا توجد مناقشات معلقة",
+      "noDiscussionsDescription": "جميع المناقشات تم اعتمادها أو لا توجد مناقشات جديدة",
+      "members": "عضو",
+      "daysUntil": "يوم متبقي",
+      "today": "اليوم",
+      "viewAndApprove": "عرض والاعتماد"
+    },
+    "approve": {
+      "title": "اعتماد موعد المناقشة",
+      "projectLabel": "المشروع",
+      "scheduledDate": "تاريخ ووقت المناقشة",
+      "chairperson": "رئيس اللجنة",
+      "members": "الأعضاء",
+      "member": "عضو",
+      "room": "القاعة",
+      "warning": "سيتم اعتماد موعد المناقشة وإرسال إشعارات لجميع الأطراف المعنية.",
+      "approveButton": "اعتماد المناقشة",
+      "processing": "جاري المعالجة...",
+      "success": "تم اعتماد موعد المناقشة بنجاح",
+      "error": "حدث خطأ أثناء اعتماد موعد المناقشة",
+      "noStaffId": "معرف الموظف غير موجود"
+    },
+    "approved": {
+      "title": "تم اعتماد موعد المناقشة",
+      "date": "تاريخ ووقت المناقشة",
+      "room": "القاعة",
+      "chairperson": "رئيس اللجنة",
+      "members": "أعضاء اللجنة",
+      "timeRemaining": "الوقت المتبقي",
+      "days": "يوم",
+      "today": "اليوم",
+      "changeButton": "تغيير الموعد",
+      "viewDetails": "عرض التفاصيل"
+    },
+    "change": {
+      "success": "تم تغيير موعد المناقشة بنجاح",
+      "error": "حدث خطأ أثناء تغيير موعد المناقشة"
     }
   }
 }

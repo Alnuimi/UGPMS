@@ -35,5 +35,13 @@ public interface IGraduationProjectRepository
     Task AddDiscussionCommitteeAsync(DiscussionCommittee committee, CancellationToken cancellationToken = default);
     void UpdateDiscussionCommittee(DiscussionCommittee committee);
     void RemoveDiscussionCommittee(DiscussionCommittee committee);
+    
+    // Discussion Reminders
+    /// <summary>
+    /// Get discussions that need reminder notifications (approved discussions within specified days)
+    /// </summary>
+    Task<IEnumerable<(GraduationProject Project, DiscussionCommittee Committee)>> GetDiscussionsNeedingRemindersAsync(
+        int daysUntilDiscussion, 
+        CancellationToken cancellationToken = default);
 }
 

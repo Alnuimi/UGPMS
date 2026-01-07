@@ -48,6 +48,7 @@ public static class DependencyInjection
         services.AddScoped<IStudentRepository, StudentRepository>();
         services.AddScoped<IUniversityStaffRepository, UniversityStaffRepository>();
         services.AddScoped<IGraduationProjectRepository, GraduationProjectRepository>();
+        services.AddScoped<IRoomRepository, RoomRepository>();
         services.AddScoped<ITeamRepository, TeamRepository>();
         services.AddScoped<IProjectProposalRepository, ProjectProposalRepository>();
         services.AddScoped<IDeliverableRepository, DeliverableRepository>();
@@ -95,11 +96,13 @@ public static class DependencyInjection
     private static void AddBackgroundJobs(IServiceCollection services, IConfiguration configuration)
     {
        services.Configure<OutboxOptions>(configuration.GetSection("Outbox"));
+       services.Configure<Notifications.DiscussionReminderOptions>(configuration.GetSection(Notifications.DiscussionReminderOptions.SectionName));
 
         services.AddQuartz();
 
         services.AddQuartzHostedService(options => options.WaitForJobsToComplete = true);
 
-        services.ConfigureOptions<ProcessOutboxMessagesJobSetup>();
+        services.ConfigureOptions<Outbox.ProcessOutboxMessagesJobSetup>();
+        services.ConfigureOptions<Notifications.DiscussionReminderJobSetup>();
     }
 }

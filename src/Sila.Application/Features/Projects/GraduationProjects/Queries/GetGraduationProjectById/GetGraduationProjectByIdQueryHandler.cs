@@ -24,7 +24,7 @@ internal sealed class GetGraduationProjectByIdQueryHandler : IRequestHandler<Get
 
     public async Task<Result<GraduationProjectDto>> Handle(GetGraduationProjectByIdQuery request, CancellationToken cancellationToken)
     {
-        var project = await _projectRepository.GetByIdAsync(request.Id, cancellationToken);
+        var project = await _projectRepository.GetByIdWithDetailsAsync(request.Id, cancellationToken);
         
         if (project == null)
         {
@@ -76,8 +76,21 @@ internal sealed class GetGraduationProjectByIdQueryHandler : IRequestHandler<Get
             {
                 Id = c.Id,
                 ChairpersonId = c.ChairpersonId,
+                ChairpersonName = staffNames.TryGetValue(c.ChairpersonId, out var chairpersonName) ? chairpersonName : null,
                 MemberIds = c.MemberIds?.Select(m => m.ToString()).ToList() ?? new List<string>(),
-                ScheduledDate = c.ScheduledDate
+                MemberNames = c.MemberIds?.Select(m => staffNames.TryGetValue(m, out var memberName) ? memberName : null)
+                    .Where(name => !string.IsNullOrEmpty(name))
+                    .Cast<string>()
+                    .ToList() ?? new List<string>(),
+                ScheduledDate = c.ScheduledDate,
+                Status = c.Status.Value,
+                RoomId = c.RoomId,
+                ProposedBy = c.ProposedBy,
+                ApprovedBy = c.ApprovedBy,
+                ApprovedAt = c.ApprovedAt,
+                CancellationReason = c.CancellationReason,
+                ChangedBy = c.ChangedBy,
+                ChangedAt = c.ChangedAt
             }).ToList() ?? new List<DiscussionCommitteeDto>()
         };
 

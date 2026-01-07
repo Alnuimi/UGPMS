@@ -39,6 +39,7 @@ import { DeliverableDto } from '../types/deliverable'
 import { DepartmentHeadDashboard } from '../components/Dashboard/DepartmentHead/DepartmentHeadDashboard'
 
 import { AdminDashboard } from '../components/Dashboard/Admin/AdminDashboard'
+import { PendingDiscussionsWidget } from '../components/Dashboard/Supervisor/PendingDiscussionsWidget'
 
 export default function Dashboard() {
   const { t, dir } = useTranslation()

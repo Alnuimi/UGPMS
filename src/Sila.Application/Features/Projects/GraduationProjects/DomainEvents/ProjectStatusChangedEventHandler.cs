@@ -140,12 +140,14 @@ internal sealed class ProjectStatusChangedEventHandler
     private static bool ShouldNotifyForStatusChange(string newStatus)
     {
         // Only notify for status changes that are relevant to team members
+        // Note: ScheduledForDiscussion is handled by DiscussionApprovedEventHandler with more detailed notifications
         return newStatus.ToLowerInvariant() switch
         {
             "underreview" => true,  // Department head approval
             "approved" => true,      // Final approval
             "rejected" => true,      // Rejection
             "inprogress" => true,    // Project started
+             "scheduledfordiscussion" => true,  // Handled by DiscussionApprovedEventHandler with detailed info
             "defended" => true,      // Discussion completed
             "completed" => true,     // Project completed
             _ => false

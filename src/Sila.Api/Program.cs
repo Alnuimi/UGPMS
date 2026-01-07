@@ -97,7 +97,8 @@ builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowFrontend", policy =>
     {
-        policy.WithOrigins("http://silaapi.runasp.net", "https://silaapi.runasp.net")
+        // policy.WithOrigins("http://silaapi.runasp.net", "https://silaapi.runasp.net")
+        policy.WithOrigins("http://localhost:3000", "http://localhost:3001")
             .AllowAnyHeader()
             .AllowAnyMethod()
             .AllowCredentials(); // ضروري لـ SignalR
