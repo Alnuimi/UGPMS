@@ -33,6 +33,7 @@ public abstract class AggregateRoot : BaseEntity
         _domainEvents.Add(domainEvent);
     }
 
+   
     /// <summary>
     /// Remove a domain event from the aggregate
     /// </summary>

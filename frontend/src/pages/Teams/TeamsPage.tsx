@@ -149,7 +149,7 @@ export default function TeamsPage() {
   }
 
   const copyTeamLink = (link: string) => {
-    const fullLink = `${window.location.origin}/teams/join/${link}`
+    const fullLink = `${link}`
     navigator.clipboard.writeText(fullLink)
     setCopied(true)
     toast.success(t('teamsPage.linkCopied'))

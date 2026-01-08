@@ -12,7 +12,7 @@ using MediatR;
 
 namespace Sila.Infrastructure.Outbox;
 
-internal sealed class ProcessOutboxMessagesJob : IJob
+internal sealed class   ProcessOutboxMessagesJob : IJob
 {
     private static readonly JsonSerializerSettings JsonSerializerSettings = new()
     {

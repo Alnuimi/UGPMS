@@ -81,6 +81,15 @@ internal sealed class LoginCommandHandler : IRequestHandler<LoginCommand, Result
             ));
         }
 
+        if (!user.IsEmailVerified)
+        {
+            return Result.Failure<LoginResponse>(Error.Unauthorized(
+                "Auth.Login.IsNotEmailVerified",
+                $"Account is not verified email",
+                "The account has not verified email."
+            ));
+        }
+        
         // Verify password
         if (!_passwordHasher.VerifyPassword(request.Password, user.PasswordHash))
         {

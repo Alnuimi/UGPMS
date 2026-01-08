@@ -248,7 +248,7 @@ using(var scope = app.Services.CreateScope())
         if (canConnect)
         {
             logger.LogInformation("Seeding database...");
-            await DbSeeder.SeedAsync(context, logger);
+            // await DbSeeder.SeedAsync(context, logger);
             logger.LogInformation("Database seeded successfully.");
         }
     }

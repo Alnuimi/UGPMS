@@ -948,7 +948,7 @@ namespace Sila.Infrastructure.Migrations
                     b.Property<int>("MaxMembers")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int")
-                        .HasDefaultValue(4);
+                        .HasDefaultValue(1);
 
                     b.Property<Guid?>("ProjectId")
                         .HasColumnType("uniqueidentifier");

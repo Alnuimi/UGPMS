@@ -14,10 +14,17 @@ using Sila.Infrastructure.Persistence.Repositories;
 using Sila.Infrastructure.Outbox;
 using Quartz;
 using Microsoft.Extensions.Options;
+using Sila.Application.Common.Caching;
 using Sila.Application.Common.Data;
 using Sila.Infrastructure.Data;
 using Sila.Application.Common.Clock;
+using Sila.Application.Common.Email;
+using Sila.Application.Common.Security;
+using Sila.Infrastructure.Caching;
 using Sila.Infrastructure.Clock;
+using Sila.Infrastructure.Email;
+using Sila.Infrastructure.Persistence.Services;
+using Sila.Infrastructure.Security;
 
 namespace Sila.Infrastructure;
 
@@ -67,7 +74,7 @@ public static class DependencyInjection
         services.AddScoped<Application.Common.Interfaces.IVerificationService, VerificationService>();
         services.AddScoped<Application.Common.Interfaces.IPermissionService, PermissionService>();
         services.AddScoped<Application.Common.Interfaces.IAuditService, AuditService>();
-
+        services.AddScoped<Application.Common.Interfaces.IApplicationEventService, ApplicationEventService>();
         // File Storage Service
         services.Configure<FileStorageOptions>(options =>
         {
@@ -88,8 +95,13 @@ public static class DependencyInjection
 
          services.AddSingleton<ISqlConnectionFactory>(_ =>
             new SqlConnectionFactory(connectionString));
-
+         
+        // AddCaching(services, configuration);
+        AddMemoryCaching(services);
+        
         AddBackgroundJobs(services, configuration);
+        
+        AddEmailService(services, configuration);
         return services;
     }
 
@@ -105,4 +117,29 @@ public static class DependencyInjection
         services.ConfigureOptions<Outbox.ProcessOutboxMessagesJobSetup>();
         services.ConfigureOptions<Notifications.DiscussionReminderJobSetup>();
     }
+    
+    private static void AddCaching(IServiceCollection services, IConfiguration configuration)
+    {
+        string connectionString = configuration.GetConnectionString("Cache") ??
+                                  throw new ArgumentNullException(nameof(configuration));
+        
+        // services.AddStackExchangeRedisCache(options => options.Configuration = connectionString);
+        //
+        // services.AddSingleton<ICacheService, CacheService>();
+    }
+    
+    private static void AddMemoryCaching(IServiceCollection services)
+    {
+        services.AddMemoryCache();
+        services.AddSingleton<ICacheService, MemoryCacheService>();
+    }
+    
+    private static void AddEmailService(IServiceCollection services, IConfiguration configuration)
+    {
+        services.Configure<EmailConfiguration>(configuration.GetSection("EmailConfiguration"));
+        services.AddSingleton<IVerificationCodeGenerator, VerificationCodeGenerator>();
+        services.AddTransient<IEmailService, EmailService>();
+        
+    }
+    
 }

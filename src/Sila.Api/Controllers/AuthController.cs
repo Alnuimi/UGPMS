@@ -9,12 +9,13 @@ using Sila.Application.Features.Identity.Auth.Commands.RefreshToken;
 using Sila.Application.Features.Identity.Auth.Commands.Register;
 using Sila.Application.Features.Identity.Auth.Commands.ResendVerification;
 using Sila.Application.Features.Identity.Auth.Commands.ResetPassword;
-using Sila.Application.Features.Identity.Auth.Commands.VerifyEmail;
+using Sila.Application.Features.Identity.Auth.Commands.VerifyEmailV2;
 using Sila.Application.Features.Identity.Auth.Commands.VerifyWhatsApp;
 using Sila.Application.Features.Identity.Auth.Dtos;
 using Sila.Application.Features.Identity.Auth.Queries.GetCurrentUser;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
+using Sila.Application.Features.Identity.Auth.Commands.VerificationCode;
 
 namespace Sila.Api.Controllers;
 
@@ -52,6 +53,14 @@ public class AuthController : ControllerBase
 
     [HttpPost("verify-email")]
     public async Task<IActionResult> VerifyEmail([FromBody] VerifyEmailCommand command)
+    {
+        var result = await _mediator.Send(command);
+        return result.ToNoContentActionResult();
+    }
+    
+    
+    [HttpPost("resend-code")]
+    public async Task<IActionResult> ResendCode([FromBody] VerificationCodeRequestCommand command)
     {
         var result = await _mediator.Send(command);
         return result.ToNoContentActionResult();

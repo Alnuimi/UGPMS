@@ -18,7 +18,7 @@ public class Team : AggregateRoot
     public Guid? ProjectId { get; private set; }
     public string JoinLink { get; private set; }
     public string? WhatsAppGroupLink { get; private set; }
-    public int MaxMembers { get; private set; } = 4;
+    public int MaxMembers { get; private set; } = 1;
 
     public IReadOnlyCollection<TeamMember> Members => _members.AsReadOnly();
     public IReadOnlyCollection<TeamJoinRequest> JoinRequests => _joinRequests.AsReadOnly();
@@ -66,7 +66,7 @@ public class Team : AggregateRoot
         CreatorId = null;
         LeaderId = null;
         JoinLink = GenerateJoinLink();
-        MaxMembers = 4;
+        MaxMembers = 1;
         // Team starts empty - no members added automatically
 
         AddDomainEvent(new TeamCreatedEvent(Id, null, JoinLink, DateTime.UtcNow));
@@ -83,7 +83,7 @@ public class Team : AggregateRoot
         JoinLink = joinLink;
         ProjectId = projectId;
         WhatsAppGroupLink = whatsAppGroupLink;
-        MaxMembers = 4;
+        MaxMembers = 1;
     }
 
     /// <summary>

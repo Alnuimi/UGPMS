@@ -17,11 +17,12 @@ namespace Sila.Infrastructure.Persistence;
 /// </summary>
 public class ApplicationDbContext : DbContext
 {
+    private readonly List<IDomainEvent> _applicationEvents = new();
     private static readonly JsonSerializerSettings JsonSerializerSettings = new()
     {
         TypeNameHandling = TypeNameHandling.All
     };
-
+    
     private readonly IMediator _mediator;
     private readonly IDateTimeProvider _dateTimeProvider;
     public ApplicationDbContext(
@@ -33,7 +34,10 @@ public class ApplicationDbContext : DbContext
         _mediator = mediator;
         _dateTimeProvider = dateTimeProvider;
     }
-
+    public void AddApplicationEvent(IDomainEvent appEvent)
+    {
+        _applicationEvents.Add(appEvent);
+    }
     // Academic Context
     public DbSet<College> Colleges { get; set; }
     public DbSet<Department> Departments { get; set; }
@@ -80,8 +84,8 @@ public class ApplicationDbContext : DbContext
         // Save domain events to Outbox before saving
        try
         {
-            AddDomainEventsAsOutboxMessages();
-
+            // AddDomainEventsAsOutboxMessages();
+            ConvertEventsToOutboxMessages();
             int result = await base.SaveChangesAsync(cancellationToken);
 
             return result;
@@ -149,6 +153,74 @@ public class ApplicationDbContext : DbContext
             .ToList();
 
         AddRange(outboxMessages);
+    }
+    
+    private void ConvertEventsToOutboxMessages2()
+    {
+        // 1. استخراج أحداث الدومين من الكيانات (كودك الأصلي مع تعديل بسيط)
+        var domainEvents = ChangeTracker
+            .Entries<AggregateRoot>()
+            .Select(x => x.Entity)
+            .SelectMany(entity => {
+                var events = entity.DomainEvents.ToList();
+                entity.ClearDomainEvents();
+                return events;
+            }).ToList();
+
+        // 2. دمجها مع أحداث الـ Application
+        var allEvents = domainEvents.Concat(_applicationEvents).ToList();
+
+        if (!allEvents.Any()) return;
+
+        // 3. تحويل الجميع إلى OutboxMessages
+        var outboxMessages = allEvents.Select(domainEvent => new Sila.Infrastructure.Outbox.OutboxMessage(
+            Guid.NewGuid(),
+            domainEvent.GetType().AssemblyQualifiedName!,
+            JsonConvert.SerializeObject(domainEvent, JsonSerializerSettings),
+            _dateTimeProvider.UtcNow
+        )).ToList();
+
+        AddRange(outboxMessages);
+        
+        // مسح قائمة أحداث الـ Application بعد التحويل
+        _applicationEvents.Clear();
+    }
+    
+    private void ConvertEventsToOutboxMessages()
+    {
+        // أولاً: استخراج أحداث الدومين من الكيانات (كودك الأصلي)
+        var domainEventsFromEntities = ChangeTracker
+            .Entries<AggregateRoot>()
+            .Select(entry => entry.Entity)
+            .SelectMany(entity =>
+            {
+                var events = entity.DomainEvents.ToList();
+                entity.ClearDomainEvents(); // مسحها لتجنب التكرار
+                return events;
+            })
+            .ToList();
+
+        // ثانياً: دمج أحداث الدومين مع أحداث الـ Application المضافة يدوياً
+        var allEvents = domainEventsFromEntities.Concat(_applicationEvents).ToList();
+
+        if (!allEvents.Any()) return;
+
+        // ثالثاً: تحويل كل الأحداث (مهما كان مصدرها) إلى OutboxMessages
+        var outboxMessages = allEvents.Select(domainEvent => new  Sila.Infrastructure.Outbox.OutboxMessage(
+            Guid.NewGuid(),
+            domainEvent.GetType().AssemblyQualifiedName!,
+            JsonConvert.SerializeObject(domainEvent, new JsonSerializerSettings 
+            { 
+                TypeNameHandling = TypeNameHandling.All // لضمان استرجاع النوع بدقة لاحقاً
+            }),
+            _dateTimeProvider.UtcNow
+        )).ToList();
+
+        // رابعاً: إضافتها للـ DbSet ليتم حفظها مع الـ Transaction الحالية
+        AddRange(outboxMessages);
+
+        // خامساً: تنظيف القائمة المؤقتة لأحداث الـ Application
+        _applicationEvents.Clear();
     }
 }
 

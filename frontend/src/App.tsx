@@ -7,6 +7,7 @@ import ProtectedRoute from './components/ProtectedRoute'
 import Layout from './components/Layout/Layout'
 import LoginPage from './pages/Auth/LoginPage'
 import RegisterPage from './pages/Auth/RegisterPage'
+import VerifyEmailPage from './pages/Auth/VerifyEmailPage'
 import UnauthorizedPage from './pages/UnauthorizedPage'
 import Dashboard from './pages/Dashboard'
 import CollegesPage from './pages/Colleges/CollegesPage'
@@ -49,6 +50,7 @@ function App() {
             {/* Public routes */}
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
+            <Route path="/verify-email" element={<VerifyEmailPage />} />
             <Route path="/unauthorized" element={<UnauthorizedPage />} />
 
             {/* Protected routes */}

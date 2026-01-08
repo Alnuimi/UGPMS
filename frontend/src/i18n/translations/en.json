@@ -1,5 +1,16 @@
 {
   "auth": {
+   "validation": {
+    "required": "This field is required",
+    "invalidEmail": "Invalid email address",
+    "passwordEmpty": "Password cannot be empty",
+    "passwordMinLength": "Password must be at least 8 characters",
+    "passwordUppercase": "Password must contain at least one uppercase letter",
+    "passwordLowercase": "Password must contain at least one lowercase letter",
+    "passwordDigit": "Password must contain at least one digit",
+    "passwordSpecialChar": "Password must contain at least one special character",
+    "fixErrors": "Please fix the errors in the form"
+  },
     "login": {
       "title": "Login",
       "welcome": "Welcome to Sila System",
@@ -37,7 +48,7 @@
       "hasAccount": "Already have an account?",
       "signIn": "Sign In",
       "registering": "Registering...",
-      "success": "Registration successful! You can now login",
+      "success": "Registration successful!",
       "error": "Registration failed",
       "passwordMismatch": "Passwords do not match",
       "passwordMinLength": "Password must be at least 8 characters",
@@ -48,6 +59,20 @@
       "usernameExists": "Username already exists",
       "studentNotFound": "Student number not found",
       "staffNotFound": "Staff number not found"
+    },
+    "verify": {
+      "title": "Account Verification",
+      "subtitle": "Enter the 6-digit verification code sent to your email address",
+      "submit": "Verify Now",
+      "noCode": "Didn't receive the code?",
+      "resendIn": "Resend in",
+      "resendNow": "Resend Code",
+      "codeSentSuccess": "A new code has been sent to your email successfully",
+      "resendError": "Failed to resend the code, please try again later",
+      "backToRegister": "Back to edit details",
+      "incompleteCode": "Please enter the full 6-digit code",
+      "invalidCode": "Invalid verification code or it has expired",
+      "success": "Your account has been verified! You can now log in"
     }
   },
   "common": {
@@ -1361,6 +1386,12 @@
       "viewProject": "View Project Details →",
       "noSentInvitations": "No sent invitations",
       "sentInvitationsInfo": "Sent invitations to students will appear here"
+    },
+    "tabs": {
+      "members": "Team Members",
+      "requests": "Requests Join ",
+      "invitations": "Invitations  Join",
+      "info":"Team Info"
     },
     "assignLeaderButton": "Assign Leader",
     "warning": {
