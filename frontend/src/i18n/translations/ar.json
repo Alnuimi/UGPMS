@@ -1,16 +1,16 @@
 {
   "auth": {
-  "validation": {
-    "required": "هذا الحقل مطلوب",
-    "invalidEmail": "البريد الإلكتروني غير صحيح",
-    "passwordEmpty": "كلمة المرور لا يمكن أن تكون فارغة",
-    "passwordMinLength": "يجب أن تتكون كلمة المرور من 8 أحرف على الأقل",
-    "passwordUppercase": "يجب أن تحتوي كلمة المرور على حرف كبير واحد على الأقل (A-Z)",
-    "passwordLowercase": "يجب أن تحتوي كلمة المرور على حرف صغير واحد على الأقل (a-z)",
-    "passwordDigit": "يجب أن تحتوي كلمة المرور على رقم واحد على الأقل (0-9)",
-    "passwordSpecialChar": "يجب أن تحتوي كلمة المرور على رمز خاص واحد على الأقل (!@#$%^&*)",
-    "fixErrors": "يرجى تصحيح الأخطاء في النموذج"
-  },
+    "validation": {
+      "required": "هذا الحقل مطلوب",
+      "invalidEmail": "البريد الإلكتروني غير صحيح",
+      "passwordEmpty": "كلمة المرور لا يمكن أن تكون فارغة",
+      "passwordMinLength": "يجب أن تتكون كلمة المرور من 8 أحرف على الأقل",
+      "passwordUppercase": "يجب أن تحتوي كلمة المرور على حرف كبير واحد على الأقل (A-Z)",
+      "passwordLowercase": "يجب أن تحتوي كلمة المرور على حرف صغير واحد على الأقل (a-z)",
+      "passwordDigit": "يجب أن تحتوي كلمة المرور على رقم واحد على الأقل (0-9)",
+      "passwordSpecialChar": "يجب أن تحتوي كلمة المرور على رمز خاص واحد على الأقل (!@#$%^&*)",
+      "fixErrors": "يرجى تصحيح الأخطاء في النموذج"
+    },
     "login": {
       "title": "تسجيل الدخول",
       "welcome": "مرحباً بك في نظام صلة",
@@ -61,19 +61,19 @@
       "staffNotFound": "الرقم الوظيفي غير موجود"
     },
     "verify": {
-    "title": "تفعيل الحساب",
-    "subtitle": "أدخل رمز التحقق المكون من 6 أرقام المرسل إلى بريدك",
-    "submit": "تحقق الآن",
-    "noCode": "لم يصلك الرمز؟",
-    "resendIn": "إعادة الإرسال خلال",
-    "resendNow": "إعادة إرسال الرمز",
-    "codeSentSuccess": "تم إرسال رمز جديد إلى بريدك بنجاح",
-    "resendError": "فشل في إعادة إرسال الرمز، يرجى المحاولة لاحقاً",
-    "backToRegister": "العودة لإنشاء الحساب",
-    "incompleteCode": "يرجى إدخال الرمز كاملاً",
-    "invalidCode": "رمز التحقق غير صحيح أو انتهت صلاحيته",
-   "success": "تم تفعيل حسابك بنجاح! يمكنك الآن تسجيل الدخول"
-  }
+      "title": "تفعيل الحساب",
+      "subtitle": "أدخل رمز التحقق المكون من 6 أرقام المرسل إلى بريدك",
+      "submit": "تحقق الآن",
+      "noCode": "لم يصلك الرمز؟",
+      "resendIn": "إعادة الإرسال خلال",
+      "resendNow": "إعادة إرسال الرمز",
+      "codeSentSuccess": "تم إرسال رمز جديد إلى بريدك بنجاح",
+      "resendError": "فشل في إعادة إرسال الرمز، يرجى المحاولة لاحقاً",
+      "backToRegister": "العودة لإنشاء الحساب",
+      "incompleteCode": "يرجى إدخال الرمز كاملاً",
+      "invalidCode": "رمز التحقق غير صحيح أو انتهت صلاحيته",
+      "success": "تم تفعيل حسابك بنجاح! يمكنك الآن تسجيل الدخول"
+    }
   },
   "common": {
     "error": "حدث خطأ ما",
@@ -95,7 +95,10 @@
     "collapse": "طي",
     "next": "التالي",
     "previous": "السابق",
-    "printReport":"طباعة تقرير"
+    "printReport": "طباعة تقرير",
+    "primary": "رئيسي",
+    "notSpecified": "غير محدد",
+    "deliverables": "المسلمات"
   },
   "api": {
     "errors": {
@@ -108,6 +111,9 @@
   "dashboard": {
     "title": "لوحة التحكم",
     "welcome": "مرحباً بك",
+    "morning": "صباح الخير",
+    "afternoon": "طاب يومك",
+    "evening": "مساء الخير",
     "stats": {
       "colleges": "الكليات",
       "departments": "الأقسام",
@@ -213,6 +219,47 @@
         }
       }
     }
+  },
+  "studentDashboard": {
+    "projectStatus": "حالة المشروع",
+    "projectName": "اسم المشروع",
+    "supervisorName": "اسم المشرف",
+    "progress": "الإنجاز",
+    "timeline": "الجدول الزمني للمشروع",
+    "upcomingActions": "الإجراءات القادمة",
+    "noUpcomingActions": "لا توجد مهام قادمة",
+    "projectOverview": "نظرة عامة على المشروع",
+    "status": {
+      "noProject": "لا يوجد مشروع حالياً",
+      "inProgress": "المشروع قيد التنفيذ",
+      "completed": "تم الانتهاء من المشروع",
+      "pending": "بانتظار الاعتماد"
+    },
+    "timelineSteps": {
+      "proposal": "تقديم المقترح",
+      "team": "تشكيل الفريق",
+      "supervisor": "تعيين المشرف",
+      "execution": "مرحلة التنفيذ",
+      "defense": "المناقشة النهائية"
+    },
+    "viewProject": "عرض تفاصيل المشروع",
+    "submitDeliverable": "تسليم مهمة جديدة",
+    "daysRemaining": "متبقي {days} يوم"
+  },
+  "supervisorDashboard": {
+    "subtitle": "لوحة تحكم المشرف - إدارة المشاريع والتقييمات",
+    "kpis": {
+      "activeProjects": "مشاريع نشطة",
+      "pendingReviews": "بانتظار التقييم",
+      "overdue": "متأخرة",
+      "evaluationsThisWeek": "تقييمات هذا الأسبوع"
+    },
+    "reviewQueue": "قائمة المراجعة",
+    "deadlines": "المواعيد النهائية القريبة",
+    "evaluateNow": "قيّم الآن",
+    "ongoing": "مستمّر",
+    "noUpcomingDeadlines": "لا توجد مواعيد تسليم قريبة",
+    "noPendingReviews": "لا توجد ملفات بانتظار المراجعة"
   },
   "adminDashboard": {
     "title": "لوحة تحكم مدير النظام",
@@ -348,6 +395,7 @@
         "title": "المرحلة 2: تشكيل الفريق",
         "shortTitle": "الفريق",
         "description": "إنشاء أو الانضمام لفريق",
+        "projectInfo": "إعداد الفريق",
         "members": "أعضاء",
         "messages": {
           "errorNotFinshedPart1": "يجب إكمال الفريق أولاً. الفريق يحتاج ",
@@ -675,13 +723,6 @@
   "supervisor": {
     "projectsTitle": "المشاريع المشرفة عليها",
     "projectsDescription": "متابعة ومراجعة جميع المشاريع التي تشرف عليها",
-    "dashboard": {
-      "pendingDiscussions": {
-        "title": "المناقشات المعلقة",
-        "noDiscussions": "لا توجد مناقشات معلقة لمشاريعك",
-        "viewAll": "عرض الكل"
-      }
-    },
     "projectTabs": "تصنيف المشاريع",
     "allProjects": "جميع المشاريع",
     "pendingApproval": "معلقة",
@@ -759,6 +800,11 @@
         "pendingReview": "قيد المراجعة",
         "lastActivity": "آخر نشاط",
         "noActivity": "لا يوجد"
+      },
+      "pendingDiscussions": {
+        "title": "المناقشات المعلقة",
+        "noDiscussions": "لا توجد مناقشات معلقة لمشاريعك",
+        "viewAll": "عرض الكل"
       },
       "tabs": {
         "review": "مراجعة التسليمات",
@@ -1059,13 +1105,11 @@
     "deleteConfirm": "تأكيد الحذف",
     "deleteConfirmMessage": "هل أنت متأكد من حذف هذه الكلية؟",
     "college": "الكلية",
-    "searchPlaceholder":"البحث بالكود او اسم الكلية...",
-   
+    "searchPlaceholder": "البحث بالكود او اسم الكلية...",
     "reportTitle": "تقرير كليات الجامعة",
     "printDate": "تاريخ الطباعة",
     "collegeLabel": "الجامعة",
     "colleges": "الكليات",
-
     "messages": {
       "error": "حدث خطأ اثناء جلب البيانات",
       "notAuthorized": "ليس لديك صلاحية",
@@ -1089,7 +1133,7 @@
       }
     }
   },
-   "departments": {
+  "departments": {
     "title": "إدارة الأقسام",
     "description": "إدارة وتنظيم الأقسام في الكليات",
     "create": "إضافة قسم جديد",
@@ -1117,15 +1161,13 @@
     "deleteConfirm": "تأكيد الحذف",
     "deleteConfirmMessage": "هل أنت متأكد من حذف هذا القسم؟",
     "student": "طلاب",
-    "searchPlaceholder":"البحث بالكود او اسم القسم او اسم الكلية...",
-   
+    "searchPlaceholder": "البحث بالكود او اسم القسم او اسم الكلية...",
     "reportTitle": "تقرير اقسام الكلية",
     "printDate": "تاريخ الطباعة",
     "departmentLabel": "الكلية",
     "departments": "الاقسام",
-
     "messages": {
-      "mustChooseCollege":"يرجى اختيار الكلية",
+      "mustChooseCollege": "يرجى اختيار الكلية",
       "error": "حدث خطأ اثناء جلب البيانات",
       "notAuthorized": "ليس لديك صلاحية",
       "create": {
@@ -1159,7 +1201,6 @@
     "name": "الاسم",
     "email": "البريد الإلكتروني",
     "rank": "الرتبة الأكاديمية",
-
     "dept": "القسم",
     "countStudents": "عدد الطلاب",
     "selectCollege": "أختر القسم",
@@ -1179,15 +1220,13 @@
     "deleteConfirm": "تأكيد الحذف",
     "deleteConfirmMessage": "هل أنت متأكد من حذف هذا القسم؟",
     "student": "طلاب",
-    "searchPlaceholder":"البحث بالكود او اسم القسم او اسم الكلية...",
-   
+    "searchPlaceholder": "البحث بالكود او اسم القسم او اسم الكلية...",
     "reportTitle": "تقرير أعضاء هيئة التدريس ",
     "printDate": "تاريخ الطباعة",
     "departmentLabel": "الكلية",
     "departments": "الاقسام",
-
     "messages": {
-      "mustChooseCollege":"يرجى اختيار الكلية",
+      "mustChooseCollege": "يرجى اختيار الكلية",
       "error": "حدث خطأ اثناء جلب البيانات",
       "notAuthorized": "ليس لديك صلاحية",
       "create": {
@@ -1265,7 +1304,7 @@
     "description": "إدارة وتنظيم الطلاب المسجلين في الأقسام",
     "addNew": "إضافة طالب جديد",
     "edit": "تعديل بيانات الطالب",
-    "delete":"حذف الطالب",
+    "delete": "حذف الطالب",
     "noStudents": "لا يوجد طلاب",
     "startAdding": "ابدأ بإضافة طالب جديد",
     "loading": "جاري التحميل...",
@@ -1274,7 +1313,7 @@
     "reportSubtitle": "تقرير الطلاب",
     "departments": "القسم ",
     "printDate": "تاريخ الطباعة",
-    "searchPlaceholder":"البحث برقم الطالب, اسمه, بريده الالكتروني او القسم...",
+    "searchPlaceholder": "البحث برقم الطالب, اسمه, بريده الالكتروني او القسم...",
     "table": {
       "studentNumber": "رقم الطالب",
       "name": "الاسم",
@@ -1431,14 +1470,7 @@
     },
     "copied": "تم النسخ",
     "copy": "نسخ",
-    "copyLink": "نسخ الرابط",
-    "copySuccess": "تم النسخ",
-    "confirm": {
-      "removeMember": "هل أنت متأكد من إزالة {{memberName}} من الفريق؟",
-      "leaveTitle": "مغادرة الفريق",
-      "leaveMessage": "هل أنت متأكد من مغادرة الفريق؟ لن تتمكن من الوصول إلى معلومات الفريق بعد المغادرة.",
-      "leave": "مغادرة"
-    }
+    "copySuccess": "تم النسخ"
   },
   "admin": {
     "title": "إدارة الصلاحيات والأدوار",
@@ -1561,13 +1593,12 @@
       "filterDepartment": "الفلترة حسب القسم",
       "allDepartments": "كل الأقسام",
       "reportTitle": "تقرير مشاريع التخرج",
-      "departments":"القسم",
+      "departments": "القسم",
       "printDate": "تاريخ الطباعة",
       "departmentLabel": "القسم",
       "notSpecified": "غير محدد",
       "supervisorsCount": "{{count}} مشرف",
-      "reportSubtitle":"تقرير مشاريع التخرج",
-      
+      "reportSubtitle": "تقرير مشاريع التخرج",
       "tooltips": {
         "changeStatus": "تغيير الحالة",
         "edit": "تعديل",

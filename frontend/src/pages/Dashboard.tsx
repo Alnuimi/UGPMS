@@ -63,9 +63,9 @@ export default function Dashboard() {
 
   // Fetch all data (conditional based on role)
   // Note: specific dashboards now handle their own data fetching
-  
+
   const { data: students, isLoading: studentsLoading } = useQuery('students', studentsService.getAll, { enabled: false })
-  
+
 
   const { data: proposals, isLoading: proposalsLoading } = useQuery('proposals', projectProposalsService.getAll, { enabled: false })
 
@@ -195,278 +195,286 @@ export default function Dashboard() {
 
   // ========== STUDENT DASHBOARD ==========
   if (userRole === 'student') {
-    console.log('Student Role:', userRole)
     const currentProject = myProjects?.[0] || null
-    const projectDeliverables = currentProject ? (allDeliverables?.filter(d => d.projectId === currentProject.id) || []) : []
+    const projectDeliverables = (currentProject && allDeliverables) ? allDeliverables.filter(d => d.projectId === currentProject.id) : []
     const completedDeliverables = projectDeliverables.filter(d => d.evaluations && d.evaluations.length > 0)
     const pendingDeliverables = projectDeliverables.filter(d => !d.evaluations || d.evaluations.length === 0)
 
-    // Find nearest deadline (simplified - using submittedDate as deadline reference)
-    const nearestDeadline = projectDeliverables.length > 0
-      ? projectDeliverables.sort((a, b) => new Date(a.submittedDate).getTime() - new Date(b.submittedDate).getTime())[0]
-      : null
+    // Calculate progress percentage
+    const progressPercentage = projectDeliverables.length > 0
+      ? Math.round((completedDeliverables.length / projectDeliverables.length) * 100)
+      : 0
 
-    // Latest evaluation
-    const latestEvaluation = projectDeliverables
-      .flatMap(d => d.evaluations?.map(e => ({ ...e, deliverableTitle: d.title })) || [])
-      .sort((a, b) => new Date(b.evaluationDate).getTime() - new Date(a.evaluationDate).getTime())[0]
-
-    const studentKPIs = [
-      {
-        title: 'حالة المشروع',
-        value: currentProject ? (currentProject.status === 'InProgress' ? 'قيد التنفيذ' : currentProject.status) : 'لا يوجد',
-        icon: GraduationCap,
-        link: currentProject ? `/project-lifecycle` : null,
-      },
-      {
-        title: 'التسليمات',
-        value: `${completedDeliverables.length} / ${projectDeliverables.length}`,
-        icon: Package,
-        link: currentProject ? `/deliverables` : null,
-      },
-      {
-        title: 'بانتظار التقييم',
-        value: pendingDeliverables.length,
-        icon: Clock,
-        link: currentProject ? `/deliverables` : null,
-      },
-      {
-        title: 'آخر تقييم',
-        value: latestEvaluation ? 'تم التقييم' : 'لا يوجد',
-        icon: Star,
-        link: latestEvaluation ? `/deliverables` : null,
-      },
-    ]
-
-    const latestSubmissions = projectDeliverables
-      .sort((a, b) => new Date(b.submittedDate).getTime() - new Date(a.submittedDate).getTime())
-      .slice(0, 3)
+    // Find nearest deadline (simulated for UI based on submitted date if no deadline)
+    const upcomingActions = projectDeliverables
+      .filter(d => !d.evaluations || d.evaluations.length === 0)
+      .sort((a, b) => new Date(a.submittedDate).getTime() - new Date(b.submittedDate).getTime())
+      .slice(0, 2)
 
     const recentNotifications = notifications?.slice(0, 3) || []
 
-    return (
-      <div className="space-y-4 sm:space-y-6">
-        {/* Welcome Section */}
-        <div className="rounded-lg sm:rounded-xl p-4 sm:p-6 lg:p-8 text-white shadow-lg" style={{ backgroundColor: 'var(--color-primary)' }}>
-          <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold mb-1 sm:mb-2">
-            {t('dashboard.welcome')}, {user?.username || 'User'} 👋
-          </h1>
-          <p className="text-xs sm:text-sm lg:text-base" style={{ color: 'rgba(255, 255, 255, 0.9)' }}>
-            {t('dashboard.title')}
-          </p>
-        </div>
+    // Define timeline steps based on project status
+    const timelineSteps = [
+      { key: 'proposal', status: 'completed', icon: FileText },
+      { key: 'team', status: 'completed', icon: Users },
+      { key: 'supervisor', status: currentProject ? 'completed' : 'pending', icon: UserCheck },
+      { key: 'execution', status: (currentProject?.status === 'InProgress' || currentProject?.status === 'Completed') ? 'active' : 'pending', icon: TrendingUp },
+      { key: 'defense', status: currentProject?.status === 'Completed' ? 'completed' : 'pending', icon: GraduationCap },
+    ]
 
-        {/* KPIs Grid - 4 columns desktop, 2 tablet, 1 mobile */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4 lg:gap-6">
-          {studentKPIs.map((kpi) => {
-            const Icon = kpi.icon
-            const Component = kpi.link ? Link : 'div'
-            const props = kpi.link ? { to: kpi.link } : {}
-            
-            return (
-              <div
-                key={kpi.title}
-                {...props}
-                className="group card rounded-lg sm:rounded-xl p-3 sm:p-4 lg:p-6 shadow-md hover:shadow-xl transition-all duration-300"
-                style={{
-                  borderColor: 'var(--color-border)',
-                  cursor: kpi.link ? 'pointer' : 'default'
-                }}
-                onMouseEnter={(e) => {
-                  if (kpi.link) {
-                    e.currentTarget.style.borderColor = 'var(--color-primary)'
-                  }
-                }}
-                onMouseLeave={(e) => {
-                  if (kpi.link) {
-                    e.currentTarget.style.borderColor = 'var(--color-border)'
-                  }
-                }}
-              >
-                <div className="flex items-center justify-between mb-3 sm:mb-4">
-                  <div className="p-2 sm:p-3 rounded-lg group-hover:scale-110 transition-transform" style={{ backgroundColor: 'var(--color-primary)' }}>
-                    <Icon className="w-4 h-4 sm:w-5 sm:h-5 lg:w-6 lg:h-6 text-white" />
+    const hour = new Date().getHours()
+    const greetingKey = hour < 12 ? 'morning' : hour < 18 ? 'afternoon' : 'evening'
+
+    return (
+      <div className="space-y-8">
+        {/* Zen Luxury Hero Header */}
+        <header className="relative overflow-hidden rounded-[2.5rem] p-8 sm:p-12 lg:p-14 bg-white border border-slate-100 shadow-[0_20px_50px_-12px_rgba(0,0,0,0.05)] group">
+          <div className="absolute inset-0 z-0 overflow-hidden">
+            <div className="absolute top-0 right-0 w-[40rem] h-[40rem] bg-primary/5 rounded-full blur-[120px] animate-pulse"></div>
+            <div className="absolute bottom-0 left-0 w-[30rem] h-[30rem] bg-accent/5 rounded-full blur-[100px] animate-pulse" style={{ animationDelay: '3s' }}></div>
+          </div>
+
+          <div className="relative z-10 flex flex-col xl:flex-row xl:items-center justify-between gap-12">
+            <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-1000">
+              <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-slate-50 border border-slate-100 shadow-sm group/badge hover:bg-white transition-all">
+                <div className="w-1.5 h-1.5 rounded-full bg-primary shadow-[0_0_8px_rgba(59,130,246,0.3)]"></div>
+                <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500">
+                  {t('dashboard.title')}
+                </span>
+                <span className="w-1 h-1 rounded-full bg-slate-200"></span>
+                <span className="text-[10px] font-bold text-slate-400">
+                  {new Date().toLocaleDateString(dir === 'rtl' ? 'ar-SA' : 'en-US', { day: 'numeric', month: 'long', year: 'numeric' })}
+                </span>
+              </div>
+
+              <div className="space-y-3">
+                <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-slate-900 leading-[1.2]">
+                  {t(`dashboard.${greetingKey}`)}<br />
+                  <span className="text-primary italic">
+                    {user?.username?.split(' ')[0] || 'Student'}
+                  </span> ✨
+                </h1>
+                <p className="text-sm sm:text-base text-slate-500 max-w-xl font-medium leading-relaxed italic opacity-80">
+                  {currentProject ? t('studentDashboard.status.inProgress') : t('studentDashboard.status.noProject')}
+                </p>
+              </div>
+            </div>
+
+            {currentProject && (
+              <div className="flex items-center gap-8 p-8 rounded-[2.5rem] bg-white border border-slate-100 shadow-[0_8px_30px_rgb(0,0,0,0.04)] relative overflow-hidden group/card hover:shadow-2xl hover:border-primary/10 transition-all duration-700 hover:scale-[1.01]">
+                <div className="relative flex-shrink-0">
+                  <svg className="w-16 h-16 sm:w-20 sm:h-20 transform -rotate-90">
+                    <circle cx="50%" cy="50%" r="30" stroke="#f8fafc" strokeWidth="5" fill="transparent" />
+                    <circle cx="50%" cy="50%" r="30" stroke="var(--color-primary)" strokeWidth="6" fill="transparent"
+                      strokeDasharray={2 * Math.PI * 30}
+                      strokeDashoffset={2 * Math.PI * 30 * (1 - progressPercentage / 100)}
+                      className="transition-all duration-[2000ms] ease-out"
+                      strokeLinecap="round" />
+                  </svg>
+                  <div className="absolute inset-0 flex flex-col items-center justify-center">
+                    <span className="font-bold text-lg sm:text-xl text-slate-800 leading-none">{progressPercentage}</span>
+                    <span className="text-[7px] font-bold text-slate-400 uppercase tracking-tighter mt-1">%</span>
                   </div>
-                  {kpi.link && (
-                    <ArrowRight className={`w-3 h-3 sm:w-4 sm:h-4 transition-colors ${isRTL ? 'rotate-180' : ''}`} style={{ color: 'var(--color-muted)' }} />
-                  )}
                 </div>
-                <div>
-                  <p className="text-xs sm:text-sm mb-1 line-clamp-1" style={{ color: 'var(--color-muted)' }}>{kpi.title}</p>
-                  <p className="text-xl sm:text-2xl lg:text-3xl font-bold" style={{ color: 'var(--color-text)' }}>{kpi.value}</p>
+                <div className="space-y-2">
+                  <div className="space-y-0.5">
+                    <p className="text-[9px] font-bold uppercase tracking-widest text-slate-400 opacity-60">{t('studentDashboard.progress')}</p>
+                    <p className="text-lg sm:text-xl font-black text-slate-800">
+                      {completedDeliverables.length} <span className="text-xs text-slate-300 font-medium mx-1">/</span> {projectDeliverables.length}
+                    </p>
+                  </div>
+                  <div className="px-2.5 py-1 rounded-lg bg-primary/5 text-[8px] font-black uppercase tracking-widest text-primary border border-primary/10 w-fit">
+                    {t('common.deliverables')}
+                  </div>
                 </div>
               </div>
-            )
-          })}
-        </div>
+            )}
+          </div>
+        </header>
 
-        {/* Action Button + Lists Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-4 sm:gap-6">
-          {/* Submit Deliverable Button - spans 1 column */}
-          {currentProject && (
-            <div className="lg:col-span-1">
-              <button
-                onClick={() => {
-                  // Navigate to project lifecycle or open submit modal
-                  navigate('/project-lifecycle')
-                }}
-                className="w-full h-full card rounded-lg sm:rounded-xl p-6 flex flex-col items-center justify-center gap-4 hover:shadow-xl transition-all group"
-                style={{ borderColor: 'var(--color-border)' }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.borderColor = 'var(--color-primary)'
-                  e.currentTarget.style.backgroundColor = 'var(--color-primary-soft)'
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.borderColor = 'var(--color-border)'
-                  e.currentTarget.style.backgroundColor = 'var(--color-surface)'
-                }}
-              >
-                <div className="p-4 rounded-full" style={{ backgroundColor: 'var(--color-primary)' }}>
-                  <Plus className="w-8 h-8 text-white" />
-                </div>
-                <div className="text-center">
-                  <h3 className="text-lg font-bold mb-1" style={{ color: 'var(--color-text)' }}>تقديم تسليم جديد</h3>
-                  <p className="text-sm" style={{ color: 'var(--color-muted)' }}>أضف تسليم جديد لمشروعك</p>
-                </div>
-              </button>
-            </div>
-          )}
+        {/* Dynamic Content Grid */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
 
-          {/* Latest Submissions - spans 2 columns on desktop */}
-          <div className={`card rounded-lg sm:rounded-xl p-3 sm:p-4 lg:p-6 ${currentProject ? 'lg:col-span-2' : 'lg:col-span-3'}`}>
-            <div className="flex items-center justify-between mb-3 sm:mb-4">
-              <h3 className="text-base sm:text-lg lg:text-xl font-bold flex items-center gap-2" style={{ color: 'var(--color-text)' }}>
-                <Package className="w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0" style={{ color: 'var(--color-primary)' }} />
-                <span className="truncate">آخر التسليمات</span>
-              </h3>
-              {currentProject && (
-                <Link
-                  to="/deliverables"
-                  className="text-xs sm:text-sm font-medium flex items-center gap-1 flex-shrink-0"
-                  style={{ color: 'var(--color-primary)' }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.color = 'var(--color-primary-dark)'
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.color = 'var(--color-primary)'
-                  }}
-                >
-                  <span className="hidden sm:inline">{t('dashboard.viewAll')}</span>
-                  <ArrowRight className={`w-3 h-3 sm:w-4 sm:h-4 ${isRTL ? 'rotate-180' : ''}`} />
-                </Link>
+          {/* Left: Project & Timeline */}
+          <section className="lg:col-span-2 space-y-8">
+            <div className="card rounded-[2.5rem] p-8 bg-white border border-slate-100 shadow-sm relative overflow-hidden">
+              <div className="flex items-center justify-between mb-8">
+                <h2 className="text-xl font-black flex items-center gap-3 text-slate-800">
+                  <div className="p-2.5 rounded-2xl bg-primary/5 text-primary shadow-inner" style={{ backgroundColor: 'var(--color-primary-soft)', color: 'var(--color-primary)' }}>
+                    <FolderKanban className="w-5 h-5" />
+                  </div>
+                  {t('studentDashboard.projectStatus')}
+                </h2>
+                {currentProject?.status && (
+                  <span className="px-4 py-1.5 rounded-full text-[9px] font-black uppercase tracking-widest bg-primary/5 text-primary border border-primary/10 shadow-sm" style={{ backgroundColor: 'var(--color-primary-soft)', color: 'var(--color-primary)', borderColor: 'var(--color-primary-soft)' }}>
+                    {currentProject.status}
+                  </span>
+                )}
+              </div>
+
+              {currentProject ? (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
+                  <div className="space-y-8">
+                    <div className="group space-y-2">
+                      <p className="text-[9px] text-slate-400 font-bold uppercase tracking-[0.15em] opacity-60">{t('studentDashboard.projectName')}</p>
+                      <p className="text-xl font-extrabold text-slate-800 leading-tight group-hover:text-primary transition-colors">{currentProject?.title}</p>
+                    </div>
+                    <div className="space-y-3">
+                      <p className="text-[9px] text-slate-400 font-bold uppercase tracking-[0.15em] opacity-60">{t('studentDashboard.supervisorName')}</p>
+                      <div className="flex items-center gap-4 bg-slate-50/50 p-4 rounded-[1.5rem] border border-slate-100 transition-all hover:bg-white hover:shadow-md">
+                        <div className="w-12 h-12 rounded-2xl flex items-center justify-center" style={{ backgroundColor: 'var(--color-primary-soft)', color: 'var(--color-primary)' }}>
+                          <UserCheck className="w-6 h-6" />
+                        </div>
+                        <div>
+                          <p className="text-sm font-bold text-slate-800">{currentProject?.supervisors?.[0]?.staffName || t('common.notSpecified')}</p>
+                          <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">{t('common.primary')}</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col justify-center items-center text-center p-8 rounded-[2rem] bg-slate-50/50 border border-slate-100 shadow-inner group/stat relative overflow-hidden">
+                    <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest mb-4 opacity-70">{t('studentDashboard.progress')}</p>
+                    <div className="relative w-36 h-36 flex items-center justify-center">
+                      <svg className="w-full h-full -rotate-90">
+                        <circle cx="50%" cy="50%" r="65" stroke="#f1f5f9" strokeWidth="10" fill="transparent" />
+                        <circle cx="50%" cy="50%" r="65" stroke="var(--color-primary)" strokeWidth="10" fill="transparent"
+                          strokeDasharray={408} strokeDashoffset={408 - (408 * progressPercentage) / 100} strokeLinecap="round"
+                          className="transition-all duration-1000 ease-out" />
+                      </svg>
+                      <div className="absolute flex flex-col items-center">
+                        <span className="text-3xl font-black text-slate-800 leading-none">{progressPercentage}%</span>
+                        <span className="text-[9px] text-slate-400 font-bold mt-1 uppercase tracking-widest">{t('common.loading').split('.')[0]}</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <div className="text-center py-16 bg-slate-50/50 rounded-[2.5rem] border border-dashed border-slate-200">
+                  <div className="p-5 rounded-full bg-warning/10 border border-warning/10 w-fit mx-auto mb-4">
+                    <AlertCircle className="w-10 h-10 text-warning opacity-60" />
+                  </div>
+                  <h3 className="text-xl font-bold mb-2 text-slate-700">{t('studentDashboard.status.noProject')}</h3>
+                  <Link to="/project-lifecycle" className="inline-flex items-center gap-2 px-6 py-3 rounded-full text-white font-bold shadow-lg transition-all" style={{ backgroundColor: 'var(--color-primary)' }}>
+                    {t('projectLifecycle.title')}
+                    <ArrowRight className={`w-4 h-4 ${isRTL ? 'rotate-180' : ''}`} />
+                  </Link>
+                </div>
               )}
             </div>
 
-            {latestSubmissions.length > 0 ? (
-              <div className="space-y-2 sm:space-y-3">
-                {latestSubmissions.map((deliverable) => (
-                  <Link
-                    key={deliverable.id}
-                    to={currentProject ? `/deliverables` : '#'}
-                    className="block p-2 sm:p-3 rounded-lg border transition-all group"
-                    style={{
-                      borderColor: 'var(--color-border)',
-                      backgroundColor: 'transparent'
-                    }}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.borderColor = 'var(--color-primary)'
-                      e.currentTarget.style.backgroundColor = 'var(--color-primary-soft)'
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.borderColor = 'var(--color-border)'
-                      e.currentTarget.style.backgroundColor = 'transparent'
-                    }}
-                  >
-                    <div className="flex items-center justify-between mb-1">
-                      <p className="font-medium text-sm sm:text-base line-clamp-1 group-hover:transition-colors" style={{ color: 'var(--color-text)' }}>
-                        {deliverable.title}
-                      </p>
-                      {deliverable.evaluations && deliverable.evaluations.length > 0 ? (
-                        <CheckCircle className="w-4 h-4 flex-shrink-0" style={{ color: 'var(--color-success)' }} />
-                      ) : (
-                        <Clock className="w-4 h-4 flex-shrink-0" style={{ color: 'var(--color-warning)' }} />
-                      )}
+            {/* Timeline */}
+            <div className="card rounded-[2.5rem] p-8 bg-white border border-slate-100 shadow-sm relative overflow-hidden">
+              <h2 className="text-xl font-black mb-10 flex items-center gap-3 text-slate-800">
+                <div className="p-2.5 rounded-2xl bg-primary/5 text-primary shadow-inner">
+                  <Clock className="w-5 h-5" />
+                </div>
+                {t('studentDashboard.timeline')}
+              </h2>
+              <div className="relative flex flex-col md:flex-row justify-between items-start md:items-center gap-8 px-4">
+                <div className="hidden md:block absolute top-[28px] left-0 w-full h-[2px] bg-slate-100 z-0">
+                  <div className="h-full bg-primary/30 transition-all duration-1000 rounded-full"
+                    style={{ width: `${(timelineSteps.filter(s => s.status === 'completed').length / (timelineSteps.length - 1)) * 100}%` }}></div>
+                </div>
+                {timelineSteps.map((step) => {
+                  const Icon = step.icon;
+                  const isActive = step.status === 'active';
+                  const isCompleted = step.status === 'completed';
+                  return (
+                    <div key={step.key} className={`relative z-10 flex md:flex-col items-center gap-4 md:gap-4 flex-1 transition-all duration-500 ${!isActive && !isCompleted ? 'opacity-30 grayscale' : 'opacity-100'}`}>
+                      <div className={`w-12 h-12 rounded-xl flex items-center justify-center transition-all duration-500 border ${isCompleted ? 'bg-primary/5 border-primary/20 text-primary' : isActive ? 'bg-primary text-white shadow-xl shadow-primary/20 scale-110' : 'bg-slate-50 border-slate-200 text-slate-400'}`}>
+                        {isCompleted ? <CheckCircle className="w-6 h-6" /> : <Icon className="w-5 h-5" />}
+                      </div>
+                      <div className="text-right md:text-center">
+                        <p className={`text-[11px] font-bold tracking-tight ${isActive ? 'text-primary font-black' : 'text-slate-600'}`}>{t(`studentDashboard.timelineSteps.${step.key}`)}</p>
+                        <p className="text-[8px] font-bold uppercase opacity-40">{isCompleted ? t('common.success') : isActive ? t('common.loading').split('.')[0] : t('dashboard.status')}</p>
+                      </div>
                     </div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs" style={{ color: 'var(--color-muted)' }}>
-                        {new Date(deliverable.submittedDate).toLocaleDateString()}
-                      </span>
-                      {deliverable.evaluations && deliverable.evaluations.length > 0 && (
-                        <span className="text-xs px-2 py-0.5 rounded-full" style={{ backgroundColor: 'var(--color-success)', color: 'white' }}>
-                          تم التقييم
-                        </span>
-                      )}
-                    </div>
-                  </Link>
-                ))}
+                  )
+                })}
               </div>
-            ) : (
-              <div className="text-center py-6 sm:py-8" style={{ color: 'var(--color-muted)' }}>
-                <Package className="w-10 h-10 sm:w-12 sm:h-12 mx-auto mb-2" style={{ color: 'var(--color-border)' }} />
-                <p className="text-xs sm:text-sm">لا توجد تسليمات بعد</p>
-              </div>
-            )}
-          </div>
+            </div>
+          </section>
 
-          {/* Notifications - spans 1 column on desktop */}
-          <div className={`card rounded-lg sm:rounded-xl p-3 sm:p-4 lg:p-6 ${currentProject ? 'lg:col-span-1' : 'lg:col-span-1'}`}>
-            <div className="flex items-center justify-between mb-3 sm:mb-4">
-              <h3 className="text-base sm:text-lg lg:text-xl font-bold flex items-center gap-2" style={{ color: 'var(--color-text)' }}>
-                <Bell className="w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0" style={{ color: 'var(--color-primary)' }} />
-                <span className="truncate">{t('dashboard.recentNotifications')}</span>
-              </h3>
-              <Link
-                to="/notifications"
-                className="text-xs sm:text-sm font-medium flex items-center gap-1 flex-shrink-0"
-                style={{ color: 'var(--color-primary)' }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.color = 'var(--color-primary-dark)'
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.color = 'var(--color-primary)'
-                }}
-              >
-                <span className="hidden sm:inline">{t('dashboard.viewAll')}</span>
-                <ArrowRight className={`w-3 h-3 sm:w-4 sm:h-4 ${isRTL ? 'rotate-180' : ''}`} />
-              </Link>
+          {/* Right Column */}
+          <aside className="space-y-8">
+            {currentProject && (
+              <button onClick={() => navigate('/project-lifecycle')}
+                className="w-full group relative overflow-hidden rounded-[2rem] p-8 bg-white border border-slate-200 shadow-[0_10px_30px_-5px_rgba(0,0,0,0.05)] transition-all hover:scale-[1.02] active:scale-98">
+                <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                <div className="relative z-10 flex flex-col items-center text-center gap-4">
+                  <div className="p-4 rounded-2xl text-white shadow-lg group-hover:rotate-12 transition-all duration-500" style={{ backgroundColor: 'var(--color-primary)' }}>
+                    <Plus className="w-8 h-8" strokeWidth={2.5} />
+                  </div>
+                  <div>
+                    <h3 className="text-lg font-black text-slate-800 mb-1">{t('studentDashboard.submitDeliverable')}</h3>
+                    <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">{t('common.next')}</p>
+                  </div>
+                </div>
+              </button>
+            )}
+
+            <div className="card rounded-[2.5rem] p-6 bg-white border border-slate-100 shadow-sm">
+              <div className="flex items-center justify-between mb-6">
+                <h3 className="text-lg font-black flex items-center gap-2.5 text-slate-800">
+                  <div className="p-2 rounded-xl text-warning shadow-inner" style={{ backgroundColor: 'rgba(249, 115, 22, 0.1)', color: 'var(--color-warning)' }}>
+                    <Calendar className="w-5 h-5" />
+                  </div>
+                  {t('studentDashboard.upcomingActions')}
+                </h3>
+                <Link to="/deliverables" className="text-[9px] text-primary uppercase font-black hover:underline">{t('dashboard.viewAll')}</Link>
+              </div>
+              <div className="space-y-4">
+                {upcomingActions.length > 0 ? (
+                  upcomingActions.map(action => (
+                    <div key={action.id} className="p-4 rounded-[1.25rem] border border-slate-50 bg-slate-50/30 hover:bg-white hover:shadow-md transition-all group cursor-pointer relative overflow-hidden" onClick={() => navigate('/deliverables')}>
+                      <div className="absolute top-0 left-0 w-1 h-full bg-primary/10 group-hover:bg-primary transition-colors"></div>
+                      <p className="text-[13px] font-bold text-slate-700 mb-2 group-hover:text-primary transition-colors">{action.title}</p>
+                      <div className="flex items-center justify-between">
+                        <span className="flex items-center gap-1.5 text-[10px] font-bold text-slate-400">
+                          {new Date(action.submittedDate).toLocaleDateString()}
+                        </span>
+                        <span className="px-2.5 py-0.5 rounded-md text-[9px] font-bold uppercase tracking-wider" style={{ backgroundColor: 'rgba(249, 115, 22, 0.1)', color: 'var(--color-warning)' }}>{t('deliverables.status.pending')}</span>
+                      </div>
+                    </div>
+                  ))
+                ) : (
+                  <div className="text-center py-8 bg-slate-50/50 rounded-[1.25rem] border border-dashed border-slate-200">
+                    <p className="text-[12px] text-slate-400 font-bold px-4">{t('studentDashboard.noUpcomingActions')}</p>
+                  </div>
+                )}
+              </div>
             </div>
 
-            {recentNotifications.length > 0 ? (
-              <div className="space-y-2 sm:space-y-3">
-                {recentNotifications.map((notification) => (
-                  <Link
-                    key={notification.id}
-                    to="/notifications"
-                    className="block p-2 sm:p-3 rounded-lg border transition-all group"
-                    style={{
-                      borderColor: 'var(--color-border)',
-                      backgroundColor: 'transparent'
-                    }}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.borderColor = 'var(--color-primary)'
-                      e.currentTarget.style.backgroundColor = 'var(--color-primary-soft)'
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.borderColor = 'var(--color-border)'
-                      e.currentTarget.style.backgroundColor = 'transparent'
-                    }}
-                  >
-                    <p className="font-medium text-sm sm:text-base mb-1 line-clamp-2 group-hover:transition-colors" style={{ color: 'var(--color-text)' }}>
-                      {notification.message}
-                    </p>
-                    <span className="text-xs" style={{ color: 'var(--color-muted)' }}>
-                      {new Date(notification.createdDate).toLocaleDateString()}
-                    </span>
-                  </Link>
-                ))}
+            <div className="card rounded-[2.5rem] p-6 bg-white border border-slate-100 shadow-sm">
+              <div className="flex items-center justify-between mb-6">
+                <h3 className="text-lg font-black flex items-center gap-2.5 text-slate-800">
+                  <div className="p-2 rounded-xl text-primary shadow-inner" style={{ backgroundColor: 'var(--color-primary-soft)', color: 'var(--color-primary)' }}>
+                    <Bell className="w-5 h-5" />
+                  </div>
+                  {t('dashboard.recentNotifications')}
+                </h3>
+                <Link to="/notifications" className="text-[9px] text-primary uppercase font-black hover:underline">{t('dashboard.viewAll')}</Link>
               </div>
-            ) : (
-              <div className="text-center py-6 sm:py-8" style={{ color: 'var(--color-muted)' }}>
-                <Bell className="w-10 h-10 sm:w-12 sm:h-12 mx-auto mb-2" style={{ color: 'var(--color-border)' }} />
-                <p className="text-xs sm:text-sm">{t('dashboard.noNotifications')}</p>
+              <div className="space-y-4">
+                {recentNotifications.length > 0 ? (
+                  recentNotifications.map(notification => (
+                    <div key={notification.id} className="flex gap-4 items-start p-3 rounded-xl hover:bg-slate-50 transition-all group">
+                      <div className="w-2 h-2 rounded-full bg-primary mt-1.5 shrink-0 shadow-[0_0_8px_rgba(var(--color-primary-rgb),0.3)]" />
+                      <div className="space-y-1">
+                        <p className="text-[13px] font-bold text-slate-700 leading-snug">{notification.message}</p>
+                        <p className="text-[9px] text-slate-400 font-bold uppercase tracking-tighter">{new Date(notification.createdDate).toLocaleDateString()}</p>
+                      </div>
+                    </div>
+                  ))
+                ) : (
+                  <div className="text-center py-8 bg-slate-50/50 rounded-[1.25rem] border border-dashed border-slate-200">
+                    <p className="text-[12px] text-slate-400 font-bold">{t('dashboard.noNotifications')}</p>
+                  </div>
+                )}
               </div>
-            )}
-          </div>
+            </div>
+          </aside>
         </div>
       </div>
     )
@@ -477,28 +485,32 @@ export default function Dashboard() {
 
     const supervisorKPIs = [
       {
-        title: 'بانتظار التقييم',
+        title: t('supervisorDashboard.kpis.pendingReviews'),
         value: deliverablesPendingReview.length,
         icon: Clock,
         link: '/supervisor/projects',
+        color: 'warning'
       },
       {
-        title: 'مشاريع تحت إشرافي',
+        title: t('supervisorDashboard.kpis.activeProjects'),
         value: supervisedProjects?.length || 0,
         icon: GraduationCap,
         link: '/supervisor/projects',
+        color: 'primary'
       },
       {
-        title: 'متأخرة',
+        title: t('supervisorDashboard.kpis.overdue'),
         value: overdueProjects.length,
         icon: AlertCircle,
         link: '/supervisor/projects',
+        color: 'danger'
       },
       {
-        title: 'تقييمات هذا الأسبوع',
+        title: t('supervisorDashboard.kpis.evaluationsThisWeek'),
         value: thisWeekEvaluations,
         icon: CheckCircle,
         link: '/supervisor/projects',
+        color: 'success'
       },
     ]
 
@@ -513,59 +525,107 @@ export default function Dashboard() {
     const recentNotifications = notifications?.slice(0, 3) || []
 
     return (
-      <div className="space-y-4 sm:space-y-6">
-        {/* Welcome Section */}
-        <div className="rounded-lg sm:rounded-xl p-4 sm:p-6 lg:p-8 text-white shadow-lg" style={{ backgroundColor: 'var(--color-primary)' }}>
-          <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold mb-1 sm:mb-2">
-            {t('dashboard.welcome')}, {user?.username || 'User'} 👋
-          </h1>
-          <p className="text-xs sm:text-sm lg:text-base" style={{ color: 'rgba(255, 255, 255, 0.9)' }}>
-            لوحة تحكم المشرف - إدارة المشاريع والتقييمات
-          </p>
-        </div>
+      <div className="space-y-8 animate-in fade-in duration-700">
+        {/* Zen-Style Luxury Hero Header - Supervisor */}
+        <header className="relative overflow-hidden rounded-[2.5rem] p-6 sm:p-10 lg:p-12 bg-white border border-slate-100 shadow-[0_20px_50px_-12px_rgba(0,0,0,0.05)] group">
+          <div className="absolute inset-0 z-0 overflow-hidden">
+            <div className="absolute top-0 right-0 w-[40rem] h-[40rem] bg-primary/5 rounded-full blur-[120px] animate-pulse"></div>
+            <div className="absolute bottom-0 left-0 w-[30rem] h-[30rem] bg-accent/5 rounded-full blur-[100px] animate-pulse" style={{ animationDelay: '3s' }}></div>
+          </div>
 
-        {/* KPIs Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4 lg:gap-6">
-          {supervisorKPIs.map((kpi) => {
-            const Icon = kpi.icon
-            return (
-              <Link
-                key={kpi.title}
-                to={kpi.link}
-                className="group card rounded-lg sm:rounded-xl p-3 sm:p-4 lg:p-6 shadow-md hover:shadow-xl transition-all duration-300"
-                style={{
-                  borderColor: 'var(--color-border)'
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.borderColor = 'var(--color-primary)'
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.borderColor = 'var(--color-border)'
-                }}
-              >
-                <div className="flex items-center justify-between mb-3 sm:mb-4">
-                  <div className="p-2 sm:p-3 rounded-lg group-hover:scale-110 transition-transform" style={{ backgroundColor: 'var(--color-primary)' }}>
-                    <Icon className="w-4 h-4 sm:w-5 sm:h-5 lg:w-6 lg:h-6 text-white" />
-                  </div>
-                  <ArrowRight className={`w-3 h-3 sm:w-4 sm:h-4 transition-colors ${isRTL ? 'rotate-180' : ''}`} style={{ color: 'var(--color-muted)' }} />
+          <div className="relative z-10 flex flex-col xl:flex-row xl:items-center justify-between gap-8">
+            <div className="space-y-5">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-50 border border-slate-100 shadow-sm">
+                <div className="w-1.5 h-1.5 rounded-full bg-primary shadow-[0_0_8px_rgba(59,130,246,0.3)]"></div>
+                <span className="text-[10px] font-bold uppercase tracking-[0.15em] text-slate-500">
+                  {t('dashboard.title')}
+                </span>
+                <span className="w-0.5 h-0.5 rounded-full bg-slate-200"></span>
+                <span className="text-[10px] font-bold text-slate-400">
+                  {new Date().toLocaleDateString(dir === 'rtl' ? 'ar-SA' : 'en-US', { day: 'numeric', month: 'long', year: 'numeric' })}
+                </span>
+              </div>
+
+              <div className="space-y-2">
+                <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-slate-900 leading-tight">
+                  {t('dashboard.welcome')},<br />
+                  <span className="text-primary italic">
+                    {user?.username || 'Supervisor'}
+                  </span> 👋
+                </h1>
+                <p className="text-sm sm:text-base text-slate-500 max-w-xl font-medium italic opacity-80">
+                  {t('supervisorDashboard.subtitle')}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex gap-4">
+              {/* Quick stats or actions if needed */}
+              <div className="hidden sm:flex items-center gap-4 p-5 rounded-2xl bg-slate-50 border border-slate-100">
+                <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary">
+                  <TrendingUp className="w-5 h-5" />
                 </div>
                 <div>
-                  <p className="text-xs sm:text-sm mb-1 line-clamp-1" style={{ color: 'var(--color-muted)' }}>{kpi.title}</p>
-                  <p className="text-xl sm:text-2xl lg:text-3xl font-bold" style={{ color: 'var(--color-text)' }}>{kpi.value}</p>
+                  <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{t('supervisorDashboard.kpis.evaluationsThisWeek')}</p>
+                  <p className="text-xl font-black text-slate-800">{thisWeekEvaluations}</p>
                 </div>
-              </Link>
-            )
-          })}
-        </div>
+              </div>
+            </div>
+          </div>
+        </header >
+
+        {/* KPIs Grid */}
+        < div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4 lg:gap-6" >
+          {
+            supervisorKPIs.map((kpi) => {
+              const Icon = kpi.icon
+              const colorVar = `var(--color-${kpi.color})`
+              const bgVar = `var(--color-${kpi.color}-soft)` // Fallback to transparent if not exists
+
+              return (
+                <Link
+                  key={kpi.title}
+                  to={kpi.link}
+                  className="group card rounded-3xl p-5 sm:p-6 lg:p-7 shadow-sm hover:shadow-xl transition-all duration-500 border border-slate-100 hover:scale-[1.02]"
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.borderColor = colorVar
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.borderColor = 'var(--color-border)'
+                  }}
+                >
+                  <div className="flex items-center justify-between mb-5">
+                    <div
+                      className="w-12 h-12 rounded-2xl flex items-center justify-center group-hover:scale-110 transition-transform duration-500"
+                      style={{
+                        backgroundColor: kpi.color === 'primary' ? 'var(--color-primary-soft)' : `${colorVar}15`,
+                        color: colorVar
+                      }}
+                    >
+                      <Icon className="w-6 h-6" />
+                    </div>
+                    <ArrowRight className={`w-4 h-4 transition-all group-hover:translate-x-1 ${isRTL ? 'rotate-180 group-hover:-translate-x-1' : ''}`} style={{ color: 'var(--color-muted)' }} />
+                  </div>
+                  <div>
+                    <p className="text-[10px] font-black uppercase tracking-[0.1em] mb-1.5 opacity-60" style={{ color: 'var(--color-muted)' }}>{kpi.title}</p>
+                    <p className="text-2xl sm:text-3xl font-black text-slate-800">{kpi.value}</p>
+                  </div>
+                </Link>
+              )
+            })
+          }
+        </div >
 
         {/* Review Queue + Near Deadlines Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* Review Queue - spans 2 columns */}
-          <div className="lg:col-span-2 card rounded-lg sm:rounded-xl p-3 sm:p-4 lg:p-6">
-            <div className="flex items-center justify-between mb-3 sm:mb-4">
-              <h3 className="text-base sm:text-lg lg:text-xl font-bold flex items-center gap-2" style={{ color: 'var(--color-text)' }}>
-                <Eye className="w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0" style={{ color: 'var(--color-primary)' }} />
-                <span className="truncate">قائمة المراجعة</span>
+          <div className="lg:col-span-2 card rounded-[2rem] p-8 shadow-sm relative overflow-hidden">
+            <div className="flex items-center justify-between mb-8">
+              <h3 className="text-xl font-black flex items-center gap-3 text-slate-800">
+                <div className="p-2.5 rounded-2xl shadow-inner" style={{ backgroundColor: 'var(--color-primary-soft)', color: 'var(--color-primary)' }}>
+                  <Eye className="w-5 h-5" />
+                </div>
+                <span>{t('supervisorDashboard.reviewQueue')}</span>
               </h3>
               <Link
                 to="/supervisor/projects"
@@ -583,99 +643,105 @@ export default function Dashboard() {
               </Link>
             </div>
 
-            {reviewQueue.length > 0 ? (
-              <div className="space-y-2 sm:space-y-3">
-                {reviewQueue.map((project) => (
-                  <div
-                    key={project.id}
-                    className="p-2 sm:p-3 rounded-lg border transition-all group"
-                    style={{
-                      borderColor: 'var(--color-border)',
-                      backgroundColor: 'transparent'
-                    }}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.borderColor = 'var(--color-primary)'
-                      e.currentTarget.style.backgroundColor = 'var(--color-primary-soft)'
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.borderColor = 'var(--color-border)'
-                      e.currentTarget.style.backgroundColor = 'transparent'
-                    }}
-                  >
-                    <div className="flex items-center justify-between mb-1">
-                      <p className="font-medium text-sm sm:text-base line-clamp-1" style={{ color: 'var(--color-text)' }}>
-                        {project.title}
-                      </p>
-                      <button
-                        onClick={() => navigate(`/supervisor/projects/${project.id}`)}
-                        className="btn-primary text-xs px-3 py-1"
-                      >
-                        قيّم الآن
-                      </button>
+            {
+              reviewQueue.length > 0 ? (
+                <div className="space-y-2 sm:space-y-3">
+                  {reviewQueue.map((project) => (
+                    <div
+                      key={project.id}
+                      className="p-2 sm:p-3 rounded-lg border transition-all group"
+                      style={{
+                        borderColor: 'var(--color-border)',
+                        backgroundColor: 'transparent'
+                      }}
+                      onMouseEnter={(e) => {
+                        e.currentTarget.style.borderColor = 'var(--color-primary)'
+                        e.currentTarget.style.backgroundColor = 'var(--color-primary-soft)'
+                      }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.style.borderColor = 'var(--color-border)'
+                        e.currentTarget.style.backgroundColor = 'transparent'
+                      }}
+                    >
+                      <div className="flex items-center justify-between mb-2">
+                        <p className="font-extrabold text-sm sm:text-base group-hover:text-primary transition-colors line-clamp-1" style={{ color: 'var(--color-text)' }}>
+                          {project.title}
+                        </p>
+                        <button
+                          onClick={() => navigate(`/supervisor/projects/${project.id}`)}
+                          className="btn-primary text-[10px] px-3 py-1 font-black uppercase tracking-wider shadow-none hover:shadow-lg active:scale-95"
+                        >
+                          {t('supervisorDashboard.evaluateNow')}
+                        </button>
+                      </div>
+                      <div className="flex items-center justify-between opacity-80 group-hover:opacity-100 transition-opacity">
+                        <span className="text-[10px] font-black uppercase tracking-widest px-3 py-1 rounded-full border border-border/50" style={getStatusColor(project.status)}>
+                          {project.status}
+                        </span>
+                        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-tight">
+                          {project.studentName || t('common.notSpecified')}
+                        </span>
+                      </div>
                     </div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs px-2 py-1 rounded-full" style={getStatusColor(project.status)}>
-                        {project.status}
-                      </span>
-                      <span className="text-xs" style={{ color: 'var(--color-muted)' }}>
-                        {project.studentName || 'غير محدد'}
-                      </span>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <div className="text-center py-6 sm:py-8" style={{ color: 'var(--color-muted)' }}>
-                <Eye className="w-10 h-10 sm:w-12 sm:h-12 mx-auto mb-2" style={{ color: 'var(--color-border)' }} />
-                <p className="text-xs sm:text-sm">لا توجد مشاريع تحتاج مراجعة</p>
-              </div>
-            )}
+                  ))}
+                </div>
+              ) : (
+                <div className="text-center py-6 sm:py-8" style={{ color: 'var(--color-muted)' }}>
+                  <Eye className="w-10 h-10 sm:w-12 sm:h-12 mx-auto mb-2" style={{ color: 'var(--color-border)' }} />
+                  <p className="text-xs sm:text-sm">{t('supervisorDashboard.noPendingReviews')}</p>
+                </div>
+              )
+            }
           </div>
 
           {/* Near Deadlines - spans 1 column */}
-          <div className="lg:col-span-1 card rounded-lg sm:rounded-xl p-3 sm:p-4 lg:p-6">
-            <div className="flex items-center justify-between mb-3 sm:mb-4">
-              <h3 className="text-base sm:text-lg lg:text-xl font-bold flex items-center gap-2" style={{ color: 'var(--color-text)' }}>
-                <Calendar className="w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0" style={{ color: 'var(--color-primary)' }} />
-                <span className="truncate">مواعيد قريبة</span>
+          <div className="lg:col-span-1 card rounded-[2rem] p-8 shadow-sm relative overflow-hidden">
+            <div className="flex items-center justify-between mb-8">
+              <h3 className="text-xl font-black flex items-center gap-3 text-slate-800">
+                <div className="p-2.5 rounded-2xl shadow-inner" style={{ backgroundColor: 'rgba(249, 115, 22, 0.1)', color: 'var(--color-warning)' }}>
+                  <Calendar className="w-5 h-5" />
+                </div>
+                <span>{t('supervisorDashboard.deadlines')}</span>
               </h3>
             </div>
 
-            {nearDeadlines.length > 0 ? (
-              <div className="space-y-2 sm:space-y-3">
-                {nearDeadlines.map((project) => (
-                  <Link
-                    key={project.id}
-                    to={`/supervisor/projects/${project.id}`}
-                    className="block p-2 sm:p-3 rounded-lg border transition-all group"
-                    style={{
-                      borderColor: 'var(--color-border)',
-                      backgroundColor: 'transparent'
-                    }}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.borderColor = 'var(--color-primary)'
-                      e.currentTarget.style.backgroundColor = 'var(--color-primary-soft)'
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.borderColor = 'var(--color-border)'
-                      e.currentTarget.style.backgroundColor = 'transparent'
-                    }}
-                  >
-                    <p className="font-medium text-sm sm:text-base mb-1 line-clamp-1 group-hover:transition-colors" style={{ color: 'var(--color-text)' }}>
-                      {project.title}
-                    </p>
-                    <span className="text-xs" style={{ color: 'var(--color-muted)' }}>
-                      {project.studentName || 'غير محدد'}
-                    </span>
-                  </Link>
-                ))}
-              </div>
-            ) : (
-              <div className="text-center py-6 sm:py-8" style={{ color: 'var(--color-muted)' }}>
-                <Calendar className="w-10 h-10 sm:w-12 sm:h-12 mx-auto mb-2" style={{ color: 'var(--color-border)' }} />
-                <p className="text-xs sm:text-sm">لا توجد مواعيد قريبة</p>
-              </div>
-            )}
+            {
+              nearDeadlines.length > 0 ? (
+                <div className="space-y-2 sm:space-y-3">
+                  {nearDeadlines.map((project) => (
+                    <Link
+                      key={project.id}
+                      to={`/supervisor/projects/${project.id}`}
+                      className="block p-2 sm:p-3 rounded-lg border transition-all group"
+                      style={{
+                        borderColor: 'var(--color-border)',
+                        backgroundColor: 'transparent'
+                      }}
+                      onMouseEnter={(e) => {
+                        e.currentTarget.style.borderColor = 'var(--color-primary)'
+                        e.currentTarget.style.backgroundColor = 'var(--color-primary-soft)'
+                      }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.style.borderColor = 'var(--color-border)'
+                        e.currentTarget.style.backgroundColor = 'transparent'
+                      }}
+                    >
+                      <p className="font-medium text-sm sm:text-base mb-1 line-clamp-1 group-hover:transition-colors" style={{ color: 'var(--color-text)' }}>
+                        {project.title}
+                      </p>
+                      <span className="text-xs" style={{ color: 'var(--color-muted)' }}>
+                        {project.studentName || t('common.notSpecified')}
+                      </span>
+                    </Link>
+                  ))}
+                </div>
+              ) : (
+                <div className="text-center py-6 sm:py-8" style={{ color: 'var(--color-muted)' }}>
+                  <Calendar className="w-10 h-10 sm:w-12 sm:h-12 mx-auto mb-2" style={{ color: 'var(--color-border)' }} />
+                  <p className="text-xs sm:text-sm">{t('supervisorDashboard.noUpcomingDeadlines')}</p>
+                </div>
+              )
+            }
           </div>
         </div>
       </div>
@@ -722,16 +788,53 @@ export default function Dashboard() {
     const recentNotifications = notifications?.slice(0, 3) || []
 
     return (
-      <div className="space-y-4 sm:space-y-6">
-        {/* Welcome Section */}
-        <div className="rounded-lg sm:rounded-xl p-4 sm:p-6 lg:p-8 text-white shadow-lg" style={{ backgroundColor: 'var(--color-primary)' }}>
-          <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold mb-1 sm:mb-2">
-            {t('dashboard.welcome')}, {user?.username || 'User'} 👋
-          </h1>
-          <p className="text-xs sm:text-sm lg:text-base" style={{ color: 'rgba(255, 255, 255, 0.9)' }}>
-            لوحة تحكم الأكاديميين - إدارة المقترحات والتقييمات
-          </p>
-        </div>
+      <div className="space-y-8 animate-in fade-in duration-700">
+        {/* Zen-Style Luxury Hero Header - Staff */}
+        <header className="relative overflow-hidden rounded-[2.5rem] p-6 sm:p-10 lg:p-12 bg-white border border-slate-100 shadow-[0_20px_50px_-12px_rgba(0,0,0,0.05)] group">
+          <div className="absolute inset-0 z-0 overflow-hidden">
+            <div className="absolute top-0 right-0 w-[40rem] h-[40rem] bg-primary/5 rounded-full blur-[120px] animate-pulse"></div>
+            <div className="absolute bottom-0 left-0 w-[30rem] h-[30rem] bg-accent/5 rounded-full blur-[100px] animate-pulse" style={{ animationDelay: '3s' }}></div>
+          </div>
+
+          <div className="relative z-10 flex flex-col xl:flex-row xl:items-center justify-between gap-8">
+            <div className="space-y-5">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-50 border border-slate-100 shadow-sm">
+                <div className="w-1.5 h-1.5 rounded-full bg-primary shadow-[0_0_8px_rgba(59,130,246,0.3)]"></div>
+                <span className="text-[10px] font-bold uppercase tracking-[0.15em] text-slate-500">
+                  {t('dashboard.title')}
+                </span>
+                <span className="w-0.5 h-0.5 rounded-full bg-slate-200"></span>
+                <span className="text-[10px] font-bold text-slate-400">
+                  {new Date().toLocaleDateString(dir === 'rtl' ? 'ar-SA' : 'en-US', { day: 'numeric', month: 'long', year: 'numeric' })}
+                </span>
+              </div>
+
+              <div className="space-y-2">
+                <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-slate-900 leading-tight">
+                  {t('dashboard.welcome')},<br />
+                  <span className="text-primary italic">
+                    {user?.username || 'Staff'}
+                  </span> 👋
+                </h1>
+                <p className="text-sm sm:text-base text-slate-500 max-w-xl font-medium italic opacity-80">
+                  {t('supervisorDashboard.subtitle')}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex gap-4">
+              <div className="hidden sm:flex items-center gap-4 p-5 rounded-2xl bg-slate-50 border border-slate-100">
+                <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary">
+                  <CheckCircle className="w-5 h-5" />
+                </div>
+                <div>
+                  <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{t('supervisorDashboard.kpis.evaluationsThisWeek')}</p>
+                  <p className="text-xl font-black text-slate-800">{thisWeekEvaluations}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </header>
 
         {/* KPIs Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4 lg:gap-6">
@@ -774,7 +877,7 @@ export default function Dashboard() {
             <div className="flex items-center justify-between mb-3 sm:mb-4">
               <h3 className="text-base sm:text-lg lg:text-xl font-bold flex items-center gap-2" style={{ color: 'var(--color-text)' }}>
                 <Eye className="w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0" style={{ color: 'var(--color-primary)' }} />
-                <span className="truncate">قائمة المراجعة</span>
+                <span className="truncate">{t('supervisorDashboard.reviewQueue')}</span>
               </h3>
               <Link
                 to="/supervisor/projects"
@@ -819,7 +922,7 @@ export default function Dashboard() {
                         onClick={() => navigate(`/supervisor/projects/${project.id}`)}
                         className="btn-primary text-xs px-3 py-1"
                       >
-                        قيّم الآن
+                        {t('supervisorDashboard.evaluateNow')}
                       </button>
                     </div>
                     <div className="flex items-center justify-between">
@@ -827,7 +930,7 @@ export default function Dashboard() {
                         {project.status}
                       </span>
                       <span className="text-xs" style={{ color: 'var(--color-muted)' }}>
-                        {project.studentName || 'غير محدد'}
+                        {project.studentName || t('common.notSpecified')}
                       </span>
                     </div>
                   </div>
@@ -836,7 +939,7 @@ export default function Dashboard() {
             ) : (
               <div className="text-center py-6 sm:py-8" style={{ color: 'var(--color-muted)' }}>
                 <Eye className="w-10 h-10 sm:w-12 sm:h-12 mx-auto mb-2" style={{ color: 'var(--color-border)' }} />
-                <p className="text-xs sm:text-sm">لا توجد مشاريع تحتاج مراجعة</p>
+                <p className="text-xs sm:text-sm">{t('supervisorDashboard.noPendingReviews')}</p>
               </div>
             )}
           </div>
@@ -846,7 +949,7 @@ export default function Dashboard() {
             <div className="flex items-center justify-between mb-3 sm:mb-4">
               <h3 className="text-base sm:text-lg lg:text-xl font-bold flex items-center gap-2" style={{ color: 'var(--color-text)' }}>
                 <Calendar className="w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0" style={{ color: 'var(--color-primary)' }} />
-                <span className="truncate">مواعيد قريبة</span>
+                <span className="truncate">{t('supervisorDashboard.deadlines')}</span>
               </h3>
             </div>
 
@@ -874,7 +977,7 @@ export default function Dashboard() {
                       {project.title}
                     </p>
                     <span className="text-xs" style={{ color: 'var(--color-muted)' }}>
-                      {project.studentName || 'غير محدد'}
+                      {project.studentName || t('common.notSpecified')}
                     </span>
                   </Link>
                 ))}
@@ -882,7 +985,7 @@ export default function Dashboard() {
             ) : (
               <div className="text-center py-6 sm:py-8" style={{ color: 'var(--color-muted)' }}>
                 <Calendar className="w-10 h-10 sm:w-12 sm:h-12 mx-auto mb-2" style={{ color: 'var(--color-border)' }} />
-                <p className="text-xs sm:text-sm">لا توجد مواعيد قريبة</p>
+                <p className="text-xs sm:text-sm">{t('supervisorDashboard.noUpcomingDeadlines')}</p>
               </div>
             )}
           </div>
@@ -903,28 +1006,32 @@ export default function Dashboard() {
       value: students?.length || 0,
       icon: Users,
       link: '/students',
-      permission: 'Students.Read'
+      permission: 'Students.Read',
+      color: 'primary'
     },
     {
       title: t('dashboard.stats.activeProjects'),
       value: activeProjects,
       icon: FolderKanban,
       link: '/projects',
-      permission: 'Projects.Read'
+      permission: 'Projects.Read',
+      color: 'accent'
     },
     {
       title: t('dashboard.stats.completedProjects'),
       value: completedProjects,
       icon: TrendingUp,
       link: '/projects',
-      permission: 'Projects.Read'
+      permission: 'Projects.Read',
+      color: 'success'
     },
     {
-      title: 'المقترحات الجديدة',
+      title: t('dashboard.stats.proposals'),
       value: newProposals,
       icon: FileText,
       link: '/proposals',
-      permission: 'Proposals.Read'
+      permission: 'Proposals.Read',
+      color: 'warning'
     },
   ]
 
@@ -932,45 +1039,74 @@ export default function Dashboard() {
   const recentNotifications = notifications?.slice(0, 5) || []
 
   return (
-    <div className="space-y-4 sm:space-y-6">
-      {/* Welcome Section */}
-      <div className="rounded-lg sm:rounded-xl p-4 sm:p-6 lg:p-8 text-white shadow-lg" style={{ backgroundColor: 'var(--color-primary)' }}>
-        <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold mb-1 sm:mb-2">
-          {t('dashboard.welcome')}, {user?.username || 'User'} 👋
-        </h1>
-        <p className="text-xs sm:text-sm lg:text-base" style={{ color: 'rgba(255, 255, 255, 0.9)' }}>
-          {t('dashboard.title')}
-        </p>
-      </div>
+    <div className="space-y-8 animate-in fade-in duration-700">
+      {/* Zen-Style Luxury Hero Header - Admin */}
+      <header className="relative overflow-hidden rounded-[2.5rem] p-6 sm:p-10 lg:p-12 bg-white border border-slate-100 shadow-[0_20px_50px_-12px_rgba(0,0,0,0.05)] group">
+        <div className="absolute inset-0 z-0 overflow-hidden">
+          <div className="absolute top-0 right-0 w-[40rem] h-[40rem] bg-primary/5 rounded-full blur-[120px] animate-pulse"></div>
+          <div className="absolute bottom-0 left-0 w-[30rem] h-[30rem] bg-accent/5 rounded-full blur-[100px] animate-pulse" style={{ animationDelay: '3s' }}></div>
+        </div>
 
-      {/* Stats Grid */}
+        <div className="relative z-10 flex flex-col xl:flex-row xl:items-center justify-between gap-8">
+          <div className="space-y-5">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-50 border border-slate-100 shadow-sm">
+              <div className="w-1.5 h-1.5 rounded-full bg-primary shadow-[0_0_8px_rgba(59,130,246,0.3)]"></div>
+              <span className="text-[10px] font-bold uppercase tracking-[0.15em] text-slate-500">
+                {t('dashboard.title')}
+              </span>
+              <span className="w-0.5 h-0.5 rounded-full bg-slate-200"></span>
+              <span className="text-[10px] font-bold text-slate-400">
+                {new Date().toLocaleDateString(dir === 'rtl' ? 'ar-SA' : 'en-US', { day: 'numeric', month: 'long', year: 'numeric' })}
+              </span>
+            </div>
+
+            <div className="space-y-2">
+              <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-slate-900 leading-tight">
+                {t('dashboard.welcome')},<br />
+                <span className="text-primary italic">
+                  {user?.username || 'Admin'}
+                </span> 👋
+              </h1>
+              <p className="text-sm sm:text-base text-slate-500 max-w-xl font-medium italic opacity-80">
+                {t('adminDashboard.subtitle')}
+              </p>
+            </div>
+          </div>
+        </div>
+      </header>
+
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4 lg:gap-6">
         {adminKPIs.map((stat) => {
           const Icon = stat.icon
+          const colorVar = `var(--color-${stat.color})`
+
           return (
             <Link
               key={stat.title}
               to={stat.link}
-              className="group card rounded-lg sm:rounded-xl p-3 sm:p-4 lg:p-6 shadow-md hover:shadow-xl transition-all duration-300"
-              style={{
-                borderColor: 'var(--color-border)'
-              }}
+              className="group card rounded-3xl p-5 sm:p-6 shadow-sm hover:shadow-xl transition-all duration-500 border border-slate-100 hover:scale-[1.02]"
               onMouseEnter={(e) => {
-                e.currentTarget.style.borderColor = 'var(--color-primary)'
+                e.currentTarget.style.borderColor = colorVar
               }}
               onMouseLeave={(e) => {
                 e.currentTarget.style.borderColor = 'var(--color-border)'
               }}
             >
-              <div className="flex items-center justify-between mb-3 sm:mb-4">
-                <div className="p-2 sm:p-3 rounded-lg group-hover:scale-110 transition-transform" style={{ backgroundColor: 'var(--color-primary)' }}>
-                  <Icon className="w-4 h-4 sm:w-5 sm:h-5 lg:w-6 lg:h-6 text-white" />
+              <div className="flex items-center justify-between mb-5">
+                <div
+                  className="w-12 h-12 rounded-2xl flex items-center justify-center group-hover:scale-110 transition-transform duration-500"
+                  style={{
+                    backgroundColor: stat.color === 'primary' ? 'var(--color-primary-soft)' : `${colorVar}15`,
+                    color: colorVar
+                  }}
+                >
+                  <Icon className="w-6 h-6" />
                 </div>
-                <ArrowRight className={`w-3 h-3 sm:w-4 sm:h-4 transition-colors ${isRTL ? 'rotate-180' : ''}`} style={{ color: 'var(--color-muted)' }} />
+                <ArrowRight className={`w-4 h-4 transition-all group-hover:translate-x-1 ${isRTL ? 'rotate-180 group-hover:-translate-x-1' : ''}`} style={{ color: 'var(--color-muted)' }} />
               </div>
               <div>
-                <p className="text-xs sm:text-sm mb-1 line-clamp-1" style={{ color: 'var(--color-muted)' }}>{stat.title}</p>
-                <p className="text-xl sm:text-2xl lg:text-3xl font-bold" style={{ color: 'var(--color-text)' }}>{stat.value}</p>
+                <p className="text-[10px] font-black uppercase tracking-[0.1em] mb-1.5 opacity-60" style={{ color: 'var(--color-muted)' }}>{stat.title}</p>
+                <p className="text-2xl sm:text-3xl font-black text-slate-800">{stat.value}</p>
               </div>
             </Link>
           )

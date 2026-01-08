@@ -1,16 +1,16 @@
 {
   "auth": {
-   "validation": {
-    "required": "This field is required",
-    "invalidEmail": "Invalid email address",
-    "passwordEmpty": "Password cannot be empty",
-    "passwordMinLength": "Password must be at least 8 characters",
-    "passwordUppercase": "Password must contain at least one uppercase letter",
-    "passwordLowercase": "Password must contain at least one lowercase letter",
-    "passwordDigit": "Password must contain at least one digit",
-    "passwordSpecialChar": "Password must contain at least one special character",
-    "fixErrors": "Please fix the errors in the form"
-  },
+    "validation": {
+      "required": "This field is required",
+      "invalidEmail": "Invalid email address",
+      "passwordEmpty": "Password cannot be empty",
+      "passwordMinLength": "Password must be at least 8 characters",
+      "passwordUppercase": "Password must contain at least one uppercase letter",
+      "passwordLowercase": "Password must contain at least one lowercase letter",
+      "passwordDigit": "Password must contain at least one digit",
+      "passwordSpecialChar": "Password must contain at least one special character",
+      "fixErrors": "Please fix the errors in the form"
+    },
     "login": {
       "title": "Login",
       "welcome": "Welcome to Sila System",
@@ -95,7 +95,10 @@
     "collapse": "Collapse",
     "next": "Next",
     "previous": "Previous",
-    "printReport":"Print Report"
+    "printReport": "Print Report",
+    "primary": "Primary",
+    "notSpecified": "Not Specified",
+    "deliverables": "Deliverables"
   },
   "api": {
     "errors": {
@@ -108,6 +111,9 @@
   "dashboard": {
     "title": "Dashboard",
     "welcome": "Welcome",
+    "morning": "Good morning",
+    "afternoon": "Good afternoon",
+    "evening": "Good evening",
     "stats": {
       "colleges": "Colleges",
       "departments": "Departments",
@@ -213,6 +219,47 @@
         }
       }
     }
+  },
+  "studentDashboard": {
+    "projectStatus": "Project Status",
+    "projectName": "Project Name",
+    "supervisorName": "Supervisor Name",
+    "progress": "Progress",
+    "timeline": "Project Timeline",
+    "upcomingActions": "Upcoming Actions",
+    "noUpcomingActions": "No upcoming tasks",
+    "projectOverview": "Project Overview",
+    "status": {
+      "noProject": "No active project",
+      "inProgress": "Project in Progress",
+      "completed": "Project Completed",
+      "pending": "Awaiting Approval"
+    },
+    "timelineSteps": {
+      "proposal": "Proposal",
+      "team": "Team Formation",
+      "supervisor": "Supervisor Assignment",
+      "execution": "Execution Phase",
+      "defense": "Final Defense"
+    },
+    "viewProject": "View Project Details",
+    "submitDeliverable": "Submit New Task",
+    "daysRemaining": "{days} days remaining"
+  },
+  "supervisorDashboard": {
+    "subtitle": "Supervisor Dashboard - Manage Projects and Evaluations",
+    "kpis": {
+      "activeProjects": "Active Projects",
+      "pendingReviews": "Pending Reviews",
+      "overdue": "Overdue",
+      "evaluationsThisWeek": "Evaluations This Week"
+    },
+    "reviewQueue": "Review Queue",
+    "deadlines": "Upcoming Deadlines",
+    "evaluateNow": "Evaluate Now",
+    "ongoing": "Ongoing",
+    "noUpcomingDeadlines": "No upcoming deadlines",
+    "noPendingReviews": "No pending reviews"
   },
   "adminDashboard": {
     "title": "System Admin Dashboard",
@@ -348,6 +395,7 @@
         "title": "Stage 2: Create Team",
         "shortTitle": "Team",
         "description": "Create a team for the project",
+        "projectInfo": "Team Setup",
         "members": "Members",
         "messages": {
           "errorNotFinshedPart1": "You must complete the team first. The team needs ",
@@ -676,13 +724,6 @@
   "supervisor": {
     "projectsTitle": "Supervised Projects",
     "projectsDescription": "Track and review all projects you supervise",
-    "dashboard": {
-      "pendingDiscussions": {
-        "title": "Pending Discussions",
-        "noDiscussions": "No pending discussions for your projects",
-        "viewAll": "View All"
-      }
-    },
     "projectTabs": "Project Categories",
     "allProjects": "All Projects",
     "pendingApproval": "Pending",
@@ -760,6 +801,11 @@
         "pendingReview": "Under Review",
         "lastActivity": "Last Activity",
         "noActivity": "None"
+      },
+      "pendingDiscussions": {
+        "title": "Pending Discussions",
+        "noDiscussions": "No pending discussions for your projects",
+        "viewAll": "View All"
       },
       "tabs": {
         "review": "Review Queue",
@@ -1043,7 +1089,6 @@
     "delete": "Delete College",
     "code": "Code",
     "name": "Name",
-   
     "countDepartments": "Count of Departments",
     "namePlaceholder": "Example: Computer Science, Information Technology, etc.",
     "codePlaceholder": "Example: CS, IT, etc.",
@@ -1089,7 +1134,7 @@
       }
     }
   },
-   "departments": {
+  "departments": {
     "title": "Department Management",
     "description": "Management and organization of departments in the collage",
     "create": "Create Department",
@@ -1098,7 +1143,7 @@
     "delete": "Delete Department",
     "code": "Code",
     "name": "Name",
-     "collegeName": "College",
+    "collegeName": "College",
     "countStudents": "Count of Students",
     "selectCollege": "Select the college",
     "namePlaceholder": "Example: Computer Science, Information Technology, etc.",
@@ -1124,8 +1169,8 @@
     "departments": "Departments",
     "messages": {
       "mustChooseCollege": "You are must selecting college",
-       "error": "Erorr when fetch data",
-       "notAuthorized": "You do not have permission",
+      "error": "Erorr when fetch data",
+      "notAuthorized": "You do not have permission",
       "create": {
         "success": "Department created successfully",
         "notAuthorized": "You are not authorized to create departments",
@@ -1146,7 +1191,7 @@
       }
     }
   },
-   "staffs": {
+  "staffs": {
     "title": "Faculty  Management",
     "description": "Departmental management and organization of faculty members",
     "create": "Create Employee",
@@ -1156,7 +1201,7 @@
     "name": "Name",
     "number": "The Number",
     "email": "Email",
-     "dept": "Department",
+    "dept": "Department",
     "countStudents": "Count of Students",
     "selectDepartment": "Select the department",
     "namePlaceholder": "Example: Computer Science, Information Technology, etc.",
@@ -1182,8 +1227,8 @@
     "departments": "Employees",
     "messages": {
       "mustChooseCollege": "You are must selecting employee",
-       "error": "Erorr when fetch data",
-       "notAuthorized": "You do not have permission",
+      "error": "Erorr when fetch data",
+      "notAuthorized": "You do not have permission",
       "create": {
         "success": "Employee created successfully",
         "notAuthorized": "You are not authorized to create employees",
@@ -1259,16 +1304,16 @@
     "description": "Manage and organize students registered in departments",
     "addNew": "Add New Student",
     "edit": "Edit Student",
-     "delete": "Delete Student",
+    "delete": "Delete Student",
     "noStudents": "No students found",
     "startAdding": "Start by adding a new student",
     "loading": "Loading...",
     "notSpecified": "Not specified",
-    "reportTitle":"Departments Students Report",
+    "reportTitle": "Departments Students Report",
     "reportSubtitle": "Student Report",
     "departments": "Department ",
-    "printDate":"Print Date",
-     "searchPlaceholder": "Search by number, name, email or department name...",
+    "printDate": "Print Date",
+    "searchPlaceholder": "Search by number, name, email or department name...",
     "table": {
       "studentNumber": "Student ID",
       "name": "Name",
@@ -1391,7 +1436,7 @@
       "members": "Team Members",
       "requests": "Requests Join ",
       "invitations": "Invitations  Join",
-      "info":"Team Info"
+      "info": "Team Info"
     },
     "assignLeaderButton": "Assign Leader",
     "warning": {
@@ -1430,7 +1475,6 @@
     },
     "copied": "Copied",
     "copy": "Copy",
-    "copyLink": "Copy link",
     "copySuccess": "Copied"
   },
   "admin": {
@@ -1554,12 +1598,12 @@
       "filterDepartment": "Filter by Department",
       "allDepartments": "All Departments",
       "reportTitle": "Departments Graduation Projects Report ",
-      "departments":"Department",
+      "departments": "Department",
       "printDate": "Print Date",
       "departmentLabel": "Department",
       "notSpecified": "Not specified",
       "supervisorsCount": "{{count}} supervisor(s)",
-      "reportSubtitle":"Graduation Projects Report",
+      "reportSubtitle": "Graduation Projects Report",
       "tooltips": {
         "changeStatus": "Change Status",
         "edit": "Edit",
