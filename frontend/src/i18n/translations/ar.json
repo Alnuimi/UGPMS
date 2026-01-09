@@ -125,6 +125,31 @@
       "teams": "الفرق",
       "proposals": "المقترحات"
     },
+    "projects":{
+      "status":{
+        "Draft": "مسودة📝",
+        "Submitted": "تم تقديمه📤",
+        "UnderReview": "موافقة مبدائية⏳",
+        "Approved": "موافقة نهائية✅🎉",
+        "Rejected": "مرفوض❌",
+        "InProgress": "🚀 جارٍ العمل عليه",
+        "ScheduledForDiscussion": "مُقرر للمناقشة📅",
+        "Defended":  "تمت المناقشة🎓",
+        "Completed": "مكتمل🏆"
+      },
+      "statusWithPutIcon": {
+        "Draft": "المشروع ما زال مسودة ولم يتم تقديمه بعد",
+        "Submitted": "تم تقديم المشروع وهو بانتظار المراجعة",
+        "UnderReview": "المشروع تحت المراجعة وحصل على موافقة مبدئية",
+        "Approved": "تمت الموافقة النهائية على المشروع",
+        "Rejected": "تم رفض المشروع",
+        "InProgress": "يتم العمل على المشروع حاليًا",
+        "ScheduledForDiscussion": "تم تحديد موعد لمناقشة المشروع",
+        "Defended": "تمت مناقشة المشروع",
+        "Completed": "تم إنجاز المشروع بالكامل"
+      }
+
+    },
     "recentProjects": "آخر المشاريع",
     "recentNotifications": "آخر الإشعارات",
     "noProjects": "لا توجد مشاريع",
@@ -224,6 +249,7 @@
     "projectStatus": "حالة المشروع",
     "projectName": "اسم المشروع",
     "supervisorName": "اسم المشرف",
+    "deliverCount": "ملخص التسليمات",
     "progress": "الإنجاز",
     "timeline": "الجدول الزمني للمشروع",
     "upcomingActions": "الإجراءات القادمة",
@@ -236,10 +262,11 @@
       "pending": "بانتظار الاعتماد"
     },
     "timelineSteps": {
-      "proposal": "تقديم المقترح",
-      "team": "تشكيل الفريق",
-      "supervisor": "تعيين المشرف",
-      "execution": "مرحلة التنفيذ",
+      "building": "التأسيس",
+      "approvals": "الموافقات",
+      "implementation":"التنفيذ",
+      "discussion":"المناقشة",
+      "end": "الإنهاء",
       "defense": "المناقشة النهائية"
     },
     "viewProject": "عرض تفاصيل المشروع",
@@ -369,6 +396,9 @@
     "title": "دورة حياة مشروع التخرج",
     "description": "إدارة جميع مراحل دورة حياة مشروع التخرج",
     "nextStep": "الانتقال للمرحلة التالية",
+    "completeSteps": "مراحل مكتمله",
+    "theStep": "المرحلة",
+    "from": "من",
     "step": {
       "messages": {
         "completePreviousStep": "يجب إكمال المرحلة الحالية أولاً قبل الانتقال إلى هذه المرحلة"
@@ -498,10 +528,11 @@
           "pendingApproval": " بانتظار موافقة المشرف",
           "okStart": "المشروع جاهز للبدء",
           "approved": "تمت الموافقة على المشرف",
-          "rejected": "تم رفض المشرف"
+          "rejected": "رفض المشرف طلب الاشراف"
         },
         "waitingApproval": "إرسال طلب الإشراف للمشرف المقترح",
-        "mustApproveDepartmentHead": " يجب الحصول على موافقة رئيس القسم أولا"
+        "mustApproveDepartmentHead": " يجب الحصول على موافقة رئيس القسم أولا",
+        "mustchangeSupervisor": " يجب تعيين مشرف اخر"
       },
       "startProject": {
         "title": "المرحلة 8: بدء المشروع",

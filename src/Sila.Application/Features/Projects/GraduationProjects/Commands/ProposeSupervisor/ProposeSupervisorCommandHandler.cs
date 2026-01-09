@@ -69,11 +69,12 @@ internal sealed class ProposeSupervisorCommandHandler : IRequestHandler<ProposeS
 
         // التحقق من Domain Logic أولاً (بدون إضافة إلى collection)
         if (project.Status != Domain.Projects.ValueObjects.ProjectStatus.Draft && 
-            project.Status != Domain.Projects.ValueObjects.ProjectStatus.Submitted)
+            project.Status != Domain.Projects.ValueObjects.ProjectStatus.Submitted
+            && (project.Supervisors.Count != 0))
         {
             return Result.Failure<Unit>(Error.Validation(
                 "GraduationProject.InvalidStatus",
-                $"Cannot propose supervisor for project with status {project.Status.Value}",
+                $"Cannot propose supervisor for project with status {project.Supervisors.Count} {project.Status.Value}",
                 "Supervisor can only be proposed for projects in Draft or Submitted status."
             ));
         }

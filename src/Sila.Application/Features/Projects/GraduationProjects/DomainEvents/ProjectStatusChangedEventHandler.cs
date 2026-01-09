@@ -2,6 +2,7 @@ using MediatR;
 using Microsoft.Extensions.Logging;
 using Sila.Application.Common.Interfaces;
 using Sila.Application.Common.Notifications;
+using Sila.Domain.Academic.Repositories;
 using Sila.Domain.Common.Entities;
 using Sila.Domain.Common.Repositories;
 using Sila.Domain.Common.ValueObjects;
@@ -23,6 +24,7 @@ internal sealed class ProjectStatusChangedEventHandler
     private readonly IGraduationProjectRepository _projectRepository;
     private readonly ITeamRepository _teamRepository;
     private readonly IUserRepository _userRepository;
+    
     private readonly INotificationRepository _notificationRepository;
     private readonly INotificationService _notificationService;
     private readonly IUnitOfWork _unitOfWork;
@@ -40,6 +42,7 @@ internal sealed class ProjectStatusChangedEventHandler
         _projectRepository = projectRepository;
         _teamRepository = teamRepository;
         _userRepository = userRepository;
+        
         _notificationRepository = notificationRepository;
         _notificationService = notificationService;
         _unitOfWork = unitOfWork;
@@ -89,6 +92,8 @@ internal sealed class ProjectStatusChangedEventHandler
         var (title, message, notificationType) = GetNotificationContent(notification, project.Title.Value);
 
         var notifiedCount = 0;
+        
+        
 
         // Send notification to all team members
         foreach (var member in team.Members)

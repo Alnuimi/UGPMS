@@ -13,6 +13,7 @@ public class UniversityStaff : BaseEntity
     public string Email { get; private set; }
     public AcademicRank AcademicRank { get; private set; }
     public Guid DepartmentId { get; private set; }
+    public bool IsHead {get; private set;}
 
     // Private constructor for EF Core
     private UniversityStaff()
@@ -49,6 +50,7 @@ public class UniversityStaff : BaseEntity
         Email = email;
         AcademicRank = academicRank;
         DepartmentId = departmentId;
+        IsHead = false;
     }
 
     // Private constructor for EF Core reconstruction
@@ -77,6 +79,7 @@ public class UniversityStaff : BaseEntity
         Email = email;
         AcademicRank = academicRank;
         DepartmentId = departmentId;
+        IsHead = false;
     }
 
     /// <summary>

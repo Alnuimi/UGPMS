@@ -50,23 +50,31 @@ export default function TeamModal({ onClose }: TeamModalProps) {
       role="dialog"
       aria-modal="true"
       aria-labelledby="team-modal-title"
+     
     >
-      <div className="bg-white border border-slate-200 rounded-[1.5rem] shadow-2xl w-full max-w-sm transform transition-all animate-in zoom-in-95 duration-500">
+      <div className="bg-white border border-slate-200 rounded-[1.5rem] shadow-2xl w-full max-w-sm transform transition-all animate-in zoom-in-95 duration-500"
+       style={{backgroundColor: 'var(--color-surface)', borderColor: 'var(--color-border)'}}
+      >
         {/* Simple Header with Close Button */}
         <div className="px-8 pt-8 pb-2 flex justify-between items-start">
           <div className="space-y-1">
-            <h3 id="team-modal-title" className="text-xl font-bold text-slate-800">
+            <h3 id="team-modal-title" className="text-xl font-bold text-slate-800"
+            style={{color: 'var(--color-text)'}}
+            >
               {t('projectLifecycle.step.team.createTeam')}
             </h3>
-            <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">
+            <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest"
+               style={{color: 'var(--color-mute)'}}
+            >
               {t('projectLifecycle.step.team.projectInfo')}
             </p>
           </div>
           <button
             ref={closeButtonRef}
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-300 hover:text-slate-500 hover:bg-slate-50 transition-colors"
+            className="p-1.5 rounded-lg text-slate-300 hover:text-slate-500 hover:bg-slate-100 transition-colors"
             aria-label={t('common.close')}
+            style={{backgroundColor: 'var(--color-warning)'}}
           >
             <X className="w-5 h-5" />
           </button>
@@ -75,13 +83,16 @@ export default function TeamModal({ onClose }: TeamModalProps) {
         <form onSubmit={handleSubmit} className="p-8 space-y-8" aria-busy={createMutation.isLoading}>
           {/* Calm Info Section */}
           <div className="space-y-5 text-center px-2">
-            <p className="text-[13.5px] leading-relaxed text-slate-600 font-medium">
+            <p className="text-[13.5px] leading-relaxed text-slate-600 font-medium"
+              style={{color: 'var(--color-text)'}}
+            >
               {t('projectLifecycle.step.team.messages.noteCreateTeam')}
             </p>
 
             <div className="inline-flex items-center gap-2 py-1.5 px-4 rounded-full bg-emerald-50 border border-emerald-100/50 mx-auto">
               <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.4)]"></div>
-              <span className="text-[10px] font-bold text-emerald-600 uppercase tracking-wider">
+              <span className="text-[10px] font-bold text-emerald-600 uppercase tracking-wider"
+             >
                 {t('projectLifecycle.step.team.messages.createTeamInfo')}
               </span>
             </div>
@@ -91,14 +102,14 @@ export default function TeamModal({ onClose }: TeamModalProps) {
           <div className="flex flex-col gap-3 pt-2">
             <button
               type="submit"
-              className={`h-11 rounded-xl bg-blue-600 text-white text-sm font-bold flex items-center justify-center gap-2 shadow-lg shadow-blue-200 transition-all duration-300 ${createMutation.isLoading ? 'opacity-50 cursor-not-allowed' : 'hover:bg-blue-700 active:scale-95'}`}
+              className={`h-11 rounded-xl bg-blue-600 text-white text-sm font-bold flex items-center justify-center gap-2 shadow-lg transition-all duration-300 ${createMutation.isLoading ? 'opacity-50 cursor-not-allowed' : 'hover:bg-blue-700 active:scale-95'}`}
               disabled={createMutation.isLoading}
             >
               {createMutation.isLoading ? (
                 <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
               ) : (
                 <>
-                  <Plus className="w-4 h-4" strokeWidth={3} />
+                  <Plus className="w-4 h-4" strokeWidth={3}  />
                   <span>{t('projectLifecycle.step.team.create')}</span>
                 </>
               )}
@@ -107,6 +118,7 @@ export default function TeamModal({ onClose }: TeamModalProps) {
             <button
               type="button"
               onClick={onClose}
+              style={{backgroundColor: 'var(--color-warning)'}}
               className="h-11 rounded-xl border border-slate-200 text-slate-500 text-sm font-bold hover:bg-slate-50 hover:text-slate-700 transition-all duration-300"
             >
               <span>{t('common.cancel')}</span>

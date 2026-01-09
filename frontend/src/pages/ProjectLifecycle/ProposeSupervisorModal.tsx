@@ -78,15 +78,18 @@ export default function ProposeSupervisorModal({ project, staff, onClose }: Prop
   }
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+    <div className="fixed inset-0 bg-slate-900/10 backdrop-blur-sm flex items-center justify-center z-50 p-4 animate-in fade-in duration-300">
       <div className="card rounded-2xl shadow-2xl w-full max-w-md transform transition-all border" style={{ borderColor: 'var(--color-border)' }}>
-        <div className="px-6 py-4 rounded-t-2xl relative overflow-hidden" style={{ backgroundColor: 'var(--color-primary)' }}>
-          <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent"></div>
+        <div className="px-6 py-4 rounded-t-2xl relative overflow-hidden" >
+          <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent" style={{ backgroundColor: 'var(--color-surface-2)' }}></div>
           <div className="flex justify-between items-center relative z-10">
-            <h3 className="text-xl font-bold text-white drop-shadow-lg">{t('projectLifecycle.step.proposeSupervisor.proposeSupervisor')}</h3>
+            <h3 className="text-xl font-bold"
+            style={{color: 'var(--color-text)'}}
+            >{t('projectLifecycle.step.proposeSupervisor.proposeSupervisor')}</h3>
             <button 
               onClick={onClose} 
               className="text-white hover:bg-white/20 rounded-xl p-2 transition-all duration-200 hover:scale-110 backdrop-blur-sm border border-white/30"
+              style={{backgroundColor: 'var(--color-warning)'}}
             >
               <X className="w-5 h-5" />
             </button>
@@ -94,7 +97,7 @@ export default function ProposeSupervisorModal({ project, staff, onClose }: Prop
         </div>
 
         <form onSubmit={handleSubmit} className="p-6 space-y-6">
-          <div className="rounded-lg p-4 border" style={{ backgroundColor: 'var(--color-primary-soft)', borderColor: 'var(--color-primary)' }}>
+          <div className="rounded-lg p-4 border" style={{ backgroundColor: 'var(--color-primary-soft)', borderColor: 'var(--color-surface-2)' }}>
             <p className="text-sm font-semibold mb-2" style={{ color: 'var(--color-primary-dark)' }}>{t('projectLifecycle.step.proposeSupervisor.titleProject')}</p>
             <p style={{ color: 'var(--color-text)' }}>{project.title}</p>
           </div>
@@ -241,14 +244,14 @@ export default function ProposeSupervisorModal({ project, staff, onClose }: Prop
               type="button" 
               onClick={onClose} 
               className={`px-6 py-2 rounded-lg font-medium ${isRTL ? 'order-2' : 'order-1'}`}
-              style={{ backgroundColor: 'var(--color-surface)', color: 'var(--color-text)', border: '1px solid var(--color-border)', minWidth: '110px' }}
+              style={{ backgroundColor: 'var(--color-warning)', color: 'var(--color-text)', border: '1px solid var(--color-border)', minWidth: '110px' }}
             >
               {t('common.cancel')}
             </button>
             <button
               type="submit"
               className={`btn-primary px-6 shadow-lg hover:shadow-xl transition-shadow ${isRTL ? 'order-1' : 'order-2'}`}
-              style={{ minWidth: '110px' }}
+              style={{ minWidth: '110px', backgroundColor: 'var(--color-primary-dark)' }}
               disabled={proposeMutation.isLoading}
             >
               {proposeMutation.isLoading ? 

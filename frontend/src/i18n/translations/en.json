@@ -125,6 +125,31 @@
       "teams": "Teams",
       "proposals": "Proposals"
     },
+    "projects":{
+      "status":{
+        "Draft": "Draft📝",
+        "Submitted": "Submitted📤",
+        "UnderReview": "UnderReview⏳",
+        "Approved": "Approved✅🎉",
+        "Rejected": "Rejected❌",
+        "InProgress": "InProgress🚀",
+        "ScheduledForDiscussion": "Discussion📅",
+        "Defended":  "Defended🎓",
+        "Completed": "Completed🏆"
+      },
+      "statusWithPutIcon": {
+        "Draft": "Not submitted",
+        "Submitted": "Waiting review",
+        "UnderReview": "Pre-approved",
+        "Approved": "Approved",
+        "Rejected": "Rejected",
+        "InProgress": "In progress",
+        "ScheduledForDiscussion": "Discussion scheduled",
+        "Defended": "Discussed",
+        "Completed": "Completed"
+      }
+
+    },
     "recentProjects": "Recent Projects",
     "recentNotifications": "Recent Notifications",
     "noProjects": "No projects available",
@@ -236,11 +261,12 @@
       "pending": "Awaiting Approval"
     },
     "timelineSteps": {
-      "proposal": "Proposal",
-      "team": "Team Formation",
-      "supervisor": "Supervisor Assignment",
+      "building": "Building",
+      "approvals": "Approvals",
+      "implementation": "Implementation",
+      "discussion": "Discussion",
       "execution": "Execution Phase",
-      "defense": "Final Defense"
+      "end": "Final"
     },
     "viewProject": "View Project Details",
     "submitDeliverable": "Submit New Task",
@@ -369,6 +395,9 @@
     "title": "Project Lifecycle Management",
     "description": "Manage and track the lifecycle of graduation projects",
     "nextStep": "Next Step",
+    "theStep": "Step",
+    "from": "From",
+    "completeSteps": "Completed stages",
     "step": {
       "messages": {
         "completePreviousStep": "You must complete the current step first before moving to this step"
@@ -502,7 +531,8 @@
           "rejected": "Supervisor Rejected"
         },
         "waitingApproval": "Send Supervision Request to Proposed Supervisor",
-        "mustApproveDepartmentHead": "Department head approval must be obtained first"
+        "mustApproveDepartmentHead": "Department head approval must be obtained first",
+        "mustchangeSupervisor": "Another supervisor must be appointed."
       },
       "startProject": {
         "title": "Stage 8: Start Project",

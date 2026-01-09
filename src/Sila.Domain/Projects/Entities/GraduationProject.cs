@@ -299,8 +299,12 @@ public class GraduationProject : AggregateRoot
         var supervisor = _supervisors.FirstOrDefault(s => s.StaffId == staffId);
         if (supervisor == null)
             throw new InvalidOperationException("Supervisor not found in this project");
-
+        
+        if (!TeamId.HasValue)
+            throw new InvalidOperationException("Team not found in this project");
         _supervisors.Remove(supervisor);
+        AddDomainEvent(new SupervisorRejectedEvent(Id,staffId,TeamId.Value,Title.Value));
+        //AddDomainEvent(new ProjectStatusChangedEvent(Id, ProjectStatus, newStatus.Value, DateTime.UtcNow));
         MarkAsUpdated();
     }
 

@@ -158,7 +158,7 @@ const buildSteps = (tr?: (key: string) => string): StepInfo[] => {
       shortTitle: translate('projectLifecycle.step.completion.shortTitle'),
       description: translate('projectLifecycle.step.completion.description'),
       icon: Award,
-      phase: 4
+      phase: 5
     }
   ]
 }
@@ -174,10 +174,11 @@ let STEPS: StepInfo[] = buildSteps()
 
 // Group steps by phase
 const PHASES = [
-  { id: 1, title: 'التأسيس', steps: ['proposal', 'team', 'selectProposal'] },
-  { id: 2, title: 'الموافقات', steps: ['proposeSupervisor', 'submitProposal', 'departmentHeadApproval', 'supervisorApproval'] },
-  { id: 3, title: 'التنفيذ', steps: ['startProject', 'deliverables', 'evaluation'] },
-  { id: 4, title: 'الإنهاء', steps: ['scheduleDiscussion', 'completion'] }
+  { key:'building',id: 1, title: 'التأسيس', steps: ['proposal', 'team', 'selectProposal'] },
+  { key:'approvals',id: 2, title: 'الموافقات', steps: ['proposeSupervisor', 'submitProposal', 'departmentHeadApproval', 'supervisorApproval'] },
+  { key:'implementation',id: 3, title: 'التنفيذ', steps: ['startProject', 'deliverables', 'evaluation'] },
+  { key:'discussion',id: 4, title: 'المناقشة', steps: ['scheduleDiscussion'] },
+  { key:'building',id: 5, title: 'الإنهاء', steps: ['scheduleDiscussion', 'completion'] }
 ]
 // Utilities to allow injecting a translator at runtime and to update STEPS/PHASES
 export function initializeProjectLifecycleTranslations(t?: (key: string) => string) {
@@ -729,51 +730,38 @@ export default function ProjectLifecyclePage() {
       {/* Compact Header with Progress */}
       <div 
         className="rounded-2xl p-6"
-        style={{ 
-          background: 'linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 100%)',
-          boxShadow: 'var(--shadow-xl)'
-        }}
+        // style={{ 
+        //   background: 'linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 100%)',
+        //   boxShadow: 'var(--shadow-xl)'
+        // }}
+        style={{ backgroundColor: 'var(--color-surface)', border: '1px solid var(--color-border)',color: 'var(--color-text)' }}  
       >
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-          <div className="text-white">
-            <h1 className="text-2xl font-bold mb-1">{t('projectLifecycle.title')}</h1>
-            <p className="text-white/80 text-sm">
-              {currentPhase?.title} • المرحلة {currentStepIndex + 1} من {STEPS.length}
+        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 rounded-[2rem]">
+          <div className="text-white" style={{color: 'var(--color-text)' }}>
+            <h1 className="text-2xl font-bold mb-1" style={{color: 'var(--color-text)' }}>{t('projectLifecycle.title')}</h1>
+            <p className="text-white/80 text-sm" style={{color: 'var(--color-text)' }}>
+              {t(`studentDashboard.timelineSteps.${currentPhase?.key}`)} • {t('projectLifecycle.theStep')} {currentStepIndex + 1}  {t('projectLifecycle.from')}  {STEPS.length}
             </p>
           </div>
           
           {/* Progress Ring */}
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-16 rounded-[1rem] border" style={{ backgroundColor: 'var(--color-primary-soft)', border: '1px solid var(--color-border)' }}>
             <div className="relative w-16 h-16">
               <svg className="w-16 h-16 transform -rotate-90">
-                <circle
-                  cx="32"
-                  cy="32"
-                  r="28"
-                  stroke="rgba(255,255,255,0.2)"
-                  strokeWidth="4"
-                  fill="none"
-                />
-                <circle
-                  cx="32"
-                  cy="32"
-                  r="28"
-                  stroke="white"
-                  strokeWidth="4"
-                  fill="none"
-                  strokeDasharray={`${2 * Math.PI * 28}`}
-                  strokeDashoffset={`${2 * Math.PI * 28 * (1 - progressPercentage / 100)}`}
-                  strokeLinecap="round"
-                  className="transition-all duration-500"
-                />
+               <circle cx="50%" cy="50%" r="30" stroke="var(--color-border)" strokeWidth="5" fill="transparent" />
+                <circle cx="50%" cy="50%" r="30" stroke="var(--color-primary-dark)" strokeWidth="6" fill="transparent"
+                      strokeDasharray={2 * Math.PI * 30}
+                      strokeDashoffset={2 * Math.PI * 30 * (1 - progressPercentage / 100)}
+                      className="transition-all duration-[2000ms] ease-out"
+                      strokeLinecap="round" />
               </svg>
               <div className="absolute inset-0 flex items-center justify-center">
-                <span className="text-white font-bold text-sm">{progressPercentage}%</span>
+                <span className="text-white font-bold text-sm" style={{ color: 'var(--color-text)' }}>{progressPercentage}%</span>
               </div>
             </div>
             <div className="text-white text-sm">
-              <div className="font-semibold">{completedSteps} / {STEPS.length}</div>
-              <div className="text-white/70">مراحل مكتملة</div>
+              <div className="font-semibold"  style={{ color: 'var(--color-text)' }}>{completedSteps} / {STEPS.length}</div>
+              <div className="text-white/70"  style={{ color: 'var(--color-text)' }}>{t('projectLifecycle.completeSteps')}</div>
             </div>
           </div>
         </div>
@@ -810,13 +798,13 @@ export default function ProjectLifecyclePage() {
                     className="relative w-10 h-10 rounded-full flex items-center justify-center transition-all duration-200"
                     style={{
                       backgroundColor: isCompleted 
-                        ? 'var(--color-success)' 
+                        ? 'var(--color-primary-dark)' 
                         : isActive 
                         ? 'var(--color-primary)'
                         : 'var(--color-surface-2)',
                       color: isCompleted || isActive ? 'white' : 'var(--color-muted)',
                       boxShadow: isActive 
-                        ? '0 0 0 3px var(--color-primary-soft), var(--shadow-md)' 
+                        ? '0 0 0 3px var(--color-success), var(--shadow-md)' 
                         : 'none',
                       border: isActive 
                         ? '2px solid var(--color-primary-dark)' 
@@ -837,9 +825,9 @@ export default function ProjectLifecyclePage() {
                     }`}
                     style={{ 
                       color: isActive 
-                        ? 'var(--color-primary-dark)' 
-                        : isCompleted 
                         ? 'var(--color-success)' 
+                        : isCompleted 
+                        ? 'var(--color-primary-dark)' 
                         : 'var(--color-muted)',
                       maxWidth: '65px',
                       overflow: 'hidden',
@@ -856,7 +844,7 @@ export default function ProjectLifecyclePage() {
                     className="flex-shrink-0 h-0.5 transition-all duration-200"
                     style={{
                       width: '20px',
-                      backgroundColor: isCompleted ? 'var(--color-success)' : 'var(--color-border)'
+                      backgroundColor: isCompleted ? 'var(--color-primary-dark)' : 'var(--color-border)'
                     }}
                   />
                 )}
@@ -869,23 +857,22 @@ export default function ProjectLifecyclePage() {
       {/* Current Step Info Bar */}
       <div 
         className="rounded-xl p-4 flex items-center justify-between"
-        style={{ 
-          backgroundColor: 'var(--color-primary-soft)',
-          border: '1px solid var(--color-primary)'
-        }}
+       style={{ backgroundColor: 'var(--color-surface)', border: '1px solid var(--color-border)' }}
       >
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3"
+          
+        >
           <div 
             className="w-10 h-10 rounded-lg flex items-center justify-center"
-            style={{ backgroundColor: 'var(--color-primary)', color: 'white' }}
+            style={{ backgroundColor: 'var(--color-primary-dark)', color: 'white' }}
           >
-            {currentStep && <currentStep.icon className="w-5 h-5" />}
+            {currentStep && <currentStep.icon className="w-5 h-5"/>}
           </div>
           <div>
             <h2 className="font-bold" style={{ color: 'var(--color-primary-dark)' }}>
                {currentStep?.title}
             </h2>
-            <p className="text-sm" style={{ color: 'var(--color-muted)' }}>
+            <p className="text-sm" style={{ color: 'var(--color-muted)'}}>
               {currentStep?.description}
             </p>
           </div>
@@ -1262,6 +1249,7 @@ const ProposalSection = React.memo(function ProposalSection({
         <button
           onClick={onCreateProposal}
           className="btn-primary flex items-center gap-2 whitespace-nowrap"
+          style={{backgroundColor:'var(--color-warning)' }}
         >
           <Plus className="w-5 h-5" />
           <span>{t('projectLifecycle.step.proposal.createProposal') || 'إنشاء اقتراح جديد'}</span>
@@ -1272,27 +1260,31 @@ const ProposalSection = React.memo(function ProposalSection({
       {filteredProposals.length === 0 ? (
         <div 
           className="text-center py-12 rounded-xl border-2 border-dashed"
-          style={{ backgroundColor: 'rgba(167, 139, 250, 0.1)', borderColor: 'var(--color-accent)' }}
+          style={{ backgroundColor: 'var(--color-surface)', borderColor: 'var(--color-border)' }}
         >
-          <Lightbulb className="w-12 h-12 mx-auto mb-3" style={{ color: 'var(--color-accent)' }} />
+          <Lightbulb className="w-12 h-12 mx-auto mb-3" style={{ color: 'var(--color-warning)' }} />
           <h4 className="text-lg font-semibold mb-2" style={{ color: 'var(--color-text)' }}>
             {t('projectLifecycle.step.proposal.notFoundProposals') || 'لا توجد مقترحات بعد'}
           </h4>
           <p className="text-sm mb-4" style={{ color: 'var(--color-muted)' }}>
             {t('projectLifecycle.step.proposal.createFirstProposal') || 'ابدأ بإنشاء اقتراحك الأول للمشروع.'}
           </p>
-          <button onClick={onCreateProposal} className="btn-primary flex items-center gap-2 mx-auto">
+          <button onClick={onCreateProposal} className="btn-primary flex items-center gap-2 mx-auto"
+            style={{backgroundColor: 'var(--color-warning)'}}>
             <Plus className="w-5 h-5" />
             <span>{t('projectLifecycle.step.proposal.createProposal') || 'إنشاء اقتراح جديد'}</span>
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
+      
+        >
           {(showAll ? filteredProposals : filteredProposals.slice(0, 6)).map((proposal) => {
             const statusInfo = PROPOSAL_STATUSES.find(s => s.value === proposal.status)
             return (
               <div
                 key={proposal.id}
+
                 onClick={() => {
                   setLocalSelectedId(proposal.id)
                   onSelectProposal(proposal)
@@ -1307,12 +1299,12 @@ const ProposalSection = React.memo(function ProposalSection({
                   }
                 }}
                 aria-pressed={localSelectedId === proposal.id}
-                className={`p-4 rounded-xl cursor-pointer transition-all border-2 focus:outline-none ${
+                className={`p-4 rounded-xl cursor-pointer transition-all border-1 focus:outline-none ${
                   localSelectedId === proposal.id ? 'ring-2 ring-offset-2' : 'hover:shadow-lg'
                 }`}
                 style={{
-                  backgroundColor: 'var(--color-surface)',
-                  borderColor: localSelectedId === proposal.id ? 'var(--color-primary)' : 'var(--color-border)'
+                  backgroundColor: 'var(--color-surface-2)',
+                  borderColor: localSelectedId === proposal.id ? 'var(--color-primary-dark)' : 'var(--color-border)'
                 }}
               >
                 <div className="flex justify-between items-start mb-2">
@@ -1373,6 +1365,7 @@ const ProposalSection = React.memo(function ProposalSection({
           <button
             onClick={onNextStep}
             className="btn-primary flex items-center gap-2"
+            style={{backgroundColor: 'var(--color-warning)'}}
           >
             <span>{t('projectLifecycle.nextStep')}</span>
             <Users className="w-5 h-5" />
@@ -1439,6 +1432,7 @@ const TeamSection = React.memo(function TeamSection({
         <button
           onClick={onCreateTeam}
           className="btn-primary flex items-center gap-2"
+          style={{backgroundColor: 'var(--color-primary-dark)'}}
         >
           <Plus className="w-5 h-5" />
           <span>{t('projectLifecycle.step.team.createTeam')}</span>
@@ -1456,9 +1450,11 @@ const TeamSection = React.memo(function TeamSection({
       {showJoinInput && (
         <div 
           className="p-4 rounded-xl"
-          style={{ backgroundColor: 'var(--color-surface-2)', border: '1px solid var(--color-border)' }}
+          style={{ backgroundColor: 'var(--color-surface)', border: '1px solid var(--color-border)' }}
         >
-          <div className="flex gap-3">
+          <div className="flex gap-3"
+          style={{borderColor:'var(--color-border)'}}
+          >
             <input
               type="text"
               value={joinLink}
@@ -1466,7 +1462,7 @@ const TeamSection = React.memo(function TeamSection({
               placeholder={t('projectLifecycle.step.team.joinTeamPlaceholder')}
               className="input-field px-4 py-2 flex-1"
             />
-            <button onClick={handleJoinByLink} className="btn-primary">
+            <button onClick={handleJoinByLink} className="btn-primary" style={{ backgroundColor: 'var(--color-warning)' }} >
               {t('projectLifecycle.step.team.joinTeam')}
             </button>
           </div>
@@ -1477,9 +1473,9 @@ const TeamSection = React.memo(function TeamSection({
       {teams.length === 0 ? (
         <div 
           className="text-center py-12 rounded-xl border-2 border-dashed"
-          style={{ backgroundColor: 'rgba(59, 130, 246, 0.1)', borderColor: 'var(--color-primary)' }}
+          style={{ backgroundColor: 'var(--color-surface)', borderColor: 'var(--color-border)' }}
         >
-          <Users className="w-12 h-12 mx-auto mb-3" style={{ color: 'var(--color-primary)' }} />
+          <Users className="w-12 h-12 mx-auto mb-3" style={{ color: 'var(--color-warning)' }} />
           <h4 className="text-lg font-semibold mb-2" style={{ color: 'var(--color-text)' }}>
            {t('projectLifecycle.step.team.notFoundTeam')}
           </h4>
@@ -1488,17 +1484,19 @@ const TeamSection = React.memo(function TeamSection({
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4"
+         style={{ backgroundColor: 'var(--color-surface)', borderColor: 'var(--color-border)' }}
+        >
           {teams.map((team) => (
             <div
               key={team.id}
               onClick={() => onSelectTeam(team)}
-              className={`p-4 rounded-xl cursor-pointer transition-all border-2 ${
+              className={`p-4 rounded-xl transition-all ${
                 selectedTeam?.id === team.id ? 'ring-2 ring-offset-2' : ''
               }`}
               style={{ 
-                backgroundColor: selectedTeam?.id === team.id ? 'var(--color-primary-soft)' : 'var(--color-surface)',
-                borderColor: selectedTeam?.id === team.id ? 'var(--color-primary)' : 'var(--color-border)'
+                backgroundColor: selectedTeam?.id === team.id ? 'var(--color-surface-2)' : 'var(--color-surface)',
+                borderColor: selectedTeam?.id === team.id ? 'var(--color-border)' : 'var(--color-border)'
               }}
             >
               <div className="flex items-center gap-3">
@@ -1529,6 +1527,7 @@ const TeamSection = React.memo(function TeamSection({
           <button
             onClick={handleNextStep}
             className="btn-primary flex items-center gap-2"
+            style={{backgroundColor: 'var(--color-warning)'}}
           >
             <span>{t('projectLifecycle.nextStep')}</span>
             <FileText className="w-5 h-5" />
@@ -1789,9 +1788,9 @@ const DepartmentHeadApprovalSection = React.memo(function DepartmentHeadApproval
       </div>
     )
   }
-
+  
   const isApproved = proposal.status === 'DepartmentHeadApproved' || proposal.status === 'Approved'
-  const isUnderReview = proposal.status === 'Submitted' || proposal.status === 'UnderReview'
+  const isUnderReview = proposal.status === 'Submitted' 
   const { t } = useTranslation()
   return (
     <div className="space-y-6">
@@ -1846,16 +1845,18 @@ const SupervisorApprovalSection = React.memo(function SupervisorApprovalSection(
   proposal: ProjectProposalDto | null
   onApprove: () => void
 }) {
-  const isApproved = proposal?.status === 'Approved'
-  const isPending = proposal?.status === 'DepartmentHeadApproved'
+   const hasSupervisor = project?.supervisors && project?.supervisors.length > 0
+  const isApproved = proposal?.status === 'Approved' 
+  const isPending = proposal?.status === 'DepartmentHeadApproved' &&  hasSupervisor
+  console.log(project?.status)
   const { t } = useTranslation()
   return (
     <div className="space-y-6">
       <div 
         className="p-6 rounded-xl text-center"
         style={{ 
-          backgroundColor: isApproved ? 'rgba(16, 185, 129, 0.1)' : 'rgba(45, 212, 191, 0.1)',
-          border: `1px solid ${isApproved ? 'var(--color-success)' : 'var(--color-accent-2)'}`
+          backgroundColor: isApproved ? 'var(--color-accent-2)' : 'var(--color-primary-soft)' ,
+          border: `1px solid ${isApproved ? 'var(--color-success)' : 'var(--color-border)'}`
         }}
       >
         {isApproved ? (
@@ -1870,8 +1871,8 @@ const SupervisorApprovalSection = React.memo(function SupervisorApprovalSection(
           </>
         ) : isPending ? (
           <>
-            <Clock className="w-16 h-16 mx-auto mb-3" style={{ color: 'var(--color-accent-2)' }} />
-            <h4 className="text-xl font-bold mb-2" style={{ color: 'var(--color-accent-2)' }}>
+            <Clock className="w-16 h-16 mx-auto mb-3" style={{ color: 'var(--color-warning)' }} />
+            <h4 className="text-xl font-bold mb-2" style={{ color: 'var(--color-warning)' }}>
              { t('projectLifecycle.step.supervisorApproval.status.pendingApproval') }
             </h4>
             <p style={{ color: 'var(--color-muted)' }}>
@@ -1880,11 +1881,17 @@ const SupervisorApprovalSection = React.memo(function SupervisorApprovalSection(
           </>
         ) : (
           <>
-            <AlertCircle className="w-16 h-16 mx-auto mb-3" style={{ color: 'var(--color-muted)' }} />
+            
+           
+            <AlertCircle className="w-16 h-16 mx-auto mb-3" style={{ color: 'var(--color-danger)' }} />
+            <h4 className="text-xl font-bold mb-2" style={{ color: 'var(--color-danger)' }}>
+             { t('projectLifecycle.step.supervisorApproval.status.rejected') }
+            </h4>
             <p style={{ color: 'var(--color-muted)' }}>
-             { t('projectLifecycle.step.supervisorApproval.mustApproveDepartmentHead') }
+             { t('projectLifecycle.step.supervisorApproval.mustchangeSupervisor') }
             </p>
           </>
+
         )}
       </div>
     </div>

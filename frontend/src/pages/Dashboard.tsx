@@ -32,7 +32,20 @@ import {
   Plus,
   Calendar,
   Star,
-  Eye
+  Eye,
+  Presentation,
+  Accessibility,
+  ShieldBan,
+  ActivitySquareIcon,
+  GitCompareArrows,
+  CheckCircleIcon,
+  Layers2,
+  LayersIcon,
+  RectangleVerticalIcon,
+  RotateCcwIcon,
+  Edit,
+  CircleSlash2Icon,
+  ShieldClose
 } from 'lucide-react'
 import { GraduationProjectDto } from '../types/graduationProject'
 import { DeliverableDto } from '../types/deliverable'
@@ -197,8 +210,13 @@ export default function Dashboard() {
   if (userRole === 'student') {
     const currentProject = myProjects?.[0] || null
     const projectDeliverables = (currentProject && allDeliverables) ? allDeliverables.filter(d => d.projectId === currentProject.id) : []
-    const completedDeliverables = projectDeliverables.filter(d => d.evaluations && d.evaluations.length > 0)
+    const completedDeliverables = projectDeliverables.filter(d => d.evaluations && d.evaluations.filter(e => e.status === "Approved").length > 0)
     const pendingDeliverables = projectDeliverables.filter(d => !d.evaluations || d.evaluations.length === 0)
+    const allProjectDeliverables = projectDeliverables.length
+    const needEditDeliverables = projectDeliverables.filter(d => d.evaluations && d.evaluations.filter(e => e.status === "RevisionRequested").length > 0)
+    const rejectedDeliverables = projectDeliverables.filter(d => d.evaluations && d.evaluations.filter(e => e.status === "Rejected").length > 0)
+
+
 
     // Calculate progress percentage
     const progressPercentage = projectDeliverables.length > 0
@@ -214,12 +232,32 @@ export default function Dashboard() {
     const recentNotifications = notifications?.slice(0, 3) || []
 
     // Define timeline steps based on project status
+    console.log(completedDeliverables)
+    console.log(pendingDeliverables?.length)
+    console.log(allProjectDeliverables)
+    console.log(needEditDeliverables?.length)
+    console.log(rejectedDeliverables?.length)
+
     const timelineSteps = [
-      { key: 'proposal', status: 'completed', icon: FileText },
-      { key: 'team', status: 'completed', icon: Users },
-      { key: 'supervisor', status: currentProject ? 'completed' : 'pending', icon: UserCheck },
-      { key: 'execution', status: (currentProject?.status === 'InProgress' || currentProject?.status === 'Completed') ? 'active' : 'pending', icon: TrendingUp },
-      { key: 'defense', status: currentProject?.status === 'Completed' ? 'completed' : 'pending', icon: GraduationCap },
+      {
+        key: 'building', status: (currentProject?.status !== "Draft"
+
+
+        ) ? 'completed' : 'pending', icon: Presentation
+      },
+      { key: 'approvals', status: (currentProject?.status !== 'UnderReview') ? 'completed' : 'pending', icon: ShieldBan },
+      { key: 'implementation', status: currentProject?.status === 'ScheduledForDiscussion' ? 'completed' : 'pending', icon: ActivitySquareIcon },
+      { key: 'discussion', status: currentProject ? 'completed' : 'pending', icon: GitCompareArrows },
+      { key: 'end', status: (currentProject?.status === 'InProgress' || currentProject?.status === 'Completed') ? 'active' : 'pending', icon: CheckCircleIcon },
+      // { key: 'defense', status: currentProject?.status === 'Completed' ? 'completed' : 'pending', icon: GraduationCap },
+    ]
+
+    const deliverablesCounts = [
+      // { key: 'all', color: ' var(--color-primary)', icon: LayersIcon, count: allProjectDeliverables },
+      { key: 'approved', color: 'rgb(5 150 105 / var(--tw-text-opacity, 1))', icon: CheckCircle, count: completedDeliverables.length },
+      { key: 'pending', color: 'rgb(217 119 6 / var(--tw-text-opacity, 1))', icon: RotateCcwIcon, count: pendingDeliverables?.length },
+      { key: 'revision', color: 'rgb(234 88 12 / var(--tw-text-opacity, 1))', icon: Edit, count: needEditDeliverables?.length },
+      { key: 'rejected', color: 'rgb(220 38 38 / var(--tw-text-opacity, 1))', icon: ShieldClose, count: rejectedDeliverables?.length },
     ]
 
     const hour = new Date().getHours()
@@ -228,59 +266,63 @@ export default function Dashboard() {
     return (
       <div className="space-y-8">
         {/* Zen Luxury Hero Header */}
-        <header className="relative overflow-hidden rounded-[2.5rem] p-8 sm:p-12 lg:p-14 bg-white border border-slate-100 shadow-[0_20px_50px_-12px_rgba(0,0,0,0.05)] group">
+        <header className="relative overflow-hidden rounded-[2.5rem] p-8 sm:p-12 lg:p-14 bg-white border border-slate-100 shadow-[0_20px_50px_-12px_rgba(0,0,0,0.05)] group"
+          style={{ backgroundColor: 'var(--color-surface)', border: '1px solid var(--color-border)' }}>
           <div className="absolute inset-0 z-0 overflow-hidden">
             <div className="absolute top-0 right-0 w-[40rem] h-[40rem] bg-primary/5 rounded-full blur-[120px] animate-pulse"></div>
-            <div className="absolute bottom-0 left-0 w-[30rem] h-[30rem] bg-accent/5 rounded-full blur-[100px] animate-pulse" style={{ animationDelay: '3s' }}></div>
+            <div className="absolute bottom-0 left-0 w-[30rem] h-[30rem] bg-accent/5 rounded-full blur-[100px] animate-pulse" style={{ animationDelay: '3s' }} ></div>
           </div>
 
           <div className="relative z-10 flex flex-col xl:flex-row xl:items-center justify-between gap-12">
             <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-1000">
-              <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-slate-50 border border-slate-100 shadow-sm group/badge hover:bg-white transition-all">
-                <div className="w-1.5 h-1.5 rounded-full bg-primary shadow-[0_0_8px_rgba(59,130,246,0.3)]"></div>
-                <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500">
+              <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-slate-50 border border-slate-100 shadow-sm group/badge hover:bg-white transition-all"
+                style={{ backgroundColor: 'var(--color-surface)', border: '1px solid var(--color-border)' }}>
+                <div className="w-1.5 h-1.5 rounded-full bg-primary shadow-[0_0_8px_rgba(59,130,246,0.3)]" style={{ color: 'var(--color-muted)' }}></div>
+                <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500" style={{ color: 'var(--color-muted)' }}>
                   {t('dashboard.title')}
                 </span>
-                <span className="w-1 h-1 rounded-full bg-slate-200"></span>
-                <span className="text-[10px] font-bold text-slate-400">
+                <span className="w-1 h-1 rounded-full bg-slate-300" style={{ color: 'var(--color-muted)' }}></span>
+                <span className="text-[10px] font-bold text-slate-400" style={{ color: 'var(--color-muted)' }}>
                   {new Date().toLocaleDateString(dir === 'rtl' ? 'ar-SA' : 'en-US', { day: 'numeric', month: 'long', year: 'numeric' })}
                 </span>
               </div>
 
               <div className="space-y-3">
-                <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-slate-900 leading-[1.2]">
+                <h1 className="text-2xl font-bold">
                   {t(`dashboard.${greetingKey}`)}<br />
-                  <span className="text-primary italic">
+                  <span className="text-2xl font-bold">
                     {user?.username?.split(' ')[0] || 'Student'}
                   </span> ✨
                 </h1>
-                <p className="text-sm sm:text-base text-slate-500 max-w-xl font-medium leading-relaxed italic opacity-80">
-                  {currentProject ? t('studentDashboard.status.inProgress') : t('studentDashboard.status.noProject')}
+                <p className="text-sm sm:text-base text-slate-500 max-w-xl font-medium leading-relaxed  opacity-80" >
+                  {currentProject ? t(`dashboard.projects.statusWithPutIcon.${currentProject.status}`) : t('studentDashboard.status.noProject')}
+                  {/* {currentProject ? t(`dashboard.projects.statusWit PutIcon.Draft`)  : t('studentDashboard.status.noProject')} */}
                 </p>
               </div>
             </div>
 
             {currentProject && (
-              <div className="flex items-center gap-8 p-8 rounded-[2.5rem] bg-white border border-slate-100 shadow-[0_8px_30px_rgb(0,0,0,0.04)] relative overflow-hidden group/card hover:shadow-2xl hover:border-primary/10 transition-all duration-700 hover:scale-[1.01]">
+              <div className="flex items-center gap-8 p-8 rounded-[2.5rem] bg-white border shadow-[0_8px_30px_rgb(0,0,0,0.04)] relative overflow-hidden group/card hover:shadow-2xl hover:border-primary/10 transition-all duration-700 hover:scale-[1.01]"
+                style={{ backgroundColor: 'var(--color-primary-soft)', border: '1px solid var(--color-border)' }}>
                 <div className="relative flex-shrink-0">
                   <svg className="w-16 h-16 sm:w-20 sm:h-20 transform -rotate-90">
-                    <circle cx="50%" cy="50%" r="30" stroke="#f8fafc" strokeWidth="5" fill="transparent" />
-                    <circle cx="50%" cy="50%" r="30" stroke="var(--color-primary)" strokeWidth="6" fill="transparent"
+                    <circle cx="50%" cy="50%" r="30" stroke="var(--color-border)" strokeWidth="5" fill="transparent" />
+                    <circle cx="50%" cy="50%" r="30" stroke="var(--color-primary-dark)" strokeWidth="6" fill="transparent"
                       strokeDasharray={2 * Math.PI * 30}
                       strokeDashoffset={2 * Math.PI * 30 * (1 - progressPercentage / 100)}
                       className="transition-all duration-[2000ms] ease-out"
                       strokeLinecap="round" />
                   </svg>
                   <div className="absolute inset-0 flex flex-col items-center justify-center">
-                    <span className="font-bold text-lg sm:text-xl text-slate-800 leading-none">{progressPercentage}</span>
-                    <span className="text-[7px] font-bold text-slate-400 uppercase tracking-tighter mt-1">%</span>
+                    <span className="font-bold text-lg sm:text-xl text-slate-800 leading-none" style={{ color: 'var(--color-text)' }}>{progressPercentage}</span>
+                    <span className="text-[7px] font-bold text-slate-400 uppercase tracking-tighter mt-1" style={{ color: 'var(--color-text)' }}>%</span>
                   </div>
                 </div>
                 <div className="space-y-2">
                   <div className="space-y-0.5">
-                    <p className="text-[9px] font-bold uppercase tracking-widest text-slate-400 opacity-60">{t('studentDashboard.progress')}</p>
-                    <p className="text-lg sm:text-xl font-black text-slate-800">
-                      {completedDeliverables.length} <span className="text-xs text-slate-300 font-medium mx-1">/</span> {projectDeliverables.length}
+                    <p className="text-[9px] font-bold uppercase tracking-widest text-slate-400" style={{ color: 'var(--color-text)' }}>{t('studentDashboard.progress')}</p>
+                    <p className="text-lg sm:text-xl font-black text-slate-800" style={{ color: 'var(--color-text)' }}>
+                      {completedDeliverables.length} <span className="text-xs text-slate-300 font-medium mx-1" >/</span> {projectDeliverables.length}
                     </p>
                   </div>
                   <div className="px-2.5 py-1 rounded-lg bg-primary/5 text-[8px] font-black uppercase tracking-widest text-primary border border-primary/10 w-fit">
@@ -293,21 +335,22 @@ export default function Dashboard() {
         </header>
 
         {/* Dynamic Content Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
+        <div className="grid grid-cols-2 lg:grid-cols-3 gap-10">
 
           {/* Left: Project & Timeline */}
           <section className="lg:col-span-2 space-y-8">
             <div className="card rounded-[2.5rem] p-8 bg-white border border-slate-100 shadow-sm relative overflow-hidden">
               <div className="flex items-center justify-between mb-8">
-                <h2 className="text-xl font-black flex items-center gap-3 text-slate-800">
-                  <div className="p-2.5 rounded-2xl bg-primary/5 text-primary shadow-inner" style={{ backgroundColor: 'var(--color-primary-soft)', color: 'var(--color-primary)' }}>
-                    <FolderKanban className="w-5 h-5" />
+                <h2 className="text-xl font-black flex items-center gap-3 text-slate-800" style={{ color: 'var(--color-text)' }}>
+                  <div className="p-2.5 rounded-2xl bg-primary/5 text-primary shadow-inner" style={{ backgroundColor: 'var(--color-surface)' }}>
+                    <FolderKanban className="w-5 h-5" style={{ color: 'var(--color-primary-dark)' }} />
                   </div>
                   {t('studentDashboard.projectStatus')}
                 </h2>
                 {currentProject?.status && (
-                  <span className="px-4 py-1.5 rounded-full text-[9px] font-black uppercase tracking-widest bg-primary/5 text-primary border border-primary/10 shadow-sm" style={{ backgroundColor: 'var(--color-primary-soft)', color: 'var(--color-primary)', borderColor: 'var(--color-primary-soft)' }}>
-                    {currentProject.status}
+                  <span className="px-4 py-1.5 rounded-full text-[13px] font-black  tracking-widest bg-primary/5 text-primary border border-primary/10 shadow-lg" style={{ backgroundColor: 'var(--color-surface-2)', color: 'var(--color-text)', borderColor: 'var(--color-border)' }}>
+                    {t(`dashboard.projects.status.${currentProject.status}`)}
+                    {/* {t(`dashboard.projects.status.Draft`) } */}
                   </span>
                 )}
               </div>
@@ -315,39 +358,49 @@ export default function Dashboard() {
               {currentProject ? (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
                   <div className="space-y-8">
-                    <div className="group space-y-2">
-                      <p className="text-[9px] text-slate-400 font-bold uppercase tracking-[0.15em] opacity-60">{t('studentDashboard.projectName')}</p>
-                      <p className="text-xl font-extrabold text-slate-800 leading-tight group-hover:text-primary transition-colors">{currentProject?.title}</p>
+                    <div className="flex items-center gap-4 bg-slate-50/50 p-4 rounded-[1.5rem] border border-slate-100 transition-all hover:bg-white hover:shadow-md"
+                      style={{ backgroundColor: 'var(--color-surface-2)', border: '1px solid var(--color-border)' }}>
+                      <div className="w-12 h-12 rounded-2xl flex items-center justify-center" style={{ backgroundColor: 'var(--color-surface)' }}>
+                        <CheckCircle className="w-6 h-6" style={{ color: 'var(--color-success)' }} />
+                      </div>
+                      <div>
+                        <p className="text-sm font-bold text-slate-800" style={{ color: 'var(--color-text)' }}>{currentProject?.title}</p>
+                        <p className="text-[11px] text-slate-500 font-bold uppercase tracking-wides" style={{ color: 'var(--color-muted)' }}>{t('studentDashboard.projectName')}</p>
+
+                      </div>
                     </div>
-                    <div className="space-y-3">
-                      <p className="text-[9px] text-slate-400 font-bold uppercase tracking-[0.15em] opacity-60">{t('studentDashboard.supervisorName')}</p>
-                      <div className="flex items-center gap-4 bg-slate-50/50 p-4 rounded-[1.5rem] border border-slate-100 transition-all hover:bg-white hover:shadow-md">
-                        <div className="w-12 h-12 rounded-2xl flex items-center justify-center" style={{ backgroundColor: 'var(--color-primary-soft)', color: 'var(--color-primary)' }}>
-                          <UserCheck className="w-6 h-6" />
+                    <div className="space-y-3" >
+                      <p className="text-[12px] text-slate-500 font-bold uppercase tracking-[0.15em] opacity-100">{t('studentDashboard.supervisorName')}</p>
+                      <div className="flex items-center gap-4 bg-slate-50/50 p-4 rounded-[1.5rem] border border-slate-100 transition-all hover:bg-white hover:shadow-md"
+                        style={{ backgroundColor: 'var(--color-surface-2)', border: '1px solid var(--color-border)' }}>
+                        <div className="w-12 h-12 rounded-2xl flex items-center justify-center" style={{ backgroundColor: 'var(--color-surface)' }}>
+                          <UserCheck className="w-6 h-6" style={{ color: 'var(--color-primary-dark)' }} />
                         </div>
                         <div>
-                          <p className="text-sm font-bold text-slate-800">{currentProject?.supervisors?.[0]?.staffName || t('common.notSpecified')}</p>
-                          <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">{t('common.primary')}</p>
+                          <p className="text-sm font-bold text-slate-800" style={{ color: 'var(--color-text)' }}>{currentProject?.supervisors?.[0]?.staffName || t('common.notSpecified')}</p>
+                          <p className="text-[11px] text-slate-500 font-bold uppercase tracking-widest" style={{ color: 'var(--color-muted)' }}>{t('common.primary')}</p>
                         </div>
                       </div>
                     </div>
                   </div>
 
-                  <div className="flex flex-col justify-center items-center text-center p-8 rounded-[2rem] bg-slate-50/50 border border-slate-100 shadow-inner group/stat relative overflow-hidden">
-                    <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest mb-4 opacity-70">{t('studentDashboard.progress')}</p>
+                  <div className="flex flex-col justify-center items-center text-center p-8 rounded-[2rem] bg-slate-50/50 border border-slate-100 shadow-inner group/stat relative overflow-hidden"
+                    style={{ backgroundColor: 'var(--color-primary-soft)', border: '1px solid var(--color-border)' }}>
+                    <p className="text-[13px] text-slate-500 font-bold uppercase tracking-widest mb-4 opacity-100">{t('studentDashboard.progress')}</p>
                     <div className="relative w-36 h-36 flex items-center justify-center">
                       <svg className="w-full h-full -rotate-90">
-                        <circle cx="50%" cy="50%" r="65" stroke="#f1f5f9" strokeWidth="10" fill="transparent" />
-                        <circle cx="50%" cy="50%" r="65" stroke="var(--color-primary)" strokeWidth="10" fill="transparent"
+                        <circle cx="50%" cy="50%" r="65" stroke="var(--color-border)" strokeWidth="10" fill="transparent" />
+                        <circle cx="50%" cy="50%" r="65" stroke="var(--color-primary-dark)" strokeWidth="10" fill="transparent"
                           strokeDasharray={408} strokeDashoffset={408 - (408 * progressPercentage) / 100} strokeLinecap="round"
                           className="transition-all duration-1000 ease-out" />
                       </svg>
                       <div className="absolute flex flex-col items-center">
-                        <span className="text-3xl font-black text-slate-800 leading-none">{progressPercentage}%</span>
-                        <span className="text-[9px] text-slate-400 font-bold mt-1 uppercase tracking-widest">{t('common.loading').split('.')[0]}</span>
+                        <span className="text-3xl font-black text-slate-800 leading-none" style={{ color: 'var(--color-text)' }}>{progressPercentage}%</span>
+                        <span className="text-[9px] text-slate-400 font-bold mt-1 uppercase tracking-widest" style={{ color: 'var(--color-text)' }}>{t('common.loading').split('.')[0]}</span>
                       </div>
                     </div>
                   </div>
+
                 </div>
               ) : (
                 <div className="text-center py-16 bg-slate-50/50 rounded-[2.5rem] border border-dashed border-slate-200">
@@ -362,28 +415,71 @@ export default function Dashboard() {
                 </div>
               )}
             </div>
-
+               <div className="card rounded-[2.5rem] p-8 bg-white border border-slate-100 shadow-sm relative overflow-hidden"
+              style={{ backgroundColor: 'var(--color-surface)', border: '1px solid var(--color-border)' }}>
+              <h2 className="text-xl font-black mb-10 flex items-center gap-3 text-slate-800" style={{ color: 'var(--color-text)' }}>
+                <div className="p-2.5 rounded-2xl bg-primary/5 text-primary shadow-inner" style={{ backgroundColor: 'var(--color-surface-2)' }}>
+                  <ActivitySquareIcon className="w-5 h-5" style={{ color: 'var(--color-primary-dark)' }} />
+                </div>
+                {t('studentDashboard.deliverCount')}
+              </h2>
+              <div className="relative flex flex-col md:flex-row justify-between items-start md:items-center gap-8 px-4"
+              >
+                {/* <div className="hidden md:block absolute top-[25px] left-0 w-full h-[1px] bg-slate-50 z-0">
+                  <div className="h-full bg-primary/30 transition-all duration-1000 rounded-full"
+                    style={{ width: `${(timelineSteps.filter(s => s.status === 'completed').length / (timelineSteps.length - 1)) * 100}%` }}></div>
+                </div> */}
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 w-full">
+                  {deliverablesCounts.map((step) => {
+                    const Icon = step.icon;
+                    return (
+                      <div key={step.key}
+                        className="card p-4 text-center cursor-pointer hover:shadow-md transition-all rounded-[2rem] group"
+                        style={{ backgroundColor: 'var(--color-surface-2)', border: '1px solid var(--color-border)' }}
+                      >
+                        <div className="flex flex-col items-center gap-2">
+                          <div className="p-3 rounded-2xl transition-transform group-hover:scale-110"
+                            style={{ backgroundColor: 'var(--color-surface)', color: step.color }}
+                          >
+                            <Icon className="w-5 h-5" />
+                          </div>
+                          <div className="space-y-0.5">
+                            <p className="text-lg font-black" style={{ color: 'var(--color-text)' }}>{step.count}</p>
+                            <p className="text-[8px] font-bold uppercase tracking-widest opacity-60" style={{ color: 'var(--color-text)' }}>
+                              {t(`deliverables.stats.${step.key}`)}
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
             {/* Timeline */}
-            <div className="card rounded-[2.5rem] p-8 bg-white border border-slate-100 shadow-sm relative overflow-hidden">
-              <h2 className="text-xl font-black mb-10 flex items-center gap-3 text-slate-800">
-                <div className="p-2.5 rounded-2xl bg-primary/5 text-primary shadow-inner">
-                  <Clock className="w-5 h-5" />
+            <div className="card rounded-[2.5rem] p-8 bg-white border border-slate-100 shadow-sm relative overflow-hidden"
+              style={{ backgroundColor: 'var(--color-surface)', border: '1px solid var(--color-border)' }}>
+              <h2 className="text-xl font-black mb-10 flex items-center gap-3 text-slate-800" style={{ color: 'var(--color-text)' }}>
+                <div className="p-2.5 rounded-2xl bg-primary/5 text-primary shadow-inner" style={{ backgroundColor: 'var(--color-surface-2)' }}>
+                  <Clock className="w-5 h-5" style={{ color: 'var(--color-primary-dark)' }} />
                 </div>
                 {t('studentDashboard.timeline')}
               </h2>
               <div className="relative flex flex-col md:flex-row justify-between items-start md:items-center gap-8 px-4">
-                <div className="hidden md:block absolute top-[28px] left-0 w-full h-[2px] bg-slate-100 z-0">
+                {/* <div className="hidden md:block absolute top-[25px] left-0 w-full h-[1px] bg-slate-50 z-0">
                   <div className="h-full bg-primary/30 transition-all duration-1000 rounded-full"
                     style={{ width: `${(timelineSteps.filter(s => s.status === 'completed').length / (timelineSteps.length - 1)) * 100}%` }}></div>
-                </div>
+                </div> */}
                 {timelineSteps.map((step) => {
                   const Icon = step.icon;
                   const isActive = step.status === 'active';
                   const isCompleted = step.status === 'completed';
                   return (
-                    <div key={step.key} className={`relative z-10 flex md:flex-col items-center gap-4 md:gap-4 flex-1 transition-all duration-500 ${!isActive && !isCompleted ? 'opacity-30 grayscale' : 'opacity-100'}`}>
-                      <div className={`w-12 h-12 rounded-xl flex items-center justify-center transition-all duration-500 border ${isCompleted ? 'bg-primary/5 border-primary/20 text-primary' : isActive ? 'bg-primary text-white shadow-xl shadow-primary/20 scale-110' : 'bg-slate-50 border-slate-200 text-slate-400'}`}>
-                        {isCompleted ? <CheckCircle className="w-6 h-6" /> : <Icon className="w-5 h-5" />}
+                    <div key={step.key} className={`relative z-10 flex md:flex-col items-center gap-4 md:gap-4 flex-1 transition-all duration-500 ${!isActive && !isCompleted ? 'opacity-40 grayscale' : 'opacity-100'}`}>
+                      <div className={`w-12 h-12 rounded-xl flex items-center justify-center transition-all duration-500 border ${isCompleted ? 'bg-primary/5 border-primary/20 text-primary' : isActive ? 'bg-primary text-white shadow-xl shadow-primary/20 scale-110' : 'bg-slate-50 border-slate-200 text-slate-400'}`}
+
+                      >
+                        {isCompleted ? <Icon className="w-6 h-6" style={{ color: 'var(--color-primary-dark)' }} /> : <Icon className="w-5 h-5" style={{ color: 'var(--color-warning)' }} />}
                       </div>
                       <div className="text-right md:text-center">
                         <p className={`text-[11px] font-bold tracking-tight ${isActive ? 'text-primary font-black' : 'text-slate-600'}`}>{t(`studentDashboard.timelineSteps.${step.key}`)}</p>
@@ -394,29 +490,33 @@ export default function Dashboard() {
                 })}
               </div>
             </div>
+           
           </section>
 
           {/* Right Column */}
           <aside className="space-y-8">
             {currentProject && (
               <button onClick={() => navigate('/project-lifecycle')}
-                className="w-full group relative overflow-hidden rounded-[2rem] p-8 bg-white border border-slate-200 shadow-[0_10px_30px_-5px_rgba(0,0,0,0.05)] transition-all hover:scale-[1.02] active:scale-98">
+                className="w-full group relative overflow-hidden rounded-[2rem] p-8  border border-slate-200 shadow-[0_10px_30px_-5px_rgba(0,0,0,0.05)] transition-all hover:scale-[1.02] active:scale-98"
+                style={{ backgroundColor: 'var(--color-surface)', border: '1px solid var(--color-border)' }}>
                 <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
                 <div className="relative z-10 flex flex-col items-center text-center gap-4">
-                  <div className="p-4 rounded-2xl text-white shadow-lg group-hover:rotate-12 transition-all duration-500" style={{ backgroundColor: 'var(--color-primary)' }}>
+                  <div className="p-4 rounded-2xl text-white shadow-lg group-hover:rotate-12 transition-all duration-500" style={{ backgroundColor: 'var(--color-primary-dark)' }}>
                     <Plus className="w-8 h-8" strokeWidth={2.5} />
                   </div>
                   <div>
-                    <h3 className="text-lg font-black text-slate-800 mb-1">{t('studentDashboard.submitDeliverable')}</h3>
+                    <h3 className="text-lg font-bold flex items-center gap-2">{t('studentDashboard.submitDeliverable')}</h3>
                     <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">{t('common.next')}</p>
                   </div>
                 </div>
               </button>
             )}
 
-            <div className="card rounded-[2.5rem] p-6 bg-white border border-slate-100 shadow-sm">
+            <div className="card rounded-[2.5rem] p-6 bg-white border border-slate-100 shadow-sm "
+              style={{ backgroundColor: 'var(--color-surface)', border: '1px solid var(--color-border)', color: 'var(--color-mute)' }}>
               <div className="flex items-center justify-between mb-6">
-                <h3 className="text-lg font-black flex items-center gap-2.5 text-slate-800">
+                <h3 className="text-lg font-black flex items-center gap-2.5 text-slate-800"
+                  style={{ color: 'var(--color-mute)' }}>
                   <div className="p-2 rounded-xl text-warning shadow-inner" style={{ backgroundColor: 'rgba(249, 115, 22, 0.1)', color: 'var(--color-warning)' }}>
                     <Calendar className="w-5 h-5" />
                   </div>
@@ -424,31 +524,36 @@ export default function Dashboard() {
                 </h3>
                 <Link to="/deliverables" className="text-[9px] text-primary uppercase font-black hover:underline">{t('dashboard.viewAll')}</Link>
               </div>
-              <div className="space-y-4">
+              <div className="space-y-4" style={{ backgroundColor: 'var(--color-surface)' }}>
                 {upcomingActions.length > 0 ? (
                   upcomingActions.map(action => (
-                    <div key={action.id} className="p-4 rounded-[1.25rem] border border-slate-50 bg-slate-50/30 hover:bg-white hover:shadow-md transition-all group cursor-pointer relative overflow-hidden" onClick={() => navigate('/deliverables')}>
+                    <div key={action.id} className="p-4 rounded-[1.25rem] border border-slate-50 bg-slate-50/30 hover:bg-white hover:shadow-md transition-all group cursor-pointer relative overflow-hidden"
+                      onClick={() => navigate('/deliverables')} style={{ backgroundColor: 'var(--color-surface)', borderColor: 'var(--color-border)' }}>
                       <div className="absolute top-0 left-0 w-1 h-full bg-primary/10 group-hover:bg-primary transition-colors"></div>
-                      <p className="text-[13px] font-bold text-slate-700 mb-2 group-hover:text-primary transition-colors">{action.title}</p>
+                      <p className="text-[13px] font-bold text-slate-700 mb-2 group-hover:text-primary transition-colors" style={{ color: 'var(--color-mute)' }}>{action.title}</p>
                       <div className="flex items-center justify-between">
-                        <span className="flex items-center gap-1.5 text-[10px] font-bold text-slate-400">
-                          {new Date(action.submittedDate).toLocaleDateString()}
+                        <span className="flex items-center gap-1.5 text-[10px] font-bold text-slate-400"
+                          style={{ color: 'var(--color-accent)' }}>
+                          {new Date(action.submittedDate).toLocaleDateString(dir === 'rtl' ? 'ar-SA' : 'en-US', { day: 'numeric', month: 'long', year: 'numeric' })}
                         </span>
                         <span className="px-2.5 py-0.5 rounded-md text-[9px] font-bold uppercase tracking-wider" style={{ backgroundColor: 'rgba(249, 115, 22, 0.1)', color: 'var(--color-warning)' }}>{t('deliverables.status.pending')}</span>
                       </div>
                     </div>
                   ))
                 ) : (
-                  <div className="text-center py-8 bg-slate-50/50 rounded-[1.25rem] border border-dashed border-slate-200">
-                    <p className="text-[12px] text-slate-400 font-bold px-4">{t('studentDashboard.noUpcomingActions')}</p>
+                  <div className="text-center py-8 bg-slate-50/50 rounded-[1.25rem] border border-dashed border-slate-200"
+                    style={{ backgroundColor: 'var(--color-surface)' }}>
+                    <p className="text-[12px] text-slate-400 font-bold px-4" style={{ color: 'var(--color-mute)' }}>{t('studentDashboard.noUpcomingActions')}</p>
                   </div>
                 )}
               </div>
             </div>
 
-            <div className="card rounded-[2.5rem] p-6 bg-white border border-slate-100 shadow-sm">
+            <div className="card rounded-[2.5rem] p-6 bg-white border border-slate-100 shadow-sm"
+              style={{ backgroundColor: 'var(--color-surface)' }}>
               <div className="flex items-center justify-between mb-6">
-                <h3 className="text-lg font-black flex items-center gap-2.5 text-slate-800">
+                <h3 className="text-lg font-black flex items-center gap-2.5 text-slate-800"
+                  style={{ color: 'var(--color-mute)' }}>
                   <div className="p-2 rounded-xl text-primary shadow-inner" style={{ backgroundColor: 'var(--color-primary-soft)', color: 'var(--color-primary)' }}>
                     <Bell className="w-5 h-5" />
                   </div>
@@ -456,14 +561,18 @@ export default function Dashboard() {
                 </h3>
                 <Link to="/notifications" className="text-[9px] text-primary uppercase font-black hover:underline">{t('dashboard.viewAll')}</Link>
               </div>
-              <div className="space-y-4">
+              <div className="space-y-3"
+                style={{ backgroundColor: 'var(--color-surface)' }}>
                 {recentNotifications.length > 0 ? (
                   recentNotifications.map(notification => (
-                    <div key={notification.id} className="flex gap-4 items-start p-3 rounded-xl hover:bg-slate-50 transition-all group">
+                    <div key={notification.id} className="flex gap-4 items-start p-3 rounded-xl hover:bg-slate-50 transition-all group"
+                      style={{ backgroundColor: 'var(--color-surface-2)' }}>
                       <div className="w-2 h-2 rounded-full bg-primary mt-1.5 shrink-0 shadow-[0_0_8px_rgba(var(--color-primary-rgb),0.3)]" />
-                      <div className="space-y-1">
-                        <p className="text-[13px] font-bold text-slate-700 leading-snug">{notification.message}</p>
-                        <p className="text-[9px] text-slate-400 font-bold uppercase tracking-tighter">{new Date(notification.createdDate).toLocaleDateString()}</p>
+                      <div className="space-y-1" >
+                        <p className="text-[13px] font-bold text-slate-700 leading-snug"
+                          style={{ color: 'var(--color-mute)' }}>{notification.message}</p>
+                        <p className="text-[9px] text-slate-400 font-bold uppercase tracking-tighter"
+                          style={{ color: 'var(--color-accent)' }}> {new Date(notification.createdDate).toLocaleDateString(dir === 'rtl' ? 'ar-SA' : 'en-US', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
                       </div>
                     </div>
                   ))

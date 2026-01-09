@@ -3,6 +3,7 @@ using Sila.Domain.Academic.Repositories;
 using Sila.Domain.Common;
 using Sila.Domain.Common.Repositories;
 using Sila.Domain.Projects.Repositories;
+using Sila.Domain.Projects.ValueObjects;
 using Sila.Domain.SharedKernel;
 
 namespace Sila.Application.Features.Projects.GraduationProjects.Commands.RejectSupervision;
@@ -60,7 +61,7 @@ internal sealed class RejectSupervisionCommandHandler : IRequestHandler<RejectSu
 
         // استخدام Domain Method
         project.RejectSupervisor(request.SupervisorStaffId);
-
+       
         // Project متتبع بالفعل من GetByIdWithDetailsAsync، EF Core سيكتشف التغييرات تلقائياً
         // إزالة Child Entity مباشرة
         _projectRepository.RemoveSupervisor(supervisor);
