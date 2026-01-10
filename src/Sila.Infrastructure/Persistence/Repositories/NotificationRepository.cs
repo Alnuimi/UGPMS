@@ -68,5 +68,27 @@ internal sealed class NotificationRepository : INotificationRepository
     {
         _context.Notifications.Remove(notification);
     }
+
+    public async Task<IEnumerable<Notification>> GetNotificationsByEntityIdAsync(Guid entityId, CancellationToken cancellationToken = default)
+    {
+        // Get notifications where UserId matches the entityId (StaffId or StudentId)
+        // This is for notifications created before user account was created
+        return await _context.Notifications
+            .Where(n => n.UserId == entityId)
+            .OrderByDescending(n => n.CreatedAt)
+            .ToListAsync(cancellationToken);
+    }
+
+    public async Task UpdateNotificationUserIdAsync(Guid notificationId, Guid newUserId, CancellationToken cancellationToken = default)
+    {
+        var notification = await _context.Notifications
+            .FirstOrDefaultAsync(n => n.Id == notificationId, cancellationToken);
+        
+        if (notification != null)
+        {
+            // Use the public UpdateUserId method from Notification entity
+            notification.UpdateUserId(newUserId);
+        }
+    }
 }
 

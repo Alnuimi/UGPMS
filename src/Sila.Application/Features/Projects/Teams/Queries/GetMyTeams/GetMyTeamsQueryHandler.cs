@@ -94,10 +94,12 @@ internal sealed class GetMyTeamsQueryHandler : IRequestHandler<GetMyTeamsQuery, 
         {
             var team = item.Team;
             string? leaderName = null;
-            if (team.LeaderId.HasValue)
-            {
-                leaderName = studentNames.TryGetValue(team.LeaderId.Value, out var name) ? name : null;
-            }
+            var leaderId = team.LeaderId.HasValue && team.LeaderId.Value != Guid.Empty ? team.LeaderId.Value : team.CreatorId!.Value;
+            // if (team.LeaderId.HasValue || team.CreatorId.HasValue)
+            // {
+                leaderName = studentNames.TryGetValue(leaderId, out var name) ? name : null;
+            // }
+            
             Guid? departmentId = null;
             if (team.LeaderId.HasValue && departmentIds.TryGetValue(team.LeaderId.Value, out var leaderDeptId))
             {

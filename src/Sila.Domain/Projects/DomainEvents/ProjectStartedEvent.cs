@@ -9,16 +9,16 @@ public class ProjectStartedEvent : IDomainEvent
 {
     public Guid ProjectId { get; }
     public string ProjectTitle { get; }
-    public Guid? TeamId { get; }
-    public Guid? SupervisorStaffId { get; }
+    public Guid TeamId { get; }
+    public Guid SupervisorStaffId { get; }
     public DateTime StartedDate { get; }
     public DateTime OccurredOn { get; }
 
     public ProjectStartedEvent(
         Guid projectId,
         string projectTitle,
-        Guid? teamId,
-        Guid? supervisorStaffId,
+        Guid teamId,
+        Guid supervisorStaffId,
         DateTime startedDate,
         DateTime occurredOn)
     {

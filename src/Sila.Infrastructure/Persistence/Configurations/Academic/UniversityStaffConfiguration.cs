@@ -34,7 +34,11 @@ public class UniversityStaffConfiguration : IEntityTypeConfiguration<UniversityS
                 value => Domain.Academic.ValueObjects.AcademicRank.FromString(value))
             .IsRequired()
             .HasMaxLength(50);
-
+        
+        builder.Property(s => s.IsHead)
+           
+            .HasDefaultValue(false);
+        
         builder.HasIndex(s => s.StaffNumber)
             .IsUnique();
 

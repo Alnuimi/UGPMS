@@ -31,7 +31,7 @@ public class TeamConfiguration : IEntityTypeConfiguration<Team>
 
         builder.Property(t => t.MaxMembers)
             .IsRequired()
-            .HasDefaultValue(4);
+            .HasDefaultValue(1);
 
         builder.HasIndex(t => t.JoinLink)
             .IsUnique();

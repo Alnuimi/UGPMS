@@ -15,19 +15,22 @@ internal sealed class GetPagedGraduationProjectsQueryHandler : IRequestHandler<G
     private readonly IUniversityStaffRepository _staffRepository;
     private readonly IDepartmentRepository _departmentRepository;
     private readonly ITeamRepository _teamRepository;
+    private readonly IRoomRepository _roomRepository;
 
     public GetPagedGraduationProjectsQueryHandler(
         IGraduationProjectRepository projectRepository,
         IStudentRepository studentRepository,
         IUniversityStaffRepository staffRepository,
         IDepartmentRepository departmentRepository,
-        ITeamRepository teamRepository)
+        ITeamRepository teamRepository,
+        IRoomRepository roomRepository)
     {
         _projectRepository = projectRepository;
         _studentRepository = studentRepository;
         _staffRepository = staffRepository;
         _departmentRepository = departmentRepository;
         _teamRepository = teamRepository;
+        _roomRepository = roomRepository;
     }
 
     public async Task<Result<PagedGraduationProjectsDto>> Handle(GetPagedGraduationProjectsQuery request, CancellationToken cancellationToken)
@@ -102,16 +105,41 @@ internal sealed class GetPagedGraduationProjectsQueryHandler : IRequestHandler<G
         // Already have student names for items being paged since we fetched all for searching
         var studentNames = allStudentNames;
 
-        // Get all unique staff IDs from supervisors in paged projects
-        var staffIds = pagedProjects
+        // Get all unique staff IDs from supervisors and discussion committees in paged projects
+        var supervisorStaffIds = pagedProjects
             .SelectMany(p => p.Supervisors ?? Enumerable.Empty<Domain.Projects.Entities.Supervisor>())
             .Select(s => s.StaffId)
             .Distinct()
             .ToList();
 
+        var committeeStaffIds = pagedProjects
+            .SelectMany(p => p.DiscussionCommittees ?? Enumerable.Empty<Domain.Projects.Entities.DiscussionCommittee>())
+            .SelectMany(c => new[] { c.ChairpersonId }
+                .Concat(c.MemberIds ?? Enumerable.Empty<Guid>())
+                .Concat(c.ProposedBy.HasValue ? new[] { c.ProposedBy.Value } : Enumerable.Empty<Guid>())
+                .Concat(c.ApprovedBy.HasValue ? new[] { c.ApprovedBy.Value } : Enumerable.Empty<Guid>())
+                .Concat(c.ChangedBy.HasValue ? new[] { c.ChangedBy.Value } : Enumerable.Empty<Guid>()))
+            .Distinct()
+            .ToList();
+
+        var allStaffIds = supervisorStaffIds.Concat(committeeStaffIds).Distinct().ToList();
+
         // Get staff names in a single query
-        var staffNames = staffIds.Any()
-            ? await _staffRepository.GetStaffNamesByIdsAsync(staffIds, cancellationToken)
+        var staffNames = allStaffIds.Any()
+            ? await _staffRepository.GetStaffNamesByIdsAsync(allStaffIds, cancellationToken)
+            : new Dictionary<Guid, string>();
+
+        // Get all unique room IDs from discussion committees
+        var roomIds = pagedProjects
+            .SelectMany(p => p.DiscussionCommittees ?? Enumerable.Empty<Domain.Projects.Entities.DiscussionCommittee>())
+            .Where(c => c.RoomId.HasValue)
+            .Select(c => c.RoomId!.Value)
+            .Distinct()
+            .ToList();
+
+        // Get room names in a single query
+        var roomNames = roomIds.Any()
+            ? await _roomRepository.GetRoomNamesByIdsAsync(roomIds, cancellationToken)
             : new Dictionary<Guid, string>();
         
         // Get student numbers and department IDs for the paged student IDs
@@ -182,8 +210,22 @@ internal sealed class GetPagedGraduationProjectsQueryHandler : IRequestHandler<G
                 {
                     Id = c.Id,
                     ChairpersonId = c.ChairpersonId,
+                    ChairpersonName = staffNames.TryGetValue(c.ChairpersonId, out var chName) ? chName : null,
                     MemberIds = c.MemberIds?.Select(m => m.ToString()).ToList() ?? new List<string>(),
-                    ScheduledDate = c.ScheduledDate
+                    MemberNames = c.MemberIds?.Select(m => staffNames.TryGetValue(m, out var mName) ? mName : null).Where(n => n != null).ToList()!,
+                    ScheduledDate = c.ScheduledDate,
+                    Status = c.Status.Value,
+                    RoomId = c.RoomId,
+                    RoomName = c.RoomId.HasValue && roomNames.TryGetValue(c.RoomId.Value, out var rName) ? rName : null,
+                    ProposedBy = c.ProposedBy,
+                    ProposedByName = c.ProposedBy.HasValue && staffNames.TryGetValue(c.ProposedBy.Value, out var pName) ? pName : null,
+                    ApprovedBy = c.ApprovedBy,
+                    ApprovedByName = c.ApprovedBy.HasValue && staffNames.TryGetValue(c.ApprovedBy.Value, out var aName) ? aName : null,
+                    ApprovedAt = c.ApprovedAt,
+                    CancellationReason = c.CancellationReason,
+                    ChangedBy = c.ChangedBy,
+                    ChangedByName = c.ChangedBy.HasValue && staffNames.TryGetValue(c.ChangedBy.Value, out var cName) ? cName : null,
+                    ChangedAt = c.ChangedAt
                 }).ToList() ?? new List<DiscussionCommitteeDto>()
             };
         }).ToList();

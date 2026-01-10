@@ -5,15 +5,18 @@ using Sila.Infrastructure.Persistence;
 
 namespace Sila.Infrastructure.Persistence.Repositories;
 
-internal sealed class GraduationProjectRepository : IGraduationProjectRepository
+internal sealed class GraduationProjectRepository : 
+    IGraduationProjectRepository
 {
     private readonly ApplicationDbContext _context;
 
     public GraduationProjectRepository(ApplicationDbContext context)
+       
     {
         _context = context;
     }
-
+    
+   
     public async Task<GraduationProject?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
     {
         return await _context.GraduationProjects
@@ -120,16 +123,41 @@ internal sealed class GraduationProjectRepository : IGraduationProjectRepository
         await _context.GraduationProjects.AddAsync(project, cancellationToken);
     }
 
-    public void Update(GraduationProject project)
+   public void Update(GraduationProject project)
+{
+    var entry = _context.Entry(project);
+    
+    if (entry.State == EntityState.Detached)
     {
-        var entry = _context.Entry(project);
-        if (entry.State == EntityState.Detached)
-        {
-            _context.GraduationProjects.Attach(project);
-        }
-        // إذا كان Project متتبعاً بالفعل، EF Core سيكتشف التغييرات تلقائياً
-        // لا نحتاج لاستدعاء Update() لأنه سيضع جميع الحقول في Modified حتى لو لم تتغير
+        // Only attach if detached
+        _context.GraduationProjects.Attach(project);
+        entry.State = EntityState.Modified;
     }
+    // If already tracked, EF Core will detect changes automatically
+    // DO NOT set EntityState.Modified here - it forces update of ALL fields
+    
+    // Only explicitly track NEW child entities
+    foreach (var committee in project.DiscussionCommittees)
+    {
+        var committeeEntry = _context.Entry(committee);
+        if (committeeEntry.State == EntityState.Detached)
+        {
+            // New committee - mark as added
+            committeeEntry.State = EntityState.Added;
+        }
+        // Existing committees will be tracked automatically by EF Core
+    }
+    
+    // Same for Supervisors - only track new ones
+    foreach (var supervisor in project.Supervisors)
+    {
+        var supervisorEntry = _context.Entry(supervisor);
+        if (supervisorEntry.State == EntityState.Detached)
+        {
+            supervisorEntry.State = EntityState.Added;
+        }
+    }
+}
 
     public void Delete(GraduationProject project)
     {
@@ -202,6 +230,55 @@ internal sealed class GraduationProjectRepository : IGraduationProjectRepository
         _context.DiscussionCommittees.Remove(committee);
     }
 
-    
+    public async Task<IEnumerable<(GraduationProject Project, DiscussionCommittee Committee)>> GetDiscussionsNeedingRemindersAsync(
+        int daysUntilDiscussion, 
+        CancellationToken cancellationToken = default)
+    {
+        var targetDate = DateTime.UtcNow.Date.AddDays(daysUntilDiscussion);
+        var nextDay = targetDate.AddDays(1);
+
+        // Load all committees with scheduled dates first (to avoid Value Object translation issues)
+        // Then filter by Status and date in memory
+        var allCommittees = await _context.DiscussionCommittees
+            .Where(c => c.ScheduledDate.HasValue)
+            .ToListAsync(cancellationToken);
+
+        // Filter by Status and date in memory (after EF query execution)
+        // This avoids EF Core Value Object translation issues
+        var committees = allCommittees
+            .Where(c => 
+                c.Status.Value == "Approved" &&
+                c.ScheduledDate!.Value.Date >= targetDate &&
+                c.ScheduledDate.Value.Date < nextDay)
+            .ToList();
+
+        if (!committees.Any())
+        {
+            return Enumerable.Empty<(GraduationProject Project, DiscussionCommittee Committee)>();
+        }
+
+        // Get unique project IDs
+        var projectIds = committees.Select(c => c.ProjectId).Distinct().ToList();
+
+        // Load projects with their committees
+        var projects = await _context.GraduationProjects
+            .Include(p => p.DiscussionCommittees)
+            .Where(p => projectIds.Contains(p.Id))
+            .ToListAsync(cancellationToken);
+
+        // Build result by matching committees with their projects
+        var result = new List<(GraduationProject Project, DiscussionCommittee Committee)>();
+
+        foreach (var committee in committees)
+        {
+            var project = projects.FirstOrDefault(p => p.Id == committee.ProjectId);
+            if (project != null)
+            {
+                result.Add((project, committee));
+            }
+        }
+
+        return result;
+    }
 }
 

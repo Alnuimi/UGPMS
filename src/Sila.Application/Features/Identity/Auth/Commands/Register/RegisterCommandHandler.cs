@@ -149,7 +149,7 @@ internal sealed class RegisterCommandHandler : IRequestHandler<RegisterCommand, 
 
         // Parse verification method (already validated by FluentValidation)
         var verificationMethod = VerificationMethod.FromString(request.VerificationMethod);
-
+        _logger.LogError("emaillllllllll: {email}", request.Email);
         // Use factory method instead of constructor
         var user = User.Create(
             request.Username,

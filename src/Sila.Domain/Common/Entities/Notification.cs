@@ -115,5 +115,21 @@ public class Notification : BaseEntity
         IsRead = false;
         MarkAsUpdated();
     }
+
+    /// <summary>
+    /// Update UserId for notifications that were created with StaffId/StudentId
+    /// This is used when a user creates an account after notifications were sent
+    /// </summary>
+    public void UpdateUserId(Guid newUserId)
+    {
+        if (newUserId == Guid.Empty)
+            throw new ArgumentException("User ID cannot be empty", nameof(newUserId));
+
+        if (UserId == newUserId)
+            return; // Already correct
+
+        UserId = newUserId;
+        MarkAsUpdated();
+    }
 }
 

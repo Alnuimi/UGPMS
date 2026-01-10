@@ -32,9 +32,12 @@ import {
   Eye,
   AlertCircle,
   ChevronLeft,
-  ChevronRight
+  ChevronRight,
+  Calendar,
+  MapPin
 } from 'lucide-react'
 import { useTranslation } from '../../i18n/useTranslation'
+import { getStaffIdFromToken, getStudentIdFromToken } from '../../utils/jwtUtils'
 import ProposalModal from './ProposalModal'
 import TeamModal from './TeamModal'
 import ProjectModal from './ProjectModal'
@@ -42,7 +45,7 @@ import SubmitDeliverableModal from '../Deliverables/SubmitDeliverableModal'
 import ProposeSupervisorModal from './ProposeSupervisorModal'
 import DepartmentHeadApprovalModal from './DepartmentHeadApprovalModal'
 import SupervisorApprovalModal from './SupervisorApprovalModal'
-import ScheduleDiscussionModal from './ScheduleDiscussionModal'
+import ProposeDiscussionModal from './ProposeDiscussionModal'
 import StartProjectConfirmationModal from './StartProjectConfirmationModal'
 
 
@@ -155,7 +158,7 @@ const buildSteps = (tr?: (key: string) => string): StepInfo[] => {
       shortTitle: translate('projectLifecycle.step.completion.shortTitle'),
       description: translate('projectLifecycle.step.completion.description'),
       icon: Award,
-      phase: 4
+      phase: 5
     }
   ]
 }
@@ -171,10 +174,11 @@ let STEPS: StepInfo[] = buildSteps()
 
 // Group steps by phase
 const PHASES = [
-  { id: 1, title: 'التأسيس', steps: ['proposal', 'team', 'selectProposal'] },
-  { id: 2, title: 'الموافقات', steps: ['proposeSupervisor', 'submitProposal', 'departmentHeadApproval', 'supervisorApproval'] },
-  { id: 3, title: 'التنفيذ', steps: ['startProject', 'deliverables', 'evaluation'] },
-  { id: 4, title: 'الإنهاء', steps: ['scheduleDiscussion', 'completion'] }
+  { key:'building',id: 1, title: 'التأسيس', steps: ['proposal', 'team', 'selectProposal'] },
+  { key:'approvals',id: 2, title: 'الموافقات', steps: ['proposeSupervisor', 'submitProposal', 'departmentHeadApproval', 'supervisorApproval'] },
+  { key:'implementation',id: 3, title: 'التنفيذ', steps: ['startProject', 'deliverables', 'evaluation'] },
+  { key:'discussion',id: 4, title: 'المناقشة', steps: ['scheduleDiscussion'] },
+  { key:'building',id: 5, title: 'الإنهاء', steps: ['scheduleDiscussion', 'completion'] }
 ]
 // Utilities to allow injecting a translator at runtime and to update STEPS/PHASES
 export function initializeProjectLifecycleTranslations(t?: (key: string) => string) {
@@ -226,7 +230,7 @@ export default function ProjectLifecyclePage() {
   const [isProposeSupervisorModalOpen, setIsProposeSupervisorModalOpen] = useState(false)
   const [isDepartmentHeadApprovalModalOpen, setIsDepartmentHeadApprovalModalOpen] = useState(false)
   const [isSupervisorApprovalModalOpen, setIsSupervisorApprovalModalOpen] = useState(false)
-  const [isScheduleDiscussionModalOpen, setIsScheduleDiscussionModalOpen] = useState(false)
+  const [isProposeDiscussionModalOpen, setIsProposeDiscussionModalOpen] = useState(false)
   const [isStartProjectConfirmationModalOpen, setIsStartProjectConfirmationModalOpen] = useState(false)
   const [isStartingProject, setIsStartingProject] = useState(false)
   const [isManualStepChange, setIsManualStepChange] = useState(false) // ✅ لتتبع التغيير اليدوي
@@ -252,7 +256,7 @@ export default function ProjectLifecyclePage() {
     activeStep === 'proposeSupervisor' || 
     activeStep === 'scheduleDiscussion' || 
     isProposeSupervisorModalOpen || 
-    isScheduleDiscussionModalOpen
+    isProposeDiscussionModalOpen
   const { data: staff } = useQuery(
     ['universityStaffByDepartment', selectedTeam?.departmentId],
     () => universityStaffService.getByDepartmentId(selectedTeam!.departmentId!),
@@ -337,11 +341,82 @@ export default function ProjectLifecyclePage() {
     }
   }, [selectedTeam, proposals, projects, selectedProposal, selectedProject])
 
+  // Update selectedProject when projects are updated (e.g., after discussion approval)
+  React.useEffect(() => {
+    if (projects && selectedProject) {
+      const updatedProject = projects.find(p => p.id === selectedProject.id)
+      if (updatedProject) {
+        // Only update if the project has actually changed (e.g., discussion status changed, project status changed)
+        const hasNewApprovedDiscussion = updatedProject.discussionCommittees?.some(
+          dc => dc.status?.toLowerCase() === 'approved' && dc.scheduledDate
+        )
+        const hadApprovedDiscussion = selectedProject.discussionCommittees?.some(
+          dc => dc.status?.toLowerCase() === 'approved' && dc.scheduledDate
+        )
+        
+        // Check if status changed to ScheduledForDiscussion
+        const statusChangedToScheduled = updatedProject.status === 'ScheduledForDiscussion' && 
+                                          selectedProject.status !== 'ScheduledForDiscussion'
+        
+        const statusChanged = updatedProject.status !== selectedProject.status
+        const discussionCommitteesChanged = JSON.stringify(updatedProject.discussionCommittees) !== JSON.stringify(selectedProject.discussionCommittees)
+        
+        if (hasNewApprovedDiscussion !== hadApprovedDiscussion || 
+            statusChanged ||
+            statusChangedToScheduled ||
+            discussionCommitteesChanged) {
+          setSelectedProject(updatedProject)
+        }
+      } else {
+        // If project not found in projects list, refetch
+        if (selectedProject?.teamId) {
+          queryClient.invalidateQueries(['graduationProjects', selectedProject.teamId])
+        }
+      }
+    }
+  }, [projects, selectedProject, queryClient])
+  
+  // Also listen for project status changes via query invalidation
+  // This ensures that when ApproveDiscussionModal invalidates queries, we refetch
+  React.useEffect(() => {
+    const handleFocus = () => {
+      // Refetch projects when window regains focus (user might have approved discussion in another tab)
+      if (selectedProject?.teamId) {
+        queryClient.invalidateQueries(['graduationProjects', selectedProject.teamId])
+      }
+    }
+    
+    window.addEventListener('focus', handleFocus)
+    return () => window.removeEventListener('focus', handleFocus)
+  }, [selectedProject?.teamId, queryClient])
+
   // Determine current step based on project and proposal status
   // Priority: Project Status > Proposal Status > Default Step
   const determineCurrentStep = useMemo((): Step => {
+
     if (selectedProject?.status === 'Completed') {
       return 'completion'
+    }
+
+    // Check if there's an approved discussion (regardless of project status)
+    const discussionCommittees = selectedProject?.discussionCommittees || []
+    
+    const hasApprovedDiscussion = discussionCommittees.some(
+      dc => {
+        // Use case-insensitive comparison for status
+        const isApproved = dc.status?.toLowerCase() === 'approved'
+        const hasScheduledDate = !!dc.scheduledDate
+        return isApproved && hasScheduledDate
+      }
+    )
+
+    // Show scheduleDiscussion step if:
+    // 1. Project status is ScheduledForDiscussion, OR
+    // 2. Project status is InProgress AND there's an approved discussion
+    if (selectedProject?.status === 'ScheduledForDiscussion' || 
+        (selectedProject?.status === 'InProgress' && hasApprovedDiscussion)) {
+      console.log('determineCurrentStep - returning scheduleDiscussion')
+      return 'scheduleDiscussion'
     }
 
     if (selectedProject?.status === 'InProgress') {
@@ -358,6 +433,7 @@ export default function ProjectLifecyclePage() {
     if (selectedProposal) {
       if (selectedProposal.status === 'Approved') {
         if (selectedProject) {
+          // Don't return startProject if status is ScheduledForDiscussion (already handled above)
           if (selectedProject.status === 'InProgress' || selectedProject.status === 'Defended') {
             return 'startProject'
           }
@@ -613,13 +689,26 @@ export default function ProjectLifecyclePage() {
       return selectedProposal?.status === 'Approved' ? 'completed' : 'pending'
     }
     if (step === 'startProject') {
-      return selectedProject?.status === 'InProgress' ? 'completed' : 'pending'
+      // Consider startProject as completed if project is InProgress, ScheduledForDiscussion, or Defended
+      // This ensures the progress percentage doesn't decrease when status changes to ScheduledForDiscussion
+      return selectedProject?.status === 'InProgress' || 
+             selectedProject?.status === 'ScheduledForDiscussion' || 
+             selectedProject?.status === 'Defended' 
+             ? 'completed' 
+             : 'pending'
     }
     if (step === 'deliverables') {
       return deliverables && deliverables.length > 0 ? 'completed' : 'pending'
     }
     if (step === 'evaluation') {
       return deliverables?.some(d => d.evaluations && d.evaluations.length > 0) ? 'completed' : 'pending'
+    }
+    if (step === 'scheduleDiscussion') {
+      // Consider scheduleDiscussion as completed if there's an approved discussion
+      const hasApprovedDiscussion = selectedProject?.discussionCommittees?.some(
+        dc => dc.status?.toLowerCase() === 'approved' && dc.scheduledDate
+      )
+      return hasApprovedDiscussion ? 'completed' : 'pending'
     }
     if (step === 'completion') {
       return selectedProject?.status === 'Completed' ? 'completed' : 'pending'
@@ -641,51 +730,38 @@ export default function ProjectLifecyclePage() {
       {/* Compact Header with Progress */}
       <div 
         className="rounded-2xl p-6"
-        style={{ 
-          background: 'linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 100%)',
-          boxShadow: 'var(--shadow-xl)'
-        }}
+        // style={{ 
+        //   background: 'linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 100%)',
+        //   boxShadow: 'var(--shadow-xl)'
+        // }}
+        style={{ backgroundColor: 'var(--color-surface)', border: '1px solid var(--color-border)',color: 'var(--color-text)' }}  
       >
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-          <div className="text-white">
-            <h1 className="text-2xl font-bold mb-1">{t('projectLifecycle.title')}</h1>
-            <p className="text-white/80 text-sm">
-              {currentPhase?.title} • المرحلة {currentStepIndex + 1} من {STEPS.length}
+        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 rounded-[2rem]">
+          <div className="text-white" style={{color: 'var(--color-text)' }}>
+            <h1 className="text-2xl font-bold mb-1" style={{color: 'var(--color-text)' }}>{t('projectLifecycle.title')}</h1>
+            <p className="text-white/80 text-sm" style={{color: 'var(--color-text)' }}>
+              {t(`studentDashboard.timelineSteps.${currentPhase?.key}`)} • {t('projectLifecycle.theStep')} {currentStepIndex + 1}  {t('projectLifecycle.from')}  {STEPS.length}
             </p>
           </div>
           
           {/* Progress Ring */}
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-16 rounded-[1rem] border" style={{ backgroundColor: 'var(--color-primary-soft)', border: '1px solid var(--color-border)' }}>
             <div className="relative w-16 h-16">
               <svg className="w-16 h-16 transform -rotate-90">
-                <circle
-                  cx="32"
-                  cy="32"
-                  r="28"
-                  stroke="rgba(255,255,255,0.2)"
-                  strokeWidth="4"
-                  fill="none"
-                />
-                <circle
-                  cx="32"
-                  cy="32"
-                  r="28"
-                  stroke="white"
-                  strokeWidth="4"
-                  fill="none"
-                  strokeDasharray={`${2 * Math.PI * 28}`}
-                  strokeDashoffset={`${2 * Math.PI * 28 * (1 - progressPercentage / 100)}`}
-                  strokeLinecap="round"
-                  className="transition-all duration-500"
-                />
+               <circle cx="50%" cy="50%" r="30" stroke="var(--color-border)" strokeWidth="5" fill="transparent" />
+                <circle cx="50%" cy="50%" r="30" stroke="var(--color-primary-dark)" strokeWidth="6" fill="transparent"
+                      strokeDasharray={2 * Math.PI * 30}
+                      strokeDashoffset={2 * Math.PI * 30 * (1 - progressPercentage / 100)}
+                      className="transition-all duration-[2000ms] ease-out"
+                      strokeLinecap="round" />
               </svg>
               <div className="absolute inset-0 flex items-center justify-center">
-                <span className="text-white font-bold text-sm">{progressPercentage}%</span>
+                <span className="text-white font-bold text-sm" style={{ color: 'var(--color-text)' }}>{progressPercentage}%</span>
               </div>
             </div>
             <div className="text-white text-sm">
-              <div className="font-semibold">{completedSteps} / {STEPS.length}</div>
-              <div className="text-white/70">مراحل مكتملة</div>
+              <div className="font-semibold"  style={{ color: 'var(--color-text)' }}>{completedSteps} / {STEPS.length}</div>
+              <div className="text-white/70"  style={{ color: 'var(--color-text)' }}>{t('projectLifecycle.completeSteps')}</div>
             </div>
           </div>
         </div>
@@ -722,13 +798,13 @@ export default function ProjectLifecyclePage() {
                     className="relative w-10 h-10 rounded-full flex items-center justify-center transition-all duration-200"
                     style={{
                       backgroundColor: isCompleted 
-                        ? 'var(--color-success)' 
+                        ? 'var(--color-primary-dark)' 
                         : isActive 
                         ? 'var(--color-primary)'
                         : 'var(--color-surface-2)',
                       color: isCompleted || isActive ? 'white' : 'var(--color-muted)',
                       boxShadow: isActive 
-                        ? '0 0 0 3px var(--color-primary-soft), var(--shadow-md)' 
+                        ? '0 0 0 3px var(--color-success), var(--shadow-md)' 
                         : 'none',
                       border: isActive 
                         ? '2px solid var(--color-primary-dark)' 
@@ -749,9 +825,9 @@ export default function ProjectLifecyclePage() {
                     }`}
                     style={{ 
                       color: isActive 
-                        ? 'var(--color-primary-dark)' 
-                        : isCompleted 
                         ? 'var(--color-success)' 
+                        : isCompleted 
+                        ? 'var(--color-primary-dark)' 
                         : 'var(--color-muted)',
                       maxWidth: '65px',
                       overflow: 'hidden',
@@ -768,7 +844,7 @@ export default function ProjectLifecyclePage() {
                     className="flex-shrink-0 h-0.5 transition-all duration-200"
                     style={{
                       width: '20px',
-                      backgroundColor: isCompleted ? 'var(--color-success)' : 'var(--color-border)'
+                      backgroundColor: isCompleted ? 'var(--color-primary-dark)' : 'var(--color-border)'
                     }}
                   />
                 )}
@@ -781,23 +857,22 @@ export default function ProjectLifecyclePage() {
       {/* Current Step Info Bar */}
       <div 
         className="rounded-xl p-4 flex items-center justify-between"
-        style={{ 
-          backgroundColor: 'var(--color-primary-soft)',
-          border: '1px solid var(--color-primary)'
-        }}
+       style={{ backgroundColor: 'var(--color-surface)', border: '1px solid var(--color-border)' }}
       >
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3"
+          
+        >
           <div 
             className="w-10 h-10 rounded-lg flex items-center justify-center"
-            style={{ backgroundColor: 'var(--color-primary)', color: 'white' }}
+            style={{ backgroundColor: 'var(--color-primary-dark)', color: 'white' }}
           >
-            {currentStep && <currentStep.icon className="w-5 h-5" />}
+            {currentStep && <currentStep.icon className="w-5 h-5"/>}
           </div>
           <div>
             <h2 className="font-bold" style={{ color: 'var(--color-primary-dark)' }}>
                {currentStep?.title}
             </h2>
-            <p className="text-sm" style={{ color: 'var(--color-muted)' }}>
+            <p className="text-sm" style={{ color: 'var(--color-muted)'}}>
               {currentStep?.description}
             </p>
           </div>
@@ -951,7 +1026,7 @@ export default function ProjectLifecyclePage() {
         {activeStep === 'scheduleDiscussion' && (
           <ScheduleDiscussionSection
             project={selectedProject}
-            onSchedule={() => setIsScheduleDiscussionModalOpen(true)}
+            onSchedule={() => setIsProposeDiscussionModalOpen(true)}
           />
         )}
 
@@ -1031,11 +1106,43 @@ export default function ProjectLifecyclePage() {
         />
       )}
 
-      {isScheduleDiscussionModalOpen && selectedProject && (
-        <ScheduleDiscussionModal
+      {isProposeDiscussionModalOpen && selectedProject && (
+        <ProposeDiscussionModal
           project={selectedProject}
           staff={staff || []}
-          onClose={() => setIsScheduleDiscussionModalOpen(false)}
+          onClose={async () => {
+            setIsProposeDiscussionModalOpen(false)
+            // Update selectedProject after discussion proposal
+            if (selectedProject?.teamId) {
+              await queryClient.invalidateQueries(['graduationProjects', selectedProject.teamId])
+              const updatedProjects = await queryClient.fetchQuery(
+                ['graduationProjects', selectedProject.teamId],
+                () => graduationProjectsService.getProjectsByTeam(selectedProject.teamId!)
+              )
+              if (updatedProjects && selectedProject) {
+                const updatedProject = updatedProjects.find(p => p.id === selectedProject.id)
+                if (updatedProject) {
+                  setSelectedProject(updatedProject)
+                }
+              }
+            }
+          }}
+          onSuccess={async () => {
+            // Update selectedProject after successful proposal
+            if (selectedProject?.teamId) {
+              await queryClient.invalidateQueries(['graduationProjects', selectedProject.teamId])
+              const updatedProjects = await queryClient.fetchQuery(
+                ['graduationProjects', selectedProject.teamId],
+                () => graduationProjectsService.getProjectsByTeam(selectedProject.teamId!)
+              )
+              if (updatedProjects && selectedProject) {
+                const updatedProject = updatedProjects.find(p => p.id === selectedProject.id)
+                if (updatedProject) {
+                  setSelectedProject(updatedProject)
+                }
+              }
+            }
+          }}
         />
       )}
 
@@ -1142,6 +1249,7 @@ const ProposalSection = React.memo(function ProposalSection({
         <button
           onClick={onCreateProposal}
           className="btn-primary flex items-center gap-2 whitespace-nowrap"
+          style={{backgroundColor:'var(--color-warning)' }}
         >
           <Plus className="w-5 h-5" />
           <span>{t('projectLifecycle.step.proposal.createProposal') || 'إنشاء اقتراح جديد'}</span>
@@ -1152,27 +1260,31 @@ const ProposalSection = React.memo(function ProposalSection({
       {filteredProposals.length === 0 ? (
         <div 
           className="text-center py-12 rounded-xl border-2 border-dashed"
-          style={{ backgroundColor: 'rgba(167, 139, 250, 0.1)', borderColor: 'var(--color-accent)' }}
+          style={{ backgroundColor: 'var(--color-surface)', borderColor: 'var(--color-border)' }}
         >
-          <Lightbulb className="w-12 h-12 mx-auto mb-3" style={{ color: 'var(--color-accent)' }} />
+          <Lightbulb className="w-12 h-12 mx-auto mb-3" style={{ color: 'var(--color-warning)' }} />
           <h4 className="text-lg font-semibold mb-2" style={{ color: 'var(--color-text)' }}>
             {t('projectLifecycle.step.proposal.notFoundProposals') || 'لا توجد مقترحات بعد'}
           </h4>
           <p className="text-sm mb-4" style={{ color: 'var(--color-muted)' }}>
             {t('projectLifecycle.step.proposal.createFirstProposal') || 'ابدأ بإنشاء اقتراحك الأول للمشروع.'}
           </p>
-          <button onClick={onCreateProposal} className="btn-primary flex items-center gap-2 mx-auto">
+          <button onClick={onCreateProposal} className="btn-primary flex items-center gap-2 mx-auto"
+            style={{backgroundColor: 'var(--color-warning)'}}>
             <Plus className="w-5 h-5" />
             <span>{t('projectLifecycle.step.proposal.createProposal') || 'إنشاء اقتراح جديد'}</span>
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
+      
+        >
           {(showAll ? filteredProposals : filteredProposals.slice(0, 6)).map((proposal) => {
             const statusInfo = PROPOSAL_STATUSES.find(s => s.value === proposal.status)
             return (
               <div
                 key={proposal.id}
+
                 onClick={() => {
                   setLocalSelectedId(proposal.id)
                   onSelectProposal(proposal)
@@ -1187,12 +1299,12 @@ const ProposalSection = React.memo(function ProposalSection({
                   }
                 }}
                 aria-pressed={localSelectedId === proposal.id}
-                className={`p-4 rounded-xl cursor-pointer transition-all border-2 focus:outline-none ${
+                className={`p-4 rounded-xl cursor-pointer transition-all border-1 focus:outline-none ${
                   localSelectedId === proposal.id ? 'ring-2 ring-offset-2' : 'hover:shadow-lg'
                 }`}
                 style={{
-                  backgroundColor: 'var(--color-surface)',
-                  borderColor: localSelectedId === proposal.id ? 'var(--color-primary)' : 'var(--color-border)'
+                  backgroundColor: 'var(--color-surface-2)',
+                  borderColor: localSelectedId === proposal.id ? 'var(--color-primary-dark)' : 'var(--color-border)'
                 }}
               >
                 <div className="flex justify-between items-start mb-2">
@@ -1253,6 +1365,7 @@ const ProposalSection = React.memo(function ProposalSection({
           <button
             onClick={onNextStep}
             className="btn-primary flex items-center gap-2"
+            style={{backgroundColor: 'var(--color-warning)'}}
           >
             <span>{t('projectLifecycle.nextStep')}</span>
             <Users className="w-5 h-5" />
@@ -1319,6 +1432,7 @@ const TeamSection = React.memo(function TeamSection({
         <button
           onClick={onCreateTeam}
           className="btn-primary flex items-center gap-2"
+          style={{backgroundColor: 'var(--color-primary-dark)'}}
         >
           <Plus className="w-5 h-5" />
           <span>{t('projectLifecycle.step.team.createTeam')}</span>
@@ -1336,9 +1450,11 @@ const TeamSection = React.memo(function TeamSection({
       {showJoinInput && (
         <div 
           className="p-4 rounded-xl"
-          style={{ backgroundColor: 'var(--color-surface-2)', border: '1px solid var(--color-border)' }}
+          style={{ backgroundColor: 'var(--color-surface)', border: '1px solid var(--color-border)' }}
         >
-          <div className="flex gap-3">
+          <div className="flex gap-3"
+          style={{borderColor:'var(--color-border)'}}
+          >
             <input
               type="text"
               value={joinLink}
@@ -1346,7 +1462,7 @@ const TeamSection = React.memo(function TeamSection({
               placeholder={t('projectLifecycle.step.team.joinTeamPlaceholder')}
               className="input-field px-4 py-2 flex-1"
             />
-            <button onClick={handleJoinByLink} className="btn-primary">
+            <button onClick={handleJoinByLink} className="btn-primary" style={{ backgroundColor: 'var(--color-warning)' }} >
               {t('projectLifecycle.step.team.joinTeam')}
             </button>
           </div>
@@ -1357,9 +1473,9 @@ const TeamSection = React.memo(function TeamSection({
       {teams.length === 0 ? (
         <div 
           className="text-center py-12 rounded-xl border-2 border-dashed"
-          style={{ backgroundColor: 'rgba(59, 130, 246, 0.1)', borderColor: 'var(--color-primary)' }}
+          style={{ backgroundColor: 'var(--color-surface)', borderColor: 'var(--color-border)' }}
         >
-          <Users className="w-12 h-12 mx-auto mb-3" style={{ color: 'var(--color-primary)' }} />
+          <Users className="w-12 h-12 mx-auto mb-3" style={{ color: 'var(--color-warning)' }} />
           <h4 className="text-lg font-semibold mb-2" style={{ color: 'var(--color-text)' }}>
            {t('projectLifecycle.step.team.notFoundTeam')}
           </h4>
@@ -1368,17 +1484,19 @@ const TeamSection = React.memo(function TeamSection({
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4"
+         style={{ backgroundColor: 'var(--color-surface)', borderColor: 'var(--color-border)' }}
+        >
           {teams.map((team) => (
             <div
               key={team.id}
               onClick={() => onSelectTeam(team)}
-              className={`p-4 rounded-xl cursor-pointer transition-all border-2 ${
+              className={`p-4 rounded-xl transition-all ${
                 selectedTeam?.id === team.id ? 'ring-2 ring-offset-2' : ''
               }`}
               style={{ 
-                backgroundColor: selectedTeam?.id === team.id ? 'var(--color-primary-soft)' : 'var(--color-surface)',
-                borderColor: selectedTeam?.id === team.id ? 'var(--color-primary)' : 'var(--color-border)'
+                backgroundColor: selectedTeam?.id === team.id ? 'var(--color-surface-2)' : 'var(--color-surface)',
+                borderColor: selectedTeam?.id === team.id ? 'var(--color-border)' : 'var(--color-border)'
               }}
             >
               <div className="flex items-center gap-3">
@@ -1409,6 +1527,7 @@ const TeamSection = React.memo(function TeamSection({
           <button
             onClick={handleNextStep}
             className="btn-primary flex items-center gap-2"
+            style={{backgroundColor: 'var(--color-warning)'}}
           >
             <span>{t('projectLifecycle.nextStep')}</span>
             <FileText className="w-5 h-5" />
@@ -1669,24 +1788,24 @@ const DepartmentHeadApprovalSection = React.memo(function DepartmentHeadApproval
       </div>
     )
   }
-
+  
   const isApproved = proposal.status === 'DepartmentHeadApproved' || proposal.status === 'Approved'
-  const isUnderReview = proposal.status === 'Submitted' || proposal.status === 'UnderReview'
+  const isUnderReview = proposal.status === 'Submitted' 
   const { t } = useTranslation()
   return (
     <div className="space-y-6">
       {/* Status */}
       <div 
         className="p-6 rounded-xl text-center"
-        style={{ 
-          backgroundColor: isApproved ? 'rgba(16, 185, 129, 0.1)' : 'rgba(249, 115, 22, 0.1)',
-          border: `1px solid ${isApproved ? 'var(--color-success)' : 'var(--color-warning)'}`
+         style={{ 
+          backgroundColor: isApproved ? 'var(--color-primary-soft)' : 'var(--color-primary-soft)' ,
+          border: `1px solid ${isApproved ? 'var(--color-primary-soft)' : 'var(--color-border)'}`
         }}
       >
         {isApproved ? (
           <>
-            <CheckCircle className="w-16 h-16 mx-auto mb-3" style={{ color: 'var(--color-success)' }} />
-            <h4 className="text-xl font-bold mb-2" style={{ color: 'var(--color-success)' }}>
+            <CheckCircle className="w-16 h-16 mx-auto mb-3" style={{ color: 'var(--color-accent)' }}/>
+            <h4 className="text-xl font-bold mb-2" style={{ color: 'var(--color-accent)' }}>
              { t('projectLifecycle.step.departmentHeadApproval.status.approved') }
             </h4>
             <p style={{ color: 'var(--color-muted)' }}>
@@ -1726,32 +1845,34 @@ const SupervisorApprovalSection = React.memo(function SupervisorApprovalSection(
   proposal: ProjectProposalDto | null
   onApprove: () => void
 }) {
-  const isApproved = proposal?.status === 'Approved'
-  const isPending = proposal?.status === 'DepartmentHeadApproved'
+   const hasSupervisor = project?.supervisors && project?.supervisors.length > 0
+  const isApproved = proposal?.status === 'Approved' 
+  const isPending = proposal?.status === 'DepartmentHeadApproved' &&  hasSupervisor
+  console.log(project?.status)
   const { t } = useTranslation()
   return (
     <div className="space-y-6">
       <div 
         className="p-6 rounded-xl text-center"
         style={{ 
-          backgroundColor: isApproved ? 'rgba(16, 185, 129, 0.1)' : 'rgba(45, 212, 191, 0.1)',
-          border: `1px solid ${isApproved ? 'var(--color-success)' : 'var(--color-accent-2)'}`
+          backgroundColor: isApproved ? 'var(--color-primary-soft)' : 'var(--color-primary-soft)' ,
+          border: `1px solid ${isApproved ? 'var(--color-primary-soft)' : 'var(--color-border)'}`
         }}
       >
         {isApproved ? (
           <>
-            <CheckCircle className="w-16 h-16 mx-auto mb-3" style={{ color: 'var(--color-success)' }} />
-            <h4 className="text-xl font-bold mb-2" style={{ color: 'var(--color-success)' }}>
+            <CheckCircle className="w-16 h-16 mx-auto mb-3" style={{ color: 'var(--color-accent)' }} />
+            <h4 className="text-xl font-bold mb-2" style={{ color: 'var(--color-accent)' }}>
              { t('projectLifecycle.step.supervisorApproval.status.approved') }
             </h4>
-            <p style={{ color: 'var(--color-muted)' }}>
+            <p style={{ color: 'var(--color-text)' }}>
               { t('projectLifecycle.step.supervisorApproval.status.okStart') }
             </p>
           </>
         ) : isPending ? (
           <>
-            <Clock className="w-16 h-16 mx-auto mb-3" style={{ color: 'var(--color-accent-2)' }} />
-            <h4 className="text-xl font-bold mb-2" style={{ color: 'var(--color-accent-2)' }}>
+            <Clock className="w-16 h-16 mx-auto mb-3" style={{ color: 'var(--color-warning)' }} />
+            <h4 className="text-xl font-bold mb-2" style={{ color: 'var(--color-warning)' }}>
              { t('projectLifecycle.step.supervisorApproval.status.pendingApproval') }
             </h4>
             <p style={{ color: 'var(--color-muted)' }}>
@@ -1760,11 +1881,17 @@ const SupervisorApprovalSection = React.memo(function SupervisorApprovalSection(
           </>
         ) : (
           <>
-            <AlertCircle className="w-16 h-16 mx-auto mb-3" style={{ color: 'var(--color-muted)' }} />
+            
+           
+            <AlertCircle className="w-16 h-16 mx-auto mb-3" style={{ color: 'var(--color-danger)' }} />
+            <h4 className="text-xl font-bold mb-2" style={{ color: 'var(--color-danger)' }}>
+             { t('projectLifecycle.step.supervisorApproval.status.rejected') }
+            </h4>
             <p style={{ color: 'var(--color-muted)' }}>
-             { t('projectLifecycle.step.supervisorApproval.mustApproveDepartmentHead') }
+             { t('projectLifecycle.step.supervisorApproval.mustchangeSupervisor') }
             </p>
           </>
+
         )}
       </div>
     </div>
@@ -1807,7 +1934,7 @@ const StartProjectSection = React.memo(function StartProjectSection({
         <div className="grid grid-cols-2 gap-4 mt-4 text-sm">
           <div>
             <span style={{ color: 'var(--color-muted)' }}>{t('projectLifecycle.step.startProject.team')} </span>
-            <span style={{ color: 'var(--color-text)' }}>{selectedTeam?.name || '-'}</span>
+            <span style={{ color: 'var(--color-text)' }}>{selectedTeam?.leaderName || '-'}</span>
           </div>
           <div>
             <span style={{ color: 'var(--color-muted)' }}>{t('projectLifecycle.step.startProject.statusDesc')}</span>
@@ -1824,15 +1951,17 @@ const StartProjectSection = React.memo(function StartProjectSection({
         {isInProgress ? (
           <div 
             className="flex items-center gap-3 px-6 py-3 rounded-xl"
-            style={{ backgroundColor: 'rgba(16, 185, 129, 0.1)', border: '1px solid var(--color-success)' }}
+            style={{ backgroundColor: 'var(--color-primary-soft)', border: '1px solid var(--color-border)' }}
           >
-            <CheckCircle className="w-6 h-6" style={{ color: 'var(--color-success)' }} />
-            <span className="font-semibold" style={{ color: 'var(--color-success)' }}>
+            <CheckCircle className="w-6 h-6" style={{ color: 'var(--color-accent)' }} />
+            <span className="font-semibold" style={{ color: 'var(--color-accent)' }}>
               {t('projectLifecycle.step.startProject.status.executingProject')}
             </span>
           </div>
         ) : canStart ? (
-          <button onClick={onStart} className="btn-primary flex items-center gap-2 px-8">
+          <button onClick={onStart} className="btn-primary flex items-center gap-2 px-8"
+           style={{ backgroundColor: 'var(--color-primary-dark)', color: 'white' }}
+          >
             <GraduationCap className="w-5 h-5" />
             <span>{t('projectLifecycle.step.startProject.canStart')}</span>
           </button>
@@ -1875,6 +2004,7 @@ const DeliverablesSection = React.memo(function DeliverablesSection({
         <button
           onClick={onCreateDeliverable}
           className="btn-primary flex items-center gap-2"
+          style={{ backgroundColor: 'var(--color-primary-dark)', color: 'white' }}
         >
           <Plus className="w-5 h-5" />
           <span>{t('projectLifecycle.step.deliverables.create')}</span>
@@ -1885,10 +2015,10 @@ const DeliverablesSection = React.memo(function DeliverablesSection({
       {deliverables.length === 0 ? (
         <div 
           className="text-center py-12 rounded-xl border-2 border-dashed"
-          style={{ backgroundColor: 'rgba(16, 185, 129, 0.1)', borderColor: 'var(--color-success)' }}
+          style={{ backgroundColor: 'rgba(16, 185, 129, 0.1)', borderColor: 'var(--color-accent)' }}
         >
-          <Package className="w-12 h-12 mx-auto mb-3" style={{ color: 'var(--color-success)' }} />
-          <h4 className="text-lg font-semibold mb-2" style={{ color: 'var(--color-text)' }}>
+          <Package className="w-12 h-12 mx-auto mb-3" style={{ color: 'var(--color-accent)' }} />
+          <h4 className="text-lg font-semibold mb-2" style={{ color: 'var(--color-accent)' }}>
            {t('projectLifecycle.step.deliverables.notFound')}
           </h4>
           <p className="text-sm mb-4" style={{ color: 'var(--color-muted)' }}>
@@ -2019,7 +2149,7 @@ const EvaluationSection = React.memo(function EvaluationSection({
   )
 })
 
-// Schedule Discussion Section Component
+// Schedule Discussion Section Component (Now uses Propose Discussion)
 const ScheduleDiscussionSection = React.memo(function ScheduleDiscussionSection({
   project,
   onSchedule
@@ -2028,22 +2158,179 @@ const ScheduleDiscussionSection = React.memo(function ScheduleDiscussionSection(
   onSchedule: () => void
 }) {
   const { t } = useTranslation()
+  const queryClient = useQueryClient()
+  const [isChangingDiscussion, setIsChangingDiscussion] = useState(false)
+
+  // Find approved discussion (case-insensitive status check)
+  const approvedDiscussion = project?.discussionCommittees?.find(
+    dc => dc.status?.toLowerCase() === 'approved' && dc.scheduledDate
+  )
+
+  const changeDiscussionMutation = useMutation(
+    (data: { discussionId: string; newDate?: string; newRoomId?: string; reason?: string }) => {
+      if (!project) throw new Error('Project not found')
+      return graduationProjectsService.changeDiscussion(project.id, data.discussionId, {
+        projectId: project.id,
+        discussionId: data.discussionId,
+        changedBy: getStaffIdFromToken() || getStudentIdFromToken() || '',
+        newDate: data.newDate,
+        newRoomId: data.newRoomId,
+        reason: data.reason
+      })
+    },
+    {
+      onSuccess: () => {
+        queryClient.invalidateQueries(['graduationProjects', project?.teamId])
+        toast.success(t('discussions.change.success') || 'تم تغيير موعد المناقشة بنجاح')
+        setIsChangingDiscussion(false)
+      },
+      onError: (error: any) => {
+        toast.error(error?.response?.data?.message || t('discussions.change.error') || 'حدث خطأ أثناء تغيير موعد المناقشة')
+      }
+    }
+  )
+
+  if (approvedDiscussion) {
+    const scheduledDate = new Date(approvedDiscussion.scheduledDate!)
+    const daysUntil = Math.ceil((scheduledDate.getTime() - Date.now()) / (1000 * 60 * 60 * 24))
+
+    return (
+      <div className="space-y-6">
+        <div 
+          className="p-6 rounded-xl"
+          style={{ backgroundColor: 'rgba(16, 185, 129, 0.1)', border: '1px solid var(--color-success)' }}
+        >
+          <div className="flex items-center gap-3 mb-4">
+            <CheckCircle className="w-8 h-8" style={{ color: 'var(--color-success)' }} />
+            <h4 className="text-xl font-bold" style={{ color: 'var(--color-text)' }}>
+              {t('discussions.approved.title') || 'تم اعتماد موعد المناقشة'}
+            </h4>
+          </div>
+          
+          <div className="space-y-4">
+            <div className="flex items-center gap-3">
+              <Calendar className="w-5 h-5" style={{ color: 'var(--color-primary)' }} />
+              <div>
+                <p className="text-sm font-semibold" style={{ color: 'var(--color-muted)' }}>
+                  {t('discussions.approved.date') || 'تاريخ ووقت المناقشة'}
+                </p>
+                <p className="font-medium" style={{ color: 'var(--color-text)' }}>
+                  {scheduledDate.toLocaleDateString('ar-SA', { 
+                    weekday: 'long', 
+                    year: 'numeric', 
+                    month: 'long', 
+                    day: 'numeric' 
+                  })} - {scheduledDate.toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' })}
+                </p>
+              </div>
+            </div>
+
+            {approvedDiscussion.roomName && (
+              <div className="flex items-center gap-3">
+                <MapPin className="w-5 h-5" style={{ color: 'var(--color-primary)' }} />
+                <div>
+                  <p className="text-sm font-semibold" style={{ color: 'var(--color-muted)' }}>
+                    {t('discussions.approved.room') || 'القاعة'}
+                  </p>
+                  <p className="font-medium" style={{ color: 'var(--color-text)' }}>
+                    {approvedDiscussion.roomName}
+                  </p>
+                </div>
+              </div>
+            )}
+
+            {approvedDiscussion.chairpersonName && (
+              <div className="flex items-center gap-3">
+                <Users className="w-5 h-5" style={{ color: 'var(--color-primary)' }} />
+                <div>
+                  <p className="text-sm font-semibold" style={{ color: 'var(--color-muted)' }}>
+                    {t('discussions.approved.chairperson') || 'رئيس اللجنة'}
+                  </p>
+                  <p className="font-medium" style={{ color: 'var(--color-text)' }}>
+                    {approvedDiscussion.chairpersonName}
+                  </p>
+                </div>
+              </div>
+            )}
+
+            {approvedDiscussion.memberNames && approvedDiscussion.memberNames.length > 0 && (
+              <div className="flex items-center gap-3">
+                <Users className="w-5 h-5" style={{ color: 'var(--color-primary)' }} />
+                <div>
+                  <p className="text-sm font-semibold" style={{ color: 'var(--color-muted)' }}>
+                    {t('discussions.approved.members') || 'أعضاء اللجنة'}
+                  </p>
+                  <p className="font-medium" style={{ color: 'var(--color-text)' }}>
+                    {approvedDiscussion.memberNames.join(', ')}
+                  </p>
+                </div>
+              </div>
+            )}
+
+            <div className="flex items-center gap-3">
+              <Clock className="w-5 h-5" style={{ color: daysUntil <= 7 ? 'var(--color-danger)' : 'var(--color-warning)' }} />
+              <div>
+                <p className="text-sm font-semibold" style={{ color: 'var(--color-muted)' }}>
+                  {t('discussions.approved.timeRemaining') || 'الوقت المتبقي'}
+                </p>
+                <p className="font-medium" style={{ color: daysUntil <= 7 ? 'var(--color-danger)' : 'var(--color-warning-dark)' }}>
+                  {daysUntil > 0 
+                    ? `${daysUntil} ${t('discussions.approved.days') || 'يوم'}`
+                    : t('discussions.approved.today') || 'اليوم'}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-6 flex gap-2">
+            <button 
+              onClick={() => setIsChangingDiscussion(true)} 
+              className="btn-secondary flex-1"
+            >
+              {t('discussions.approved.changeButton') || 'تغيير الموعد'}
+            </button>
+            <button 
+              onClick={onSchedule} 
+              className="btn-primary flex-1"
+            >
+              {t('discussions.approved.viewDetails') || 'عرض التفاصيل'}
+            </button>
+          </div>
+        </div>
+
+        {isChangingDiscussion && project && approvedDiscussion && (
+          <ProposeDiscussionModal
+            project={project}
+            staff={[]}
+            onClose={() => setIsChangingDiscussion(false)}
+            onSuccess={() => {
+              queryClient.invalidateQueries(['graduationProjects', project?.teamId])
+              queryClient.invalidateQueries(['project', project.id])
+              setIsChangingDiscussion(false)
+            }}
+          />
+        )}
+      </div>
+    )
+  }
 
   return (
     <div className="space-y-6">
       <div 
         className="p-6 rounded-xl text-center"
-        style={{ backgroundColor: 'rgba(167, 139, 250, 0.1)', border: '1px solid var(--color-accent)' }}
+        style={{ backgroundColor: 'var(--color-surface-2)', border: '1px solid var(--color-accent)' }}
       >
         <Clock className="w-16 h-16 mx-auto mb-3" style={{ color: 'var(--color-accent)' }} />
-        <h4 className="text-xl font-bold mb-2" style={{ color: 'var(--color-text)' }}>
-          {t('projectLifecycle.step.scheduleDiscussion.scheduleDiscussion')}
+        <h4 className="text-xl font-bold mb-2" style={{ color: 'var(--color-accent)' }}>
+          {t('projectLifecycle.step.proposeDiscussion.title') || t('projectLifecycle.step.scheduleDiscussion.scheduleDiscussion')}
         </h4>
         <p className="text-sm mb-4" style={{ color: 'var(--color-muted)' }}>
-          {t('projectLifecycle.step.scheduleDiscussion.scheduleDescription')}
+          {t('projectLifecycle.step.proposeDiscussion.description') || t('projectLifecycle.step.scheduleDiscussion.scheduleDescription')}
         </p>
-        <button onClick={onSchedule} className="btn-primary">
-          {t('projectLifecycle.step.scheduleDiscussion.Schedule')}
+        <button onClick={onSchedule} className="btn-primary"
+          style={{backgroundColor: 'var(--color-primary-dark)', color:'white'}}
+        >
+          {t('projectLifecycle.step.proposeDiscussion.proposeButton') || t('projectLifecycle.step.scheduleDiscussion.Schedule')}
         </button>
       </div>
     </div>

@@ -1,5 +1,16 @@
 {
   "auth": {
+    "validation": {
+      "required": "هذا الحقل مطلوب",
+      "invalidEmail": "البريد الإلكتروني غير صحيح",
+      "passwordEmpty": "كلمة المرور لا يمكن أن تكون فارغة",
+      "passwordMinLength": "يجب أن تتكون كلمة المرور من 8 أحرف على الأقل",
+      "passwordUppercase": "يجب أن تحتوي كلمة المرور على حرف كبير واحد على الأقل (A-Z)",
+      "passwordLowercase": "يجب أن تحتوي كلمة المرور على حرف صغير واحد على الأقل (a-z)",
+      "passwordDigit": "يجب أن تحتوي كلمة المرور على رقم واحد على الأقل (0-9)",
+      "passwordSpecialChar": "يجب أن تحتوي كلمة المرور على رمز خاص واحد على الأقل (!@#$%^&*)",
+      "fixErrors": "يرجى تصحيح الأخطاء في النموذج"
+    },
     "login": {
       "title": "تسجيل الدخول",
       "welcome": "مرحباً بك في نظام صلة",
@@ -37,7 +48,7 @@
       "hasAccount": "لديك حساب بالفعل؟",
       "signIn": "سجل الدخول",
       "registering": "جاري التسجيل...",
-      "success": "تم التسجيل بنجاح! يمكنك الآن تسجيل الدخول",
+      "success": "تم انشاء حسابك بنجاح",
       "error": "فشل التسجيل",
       "passwordMismatch": "كلمات المرور غير متطابقة",
       "passwordMinLength": "كلمة المرور يجب أن تكون 8 أحرف على الأقل",
@@ -48,6 +59,20 @@
       "usernameExists": "اسم المستخدم مستخدم بالفعل",
       "studentNotFound": "الرقم الجامعي غير موجود",
       "staffNotFound": "الرقم الوظيفي غير موجود"
+    },
+    "verify": {
+      "title": "تفعيل الحساب",
+      "subtitle": "أدخل رمز التحقق المكون من 6 أرقام المرسل إلى بريدك",
+      "submit": "تحقق الآن",
+      "noCode": "لم يصلك الرمز؟",
+      "resendIn": "إعادة الإرسال خلال",
+      "resendNow": "إعادة إرسال الرمز",
+      "codeSentSuccess": "تم إرسال رمز جديد إلى بريدك بنجاح",
+      "resendError": "فشل في إعادة إرسال الرمز، يرجى المحاولة لاحقاً",
+      "backToRegister": "العودة لإنشاء الحساب",
+      "incompleteCode": "يرجى إدخال الرمز كاملاً",
+      "invalidCode": "رمز التحقق غير صحيح أو انتهت صلاحيته",
+      "success": "تم تفعيل حسابك بنجاح! يمكنك الآن تسجيل الدخول"
     }
   },
   "common": {
@@ -70,7 +95,10 @@
     "collapse": "طي",
     "next": "التالي",
     "previous": "السابق",
-    "printReport":"طباعة تقرير"
+    "printReport": "طباعة تقرير",
+    "primary": "رئيسي",
+    "notSpecified": "غير محدد",
+    "deliverables": "المسلمات"
   },
   "api": {
     "errors": {
@@ -83,6 +111,9 @@
   "dashboard": {
     "title": "لوحة التحكم",
     "welcome": "مرحباً بك",
+    "morning": "صباح الخير",
+    "afternoon": "طاب يومك",
+    "evening": "مساء الخير",
     "stats": {
       "colleges": "الكليات",
       "departments": "الأقسام",
@@ -93,6 +124,31 @@
       "completedProjects": "المشاريع المكتملة",
       "teams": "الفرق",
       "proposals": "المقترحات"
+    },
+    "projects":{
+      "status":{
+        "Draft": "مسودة📝",
+        "Submitted": "تم تقديمه📤",
+        "UnderReview": "موافقة مبدائية⏳",
+        "Approved": "موافقة نهائية✅🎉",
+        "Rejected": "مرفوض❌",
+        "InProgress": "🚀 جارٍ العمل عليه",
+        "ScheduledForDiscussion": "مُقرر للمناقشة📅",
+        "Defended":  "تمت المناقشة🎓",
+        "Completed": "مكتمل🏆"
+      },
+      "statusWithPutIcon": {
+        "Draft": "المشروع ما زال مسودة ولم يتم تقديمه بعد",
+        "Submitted": "تم تقديم المشروع وهو بانتظار المراجعة",
+        "UnderReview": "المشروع تحت المراجعة وحصل على موافقة مبدئية",
+        "Approved": "تمت الموافقة النهائية على المشروع",
+        "Rejected": "تم رفض المشروع",
+        "InProgress": "يتم العمل على المشروع حاليًا",
+        "ScheduledForDiscussion": "تم تحديد موعد لمناقشة المشروع",
+        "Defended": "تمت مناقشة المشروع",
+        "Completed": "تم إنجاز المشروع بالكامل"
+      }
+
     },
     "recentProjects": "آخر المشاريع",
     "recentNotifications": "آخر الإشعارات",
@@ -121,6 +177,11 @@
       "statusLabel": "الحالة",
       "projectsNearDefense": "مشاريع قريبة من المناقشة",
       "noProjectsNearDefense": "لا توجد مشاريع قريبة من المناقشة",
+      "pendingDiscussions": {
+        "title": "المناقشات المعلقة",
+        "noDiscussions": "لا توجد مناقشات معلقة",
+        "viewAll": "عرض الكل"
+      },
       "quickActions": "إجراءات سريعة",
       "status": {
         "inProgress": "قيد التنفيذ",
@@ -184,6 +245,49 @@
       }
     }
   },
+  "studentDashboard": {
+    "projectStatus": "حالة المشروع",
+    "projectName": "اسم المشروع",
+    "supervisorName": "اسم المشرف",
+    "deliverCount": "ملخص التسليمات",
+    "progress": "الإنجاز",
+    "timeline": "الجدول الزمني للمشروع",
+    "upcomingActions": "الإجراءات القادمة",
+    "noUpcomingActions": "لا توجد مهام قادمة",
+    "projectOverview": "نظرة عامة على المشروع",
+    "status": {
+      "noProject": "لا يوجد مشروع حالياً",
+      "inProgress": "المشروع قيد التنفيذ",
+      "completed": "تم الانتهاء من المشروع",
+      "pending": "بانتظار الاعتماد"
+    },
+    "timelineSteps": {
+      "building": "التأسيس",
+      "approvals": "الموافقات",
+      "implementation":"التنفيذ",
+      "discussion":"المناقشة",
+      "end": "الإنهاء",
+      "defense": "المناقشة النهائية"
+    },
+    "viewProject": "عرض تفاصيل المشروع",
+    "submitDeliverable": "تسليم مهمة جديدة",
+    "daysRemaining": "متبقي {days} يوم"
+  },
+  "supervisorDashboard": {
+    "subtitle": "لوحة تحكم المشرف - إدارة المشاريع والتقييمات",
+    "kpis": {
+      "activeProjects": "مشاريع نشطة",
+      "pendingReviews": "بانتظار التقييم",
+      "overdue": "متأخرة",
+      "evaluationsThisWeek": "تقييمات هذا الأسبوع"
+    },
+    "reviewQueue": "قائمة المراجعة",
+    "deadlines": "المواعيد النهائية القريبة",
+    "evaluateNow": "قيّم الآن",
+    "ongoing": "مستمّر",
+    "noUpcomingDeadlines": "لا توجد مواعيد تسليم قريبة",
+    "noPendingReviews": "لا توجد ملفات بانتظار المراجعة"
+  },
   "adminDashboard": {
     "title": "لوحة تحكم مدير النظام",
     "subtitle": "مراقبة صحة النظام، الأمان، ونشاطات المستخدمين",
@@ -239,11 +343,13 @@
     "departments": "الأقسام",
     "students": "الطلاب",
     "staff": "أعضاء هيئة التدريس",
+    "rooms": "القاعات",
     "projectLifecycle": "دورة حياة المشروع",
     "teams": "الفرق",
     "projects": "مشاريع التخرج",
     "proposals": "مقترحات المشاريع",
     "departmentHeadProposals": "مراجعة المشاريع المقدمة",
+    "pendingDiscussions": "المناقشات المعلقة",
     "supervisorProjects": "مشاريعي للإشراف",
     "deliverables": "التسليمات",
     "notifications": "الإشعارات",
@@ -290,6 +396,9 @@
     "title": "دورة حياة مشروع التخرج",
     "description": "إدارة جميع مراحل دورة حياة مشروع التخرج",
     "nextStep": "الانتقال للمرحلة التالية",
+    "completeSteps": "مراحل مكتمله",
+    "theStep": "المرحلة",
+    "from": "من",
     "step": {
       "messages": {
         "completePreviousStep": "يجب إكمال المرحلة الحالية أولاً قبل الانتقال إلى هذه المرحلة"
@@ -316,6 +425,7 @@
         "title": "المرحلة 2: تشكيل الفريق",
         "shortTitle": "الفريق",
         "description": "إنشاء أو الانضمام لفريق",
+        "projectInfo": "إعداد الفريق",
         "members": "أعضاء",
         "messages": {
           "errorNotFinshedPart1": "يجب إكمال الفريق أولاً. الفريق يحتاج ",
@@ -418,10 +528,11 @@
           "pendingApproval": " بانتظار موافقة المشرف",
           "okStart": "المشروع جاهز للبدء",
           "approved": "تمت الموافقة على المشرف",
-          "rejected": "تم رفض المشرف"
+          "rejected": "رفض المشرف طلب الاشراف"
         },
         "waitingApproval": "إرسال طلب الإشراف للمشرف المقترح",
-        "mustApproveDepartmentHead": " يجب الحصول على موافقة رئيس القسم أولا"
+        "mustApproveDepartmentHead": " يجب الحصول على موافقة رئيس القسم أولا",
+        "mustchangeSupervisor": " يجب تعيين مشرف اخر"
       },
       "startProject": {
         "title": "المرحلة 8: بدء المشروع",
@@ -496,6 +607,36 @@
         "noAvailableMembers": "لا يوجد أعضاء متاحين",
         "scheduleButton": "تحديد الموعد",
         "processing": "جاري المعالجة..."
+      },
+      "proposeDiscussion": {
+        "title": "اقتراح موعد المناقشة",
+        "description": "اقتراح موعد لمناقشة مشروعك مع لجنة التحكيم",
+        "projectLabel": "المشروع",
+        "dateLabel": "التاريخ",
+        "timeLabel": "الوقت",
+        "chairpersonLabel": "رئيس اللجنة",
+        "chooseChairperson": "اختر رئيس اللجنة",
+        "committeeMembers": "أعضاء اللجنة",
+        "chooseAtLeastTwo": "اختر عضوين على الأقل",
+        "noAvailableMembers": "لا يوجد أعضاء متاحين",
+        "roomLabel": "القاعة",
+        "chooseRoom": "اختر قاعة (اختياري)",
+        "capacity": "مقعد",
+        "noAvailableRooms": "لا توجد قاعات متاحة في هذا التاريخ والوقت",
+        "proposeButton": "اقتراح المناقشة",
+        "processing": "جاري المعالجة...",
+        "success": "تم اقتراح موعد المناقشة بنجاح",
+        "errorDefault": "حدث خطأ أثناء اقتراح موعد المناقشة",
+        "fillAllFields": "يرجى ملء جميع الحقول المطلوبة",
+        "selectDateTime": "يرجى اختيار التاريخ والوقت",
+        "selectChairperson": "يرجى اختيار رئيس اللجنة",
+        "selectAtLeastTwo": "يرجى اختيار عضوين على الأقل",
+        "selectNoMoreThanFive": "لا يمكن اختيار أكثر من 5 أعضاء",
+        "chairpersonCannotBeMember": "رئيس اللجنة لا يمكن أن يكون عضواً",
+        "cannotSelectMoreThanFive": "لا يمكن اختيار أكثر من 5 أعضاء",
+        "checkAvailability": "التحقق من التوافر",
+        "committeeAvailable": "أعضاء اللجنة متاحين",
+        "committeeNotAvailable": "أعضاء اللجنة غير متاحين في هذا التاريخ"
       },
       "completion": {
         "title": "المرحلة 12: إكمال المشروع",
@@ -690,6 +831,11 @@
         "pendingReview": "قيد المراجعة",
         "lastActivity": "آخر نشاط",
         "noActivity": "لا يوجد"
+      },
+      "pendingDiscussions": {
+        "title": "المناقشات المعلقة",
+        "noDiscussions": "لا توجد مناقشات معلقة لمشاريعك",
+        "viewAll": "عرض الكل"
       },
       "tabs": {
         "review": "مراجعة التسليمات",
@@ -990,13 +1136,11 @@
     "deleteConfirm": "تأكيد الحذف",
     "deleteConfirmMessage": "هل أنت متأكد من حذف هذه الكلية؟",
     "college": "الكلية",
-    "searchPlaceholder":"البحث بالكود او اسم الكلية...",
-   
+    "searchPlaceholder": "البحث بالكود او اسم الكلية...",
     "reportTitle": "تقرير كليات الجامعة",
     "printDate": "تاريخ الطباعة",
     "collegeLabel": "الجامعة",
     "colleges": "الكليات",
-
     "messages": {
       "error": "حدث خطأ اثناء جلب البيانات",
       "notAuthorized": "ليس لديك صلاحية",
@@ -1020,7 +1164,7 @@
       }
     }
   },
-   "departments": {
+  "departments": {
     "title": "إدارة الأقسام",
     "description": "إدارة وتنظيم الأقسام في الكليات",
     "create": "إضافة قسم جديد",
@@ -1048,15 +1192,13 @@
     "deleteConfirm": "تأكيد الحذف",
     "deleteConfirmMessage": "هل أنت متأكد من حذف هذا القسم؟",
     "student": "طلاب",
-    "searchPlaceholder":"البحث بالكود او اسم القسم او اسم الكلية...",
-   
+    "searchPlaceholder": "البحث بالكود او اسم القسم او اسم الكلية...",
     "reportTitle": "تقرير اقسام الكلية",
     "printDate": "تاريخ الطباعة",
     "departmentLabel": "الكلية",
     "departments": "الاقسام",
-
     "messages": {
-      "mustChooseCollege":"يرجى اختيار الكلية",
+      "mustChooseCollege": "يرجى اختيار الكلية",
       "error": "حدث خطأ اثناء جلب البيانات",
       "notAuthorized": "ليس لديك صلاحية",
       "create": {
@@ -1090,7 +1232,6 @@
     "name": "الاسم",
     "email": "البريد الإلكتروني",
     "rank": "الرتبة الأكاديمية",
-
     "dept": "القسم",
     "countStudents": "عدد الطلاب",
     "selectCollege": "أختر القسم",
@@ -1110,15 +1251,13 @@
     "deleteConfirm": "تأكيد الحذف",
     "deleteConfirmMessage": "هل أنت متأكد من حذف هذا القسم؟",
     "student": "طلاب",
-    "searchPlaceholder":"البحث بالكود او اسم القسم او اسم الكلية...",
-   
+    "searchPlaceholder": "البحث بالكود او اسم القسم او اسم الكلية...",
     "reportTitle": "تقرير أعضاء هيئة التدريس ",
     "printDate": "تاريخ الطباعة",
     "departmentLabel": "الكلية",
     "departments": "الاقسام",
-
     "messages": {
-      "mustChooseCollege":"يرجى اختيار الكلية",
+      "mustChooseCollege": "يرجى اختيار الكلية",
       "error": "حدث خطأ اثناء جلب البيانات",
       "notAuthorized": "ليس لديك صلاحية",
       "create": {
@@ -1141,12 +1280,62 @@
       }
     }
   },
+  "rooms": {
+    "title": "إدارة القاعات",
+    "description": "إدارة قاعات المناقشات والمحاضرات",
+    "create": "إضافة قاعة",
+    "edit": "تعديل قاعة",
+    "update": "تحديث القاعة",
+    "delete": "حذف القاعة",
+    "name": "اسم القاعة",
+    "location": "الموقع",
+    "capacity": "السعة",
+    "availableFrom": "متاحة من",
+    "availableTo": "متاحة إلى",
+    "status": "الحالة",
+    "active": "نشطة",
+    "inactive": "غير نشطة",
+    "isActive": "قاعة نشطة",
+    "namePlaceholder": "مثال: قاعة 101",
+    "locationPlaceholder": "مثال: المبنى الرئيسي - الطابق الأول",
+    "noRooms": "لا توجد قاعات",
+    "startCreating": "ابدأ بإنشاء قاعة جديدة",
+    "actions": "الإجراءات",
+    "room": "القاعة",
+    "deleteConfirm": "تأكيد الحذف",
+    "deleteConfirmMessage": "هل أنت متأكد من حذف هذه القاعة؟",
+    "searchPlaceholder": "البحث عن قاعة...",
+    "activeOnly": "القاعات النشطة فقط",
+    "totalRooms": "إجمالي القاعات: {{count}}",
+    "printDate": "تاريخ الطباعة",
+    "reportTitle": "تقرير القاعات",
+    "reportSubtitle": "قائمة جميع القاعات",
+    "messages": {
+      "error": "حدث خطأ أثناء تحميل القاعات",
+      "notAuthorized": "غير مصرح لك بالوصول",
+      "create": {
+        "success": "تم إنشاء القاعة بنجاح",
+        "notAuthorized": "غير مصرح لك بإنشاء قاعة",
+        "error": "حدث خطأ أثناء إنشاء القاعة"
+      },
+      "update": {
+        "success": "تم تحديث القاعة بنجاح",
+        "notAuthorized": "غير مصرح لك بتحديث القاعة",
+        "error": "حدث خطأ أثناء تحديث القاعة"
+      },
+      "delete": {
+        "success": "تم حذف القاعة بنجاح",
+        "notAuthorized": "غير مصرح لك بحذف القاعة",
+        "error": "حدث خطأ أثناء حذف القاعة"
+      }
+    }
+  },
   "students": {
     "title": "إدارة الطلاب",
     "description": "إدارة وتنظيم الطلاب المسجلين في الأقسام",
     "addNew": "إضافة طالب جديد",
     "edit": "تعديل بيانات الطالب",
-    "delete":"حذف الطالب",
+    "delete": "حذف الطالب",
     "noStudents": "لا يوجد طلاب",
     "startAdding": "ابدأ بإضافة طالب جديد",
     "loading": "جاري التحميل...",
@@ -1155,7 +1344,7 @@
     "reportSubtitle": "تقرير الطلاب",
     "departments": "القسم ",
     "printDate": "تاريخ الطباعة",
-    "searchPlaceholder":"البحث برقم الطالب, اسمه, بريده الالكتروني او القسم...",
+    "searchPlaceholder": "البحث برقم الطالب, اسمه, بريده الالكتروني او القسم...",
     "table": {
       "studentNumber": "رقم الطالب",
       "name": "الاسم",
@@ -1269,6 +1458,12 @@
       "noSentInvitations": "لا توجد دعوات مرسلة",
       "sentInvitationsInfo": "ستظهر الدعوات المرسلة هنا"
     },
+    "tabs": {
+      "members": "أعضاء الفريق",
+      "requests": "طلبات الانضمام",
+      "invitations": "دعوات الانضمام",
+      "info": "معلومات الفريق"
+    },
     "requestType": {
       "invitation": "دعوة",
       "joinRequest": "طلب انضمام"
@@ -1306,14 +1501,7 @@
     },
     "copied": "تم النسخ",
     "copy": "نسخ",
-    "copyLink": "نسخ الرابط",
-    "copySuccess": "تم النسخ",
-    "confirm": {
-      "removeMember": "هل أنت متأكد من إزالة {{memberName}} من الفريق؟",
-      "leaveTitle": "مغادرة الفريق",
-      "leaveMessage": "هل أنت متأكد من مغادرة الفريق؟ لن تتمكن من الوصول إلى معلومات الفريق بعد المغادرة.",
-      "leave": "مغادرة"
-    }
+    "copySuccess": "تم النسخ"
   },
   "admin": {
     "title": "إدارة الصلاحيات والأدوار",
@@ -1436,13 +1624,12 @@
       "filterDepartment": "الفلترة حسب القسم",
       "allDepartments": "كل الأقسام",
       "reportTitle": "تقرير مشاريع التخرج",
-      "departments":"القسم",
+      "departments": "القسم",
       "printDate": "تاريخ الطباعة",
       "departmentLabel": "القسم",
       "notSpecified": "غير محدد",
       "supervisorsCount": "{{count}} مشرف",
-      "reportSubtitle":"تقرير مشاريع التخرج",
-      
+      "reportSubtitle": "تقرير مشاريع التخرج",
       "tooltips": {
         "changeStatus": "تغيير الحالة",
         "edit": "تعديل",
@@ -1537,5 +1724,56 @@
         "invalidJson": "الملف ليس بصيغة JSON صالحة"
       }
     }
+  },
+  "discussions": {
+    "pending": {
+      "title": "المناقشات المعلقة للمراجعة",
+      "subtitle": "المناقشات التي تحتاج إلى اعتماد من رئيس القسم",
+      "count": "مناقشة معلقة",
+      "noDiscussions": "لا توجد مناقشات معلقة",
+      "noDiscussionsDescription": "جميع المناقشات تم اعتمادها أو لا توجد مناقشات جديدة",
+      "members": "عضو",
+      "daysUntil": "يوم متبقي",
+      "today": "اليوم",
+      "viewAndApprove": "عرض والاعتماد"
+    },
+    "approve": {
+      "title": "اعتماد موعد المناقشة",
+      "projectLabel": "المشروع",
+      "scheduledDate": "تاريخ ووقت المناقشة",
+      "chairperson": "رئيس اللجنة",
+      "members": "الأعضاء",
+      "member": "عضو",
+      "room": "القاعة",
+      "warning": "سيتم اعتماد موعد المناقشة وإرسال إشعارات لجميع الأطراف المعنية.",
+      "approveButton": "اعتماد المناقشة",
+      "processing": "جاري المعالجة...",
+      "success": "تم اعتماد موعد المناقشة بنجاح",
+      "error": "حدث خطأ أثناء اعتماد موعد المناقشة",
+      "noStaffId": "معرف الموظف غير موجود"
+    },
+    "approved": {
+      "title": "تم اعتماد موعد المناقشة",
+      "date": "تاريخ ووقت المناقشة",
+      "room": "القاعة",
+      "chairperson": "رئيس اللجنة",
+      "members": "أعضاء اللجنة",
+      "timeRemaining": "الوقت المتبقي",
+      "days": "يوم",
+      "today": "اليوم",
+      "changeButton": "تغيير الموعد",
+      "viewDetails": "عرض التفاصيل"
+    },
+    "change": {
+      "success": "تم تغيير موعد المناقشة بنجاح",
+      "error": "حدث خطأ أثناء تغيير موعد المناقشة"
+    }
+  },
+  "notifications":{
+    "title": "الإشعارات",
+    "notRead": "إشعار غير مقروء",
+    "notFoundNotRead": "لا توجد إشعارات غير مقروءة",
+    "setAsRead": "تحديد كمقروء",
+    "notFound":"لا توجد إشعارات"
   }
 }

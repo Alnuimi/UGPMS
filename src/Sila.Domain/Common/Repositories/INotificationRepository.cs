@@ -16,5 +16,16 @@ public interface INotificationRepository
     Task AddAsync(Notification notification, CancellationToken cancellationToken = default);
     void Update(Notification notification);
     void Delete(Notification notification);
+    
+    /// <summary>
+    /// Get notifications that were created with StaffId/StudentId instead of UserId
+    /// These are notifications that were created before the user account was created
+    /// </summary>
+    Task<IEnumerable<Notification>> GetNotificationsByEntityIdAsync(Guid entityId, CancellationToken cancellationToken = default);
+    
+    /// <summary>
+    /// Update notification UserId (for notifications created with StaffId/StudentId)
+    /// </summary>
+    Task UpdateNotificationUserIdAsync(Guid notificationId, Guid newUserId, CancellationToken cancellationToken = default);
 }
 

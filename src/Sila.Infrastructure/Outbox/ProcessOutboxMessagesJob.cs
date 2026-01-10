@@ -12,7 +12,7 @@ using MediatR;
 
 namespace Sila.Infrastructure.Outbox;
 
-internal sealed class ProcessOutboxMessagesJob : IJob
+internal sealed class   ProcessOutboxMessagesJob : IJob
 {
     private static readonly JsonSerializerSettings JsonSerializerSettings = new()
     {
@@ -125,13 +125,14 @@ internal sealed class ProcessOutboxMessagesJob : IJob
 
       private IDomainEvent DeserializeDomainEvent(string content, string type)
     {
-        var eventType = Type.GetType(type);
-        if (eventType == null)
-            throw new InvalidOperationException($"Cannot find type: {type}");
+        
+        // var eventType = Type.GetType(type);
+        // if (eventType == null)
+        //     throw new InvalidOperationException($"Cannot find type: {type}");
 
         var domainEvent = JsonConvert.DeserializeObject<IDomainEvent>(content, JsonSerializerSettings)!;
         if (domainEvent is not IDomainEvent domainEventTyped)
-            throw new InvalidOperationException($"Deserialized object is not IDomainEvent. Type: {eventType.Name}");
+            throw new InvalidOperationException($"Deserialized object is not IDomainEvent. Type: {type}");
 
         return domainEventTyped;
     }

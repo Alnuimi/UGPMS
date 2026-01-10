@@ -40,6 +40,18 @@ export interface DiscussionCommitteeDto {
   memberIds: string[]
   memberNames?: string[]
   scheduledDate?: string
+  status: string
+  roomId?: string
+  roomName?: string
+  proposedBy?: string
+  proposedByName?: string
+  approvedBy?: string
+  approvedByName?: string
+  approvedAt?: string
+  cancellationReason?: string
+  changedBy?: string
+  changedByName?: string
+  changedAt?: string
 }
 
 export interface CreateGraduationProjectRequest {
@@ -87,6 +99,58 @@ export interface ScheduleDiscussionRequest {
   memberIds: string[]
 }
 
+export interface ProposeDiscussionRequest {
+  projectId: string
+  discussionDate: string // ISO date string
+  chairpersonId: string
+  memberIds: string[]
+  roomId?: string
+  proposedBy?: string
+}
+
+export interface ApproveDiscussionRequest {
+  projectId: string
+  discussionId: string
+  approvedBy: string
+}
+
+export interface ChangeDiscussionRequest {
+  projectId: string
+  discussionId: string
+  changedBy: string
+  newDate?: string
+  newChairpersonId?: string
+  newMemberIds?: string[]
+  newRoomId?: string
+  reason?: string
+}
+
+export interface CancelDiscussionRequest {
+  projectId: string
+  discussionId: string
+  cancelledBy: string
+  reason?: string
+}
+
+export interface CheckCommitteeAvailabilityRequest {
+  scheduledDate: string
+  staffIds: string[]
+}
+
+export interface PendingDiscussionDto {
+  projectId: string
+  projectTitle: string
+  discussionId: string
+  scheduledDate: string
+  chairpersonId: string
+  chairpersonName?: string
+  memberIds: string[]
+  roomId?: string
+  roomName?: string
+  proposedBy?: string
+  proposedAt?: string
+}
+
 export const PROJECT_STATUSES = [
   { value: 'Draft', label: 'مسودة', color: 'gray' },
   { value: 'Submitted', label: 'تم التقديم', color: 'blue' },
@@ -94,6 +158,7 @@ export const PROJECT_STATUSES = [
   { value: 'Approved', label: 'مقبول', color: 'green' },
   { value: 'Rejected', label: 'مرفوض', color: 'red' },
   { value: 'InProgress', label: 'قيد التنفيذ', color: 'indigo' },
+  { value: 'ScheduledForDiscussion', label: 'مجدول للمناقشة', color: 'purple' },
   { value: 'Defended', label: 'تمت المناقشة', color: 'purple' },
   { value: 'Completed', label: 'مكتمل', color: 'emerald' },
 ]

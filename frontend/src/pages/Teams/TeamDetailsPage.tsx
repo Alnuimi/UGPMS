@@ -929,7 +929,7 @@ export default function TeamDetailsPage() {
                   <div className="flex items-center gap-2">
                     <input
                         type="text"
-                        value={`${window.location.origin}/teams/join/${team.joinLink}`}
+                        value={`$${team.joinLink}`}
                         readOnly
                         className="input-field font-mono flex-1"
                         style={{ backgroundColor: 'var(--color-surface-2)' }}

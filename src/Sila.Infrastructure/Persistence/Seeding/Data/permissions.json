@@ -128,6 +128,36 @@
       "Category": "Projects"
     },
     {
+      "Name": "Projects.ProposeDiscussion",
+      "ArabicName": "اقتراح موعد المناقشة",
+      "Category": "Projects"
+    },
+    {
+      "Name": "Projects.ApproveDiscussion",
+      "ArabicName": "اعتماد موعد المناقشة",
+      "Category": "Projects"
+    },
+    {
+      "Name": "Projects.ChangeDiscussion",
+      "ArabicName": "تغيير موعد المناقشة",
+      "Category": "Projects"
+    },
+    {
+      "Name": "Projects.CancelDiscussion",
+      "ArabicName": "إلغاء موعد المناقشة",
+      "Category": "Projects"
+    },
+    {
+      "Name": "Projects.ReadPendingDiscussions",
+      "ArabicName": "قراءة المناقشات المعلقة",
+      "Category": "Projects"
+    },
+    {
+      "Name": "Projects.CheckAvailability",
+      "ArabicName": "التحقق من توافر أعضاء اللجنة",
+      "Category": "Projects"
+    },
+    {
       "Name": "Projects.ApproveSupervision",
       "ArabicName": "موافقة المشرف",
       "Category": "Projects"
@@ -376,6 +406,26 @@
       "Name": "AuditLog.Read",
       "ArabicName": "قراءة سجل التغييرات",
       "Category": "Identity"
+    },
+    {
+      "Name": "Rooms.Create",
+      "ArabicName": "إنشاء قاعة",
+      "Category": "Facilities"
+    },
+    {
+      "Name": "Rooms.Read",
+      "ArabicName": "قراءة القاعات",
+      "Category": "Facilities"
+    },
+    {
+      "Name": "Rooms.Update",
+      "ArabicName": "تحديث قاعة",
+      "Category": "Facilities"
+    },
+    {
+      "Name": "Rooms.Delete",
+      "ArabicName": "حذف قاعة",
+      "Category": "Facilities"
     }
   ]
 }

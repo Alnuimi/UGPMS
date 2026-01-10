@@ -1,5 +1,20 @@
 import api from './api'
-import { GraduationProjectDto, ChangeProjectStatusRequest, ProposeSupervisorRequest, ApproveSupervisionRequest, RejectSupervisionRequest, StartProjectRequest, ScheduleDiscussionRequest, PagedGraduationProjectsResponse } from '../types/graduationProject'
+import { 
+  GraduationProjectDto, 
+  ChangeProjectStatusRequest, 
+  ProposeSupervisorRequest, 
+  ApproveSupervisionRequest, 
+  RejectSupervisionRequest, 
+  StartProjectRequest, 
+  ScheduleDiscussionRequest,
+  ProposeDiscussionRequest,
+  ApproveDiscussionRequest,
+  ChangeDiscussionRequest,
+  CancelDiscussionRequest,
+  CheckCommitteeAvailabilityRequest,
+  PendingDiscussionDto,
+  PagedGraduationProjectsResponse 
+} from '../types/graduationProject'
 
 export const graduationProjectsService = {
   getAll: async (): Promise<GraduationProjectDto[]> => {
@@ -94,6 +109,35 @@ export const graduationProjectsService = {
 
   scheduleDiscussion: async (id: string, data: ScheduleDiscussionRequest): Promise<void> => {
     await api.post(`/GraduationProjects/${id}/schedule-discussion`, data)
+  },
+
+  // New Discussion System Methods
+  proposeDiscussion: async (id: string, data: ProposeDiscussionRequest): Promise<void> => {
+    await api.post(`/GraduationProjects/${id}/propose-discussion`, data)
+  },
+
+  approveDiscussion: async (id: string, discussionId: string, data: ApproveDiscussionRequest): Promise<void> => {
+    await api.post(`/GraduationProjects/${id}/discussions/${discussionId}/approve`, data)
+  },
+
+  changeDiscussion: async (id: string, discussionId: string, data: ChangeDiscussionRequest): Promise<void> => {
+    await api.put(`/GraduationProjects/${id}/discussions/${discussionId}`, data)
+  },
+
+  cancelDiscussion: async (id: string, discussionId: string, data: CancelDiscussionRequest): Promise<void> => {
+    await api.delete(`/GraduationProjects/${id}/discussions/${discussionId}`, { data })
+  },
+
+  getPendingDiscussions: async (departmentId?: string): Promise<PendingDiscussionDto[]> => {
+    const response = await api.get<PendingDiscussionDto[]>('/GraduationProjects/discussions/pending', {
+      params: departmentId ? { departmentId } : {}
+    })
+    return response.data
+  },
+
+  checkCommitteeAvailability: async (data: CheckCommitteeAvailabilityRequest): Promise<boolean> => {
+    const response = await api.post<boolean>('/GraduationProjects/discussions/check-availability', data)
+    return response.data
   },
 }
 

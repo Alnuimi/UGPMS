@@ -1,0 +1,41 @@
+using Sila.Domain.SharedKernel;
+
+namespace Sila.Domain.Projects.DomainEvents;
+
+/// <summary>
+/// Domain event raised when a discussion date/time/committee/room is changed
+/// </summary>
+public class DiscussionChangedEvent : IDomainEvent
+{
+    public Guid ProjectId { get; }
+    public Guid DiscussionId { get; }
+    public DateTime? OldDate { get; }
+    public DateTime? NewDate { get; }
+    public Guid? OldRoomId { get; }
+    public Guid? NewRoomId { get; }
+    public Guid ChangedBy { get; }
+    public string? Reason { get; }
+    public DateTime OccurredOn { get; }
+
+    public DiscussionChangedEvent(
+        Guid projectId,
+        Guid discussionId,
+        DateTime? oldDate,
+        DateTime? newDate,
+        Guid? oldRoomId,
+        Guid? newRoomId,
+        Guid changedBy,
+        string? reason = null)
+    {
+        ProjectId = projectId;
+        DiscussionId = discussionId;
+        OldDate = oldDate;
+        NewDate = newDate;
+        OldRoomId = oldRoomId;
+        NewRoomId = newRoomId;
+        ChangedBy = changedBy;
+        Reason = reason;
+        OccurredOn = DateTime.UtcNow;
+    }
+}
+

@@ -7,6 +7,7 @@ import ProtectedRoute from './components/ProtectedRoute'
 import Layout from './components/Layout/Layout'
 import LoginPage from './pages/Auth/LoginPage'
 import RegisterPage from './pages/Auth/RegisterPage'
+import VerifyEmailPage from './pages/Auth/VerifyEmailPage'
 import UnauthorizedPage from './pages/UnauthorizedPage'
 import Dashboard from './pages/Dashboard'
 import CollegesPage from './pages/Colleges/CollegesPage'
@@ -22,11 +23,13 @@ import DeliverablesPage from './pages/Deliverables/DeliverablesPage'
 import ProjectLifecyclePage from './pages/ProjectLifecycle/ProjectLifecyclePage'
 import NotificationsPage from './pages/Notifications/NotificationsPage'
 import SubmittedProposalsPage from './pages/DepartmentHead/SubmittedProposalsPage'
+import PendingDiscussionsPage from './pages/DepartmentHead/PendingDiscussionsPage'
 import SupervisorProjectsPage from './pages/Supervisor/SupervisorProjectsPage'
 import SupervisorProjectDetailsPage from './pages/Supervisor/SupervisorProjectDetailsPage'
 import SettingsPage from './pages/Settings/SettingsPage'
 import AdminPage from './pages/Admin/AdminPage'
 import ProfilePage from './pages/Profile/ProfilePage'
+import RoomsPage from './pages/Rooms/RoomsPage'
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -47,6 +50,7 @@ function App() {
             {/* Public routes */}
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
+            <Route path="/verify-email" element={<VerifyEmailPage />} />
             <Route path="/unauthorized" element={<UnauthorizedPage />} />
 
             {/* Protected routes */}
@@ -201,6 +205,16 @@ function App() {
               }
             />
             <Route
+              path="/department-head/pending-discussions"
+              element={
+                <ProtectedRoute requiredPermission="Projects.ReadPendingDiscussions" requiredRole='DepartmentHead'>
+                  <Layout>
+                    <PendingDiscussionsPage />
+                  </Layout>
+                </ProtectedRoute>
+              }
+            />
+            <Route
               path="/supervisor/projects"
               element={
                 <ProtectedRoute requiredPermission="Projects.Supervised.Read" >
@@ -226,6 +240,16 @@ function App() {
                 <ProtectedRoute requiredPermission="Roles.Read">
                   <Layout>
                     <AdminPage />
+                  </Layout>
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/rooms"
+              element={
+                <ProtectedRoute requiredPermission="Rooms.Read">
+                  <Layout>
+                    <RoomsPage />
                   </Layout>
                 </ProtectedRoute>
               }

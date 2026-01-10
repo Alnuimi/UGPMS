@@ -92,9 +92,9 @@ export default function ScheduleDiscussionModal({ project, staff, onClose }: Sch
   const availableStaff = staff.filter(s => s.id !== project.supervisors[0]?.staffId)
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4 overflow-y-auto">
+    <div className="fixed inset-0 bg-slate-900/10 backdrop-blur-sm flex items-center justify-center z-50 p-4 animate-in fade-in duration-300">
       <div className="card rounded-2xl shadow-2xl w-full max-w-3xl transform transition-all border my-8" style={{ borderColor: 'var(--color-border)' }}>
-        <div className="px-6 py-4 rounded-t-2xl relative overflow-hidden" style={{ backgroundColor: 'var(--color-primary)' }}>
+        <div className="px-6 py-4 rounded-t-2xl relative overflow-hidden" style={{ backgroundColor: 'var(--color-surface-2)' }}>
           <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent"></div>
           <div className="flex justify-between items-center relative z-10">
             <h3 className="text-xl font-bold text-white drop-shadow-lg">{t('projectLifecycle.step.scheduleDiscussion.title')}</h3>

@@ -97,7 +97,8 @@ builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowFrontend", policy =>
     {
-        policy.WithOrigins("http://silaapi.runasp.net", "https://silaapi.runasp.net")
+        // policy.WithOrigins("http://silaapi.runasp.net", "https://silaapi.runasp.net")
+        policy.WithOrigins("http://localhost:3000", "http://localhost:3001")
             .AllowAnyHeader()
             .AllowAnyMethod()
             .AllowCredentials(); // ضروري لـ SignalR
@@ -247,7 +248,7 @@ using(var scope = app.Services.CreateScope())
         if (canConnect)
         {
             logger.LogInformation("Seeding database...");
-            await DbSeeder.SeedAsync(context, logger);
+            // await DbSeeder.SeedAsync(context, logger);
             logger.LogInformation("Database seeded successfully.");
         }
     }

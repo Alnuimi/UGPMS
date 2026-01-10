@@ -11,6 +11,10 @@ using Sila.Application.Features.Projects.GraduationProjects.Commands.RejectSuper
 using Sila.Application.Features.Projects.GraduationProjects.Commands.ScheduleDiscussion;
 using Sila.Application.Features.Projects.GraduationProjects.Commands.StartProject;
 using Sila.Application.Features.Projects.GraduationProjects.Commands.UpdateGraduationProject;
+using Sila.Application.Features.Projects.GraduationProjects.Commands.ProposeDiscussion;
+using Sila.Application.Features.Projects.GraduationProjects.Commands.ApproveDiscussion;
+using Sila.Application.Features.Projects.GraduationProjects.Commands.ChangeDiscussion;
+using Sila.Application.Features.Projects.GraduationProjects.Commands.CancelDiscussion;
 using Sila.Application.Features.Projects.GraduationProjects.Dtos;
 using Sila.Application.Features.Projects.GraduationProjects.Queries.GetAllGraduationProjects;
 using Sila.Application.Features.Projects.GraduationProjects.Queries.GetGraduationProjectById;
@@ -20,6 +24,9 @@ using Sila.Application.Features.Projects.GraduationProjects.Queries.GetSupervise
 using Sila.Application.Features.Projects.GraduationProjects.Queries.GetProjectsByDepartment;
 using Sila.Application.Features.Projects.GraduationProjects.Queries.GetPagedGraduationProjects;
 using Sila.Application.Features.Projects.GraduationProjects.Queries.GetPagedProjectsByDepartment;
+using Sila.Application.Features.Projects.GraduationProjects.Queries.GetPendingDiscussions;
+using Sila.Application.Features.Projects.GraduationProjects.Queries.CheckCommitteeAvailability;
+using PendingDiscussionDto = Sila.Application.Features.Projects.GraduationProjects.Queries.GetPendingDiscussions.PendingDiscussionDto;
 
 namespace Sila.Api.Controllers;
 
@@ -299,6 +306,7 @@ public class GraduationProjectsController : ControllerBase
 
     [HttpPost("{id}/schedule-discussion")]
     [Authorize(Policy = "Permission:Projects.ScheduleDiscussion")]
+    [Obsolete("Use ProposeDiscussion instead. This endpoint is kept for backward compatibility.")]
     public async Task<IActionResult> ScheduleDiscussion(Guid id, [FromBody] ScheduleDiscussionCommand command)
     {
         if (id != command.ProjectId)
@@ -309,5 +317,155 @@ public class GraduationProjectsController : ControllerBase
         var result = await _mediator.Send(command);
         return result.ToNoContentActionResult();
     }
+
+    #region Discussion Management Endpoints
+
+    /// <summary>
+    /// Propose a discussion date for a graduation project
+    /// </summary>
+    /// <param name="id">Project ID</param>
+    /// <param name="command">Discussion proposal details</param>
+    /// <returns>No content on success</returns>
+    [HttpPost("{id}/propose-discussion")]
+    [Authorize(Policy = "Permission:Projects.ProposeDiscussion")]
+    public async Task<IActionResult> ProposeDiscussion(Guid id, [FromBody] ProposeDiscussionCommand command)
+    {
+        if (id != command.ProjectId)
+        {
+            return BadRequest(new { message = "ID mismatch" });
+        }
+
+        // Extract ProposedBy from JWT token if not provided
+        var staffIdClaim = User.FindFirst("StaffId")?.Value;
+        if (!string.IsNullOrWhiteSpace(staffIdClaim) && Guid.TryParse(staffIdClaim, out var staffId))
+        {
+            command.ProposedBy ??= staffId;
+        }
+
+        var result = await _mediator.Send(command);
+        return result.ToNoContentActionResult();
+    }
+
+    /// <summary>
+    /// Approve a proposed discussion (Department Head only)
+    /// </summary>
+    /// <param name="id">Project ID</param>
+    /// <param name="discussionId">Discussion ID</param>
+    /// <param name="command">Approval details</param>
+    /// <returns>No content on success</returns>
+    [HttpPost("{id}/discussions/{discussionId}/approve")]
+    [Authorize(Policy = "Permission:Projects.ApproveDiscussion")]
+    public async Task<IActionResult> ApproveDiscussion(Guid id, Guid discussionId, [FromBody] ApproveDiscussionCommand command)
+    {
+        if (id != command.ProjectId || discussionId != command.DiscussionId)
+        {
+            return BadRequest(new { message = "ID mismatch" });
+        }
+
+        // Extract ApprovedBy from JWT token
+        var staffIdClaim = User.FindFirst("StaffId")?.Value;
+        if (string.IsNullOrWhiteSpace(staffIdClaim) || !Guid.TryParse(staffIdClaim, out var staffId))
+        {
+            return Unauthorized(new { message = "Staff ID not found in token. Only department heads can approve discussions." });
+        }
+
+        command.ApprovedBy = staffId;
+
+        var result = await _mediator.Send(command);
+        return result.ToNoContentActionResult();
+    }
+
+    /// <summary>
+    /// Change a discussion's details (date, committee, room)
+    /// </summary>
+    /// <param name="id">Project ID</param>
+    /// <param name="discussionId">Discussion ID</param>
+    /// <param name="command">Change details</param>
+    /// <returns>No content on success</returns>
+    [HttpPut("{id}/discussions/{discussionId}")]
+    [Authorize(Policy = "Permission:Projects.ChangeDiscussion")]
+    public async Task<IActionResult> ChangeDiscussion(Guid id, Guid discussionId, [FromBody] ChangeDiscussionCommand command)
+    {
+        if (id != command.ProjectId || discussionId != command.DiscussionId)
+        {
+            return BadRequest(new { message = "ID mismatch" });
+        }
+
+        // Extract ChangedBy from JWT token
+        var staffIdClaim = User.FindFirst("StaffId")?.Value;
+        if (string.IsNullOrWhiteSpace(staffIdClaim) || !Guid.TryParse(staffIdClaim, out var staffId))
+        {
+            return Unauthorized(new { message = "Staff ID not found in token." });
+        }
+
+        command.ChangedBy = staffId;
+
+        var result = await _mediator.Send(command);
+        return result.ToNoContentActionResult();
+    }
+
+    /// <summary>
+    /// Cancel a discussion
+    /// </summary>
+    /// <param name="id">Project ID</param>
+    /// <param name="discussionId">Discussion ID</param>
+    /// <param name="command">Cancellation details</param>
+    /// <returns>No content on success</returns>
+    [HttpDelete("{id}/discussions/{discussionId}")]
+    [Authorize(Policy = "Permission:Projects.CancelDiscussion")]
+    public async Task<IActionResult> CancelDiscussion(Guid id, Guid discussionId, [FromBody] CancelDiscussionCommand command)
+    {
+        if (id != command.ProjectId || discussionId != command.DiscussionId)
+        {
+            return BadRequest(new { message = "ID mismatch" });
+        }
+
+        // Extract CancelledBy from JWT token
+        var staffIdClaim = User.FindFirst("StaffId")?.Value;
+        if (string.IsNullOrWhiteSpace(staffIdClaim) || !Guid.TryParse(staffIdClaim, out var staffId))
+        {
+            return Unauthorized(new { message = "Staff ID not found in token." });
+        }
+
+        command.CancelledBy = staffId;
+
+        var result = await _mediator.Send(command);
+        return result.ToNoContentActionResult();
+    }
+
+    /// <summary>
+    /// Get all discussions pending department review
+    /// </summary>
+    /// <param name="departmentId">Optional department ID filter</param>
+    /// <returns>List of pending discussions</returns>
+    [HttpGet("discussions/pending")]
+    [Authorize(Policy = "Permission:Projects.ReadPendingDiscussions")]
+    public async Task<ActionResult<List<PendingDiscussionDto>>> GetPendingDiscussions([FromQuery] Guid? departmentId = null)
+    {
+        var result = await _mediator.Send(new GetPendingDiscussionsQuery 
+        { 
+            DepartmentId = departmentId 
+        });
+        return result.ToActionResult();
+    }
+
+    /// <summary>
+    /// Check committee availability for a discussion date
+    /// </summary>
+    /// <param name="query">Availability check parameters</param>
+    /// <returns>True if available, false otherwise</returns>
+    [HttpPost("discussions/check-availability")]
+    [Authorize(Policy = "Permission:Projects.CheckAvailability")]
+    public async Task<ActionResult<bool>> CheckCommitteeAvailability([FromBody] CheckCommitteeAvailabilityQuery query)
+    {
+        var result = await _mediator.Send(query);
+        if (result.IsFailure)
+        {
+            return BadRequest(new { message = result.Error });
+        }
+        return Ok(result.Value.IsAvailable);
+    }
+
+    #endregion
 }
 

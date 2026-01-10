@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Sila.Domain.Common.ValueObjects;
+using Sila.Domain.Identity.DomainEvents;
 using Sila.Domain.Identity.ValueObjects;
 using Sila.Domain.SharedKernel;
 
@@ -99,6 +100,7 @@ public class User : AggregateRoot
         IsActive = true;
         IsLocked = false;
         FailedLoginAttempts = 0;
+        AddDomainEvent(new UserRegisteredDomainEvent(Id, Email));
     }
 
     /// <summary>
@@ -114,7 +116,9 @@ public class User : AggregateRoot
         Guid? staffId = null,
         string? phoneNumber = null)
     {
-        return new User(username, email, passwordHash, userType, preferredVerificationMethod, studentId, staffId, phoneNumber);
+        var user =new User(username, email, passwordHash, userType, preferredVerificationMethod, studentId, staffId, phoneNumber);
+        
+        return user;
     }
 
     public void UpdateEmail(string email)

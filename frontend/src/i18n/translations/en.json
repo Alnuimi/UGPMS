@@ -1,5 +1,16 @@
 {
   "auth": {
+    "validation": {
+      "required": "This field is required",
+      "invalidEmail": "Invalid email address",
+      "passwordEmpty": "Password cannot be empty",
+      "passwordMinLength": "Password must be at least 8 characters",
+      "passwordUppercase": "Password must contain at least one uppercase letter",
+      "passwordLowercase": "Password must contain at least one lowercase letter",
+      "passwordDigit": "Password must contain at least one digit",
+      "passwordSpecialChar": "Password must contain at least one special character",
+      "fixErrors": "Please fix the errors in the form"
+    },
     "login": {
       "title": "Login",
       "welcome": "Welcome to Sila System",
@@ -37,7 +48,7 @@
       "hasAccount": "Already have an account?",
       "signIn": "Sign In",
       "registering": "Registering...",
-      "success": "Registration successful! You can now login",
+      "success": "Registration successful!",
       "error": "Registration failed",
       "passwordMismatch": "Passwords do not match",
       "passwordMinLength": "Password must be at least 8 characters",
@@ -48,6 +59,20 @@
       "usernameExists": "Username already exists",
       "studentNotFound": "Student number not found",
       "staffNotFound": "Staff number not found"
+    },
+    "verify": {
+      "title": "Account Verification",
+      "subtitle": "Enter the 6-digit verification code sent to your email address",
+      "submit": "Verify Now",
+      "noCode": "Didn't receive the code?",
+      "resendIn": "Resend in",
+      "resendNow": "Resend Code",
+      "codeSentSuccess": "A new code has been sent to your email successfully",
+      "resendError": "Failed to resend the code, please try again later",
+      "backToRegister": "Back to edit details",
+      "incompleteCode": "Please enter the full 6-digit code",
+      "invalidCode": "Invalid verification code or it has expired",
+      "success": "Your account has been verified! You can now log in"
     }
   },
   "common": {
@@ -70,7 +95,10 @@
     "collapse": "Collapse",
     "next": "Next",
     "previous": "Previous",
-    "printReport":"Print Report"
+    "printReport": "Print Report",
+    "primary": "Primary",
+    "notSpecified": "Not Specified",
+    "deliverables": "Deliverables"
   },
   "api": {
     "errors": {
@@ -83,6 +111,9 @@
   "dashboard": {
     "title": "Dashboard",
     "welcome": "Welcome",
+    "morning": "Good morning",
+    "afternoon": "Good afternoon",
+    "evening": "Good evening",
     "stats": {
       "colleges": "Colleges",
       "departments": "Departments",
@@ -93,6 +124,31 @@
       "completedProjects": "Completed Projects",
       "teams": "Teams",
       "proposals": "Proposals"
+    },
+    "projects":{
+      "status":{
+        "Draft": "Draft📝",
+        "Submitted": "Submitted📤",
+        "UnderReview": "UnderReview⏳",
+        "Approved": "Approved✅🎉",
+        "Rejected": "Rejected❌",
+        "InProgress": "InProgress🚀",
+        "ScheduledForDiscussion": "Discussion📅",
+        "Defended":  "Defended🎓",
+        "Completed": "Completed🏆"
+      },
+      "statusWithPutIcon": {
+        "Draft": "Not submitted",
+        "Submitted": "Waiting review",
+        "UnderReview": "Pre-approved",
+        "Approved": "Approved",
+        "Rejected": "Rejected",
+        "InProgress": "In progress",
+        "ScheduledForDiscussion": "Discussion scheduled",
+        "Defended": "Discussed",
+        "Completed": "Completed"
+      }
+
     },
     "recentProjects": "Recent Projects",
     "recentNotifications": "Recent Notifications",
@@ -121,6 +177,11 @@
       "statusLabel": "Status",
       "projectsNearDefense": "Projects Near Defense",
       "noProjectsNearDefense": "No projects near defense",
+      "pendingDiscussions": {
+        "title": "Pending Discussions",
+        "noDiscussions": "No pending discussions",
+        "viewAll": "View All"
+      },
       "quickActions": "Quick Actions",
       "status": {
         "inProgress": "In Progress",
@@ -184,6 +245,48 @@
       }
     }
   },
+  "studentDashboard": {
+    "projectStatus": "Project Status",
+    "projectName": "Project Name",
+    "supervisorName": "Supervisor Name",
+    "progress": "Progress",
+    "timeline": "Project Timeline",
+    "upcomingActions": "Upcoming Actions",
+    "noUpcomingActions": "No upcoming tasks",
+    "projectOverview": "Project Overview",
+    "status": {
+      "noProject": "No active project",
+      "inProgress": "Project in Progress",
+      "completed": "Project Completed",
+      "pending": "Awaiting Approval"
+    },
+    "timelineSteps": {
+      "building": "Building",
+      "approvals": "Approvals",
+      "implementation": "Implementation",
+      "discussion": "Discussion",
+      "execution": "Execution Phase",
+      "end": "Final"
+    },
+    "viewProject": "View Project Details",
+    "submitDeliverable": "Submit New Task",
+    "daysRemaining": "{days} days remaining"
+  },
+  "supervisorDashboard": {
+    "subtitle": "Supervisor Dashboard - Manage Projects and Evaluations",
+    "kpis": {
+      "activeProjects": "Active Projects",
+      "pendingReviews": "Pending Reviews",
+      "overdue": "Overdue",
+      "evaluationsThisWeek": "Evaluations This Week"
+    },
+    "reviewQueue": "Review Queue",
+    "deadlines": "Upcoming Deadlines",
+    "evaluateNow": "Evaluate Now",
+    "ongoing": "Ongoing",
+    "noUpcomingDeadlines": "No upcoming deadlines",
+    "noPendingReviews": "No pending reviews"
+  },
   "adminDashboard": {
     "title": "System Admin Dashboard",
     "subtitle": "Monitor system health, security, and user activities",
@@ -239,11 +342,13 @@
     "departments": "Departments",
     "students": "Students",
     "staff": "Staff",
+    "rooms": "Rooms",
     "projectLifecycle": "Project Lifecycle",
     "teams": "Teams",
     "projects": "Projects",
     "proposals": "Proposals",
     "departmentHeadProposals": "Review Submitted Proposals",
+    "pendingDiscussions": "Pending Discussions",
     "supervisorProjects": "My Supervision Projects",
     "deliverables": "Deliverables",
     "notifications": "Notifications",
@@ -290,6 +395,9 @@
     "title": "Project Lifecycle Management",
     "description": "Manage and track the lifecycle of graduation projects",
     "nextStep": "Next Step",
+    "theStep": "Step",
+    "from": "From",
+    "completeSteps": "Completed stages",
     "step": {
       "messages": {
         "completePreviousStep": "You must complete the current step first before moving to this step"
@@ -316,6 +424,7 @@
         "title": "Stage 2: Create Team",
         "shortTitle": "Team",
         "description": "Create a team for the project",
+        "projectInfo": "Team Setup",
         "members": "Members",
         "messages": {
           "errorNotFinshedPart1": "You must complete the team first. The team needs ",
@@ -422,7 +531,8 @@
           "rejected": "Supervisor Rejected"
         },
         "waitingApproval": "Send Supervision Request to Proposed Supervisor",
-        "mustApproveDepartmentHead": "Department head approval must be obtained first"
+        "mustApproveDepartmentHead": "Department head approval must be obtained first",
+        "mustchangeSupervisor": "Another supervisor must be appointed."
       },
       "startProject": {
         "title": "Stage 8: Start Project",
@@ -497,6 +607,36 @@
         "noAvailableMembers": "No available members",
         "scheduleButton": "Schedule Discussion",
         "processing": "Processing..."
+      },
+      "proposeDiscussion": {
+        "title": "Propose Discussion Date",
+        "description": "Propose a date for your project discussion with the evaluation committee",
+        "projectLabel": "Project",
+        "dateLabel": "Date",
+        "timeLabel": "Time",
+        "chairpersonLabel": "Chairperson",
+        "chooseChairperson": "Choose chairperson",
+        "committeeMembers": "Committee Members",
+        "chooseAtLeastTwo": "Choose at least two",
+        "noAvailableMembers": "No available members",
+        "roomLabel": "Room",
+        "chooseRoom": "Choose room (optional)",
+        "capacity": "seats",
+        "noAvailableRooms": "No rooms available at this date and time",
+        "proposeButton": "Propose Discussion",
+        "processing": "Processing...",
+        "success": "Discussion proposal submitted successfully",
+        "errorDefault": "Error occurred while proposing discussion",
+        "fillAllFields": "Please fill all required fields",
+        "selectDateTime": "Please select date and time",
+        "selectChairperson": "Please select a chairperson",
+        "selectAtLeastTwo": "Please select at least two members",
+        "selectNoMoreThanFive": "You cannot select more than 5 members",
+        "chairpersonCannotBeMember": "Chairperson cannot be a member",
+        "cannotSelectMoreThanFive": "Cannot select more than 5 members",
+        "checkAvailability": "Check Availability",
+        "committeeAvailable": "Committee members are available",
+        "committeeNotAvailable": "Committee members are not available at this date"
       },
       "completion": {
         "title": "Stage 12: Project Completion",
@@ -691,6 +831,11 @@
         "pendingReview": "Under Review",
         "lastActivity": "Last Activity",
         "noActivity": "None"
+      },
+      "pendingDiscussions": {
+        "title": "Pending Discussions",
+        "noDiscussions": "No pending discussions for your projects",
+        "viewAll": "View All"
       },
       "tabs": {
         "review": "Review Queue",
@@ -974,7 +1119,6 @@
     "delete": "Delete College",
     "code": "Code",
     "name": "Name",
-   
     "countDepartments": "Count of Departments",
     "namePlaceholder": "Example: Computer Science, Information Technology, etc.",
     "codePlaceholder": "Example: CS, IT, etc.",
@@ -1020,7 +1164,7 @@
       }
     }
   },
-   "departments": {
+  "departments": {
     "title": "Department Management",
     "description": "Management and organization of departments in the collage",
     "create": "Create Department",
@@ -1029,7 +1173,7 @@
     "delete": "Delete Department",
     "code": "Code",
     "name": "Name",
-     "collegeName": "College",
+    "collegeName": "College",
     "countStudents": "Count of Students",
     "selectCollege": "Select the college",
     "namePlaceholder": "Example: Computer Science, Information Technology, etc.",
@@ -1055,8 +1199,8 @@
     "departments": "Departments",
     "messages": {
       "mustChooseCollege": "You are must selecting college",
-       "error": "Erorr when fetch data",
-       "notAuthorized": "You do not have permission",
+      "error": "Erorr when fetch data",
+      "notAuthorized": "You do not have permission",
       "create": {
         "success": "Department created successfully",
         "notAuthorized": "You are not authorized to create departments",
@@ -1077,7 +1221,7 @@
       }
     }
   },
-   "staffs": {
+  "staffs": {
     "title": "Faculty  Management",
     "description": "Departmental management and organization of faculty members",
     "create": "Create Employee",
@@ -1087,7 +1231,7 @@
     "name": "Name",
     "number": "The Number",
     "email": "Email",
-     "dept": "Department",
+    "dept": "Department",
     "countStudents": "Count of Students",
     "selectDepartment": "Select the department",
     "namePlaceholder": "Example: Computer Science, Information Technology, etc.",
@@ -1113,8 +1257,8 @@
     "departments": "Employees",
     "messages": {
       "mustChooseCollege": "You are must selecting employee",
-       "error": "Erorr when fetch data",
-       "notAuthorized": "You do not have permission",
+      "error": "Erorr when fetch data",
+      "notAuthorized": "You do not have permission",
       "create": {
         "success": "Employee created successfully",
         "notAuthorized": "You are not authorized to create employees",
@@ -1135,21 +1279,71 @@
       }
     }
   },
+  "rooms": {
+    "title": "Rooms Management",
+    "description": "Manage discussion and lecture rooms",
+    "create": "Add Room",
+    "edit": "Edit Room",
+    "update": "Update Room",
+    "delete": "Delete Room",
+    "name": "Room Name",
+    "location": "Location",
+    "capacity": "Capacity",
+    "availableFrom": "Available From",
+    "availableTo": "Available To",
+    "status": "Status",
+    "active": "Active",
+    "inactive": "Inactive",
+    "isActive": "Active Room",
+    "namePlaceholder": "e.g., Room 101",
+    "locationPlaceholder": "e.g., Main Building - First Floor",
+    "noRooms": "No rooms found",
+    "startCreating": "Start by creating a new room",
+    "actions": "Actions",
+    "room": "Room",
+    "deleteConfirm": "Confirm Delete",
+    "deleteConfirmMessage": "Are you sure you want to delete this room?",
+    "searchPlaceholder": "Search for a room...",
+    "activeOnly": "Active rooms only",
+    "totalRooms": "Total Rooms: {{count}}",
+    "printDate": "Print Date",
+    "reportTitle": "Rooms Report",
+    "reportSubtitle": "List of all rooms",
+    "messages": {
+      "error": "Error occurred while loading rooms",
+      "notAuthorized": "You are not authorized",
+      "create": {
+        "success": "Room created successfully",
+        "notAuthorized": "You are not authorized to create a room",
+        "error": "Error occurred while creating room"
+      },
+      "update": {
+        "success": "Room updated successfully",
+        "notAuthorized": "You are not authorized to update room",
+        "error": "Error occurred while updating room"
+      },
+      "delete": {
+        "success": "Room deleted successfully",
+        "notAuthorized": "You are not authorized to delete room",
+        "error": "Error occurred while deleting room"
+      }
+    }
+  },
   "students": {
     "title": "Students Management",
     "description": "Manage and organize students registered in departments",
     "addNew": "Add New Student",
     "edit": "Edit Student",
-     "delete": "Delete Student",
+    "delete": "Delete Student",
     "noStudents": "No students found",
     "startAdding": "Start by adding a new student",
     "loading": "Loading...",
     "notSpecified": "Not specified",
-    "reportTitle":"Departments Students Report",
+    "reportTitle": "Departments Students Report",
     "reportSubtitle": "Student Report",
     "departments": "Department ",
-    "printDate":"Print Date",
-     "searchPlaceholder": "Search by number, name, email or department name...",
+    "printDate": "Print Date",
+    "searchPlaceholder": "Search by number, name, email or department name...",
     "table": {
       "studentNumber": "Student ID",
       "name": "Name",
@@ -1268,6 +1462,12 @@
       "noSentInvitations": "No sent invitations",
       "sentInvitationsInfo": "Sent invitations to students will appear here"
     },
+    "tabs": {
+      "members": "Team Members",
+      "requests": "Requests Join ",
+      "invitations": "Invitations  Join",
+      "info": "Team Info"
+    },
     "assignLeaderButton": "Assign Leader",
     "warning": {
       "title": "No Leader Assigned",
@@ -1305,7 +1505,6 @@
     },
     "copied": "Copied",
     "copy": "Copy",
-    "copyLink": "Copy link",
     "copySuccess": "Copied"
   },
   "admin": {
@@ -1429,12 +1628,12 @@
       "filterDepartment": "Filter by Department",
       "allDepartments": "All Departments",
       "reportTitle": "Departments Graduation Projects Report ",
-      "departments":"Department",
+      "departments": "Department",
       "printDate": "Print Date",
       "departmentLabel": "Department",
       "notSpecified": "Not specified",
       "supervisorsCount": "{{count}} supervisor(s)",
-      "reportSubtitle":"Graduation Projects Report",
+      "reportSubtitle": "Graduation Projects Report",
       "tooltips": {
         "changeStatus": "Change Status",
         "edit": "Edit",
@@ -1529,5 +1728,56 @@
         "invalidJson": "File is not valid JSON format"
       }
     }
+  },
+  "discussions": {
+    "pending": {
+      "title": "Pending Discussions for Review",
+      "subtitle": "Discussions that need approval from the department head",
+      "count": "pending discussions",
+      "noDiscussions": "No pending discussions",
+      "noDiscussionsDescription": "All discussions have been approved or there are no new discussions",
+      "members": "member",
+      "daysUntil": "days remaining",
+      "today": "Today",
+      "viewAndApprove": "View and Approve"
+    },
+    "approve": {
+      "title": "Approve Discussion Date",
+      "projectLabel": "Project",
+      "scheduledDate": "Discussion Date and Time",
+      "chairperson": "Chairperson",
+      "members": "Members",
+      "member": "member",
+      "room": "Room",
+      "warning": "The discussion date will be approved and notifications will be sent to all concerned parties.",
+      "approveButton": "Approve Discussion",
+      "processing": "Processing...",
+      "success": "Discussion date approved successfully",
+      "error": "An error occurred while approving the discussion date",
+      "noStaffId": "Staff ID not found"
+    },
+    "approved": {
+      "title": "Discussion Date Approved",
+      "date": "Discussion Date and Time",
+      "room": "Room",
+      "chairperson": "Chairperson",
+      "members": "Committee Members",
+      "timeRemaining": "Time Remaining",
+      "days": "days",
+      "today": "Today",
+      "changeButton": "Change Date",
+      "viewDetails": "View Details"
+    },
+    "change": {
+      "success": "Discussion date changed successfully",
+      "error": "An error occurred while changing the discussion date"
+    }
+  },
+  "notifications": {
+    "title": "The Notifications",
+    "notRead": "Unread notification",
+    "notFoundNotRead": "No unread notifications",
+    "setAsRead": "Mark as read",
+    "notFound": "No notifications"
   }
 }
