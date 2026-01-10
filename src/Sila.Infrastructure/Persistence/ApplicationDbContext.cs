@@ -1,6 +1,7 @@
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using System.Text.Json;
+using Microsoft.Extensions.Logging;
 using Sila.Domain.Academic.Entities;
 using Sila.Domain.Common.Entities;
 using Sila.Domain.Identity.Entities;
@@ -9,6 +10,7 @@ using Sila.Domain.SharedKernel;
 using Sila.Application.Common.Clock;
 using Newtonsoft.Json;
 using Sila.Application.Exceptions;
+using Sila.Domain.Common;
 
 namespace Sila.Infrastructure.Persistence;
 
@@ -22,15 +24,17 @@ public class ApplicationDbContext : DbContext
     {
         TypeNameHandling = TypeNameHandling.All
     };
-    
+    private readonly ILogger<ApplicationDbContext> _logger;
     private readonly IMediator _mediator;
     private readonly IDateTimeProvider _dateTimeProvider;
     public ApplicationDbContext(
+        ILogger<ApplicationDbContext> logger,
         DbContextOptions<ApplicationDbContext> options,
         IMediator mediator,
         IDateTimeProvider dateTimeProvider)
         : base(options)
     {
+        _logger = logger;
         _mediator = mediator;
         _dateTimeProvider = dateTimeProvider;
     }
@@ -73,10 +77,11 @@ public class ApplicationDbContext : DbContext
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        base.OnModelCreating(modelBuilder);
+       
 
         // Apply all entity configurations
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(ApplicationDbContext).Assembly);
+        base.OnModelCreating(modelBuilder);
     }
 
     public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
@@ -169,7 +174,7 @@ public class ApplicationDbContext : DbContext
 
         // 2. دمجها مع أحداث الـ Application
         var allEvents = domainEvents.Concat(_applicationEvents).ToList();
-
+        
         if (!allEvents.Any()) return;
 
         // 3. تحويل الجميع إلى OutboxMessages
@@ -202,17 +207,14 @@ public class ApplicationDbContext : DbContext
 
         // ثانياً: دمج أحداث الدومين مع أحداث الـ Application المضافة يدوياً
         var allEvents = domainEventsFromEntities.Concat(_applicationEvents).ToList();
-
+        _logger.LogWarning("allEvents :{allEvents}", allEvents);
         if (!allEvents.Any()) return;
 
         // ثالثاً: تحويل كل الأحداث (مهما كان مصدرها) إلى OutboxMessages
         var outboxMessages = allEvents.Select(domainEvent => new  Sila.Infrastructure.Outbox.OutboxMessage(
             Guid.NewGuid(),
             domainEvent.GetType().AssemblyQualifiedName!,
-            JsonConvert.SerializeObject(domainEvent, new JsonSerializerSettings 
-            { 
-                TypeNameHandling = TypeNameHandling.All // لضمان استرجاع النوع بدقة لاحقاً
-            }),
+            JsonConvert.SerializeObject(domainEvent,JsonSerializerSettings),
             _dateTimeProvider.UtcNow
         )).ToList();
 

@@ -185,19 +185,24 @@ export default function ProposeDiscussionModal({ project, staff, onClose, onSucc
   }, [discussionDate, discussionTime, chairpersonId, selectedMemberIds])
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-2 sm:p-4 overflow-y-auto">
+    <div className="fixed inset-0 bg-slate-100/10 backdrop-blur-sm flex items-center justify-center z-20 p-4 animate-in fade-in duration-300">
       <div className="card rounded-xl sm:rounded-2xl shadow-2xl w-full max-w-4xl transform transition-all border my-4 sm:my-8 max-h-[95vh] flex flex-col" style={{ borderColor: 'var(--color-border)' }}>
-        <div className="px-4 sm:px-6 py-3 sm:py-4 rounded-t-xl sm:rounded-t-2xl relative overflow-hidden flex-shrink-0" style={{ backgroundColor: 'var(--color-surface-2)' }}>
+        <div className="px-4 sm:px-6 py-3 sm:py-4 rounded-t-xl sm:rounded-t-2xl relative overflow-hidden flex-shrink-0" 
+        style={{ backgroundColor: 'var(--color-surface-2)'}}>
           <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent"></div>
-          <div className="flex justify-between items-center relative z-10">
-            <h3 className="text-lg sm:text-xl font-bold text-white drop-shadow-lg">
+          <div className="flex justify-between items-center relative z-10"
+            
+          >
+            <h3 className="text-lg sm:text-xl font-bold text-white drop-shadow-lg"
+              style={{color: 'var(--color-muted)'}}
+            >
               {t('projectLifecycle.step.proposeDiscussion.title') || 'اقتراح موعد المناقشة'}
             </h3>
             <button 
               onClick={onClose} 
               className="text-white rounded-lg sm:rounded-xl p-1.5 sm:p-2 transition-all duration-200 hover:scale-110 backdrop-blur-sm border"
               style={{
-                backgroundColor: 'rgba(255, 255, 255, 0.2)',
+                backgroundColor: 'var(--color-warning)',
                 borderColor: 'rgba(255, 255, 255, 0.3)'
               }}
             >
@@ -208,7 +213,7 @@ export default function ProposeDiscussionModal({ project, staff, onClose, onSucc
 
         <form onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-4 sm:space-y-6 overflow-y-auto flex-1">
           {/* Project Info */}
-          <div className="rounded-lg p-3 sm:p-4 border" style={{ backgroundColor: 'var(--color-primary-soft)', borderColor: 'var(--color-primary)' }}>
+          <div className="rounded-lg p-3 sm:p-4 border" style={{ backgroundColor: 'var(--color-surface)', borderColor: 'var(--color-border)' }}>
             <p className="text-xs sm:text-sm font-semibold mb-2" style={{ color: 'var(--color-primary-dark)' }}>
               {t('projectLifecycle.step.proposeDiscussion.projectLabel') || 'المشروع'}
             </p>
@@ -220,9 +225,11 @@ export default function ProposeDiscussionModal({ project, staff, onClose, onSucc
 
           {/* Date and Time */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
-            <div>
-              <label className="block text-xs sm:text-sm font-semibold mb-1.5 sm:mb-2" style={{ color: 'var(--color-text)' }}>
-                <Clock className="w-3 h-3 sm:w-4 sm:h-4 inline ml-1" />
+            <div >
+              <label className="block text-xs sm:text-sm font-semibold mb-1.5 sm:mb-2" style={{ color: 'var(--color-text)', backgroundColor: 'var(--color-primary-soft)' }}>
+                <Clock className="w-3 h-3 sm:w-4 sm:h-4 inline ml-1" 
+                
+                />
                 {t('projectLifecycle.step.proposeDiscussion.dateLabel') || 'التاريخ'} <span style={{ color: 'var(--color-danger)' }}>*</span>
               </label>
               <input
@@ -235,8 +242,10 @@ export default function ProposeDiscussionModal({ project, staff, onClose, onSucc
               />
             </div>
             <div>
-              <label className="block text-xs sm:text-sm font-semibold mb-1.5 sm:mb-2" style={{ color: 'var(--color-text)' }}>
-                <Clock className="w-3 h-3 sm:w-4 sm:h-4 inline ml-1" />
+              <label className="block text-xs sm:text-sm font-semibold mb-1.5 sm:mb-2" style={{ color: 'var(--color-text)' , backgroundColor: 'var(--color-primary-soft)'}}>
+                <Clock className="w-3 h-3 sm:w-4 sm:h-4 inline ml-1" 
+                
+                />
                 {t('projectLifecycle.step.proposeDiscussion.timeLabel') || 'الوقت'} <span style={{ color: 'var(--color-danger)' }}>*</span>
               </label>
               <input
@@ -251,7 +260,7 @@ export default function ProposeDiscussionModal({ project, staff, onClose, onSucc
 
           {/* Chairperson */}
           <div>
-            <label className="block text-xs sm:text-sm font-semibold mb-1.5 sm:mb-2" style={{ color: 'var(--color-text)' }}>
+            <label className="block text-xs sm:text-sm font-semibold mb-1.5 sm:mb-2" style={{ color: 'var(--color-text)', backgroundColor: 'var(--color-primary-soft)' }}>
               <User className="w-3 h-3 sm:w-4 sm:h-4 inline ml-1" />
               {t('projectLifecycle.step.proposeDiscussion.chairpersonLabel') || 'رئيس اللجنة'} <span style={{ color: 'var(--color-danger)' }}>*</span>
             </label>
@@ -272,7 +281,7 @@ export default function ProposeDiscussionModal({ project, staff, onClose, onSucc
 
           {/* Committee Members */}
           <div>
-            <label className="block text-xs sm:text-sm font-semibold mb-1.5 sm:mb-2" style={{ color: 'var(--color-text)' }}>
+            <label className="block text-xs sm:text-sm font-semibold mb-1.5 sm:mb-2" style={{ color: 'var(--color-text)', backgroundColor: 'var(--color-primary-soft)' }}>
               <Users className="w-3 h-3 sm:w-4 sm:h-4 inline ml-1" />
               {t('projectLifecycle.step.proposeDiscussion.committeeMembers') || 'أعضاء اللجنة'} ({selectedMemberIds.length}/5) <span style={{ color: 'var(--color-danger)' }}>*</span>
               <span className="text-xs mr-2 block sm:inline" style={{ color: 'var(--color-muted)' }}>
@@ -346,7 +355,7 @@ export default function ProposeDiscussionModal({ project, staff, onClose, onSucc
           {/* Room Selection */}
           {discussionDate && discussionTime && (
             <div>
-              <label className="block text-xs sm:text-sm font-semibold mb-1.5 sm:mb-2" style={{ color: 'var(--color-text)' }}>
+              <label className="block text-xs sm:text-sm font-semibold mb-1.5 sm:mb-2" style={{ color: 'var(--color-text)', backgroundColor: 'var(--color-primary-soft)'  }}>
                 <MapPin className="w-3 h-3 sm:w-4 sm:h-4 inline ml-1" />
                 {t('projectLifecycle.step.proposeDiscussion.roomLabel') || 'القاعة'} <span className="text-xs">(اختياري)</span>
               </label>
@@ -379,13 +388,14 @@ export default function ProposeDiscussionModal({ project, staff, onClose, onSucc
               type="button" 
               onClick={onClose} 
               className="btn-secondary px-4 sm:px-6 py-2 text-sm sm:text-base w-full sm:w-auto"
+              style={{ backgroundColor: 'var(--color-warning)',color:'white',borderColor:'var(--color-border)' }}
             >
               {t('common.cancel') || 'إلغاء'}
             </button>
             <button
               type="submit"
               className="px-4 sm:px-6 py-2 sm:py-2.5 text-sm sm:text-base text-white rounded-lg font-medium shadow-lg hover:shadow-xl transition-shadow disabled:opacity-50 disabled:cursor-not-allowed w-full sm:w-auto"
-              style={{ backgroundColor: 'var(--color-primary)' }}
+              style={{ backgroundColor: 'var(--color-primary-dark)',color:'white' }}
               disabled={proposeMutation.isLoading}
             >
               {proposeMutation.isLoading 

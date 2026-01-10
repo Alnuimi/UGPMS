@@ -92,6 +92,7 @@ export default function TeamModal({ onClose }: TeamModalProps) {
             <div className="inline-flex items-center gap-2 py-1.5 px-4 rounded-full bg-emerald-50 border border-emerald-100/50 mx-auto">
               <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.4)]"></div>
               <span className="text-[10px] font-bold text-emerald-600 uppercase tracking-wider"
+             
              >
                 {t('projectLifecycle.step.team.messages.createTeamInfo')}
               </span>
@@ -119,7 +120,7 @@ export default function TeamModal({ onClose }: TeamModalProps) {
               type="button"
               onClick={onClose}
               style={{backgroundColor: 'var(--color-warning)'}}
-              className="h-11 rounded-xl border border-slate-200 text-slate-500 text-sm font-bold hover:bg-slate-50 hover:text-slate-700 transition-all duration-300"
+              className="btn-primary h-11 rounded-xl border border-slate-200 text-slate-500 text-sm font-bold hover:bg-slate-50 hover:text-slate-700 transition-all duration-300"
             >
               <span>{t('common.cancel')}</span>
             </button>

@@ -113,75 +113,75 @@ internal sealed class StartProjectCommandHandler : IRequestHandler<StartProjectC
         _projectRepository.Update(project);
 
         // Get primary supervisor for notification
-        var primarySupervisor = project.Supervisors.FirstOrDefault();
-        var supervisorStaffId = primarySupervisor?.StaffId;
+        // var primarySupervisor = project.Supervisors.FirstOrDefault();
+        // var supervisorStaffId = primarySupervisor?.StaffId;
 
         // Notify team members
-        if (project.TeamId.HasValue)
-        {
-            var team = await _teamRepository.GetByIdAsync(project.TeamId.Value, cancellationToken);
-            if (team != null)
-            {
-                _logger.LogInformation("Sending notifications to {MemberCount} team members for project {ProjectId}", team.Members.Count(), request.ProjectId);
-                
-                foreach (var member in team.Members)
-                {
-                    var notification = Domain.Common.Entities.Notification.Create(
-                        member.StudentId,
-                        Domain.Common.ValueObjects.UserType.Student,
-                        "بدء العمل على المشروع",
-                        $"تمت الموافقة النهائية على مشروع '{project.Title.Value}' ويمكنكم الآن البدء في العمل.",
-                        Domain.Common.ValueObjects.NotificationType.ProjectStarted,
-                        project.Id,
-                        "GraduationProject"
-                    );
-                    await _notificationRepository.AddAsync(notification, cancellationToken);
-                }
-
-                // Notify team leader if exists
-                if (team.LeaderId.HasValue)
-                {
-                    var leaderNotification = Domain.Common.Entities.Notification.Create(
-                        team.LeaderId.Value,
-                        Domain.Common.ValueObjects.UserType.Student,
-                        "بدء العمل على المشروع",
-                        $"تمت الموافقة النهائية على مشروع '{project.Title.Value}' ويمكنكم الآن البدء في العمل.",
-                        Domain.Common.ValueObjects.NotificationType.ProjectStarted,
-                        project.Id,
-                        "GraduationProject"
-                    );
-                    await _notificationRepository.AddAsync(leaderNotification, cancellationToken);
-                }
-            }
-        }
+        // if (project.TeamId.HasValue)
+        // {
+        //     var team = await _teamRepository.GetByIdAsync(project.TeamId.Value, cancellationToken);
+        //     if (team != null)
+        //     {
+        //         _logger.LogInformation("Sending notifications to {MemberCount} team members for project {ProjectId}", team.Members.Count(), request.ProjectId);
+        //         
+        //         foreach (var member in team.Members)
+        //         {
+        //             var notification = Domain.Common.Entities.Notification.Create(
+        //                 member.StudentId,
+        //                 Domain.Common.ValueObjects.UserType.Student,
+        //                 "بدء العمل على المشروع",
+        //                 $"تمت الموافقة النهائية على مشروع '{project.Title.Value}' ويمكنكم الآن البدء في العمل.",
+        //                 Domain.Common.ValueObjects.NotificationType.ProjectStarted,
+        //                 project.Id,
+        //                 "GraduationProject"
+        //             );
+        //             await _notificationRepository.AddAsync(notification, cancellationToken);
+        //         }
+        //
+        //         // Notify team leader if exists
+        //         if (team.LeaderId.HasValue)
+        //         {
+        //             var leaderNotification = Domain.Common.Entities.Notification.Create(
+        //                 team.LeaderId.Value,
+        //                 Domain.Common.ValueObjects.UserType.Student,
+        //                 "بدء العمل على المشروع",
+        //                 $"تمت الموافقة النهائية على مشروع '{project.Title.Value}' ويمكنكم الآن البدء في العمل.",
+        //                 Domain.Common.ValueObjects.NotificationType.ProjectStarted,
+        //                 project.Id,
+        //                 "GraduationProject"
+        //             );
+        //             await _notificationRepository.AddAsync(leaderNotification, cancellationToken);
+        //         }
+        //     }
+        // }
 
         // Notify supervisor
-        if (supervisorStaffId.HasValue)
-        {
-            // Get UserId from StaffId (supervisor.Id is UniversityStaff.Id, but notifications need User.Id)
-            var supervisorUserId = await _userRepository.GetUserIdByStaffIdAsync(supervisorStaffId.Value, cancellationToken);
-            
-            if (supervisorUserId.HasValue)
-            {
-                _logger.LogInformation("Sending notification to supervisor {SupervisorStaffId} (UserId: {SupervisorUserId}) for project {ProjectId}", 
-                    supervisorStaffId.Value, supervisorUserId.Value, request.ProjectId);
-                
-                var supervisorNotification = Domain.Common.Entities.Notification.Create(
-                    supervisorUserId.Value, // Use UserId instead of StaffId
-                    Domain.Common.ValueObjects.UserType.Staff,
-                    "بدء العمل على المشروع",
-                    $"تم بدء العمل على مشروع '{project.Title.Value}' الذي تشرف عليه. يمكنك الآن متابعة تقدم الفريق.",
-                    Domain.Common.ValueObjects.NotificationType.ProjectStarted,
-                    project.Id,
-                    "GraduationProject"
-                );
-                await _notificationRepository.AddAsync(supervisorNotification, cancellationToken);
-            }
-            else
-            {
-                _logger.LogWarning("Could not find UserId for supervisor StaffId {SupervisorStaffId}. Notification not sent.", supervisorStaffId.Value);
-            }
-        }
+        // if (supervisorStaffId.HasValue)
+        // {
+        //     // Get UserId from StaffId (supervisor.Id is UniversityStaff.Id, but notifications need User.Id)
+        //     var supervisorUserId = await _userRepository.GetUserIdByStaffIdAsync(supervisorStaffId.Value, cancellationToken);
+        //     
+        //     if (supervisorUserId.HasValue)
+        //     {
+        //         _logger.LogInformation("Sending notification to supervisor {SupervisorStaffId} (UserId: {SupervisorUserId}) for project {ProjectId}", 
+        //             supervisorStaffId.Value, supervisorUserId.Value, request.ProjectId);
+        //         
+        //         var supervisorNotification = Domain.Common.Entities.Notification.Create(
+        //             supervisorUserId.Value, // Use UserId instead of StaffId
+        //             Domain.Common.ValueObjects.UserType.Staff,
+        //             "بدء العمل على المشروع",
+        //             $"تم بدء العمل على مشروع '{project.Title.Value}' الذي تشرف عليه. يمكنك الآن متابعة تقدم الفريق.",
+        //             Domain.Common.ValueObjects.NotificationType.ProjectStarted,
+        //             project.Id,
+        //             "GraduationProject"
+        //         );
+        //         await _notificationRepository.AddAsync(supervisorNotification, cancellationToken);
+        //     }
+        //     else
+        //     {
+        //         _logger.LogWarning("Could not find UserId for supervisor StaffId {SupervisorStaffId}. Notification not sent.", supervisorStaffId.Value);
+        //     }
+        // }
 
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 

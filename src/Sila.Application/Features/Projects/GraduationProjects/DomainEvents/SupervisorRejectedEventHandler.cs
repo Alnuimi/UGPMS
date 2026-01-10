@@ -25,7 +25,7 @@ internal sealed class SupervisorRejectedEventHandler
     private readonly INotificationRepository _notificationRepository;
     private readonly INotificationService _notificationService;
     private readonly IUnitOfWork _unitOfWork;
-    private readonly ILogger<ProjectStatusChangedEventHandler> _logger;
+    private readonly ILogger<SupervisorRejectedEventHandler> _logger;
 
     public SupervisorRejectedEventHandler(
         IUniversityStaffRepository universityStaffRepository,
@@ -36,9 +36,10 @@ internal sealed class SupervisorRejectedEventHandler
         INotificationRepository notificationRepository,
         INotificationService notificationService,
         IUnitOfWork unitOfWork,
-        ILogger<ProjectStatusChangedEventHandler> logger)
+        ILogger<SupervisorRejectedEventHandler> logger)
     {
         _universityStaffRepository = universityStaffRepository;
+        _projectRepository = projectRepository;
         _teamRepository = teamRepository;
         _userRepository = userRepository;
         _studentRepository = studentRepository;
@@ -64,17 +65,14 @@ internal sealed class SupervisorRejectedEventHandler
         }
         
         var team = await _teamRepository.GetByIdWithDetailsAsync(notification.TeamId, cancellationToken);
-        if (team == null || team?.Members == null || !team.Members.Any())
+        if (team == null || team.Members == null || !team.Members.Any())
         {
             _logger.LogWarning("Team {TeamId} not found or has no members. Skipping notification.", project.TeamId.Value);
             return;
         }
-        
-        var studentIdTeamLeader = team.Members.Where(m => (team.LeaderId.HasValue && m.TeamId == team.LeaderId)
-                                                          || (team.CreatorId.HasValue && m.TeamId == team.CreatorId))
-            .Select(m => m.StudentId)
-            .FirstOrDefault();
-        var teamLeader = await _studentRepository.GetByIdAsync(studentIdTeamLeader, cancellationToken);
+
+        var studentId = team.LeaderId ?? team.CreatorId;
+        var teamLeader = await _studentRepository.GetByIdAsync(studentId.Value,cancellationToken);
         
         var supervisorName =  await _universityStaffRepository.GetByIdAsync(notification.SupervisorStaffId, cancellationToken);
         
@@ -122,32 +120,39 @@ internal sealed class SupervisorRejectedEventHandler
 
             notifiedCount++;
             
-            _logger.LogInformation(
-                "Completed handling SupervisorRejectedEvent. Sent {NotifiedCount} notifications for team {TeamId} (Project: {ProjectId}, Staff(Supervisord): {SupervisorId})",
-                notifiedCount,
-                notification.TeamId,
-                notification.ProjectId,
-                notification.SupervisorStaffId);
-
-            var departmentTeam =
-                await _universityStaffRepository.GetByDepartmentIdAsync(teamLeader.DepartmentId, cancellationToken);
-            var departmentHead = departmentTeam.Where(d => d.IsHead)
-                .Select(d => new { d.Name, d.Id }).FirstOrDefault();
             
-            var userHead = await _userRepository.GetByStaffIdAsync(departmentHead.Id, cancellationToken);
-            if(userHead is null)
-                _logger.LogWarning("Could not find User for DepartmentHead {Id}. Skipping.", departmentHead.Id);
-            
-            var (titleHead, messageHead, notificationTypeHead) = GetNotificationContent("deptHead", notification.ProjectTitle,
-                supervisorName.Name?? "غير محدد",teamLeader?.Name ?? "غير محدد");
-            await SendNotificationToDeptHead(
-                userHead.Id,
-                titleHead,
-                messageHead,
-                notification.ProjectId,
-                notificationTypeHead,
-                cancellationToken);
         }
+        _logger.LogInformation(
+            "Completed handling SupervisorRejectedEvent. Sent {NotifiedCount} notifications for team {TeamId} (Project: {ProjectId}, Staff(Supervisord): {SupervisorId})",
+            notifiedCount,
+            notification.TeamId,
+            notification.ProjectId,
+            notification.SupervisorStaffId);
+
+        var departmentTeam =
+            await _universityStaffRepository.GetByDepartmentIdAsync(teamLeader.DepartmentId, cancellationToken);
+        var departmentHead = departmentTeam.Where(d => d.IsHead)
+            .Select(d => new { d.Name, d.Id }).FirstOrDefault();
+            
+        var userHead = await _userRepository.GetByStaffIdAsync(departmentHead.Id, cancellationToken);
+        if(userHead is null)
+            _logger.LogWarning("Could not find User for DepartmentHead {Id}. Skipping.", departmentHead.Id);
+            
+        var (titleHead, messageHead, notificationTypeHead) = GetNotificationContent("deptHead", notification.ProjectTitle,
+            supervisorName.Name?? "غير محدد",teamLeader?.Name ?? "غير محدد");
+        await SendNotificationToDeptHead(
+            userHead.Id,
+            titleHead,
+            messageHead,
+            notification.ProjectId,
+            notificationTypeHead,
+            cancellationToken);
+        _logger.LogInformation(
+            "Completed handling SupervisorRejectedEvent. Sent {NotifiedCount} notifications for Head Department {HeadId} (Project: {ProjectId}, Staff(Supervisord): {SupervisorId})",
+            notifiedCount,
+            departmentHead.Id,
+            notification.ProjectId,
+            notification.SupervisorStaffId);
     }
     
     private static (string title, string message, NotificationType notificationType) GetNotificationContent(

@@ -632,11 +632,13 @@ export default function Dashboard() {
       .slice(0, 3) || []
 
     const recentNotifications = notifications?.slice(0, 3) || []
-
+      const hour = new Date().getHours()
+    const greetingKey = hour < 12 ? 'morning' : hour < 18 ? 'afternoon' : 'evening'
     return (
       <div className="space-y-8 animate-in fade-in duration-700">
         {/* Zen-Style Luxury Hero Header - Supervisor */}
-        <header className="relative overflow-hidden rounded-[2.5rem] p-6 sm:p-10 lg:p-12 bg-white border border-slate-100 shadow-[0_20px_50px_-12px_rgba(0,0,0,0.05)] group">
+        <header className="relative overflow-hidden rounded-[2.5rem] p-8 sm:p-12 lg:p-14 bg-white border border-slate-100 shadow-[0_20px_50px_-12px_rgba(0,0,0,0.05)] group"
+        style={{ backgroundColor: 'var(--color-surface)', border: '1px solid var(--color-border)' }}>
           <div className="absolute inset-0 z-0 overflow-hidden">
             <div className="absolute top-0 right-0 w-[40rem] h-[40rem] bg-primary/5 rounded-full blur-[120px] animate-pulse"></div>
             <div className="absolute bottom-0 left-0 w-[30rem] h-[30rem] bg-accent/5 rounded-full blur-[100px] animate-pulse" style={{ animationDelay: '3s' }}></div>
@@ -644,25 +646,26 @@ export default function Dashboard() {
 
           <div className="relative z-10 flex flex-col xl:flex-row xl:items-center justify-between gap-8">
             <div className="space-y-5">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-50 border border-slate-100 shadow-sm">
-                <div className="w-1.5 h-1.5 rounded-full bg-primary shadow-[0_0_8px_rgba(59,130,246,0.3)]"></div>
-                <span className="text-[10px] font-bold uppercase tracking-[0.15em] text-slate-500">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-50 border border-slate-100 shadow-sm"
+               style={{ backgroundColor: 'var(--color-surface)', border: '1px solid var(--color-border)' }}>
+                <div className="w-1.5 h-1.5 rounded-full bg-primary shadow-[0_0_8px_rgba(59,130,246,0.3)]" style={{ color: 'var(--color-muted)' }}></div>
+                <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500" style={{ color: 'var(--color-muted)' }}>
                   {t('dashboard.title')}
                 </span>
-                <span className="w-0.5 h-0.5 rounded-full bg-slate-200"></span>
-                <span className="text-[10px] font-bold text-slate-400">
+                <span className="w-1 h-0.5 rounded-full bg-slate-300"style={{ color: 'var(--color-muted)' }}></span>
+                <span className="text-[10px] font-bold text-slate-400" style={{ color: 'var(--color-muted)' }}>
                   {new Date().toLocaleDateString(dir === 'rtl' ? 'ar-SA' : 'en-US', { day: 'numeric', month: 'long', year: 'numeric' })}
                 </span>
               </div>
 
               <div className="space-y-2">
-                <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-slate-900 leading-tight">
-                  {t('dashboard.welcome')},<br />
-                  <span className="text-primary italic">
+                <h1 className="text-2xl font-bold">
+                  {t(`dashboard.${greetingKey}`)},<br />
+                  <span className="text-2xl font-bold">
                     {user?.username || 'Supervisor'}
                   </span> 👋
                 </h1>
-                <p className="text-sm sm:text-base text-slate-500 max-w-xl font-medium italic opacity-80">
+                <p className="text-sm sm:text-base text-slate-500 max-w-xl font-medium leading-relaxed  opacity-80">
                   {t('supervisorDashboard.subtitle')}
                 </p>
               </div>
@@ -670,12 +673,20 @@ export default function Dashboard() {
 
             <div className="flex gap-4">
               {/* Quick stats or actions if needed */}
-              <div className="hidden sm:flex items-center gap-4 p-5 rounded-2xl bg-slate-50 border border-slate-100">
-                <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary">
-                  <TrendingUp className="w-5 h-5" />
+              <div className="flex items-center gap-8 p-8 rounded-[2.5rem] bg-white border shadow-[0_8px_30px_rgb(0,0,0,0.04)] relative overflow-hidden group/card hover:shadow-2xl hover:border-primary/10 transition-all duration-700 hover:scale-[1.01]"
+                style={{ backgroundColor: 'var(--color-primary-soft)', border: '1px solid var(--color-border)' }}
+              >
+                <div className="p-2.5 rounded-2xl bg-primary/5 text-primary shadow-inner"
+                style={{backgroundColor:'white'}}
+                >
+                  <TrendingUp className="w-5 h-5" 
+                    style={{color:'var(--color-primary-dark)'}}
+                  />
                 </div>
                 <div>
-                  <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{t('supervisorDashboard.kpis.evaluationsThisWeek')}</p>
+                  <p className="text-[15px] font-bold text-slate-400 uppercase tracking-widest"
+                     style={{ color: 'var(--color-text)' }}
+                    >{t('supervisorDashboard.kpis.evaluationsThisWeek')}</p>
                   <p className="text-xl font-black text-slate-800">{thisWeekEvaluations}</p>
                 </div>
               </div>

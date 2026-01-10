@@ -5,6 +5,7 @@ import { notificationsService } from '../services/notificationsService'
 import { signalRService } from '../services/signalRService'
 import { NotificationDto } from '../types/notification'
 import { showNotificationToast } from '../components/NotificationToast'
+import { showNotification } from '../components/notificationPresenter'
 
 export function useNotifications() {
   const { user } = useAuth()
@@ -40,7 +41,8 @@ export function useNotifications() {
       queryClient.invalidateQueries(['notifications', user?.id])
 
       // Show beautiful toast notification
-      showNotificationToast(notification)
+      // showNotificationToast(notification)
+      showNotification(notification)
     }
 
     const unsubscribe = signalRService.onNotification(handleNewNotification)
@@ -63,7 +65,7 @@ export function useNotifications() {
     })
 
     // Sort by creation date (newest first)
-    merged.sort((a, b) => 
+    merged.sort((a, b) =>
       new Date(b.createdDate).getTime() - new Date(a.createdDate).getTime()
     )
 
@@ -83,12 +85,12 @@ export function useNotifications() {
   // Mark notification as read
   const markAsRead = useCallback(async (notificationId: string) => {
     await notificationsService.markAsRead(notificationId)
-    
+
     // Update local state
-    setRealtimeNotifications(prev => 
+    setRealtimeNotifications(prev =>
       prev.map(n => n.id === notificationId ? { ...n, isRead: true } : n)
     )
-    
+
     // Invalidate query to sync
     queryClient.invalidateQueries(['notifications', user?.id])
   }, [user?.id, queryClient])

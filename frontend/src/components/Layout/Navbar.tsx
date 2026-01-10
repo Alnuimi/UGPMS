@@ -6,6 +6,7 @@ import NotificationBell from '../NotificationBell'
 import { useTranslation } from '../../i18n/useTranslation'
 import { useState, useRef, useEffect, useMemo } from 'react'
 import toast from 'react-hot-toast'
+import Logo from '../Logo'
 
 interface NavbarProps {
   onMenuClick?: () => void
@@ -26,7 +27,7 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
   const { breadcrumbs, pageTitle } = useMemo(() => {
     const path = location.pathname
     const pathSegments = path.split('/').filter(Boolean)
-    
+
     // Map paths to translations
     const pathMap: Record<string, { breadcrumb: string; title: string; category?: string }> = {
       'dashboard': { breadcrumb: t('sidebar.dashboard'), title: t('sidebar.dashboard'), category: 'dashboard' },
@@ -53,52 +54,52 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
     if (pathSegments.length > 0) {
       const firstSegment = pathSegments[0]
       const pathInfo = pathMap[firstSegment]
-      
+
       if (pathInfo) {
         // Add category if exists
         if (pathInfo.category) {
           const categoryLabel = t(`sidebar.groups.${pathInfo.category}`) || pathInfo.category
-          breadcrumbItems.push({ 
-            label: categoryLabel, 
-            path: `/${firstSegment}` 
+          breadcrumbItems.push({
+            label: categoryLabel,
+            path: `/${firstSegment}`
           })
         }
-        
+
         // Add current page
-        breadcrumbItems.push({ 
-          label: pathInfo.breadcrumb, 
-          path: `/${firstSegment}` 
+        breadcrumbItems.push({
+          label: pathInfo.breadcrumb,
+          path: `/${firstSegment}`
         })
-        
+
         // Handle nested routes (e.g., /teams/:id)
         if (pathSegments.length > 1) {
           const secondSegment = pathSegments[1]
           // For dynamic routes, show the segment as is or try to get more info
-          breadcrumbItems.push({ 
-            label: secondSegment, 
-            path: `/${firstSegment}/${secondSegment}` 
+          breadcrumbItems.push({
+            label: secondSegment,
+            path: `/${firstSegment}/${secondSegment}`
           })
         }
       } else {
         // Fallback for unknown paths
-        breadcrumbItems.push({ 
-          label: firstSegment, 
-          path: `/${firstSegment}` 
+        breadcrumbItems.push({
+          label: firstSegment,
+          path: `/${firstSegment}`
         })
       }
     } else {
       // Dashboard page
-      breadcrumbItems.push({ 
-        label: t('navbar.dashboards') || 'Dashboards', 
-        path: '/dashboard' 
+      breadcrumbItems.push({
+        label: t('navbar.dashboards') || 'Dashboards',
+        path: '/dashboard'
       })
-      breadcrumbItems.push({ 
-        label: t('sidebar.dashboard'), 
-        path: '/dashboard' 
+      breadcrumbItems.push({
+        label: t('sidebar.dashboard'),
+        path: '/dashboard'
       })
     }
 
-    const currentPageTitle = pathSegments.length > 0 
+    const currentPageTitle = pathSegments.length > 0
       ? (pathMap[pathSegments[0]]?.title || pathSegments[0])
       : t('sidebar.dashboard')
 
@@ -114,7 +115,7 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
         setIsUserMenuOpen(false)
       }
     }
-    
+
     if (isUserMenuOpen) {
       document.addEventListener('mousedown', handleClickOutside)
       return () => document.removeEventListener('mousedown', handleClickOutside)
@@ -144,10 +145,10 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
   }
 
   return (
-    <nav 
+    <nav
       className="shadow-lg relative"
-      style={{ 
-        backgroundColor: 'var(--color-surface)', 
+      style={{
+        backgroundColor: 'var(--color-surface)',
         borderBottom: '1px solid var(--color-border)'
       }}
     >
@@ -159,7 +160,7 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
             <button
               onClick={onMenuClick}
               className="lg:hidden p-2 rounded-lg transition-colors"
-              style={{ 
+              style={{
                 color: 'var(--color-text)',
                 backgroundColor: 'transparent'
               }}
@@ -169,22 +170,12 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
             >
               <Menu className="w-5 h-5" />
             </button>
-            
-            {/* Logo - Hidden on small screens when menu is visible */}
-            <div 
-              className="hidden lg:block rounded-xl p-2 shadow-lg border"
-              style={{
-                backgroundColor: 'var(--color-primary-soft)',
-                borderColor: 'var(--color-border)',
-                boxShadow: 'var(--shadow-md)'
-              }}
-            >
-              <GraduationCap 
-                className="w-5 h-5" 
-                style={{ color: 'var(--color-primary)' }}
-              />
+
+            {/* Official Logo */}
+            <div className="hidden lg:block">
+              <Logo size="sm" hideTextOnMobile />
             </div>
-            
+
             {/* Breadcrumbs - Hidden on small screens */}
             <div className={`hidden sm:flex items-center gap-1 text-sm ${isRTL ? 'flex-row-reverse' : ''}`} style={{ color: 'var(--color-muted)' }}>
               {breadcrumbs.map((item, index) => (
@@ -193,7 +184,7 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
                   {index === breadcrumbs.length - 1 ? (
                     <span style={{ color: 'var(--color-text)' }}>{item.label}</span>
                   ) : (
-                    <span 
+                    <span
                       className="cursor-pointer hover:opacity-70"
                       onClick={() => navigate(item.path)}
                     >
@@ -203,20 +194,20 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
                 </span>
               ))}
             </div>
-            
+
             {/* Title */}
             <h1 className="text-lg sm:text-xl font-bold truncate" style={{ color: 'var(--color-text)' }}>
               {pageTitle}
             </h1>
           </div>
-          
+
           {/* Right side - Search + Icons */}
           <div className={`flex items-center ${isRTL ? 'gap-2 sm:gap-3' : 'gap-2 sm:gap-3'}`}>
             <LanguageSwitcher />
-            
+
             {/* Search Input - Hidden on mobile */}
             <div className={`relative hidden md:block ${isRTL ? 'order-last' : ''}`}>
-              <Search 
+              <Search
                 className={`absolute top-1/2 transform -translate-y-1/2 w-4 h-4 ${isRTL ? 'right-3' : 'left-3'}`}
                 style={{ color: 'var(--color-muted)' }}
               />
@@ -243,7 +234,7 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
                   <button
                     onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
                     className="flex items-center gap-2 px-2 sm:px-3 py-2 rounded-lg transition-colors"
-                    style={{ 
+                    style={{
                       color: 'var(--color-text)',
                       backgroundColor: isUserMenuOpen ? 'var(--color-surface-2)' : 'transparent'
                     }}
@@ -264,7 +255,7 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
 
                   {/* User Menu Dropdown */}
                   {isUserMenuOpen && (
-                    <div 
+                    <div
                       className={`absolute top-full mt-2 min-w-[200px] rounded-lg shadow-xl border py-2 z-50 ${isRTL ? 'left-0' : 'right-0'}`}
                       style={{
                         backgroundColor: 'var(--color-surface)',
@@ -305,7 +296,7 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
                 <button
                   onClick={() => navigate('/settings')}
                   className="p-2 rounded-lg transition-colors"
-                  style={{ 
+                  style={{
                     color: 'var(--color-text)',
                     backgroundColor: 'transparent'
                   }}
@@ -323,7 +314,7 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
               <button
                 onClick={() => navigate('/login')}
                 className="flex items-center gap-2 px-2 sm:px-3 py-2 rounded-lg transition-colors"
-                style={{ 
+                style={{
                   color: 'var(--color-text)',
                   backgroundColor: 'transparent'
                 }}

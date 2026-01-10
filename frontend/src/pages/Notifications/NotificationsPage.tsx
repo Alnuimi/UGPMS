@@ -5,12 +5,13 @@ import { notificationsService } from '../../services/notificationsService'
 import { NOTIFICATION_TYPES, NotificationDto } from '../../types/notification'
 import { Bell, Check } from 'lucide-react'
 import { useAuth } from '../../auth/useAuth'
+import { useTranslation } from '../../i18n/useTranslation'
 
 export default function NotificationsPage() {
   const { user } = useAuth()
   const { notifications, isLoading, unreadCount } = useNotifications()
   const queryClient = useQueryClient()
-
+  const { t } = useTranslation()
   const markAsReadMutation = useMutation(notificationsService.markAsRead, {
     onSuccess: () => {
       queryClient.invalidateQueries(['notifications', user?.id])
@@ -27,7 +28,7 @@ export default function NotificationsPage() {
     if (!notification.isRead) {
       await markAsReadMutation.mutateAsync(notification.id)
     }
-    
+
     // Navigate based on notification type
     if (notification.relatedEntityType === 'Team' && notification.relatedEntityId) {
       window.location.href = `/teams/${notification.relatedEntityId}`
@@ -56,71 +57,111 @@ export default function NotificationsPage() {
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex justify-between items-center">
+    <div className="space-y-6"
+
+    >
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
         <div>
-          <h2 className="text-3xl font-bold mb-2" style={{ color: 'var(--color-text)' }}>الإشعارات</h2>
-          <p style={{ color: 'var(--color-muted)' }}>
-            {unreadCount > 0 ? `${unreadCount} إشعار غير مقروء` : 'لا توجد إشعارات غير مقروءة'}
-          </p>
+          <h2 className="text-3xl font-black tracking-tight mb-1" style={{ color: 'var(--color-text)' }}>
+            {t('notifications.title') || 'الإشعارات'}
+          </h2>
+          <div className="flex items-center gap-2">
+            <div className="w-2 h-2 rounded-full bg-[var(--color-primary)] animate-pulse"></div>
+            <p className="text-sm font-bold" style={{ color: 'var(--color-muted)' }}>
+              {unreadCount > 0
+                ? `${unreadCount} ${t('notifications.notRead') || 'إشعارات غير مقروءة'}`
+                : t('notifications.notFoundNotRead') || 'لا يوجد إشعارات غير مقروءة'}
+            </p>
+          </div>
         </div>
       </div>
 
       {notifications && notifications.length === 0 ? (
-        <div className="card text-center py-12">
-          <div className="text-gray-400 mb-4">
-            <Bell className="w-16 h-16 mx-auto" />
+        <div className="card text-center py-20 bg-[var(--color-surface)] border-2 border-dashed" style={{ borderColor: 'var(--color-border)' }}>
+          <div className="w-24 h-24 mx-auto mb-6 rounded-3xl bg-[var(--color-surface-2)] flex items-center justify-center">
+            <Bell className="w-12 h-12" style={{ color: 'var(--color-muted)' }} />
           </div>
-          <h3 className="text-xl font-semibold text-gray-700 mb-2">لا توجد إشعارات</h3>
+          <h3 className="text-2xl font-black mb-2" style={{ color: 'var(--color-text)' }}>{t('notifications.notFound') || 'لا توجد إشعارات'}</h3>
+          <p className="text-sm font-medium" style={{ color: 'var(--color-muted)' }}>{t('notifications.noNotificationsDescription') || 'سوف تظهر هنا كافة التنبيهات المتعلقة بنشاطاتك في النظام'}</p>
         </div>
       ) : (
-        <div className="space-y-3">
-          {notifications?.map((notification) => (
-            <div
-              key={notification.id}
-              onClick={() => handleNotificationClick(notification)}
-              className="card p-4 cursor-pointer hover:shadow-md transition-shadow"
-              style={{
-                backgroundColor: !notification.isRead ? 'var(--color-primary-soft)' : 'var(--color-surface)',
-                borderColor: !notification.isRead ? 'var(--color-primary)' : 'var(--color-border)'
-              }}
-            >
-              <div className="flex items-start justify-between">
-                <div className="flex-1">
-                  <div className="flex items-center space-x-2 space-x-reverse mb-2">
-                    <h3 className="font-semibold text-gray-900">{notification.title}</h3>
+        <div className="grid gap-4 max-w-4xl mx-auto">
+          {notifications?.map((notification) => {
+            const typeLabel = NOTIFICATION_TYPES[notification.type as keyof typeof NOTIFICATION_TYPES] || notification.type
+            return (
+              <div
+                key={notification.id}
+                onClick={() => handleNotificationClick(notification)}
+                className={`relative card p-6 cursor-pointer transition-all duration-300 group ${!notification.isRead ? 'shadow-lg scale-[1.01]' : 'hover:shadow-md'
+                  }`}
+                style={{
+                  backgroundColor: 'var(--color-surface)',
+                  borderColor: !notification.isRead ? 'var(--color-primary)' : 'var(--color-border)',
+                  borderRightWidth: !notification.isRead ? '4px' : '1px'
+                }}
+              >
+                {!notification.isRead && (
+                  <div className="absolute top-4 left-4">
+                    <div className="w-3 h-3 rounded-full bg-[var(--color-primary)] shadow-[0_0_10px_var(--color-primary)]"></div>
+                  </div>
+                )}
+
+                <div className="flex flex-col gap-4">
+                  <div className="flex justify-between items-start gap-4">
+                    <div className="space-y-1 flex-1">
+                      <div className="flex flex-wrap items-center gap-2 mb-1">
+                        <span className={`px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest`}
+                          style={{
+                            backgroundColor: 'var(--color-primary-soft)',
+                            color: 'var(--color-primary-dark)'
+                          }}>
+                          {typeLabel}
+                        </span>
+                        <span className="text-[10px] font-bold uppercase tracking-widest opacity-40">
+                          {new Date(notification.createdDate).toLocaleDateString('ar-SA', {
+                            weekday: 'long',
+                            year: 'numeric',
+                            month: 'long',
+                            day: 'numeric'
+                          })}
+                        </span>
+                      </div>
+                      <h3 className={`text-xl leading-tight ${!notification.isRead ? 'font-black' : 'font-bold'}`}
+                        style={{ color: 'var(--color-text)' }}>
+                        {notification.title}
+                      </h3>
+                    </div>
+
                     {!notification.isRead && (
-                      <span className="w-2 h-2 bg-indigo-600 rounded-full"></span>
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          handleMarkAsRead(notification.id)
+                        }}
+                        className="p-2.5 rounded-xl transition-all hover:bg-[var(--color-surface-2)] text-[var(--color-primary)] group-button"
+                        title={t('notifications.setAsRead') || 'تمت القراءة'}
+                      >
+                        <Check className="w-5 h-5" />
+                      </button>
                     )}
                   </div>
-                  <p className="text-gray-600 text-sm mb-2">{notification.message}</p>
-                  <div className="flex items-center space-x-4 space-x-reverse text-xs text-gray-500">
-                    <span>{NOTIFICATION_TYPES[notification.type as keyof typeof NOTIFICATION_TYPES] || notification.type}</span>
-                    <span>{new Date(notification.createdDate).toLocaleDateString('ar-SA')}</span>
+
+                  <div className="relative">
+                    <p className="text-base font-medium leading-relaxed" style={{ color: 'var(--color-muted)' }}>
+                      {notification.message}
+                    </p>
+                  </div>
+
+                  <div className="pt-4 mt-2 border-t flex justify-end" style={{ borderColor: 'var(--color-border)' }}>
+                    <div className="flex items-center gap-1 text-xs font-black uppercase tracking-widest text-[var(--color-primary)] opacity-80 group-hover:opacity-100 transition-opacity">
+                      <span>{t('notifications.viewDetails') || 'عرض التفاصيل'}</span>
+                      <Bell className="w-3 h-3" />
+                    </div>
                   </div>
                 </div>
-                {!notification.isRead && (
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation()
-                      handleMarkAsRead(notification.id)
-                    }}
-                    className="p-2 rounded-lg transition-colors"
-                    style={{ color: 'var(--color-primary)' }}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.backgroundColor = 'var(--color-primary-soft)'
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.backgroundColor = 'transparent'
-                    }}
-                    title="تحديد كمقروء"
-                  >
-                    <Check className="w-5 h-5" />
-                  </button>
-                )}
               </div>
-            </div>
-          ))}
+            )
+          })}
         </div>
       )}
     </div>

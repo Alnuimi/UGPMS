@@ -1,5 +1,6 @@
 import { ReactNode } from 'react'
 import { useTranslation } from '../i18n/useTranslation'
+import Logo from './Logo'
 
 interface PrintLayoutProps {
   title: string
@@ -34,8 +35,7 @@ export default function PrintLayout({
             {subtitle && <p className="report-subtitle">{subtitle}</p>}
           </div>
           <div className="print-brand">
-            <span className="brand-sila text-primary-dark">SILA</span>
-            <span className="brand-system">SYSTEM</span>
+            <Logo size="md" variant="full" />
           </div>
         </div>
 

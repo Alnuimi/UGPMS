@@ -1772,5 +1772,12 @@
       "success": "Discussion date changed successfully",
       "error": "An error occurred while changing the discussion date"
     }
+  },
+  "notifications": {
+    "title": "The Notifications",
+    "notRead": "Unread notification",
+    "notFoundNotRead": "No unread notifications",
+    "setAsRead": "Mark as read",
+    "notFound": "No notifications"
   }
 }

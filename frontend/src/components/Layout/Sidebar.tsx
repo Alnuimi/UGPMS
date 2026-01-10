@@ -1,19 +1,19 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
 import { useTranslation } from '../../i18n/useTranslation'
-import { 
-  LayoutDashboard, 
-  Building2, 
-  Users, 
-  GraduationCap, 
-  UserCheck, 
-  UsersRound, 
-  FileText, 
-  Package, 
-  Bell, 
-  Workflow, 
-  X, 
-  ClipboardCheck, 
+import {
+  LayoutDashboard,
+  Building2,
+  Users,
+  GraduationCap,
+  UserCheck,
+  UsersRound,
+  FileText,
+  Package,
+  Bell,
+  Workflow,
+  X,
+  ClipboardCheck,
   Palette,
   ChevronDown,
   Settings,
@@ -22,6 +22,7 @@ import {
   Shield
 } from 'lucide-react'
 import { useAuth } from '../../auth/useAuth'
+import Logo from '../Logo'
 
 // ============================================================================
 // Types
@@ -73,8 +74,8 @@ const menuGroups: MenuGroup[] = [
       { path: '/project-lifecycle', labelKey: 'sidebar.projectLifecycle', icon: Workflow, role: 'Student' },
       { path: '/projects', labelKey: 'sidebar.projects', icon: GraduationCap, permission: 'Projects.Read' },
       { path: '/proposals', labelKey: 'sidebar.proposals', icon: FileText, permission: 'Proposals.Read' },
-      { path: '/department-head/proposals', labelKey: 'sidebar.departmentHeadProposals', icon: ClipboardCheck, permission: 'Proposals.Read', role: 'DepartmentHead'},
-      { path: '/department-head/pending-discussions', labelKey: 'sidebar.pendingDiscussions', icon: ClipboardCheck, permission: 'Projects.ReadPendingDiscussions', role: 'DepartmentHead'},
+      { path: '/department-head/proposals', labelKey: 'sidebar.departmentHeadProposals', icon: ClipboardCheck, permission: 'Proposals.Read', role: 'DepartmentHead' },
+      { path: '/department-head/pending-discussions', labelKey: 'sidebar.pendingDiscussions', icon: ClipboardCheck, permission: 'Projects.ReadPendingDiscussions', role: 'DepartmentHead' },
       { path: '/supervisor/projects', labelKey: 'sidebar.supervisorProjects', icon: UserCheck, role: 'Supervisor' },
     ]
   },
@@ -153,27 +154,27 @@ interface SidebarGroupProps {
   isCollapsed?: boolean
 }
 
-function SidebarGroup({ 
-  group, 
-  items, 
-  isExpanded, 
-  onToggle, 
-  isRTL, 
+function SidebarGroup({
+  group,
+  items,
+  isExpanded,
+  onToggle,
+  isRTL,
   onItemClick,
-  isCollapsed 
+  isCollapsed
 }: SidebarGroupProps) {
   const { t } = useTranslation()
   const location = useLocation()
   const [showFlyout, setShowFlyout] = useState(false)
   const groupRef = useRef<HTMLDivElement>(null)
   const flyoutRef = useRef<HTMLDivElement>(null)
-  
+
   const GroupIcon = group.icon
   const groupId = `sidebar-group-${group.id}`
   const panelId = `sidebar-panel-${group.id}`
-  
+
   const hasActiveItem = items.some(item => location.pathname === item.path)
-  
+
   useEffect(() => {
     if (showFlyout && flyoutRef.current && groupRef.current) {
       const groupRect = groupRef.current.getBoundingClientRect()
@@ -191,7 +192,7 @@ function SidebarGroup({
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       if (
-        flyoutRef.current && 
+        flyoutRef.current &&
         !flyoutRef.current.contains(event.target as Node) &&
         groupRef.current &&
         !groupRef.current.contains(event.target as Node)
@@ -199,7 +200,7 @@ function SidebarGroup({
         setShowFlyout(false)
       }
     }
-    
+
     if (showFlyout) {
       document.addEventListener('mousedown', handleClickOutside)
       return () => document.removeEventListener('mousedown', handleClickOutside)
@@ -208,7 +209,7 @@ function SidebarGroup({
 
   if (isCollapsed) {
     return (
-      <div 
+      <div
         ref={groupRef}
         className="relative"
         onMouseEnter={() => setShowFlyout(true)}
@@ -235,7 +236,7 @@ function SidebarGroup({
         >
           <GroupIcon className="w-5 h-5" />
         </button>
-        
+
         {showFlyout && (
           <div
             ref={flyoutRef}
@@ -245,9 +246,9 @@ function SidebarGroup({
               borderColor: 'var(--color-border)'
             }}
           >
-            <div 
+            <div
               className="px-3 py-2 text-sm font-semibold border-b mb-1"
-              style={{ 
+              style={{
                 color: 'var(--color-text)',
                 borderColor: 'var(--color-border)'
               }}
@@ -328,21 +329,19 @@ function SidebarGroup({
           <GroupIcon className="w-5 h-5 flex-shrink-0" />
           <span className="font-medium text-sm">{t(group.labelKey)}</span>
         </div>
-        <ChevronDown 
-          className={`w-4 h-4 flex-shrink-0 transition-transform duration-200 ${
-            isExpanded ? 'rotate-180' : ''
-          }`}
+        <ChevronDown
+          className={`w-4 h-4 flex-shrink-0 transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''
+            }`}
           style={{ color: 'var(--color-muted)' }}
         />
       </button>
-      
+
       <div
         id={panelId}
         role="region"
         aria-labelledby={groupId}
-        className={`overflow-hidden transition-all duration-200 ${
-          isExpanded ? 'max-h-[500px] opacity-100' : 'max-h-0 opacity-0'
-        }`}
+        className={`overflow-hidden transition-all duration-200 ${isExpanded ? 'max-h-[500px] opacity-100' : 'max-h-0 opacity-0'
+          }`}
       >
         <ul className={`py-1 ${isRTL ? 'pr-4' : 'pl-4'}`}>
           {items.map((item) => {
@@ -372,10 +371,9 @@ function SidebarGroup({
                   }}
                 >
                   {location.pathname === item.path && (
-                    <div 
-                      className={`absolute top-1/2 -translate-y-1/2 w-1 h-6 rounded-full ${
-                        isRTL ? 'right-0' : 'left-0'
-                      }`}
+                    <div
+                      className={`absolute top-1/2 -translate-y-1/2 w-1 h-6 rounded-full ${isRTL ? 'right-0' : 'left-0'
+                        }`}
                       style={{ backgroundColor: 'var(--color-primary)' }}
                     />
                   )}
@@ -400,7 +398,7 @@ export default function Sidebar({ onClose, isCollapsed = false, onMenuClick }: S
   const { t, dir } = useTranslation()
   const location = useLocation()
   const isRTL = dir === 'rtl'
-  
+
   const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>(() => {
     const saved = loadGroupStates()
     return { dashboard: true, ...saved }
@@ -440,10 +438,10 @@ export default function Sidebar({ onClose, isCollapsed = false, onMenuClick }: S
     })
 
   useEffect(() => {
-    const activeGroup = filteredGroups.find(group => 
+    const activeGroup = filteredGroups.find(group =>
       group.filteredItems.some(item => location.pathname === item.path)
     )
-    
+
     if (activeGroup && !expandedGroups[activeGroup.id]) {
       setExpandedGroups(prev => {
         const newState = { ...prev, [activeGroup.id]: true }
@@ -462,14 +460,13 @@ export default function Sidebar({ onClose, isCollapsed = false, onMenuClick }: S
   }, [])
 
   return (
-    <aside 
-      className={`h-full flex flex-col shadow-lg transition-all duration-200 ${
-        isCollapsed ? 'w-16' : 'w-64'
-      }`}
+    <aside
+      className={`h-full flex flex-col shadow-lg transition-all duration-200 ${isCollapsed ? 'w-16' : 'w-64'
+        }`}
       style={{ backgroundColor: 'var(--color-surface)' }}
     >
       {/* Header - Logo & Brand */}
-      <div 
+      <div
         className={`flex-shrink-0 border-b ${isCollapsed ? 'p-3' : 'p-4'}`}
         style={{ borderBottomColor: 'var(--color-border)' }}
       >
@@ -487,27 +484,13 @@ export default function Sidebar({ onClose, isCollapsed = false, onMenuClick }: S
               <Menu className="w-5 h-5" />
             </button>
           )}
-          
-          {/* Logo */}
-          <div 
-            className={`flex items-center justify-center rounded-xl flex-shrink-0 ${
-              isCollapsed ? 'w-10 h-10' : 'w-12 h-12'
-            }`}
-            style={{ backgroundColor: 'var(--color-primary)' }}
-          >
-            <GraduationCap className={`text-white ${isCollapsed ? 'w-5 h-5' : 'w-6 h-6'}`} />
-          </div>
-          
-          {/* Brand text */}
-          {!isCollapsed && (
-            <div className={`flex-1 min-w-0 ${isRTL ? 'text-right' : 'text-left'}`}>
-              <h1 className="text-xl font-bold" style={{ color: 'var(--color-text)' }}>صلة</h1>
-              <p className="text-xs truncate" style={{ color: 'var(--color-muted)' }}>
-                {t('navbar.tagline')}
-              </p>
-            </div>
-          )}
-          
+
+          {/* Official Logo & Brand */}
+          <Logo
+            variant={isCollapsed ? 'icon' : 'full'}
+            size={isCollapsed ? 'sm' : 'md'}
+          />
+
           {/* Close button for mobile */}
           {onClose && !isCollapsed && (
             <button
@@ -523,7 +506,7 @@ export default function Sidebar({ onClose, isCollapsed = false, onMenuClick }: S
           )}
         </div>
       </div>
-      
+
       {/* Navigation */}
       <nav className={`flex-1 overflow-y-auto ${isCollapsed ? 'p-1' : 'p-3'}`}>
         <div className="space-y-1">
@@ -541,7 +524,7 @@ export default function Sidebar({ onClose, isCollapsed = false, onMenuClick }: S
           ))}
         </div>
       </nav>
-      
+
     </aside>
   )
 }

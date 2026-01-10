@@ -138,17 +138,17 @@ export default function NotificationBell({ variant = 'navbar' }: NotificationBel
       const theme = document.documentElement.getAttribute('data-theme') || 'themeH'
       setCurrentTheme(theme)
     }
-    
+
     // Initial theme
     updateTheme()
-    
+
     // Watch for theme changes
     const observer = new MutationObserver(updateTheme)
     observer.observe(document.documentElement, {
       attributes: true,
       attributeFilter: ['data-theme']
     })
-    
+
     return () => observer.disconnect()
   }, [])
 
@@ -195,10 +195,10 @@ export default function NotificationBell({ variant = 'navbar' }: NotificationBel
       const invitations = await teamsService.getMyInvitations()
       const invitation = invitations.find(inv => inv.teamId === notification.relatedEntityId)
       if (invitation) {
-        setSelectedInvitation({ 
-          id: invitation.id, 
-          teamId: invitation.teamId, 
-          teamName: invitation.teamName 
+        setSelectedInvitation({
+          id: invitation.id,
+          teamId: invitation.teamId,
+          teamName: invitation.teamName
         })
         setShowAcceptConfirm(true)
       } else {
@@ -216,10 +216,10 @@ export default function NotificationBell({ variant = 'navbar' }: NotificationBel
       const invitations = await teamsService.getMyInvitations()
       const invitation = invitations.find(inv => inv.teamId === notification.relatedEntityId)
       if (invitation) {
-        setSelectedInvitation({ 
-          id: invitation.id, 
-          teamId: invitation.teamId, 
-          teamName: invitation.teamName 
+        setSelectedInvitation({
+          id: invitation.id,
+          teamId: invitation.teamId,
+          teamName: invitation.teamName
         })
         setShowRejectConfirm(true)
       } else {
@@ -279,7 +279,7 @@ export default function NotificationBell({ variant = 'navbar' }: NotificationBel
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node) &&
-          buttonRef.current && !buttonRef.current.contains(event.target as Node)) {
+        buttonRef.current && !buttonRef.current.contains(event.target as Node)) {
         setIsOpen(false)
         setDropdownPosition(null)
       }
@@ -298,7 +298,7 @@ export default function NotificationBell({ variant = 'navbar' }: NotificationBel
     if (!notification.isRead) {
       await markAsReadMutation.mutateAsync(notification.id)
     }
-    
+
     if (notification.type === 'TeamInvitation') {
       navigate(`/teams/${notification.relatedEntityId}`)
     } else if (notification.relatedEntityType === 'Team') {
@@ -311,7 +311,7 @@ export default function NotificationBell({ variant = 'navbar' }: NotificationBel
       // Navigate to deliverables page with the deliverable highlighted
       navigate(`/deliverables?highlight=${notification.relatedEntityId}`)
     }
-    
+
     setIsOpen(false)
   }
 
@@ -326,11 +326,11 @@ export default function NotificationBell({ variant = 'navbar' }: NotificationBel
     const rect = buttonRef.current.getBoundingClientRect()
     const viewportWidth = window.innerWidth
     const viewportHeight = window.innerHeight
-    
+
     const isMobile = viewportWidth < 640
     const isTablet = viewportWidth >= 640 && viewportWidth < 768
     const dropdownWidth = isMobile ? viewportWidth - 16 : isTablet ? 320 : 384
-    
+
     let left = 0
     let right = 0
     let top = rect.bottom + 8
@@ -352,17 +352,17 @@ export default function NotificationBell({ variant = 'navbar' }: NotificationBel
       } else {
         right = viewportWidth - rect.right
         left = 0
-        
+
         const spaceOnRight = viewportWidth - rect.right
         if (spaceOnRight < dropdownWidth) {
           right = 8
         }
       }
     }
-    
+
     const maxHeight = isMobile ? viewportHeight - top - 8 : 500
     const estimatedHeight = Math.min(maxHeight, 500)
-    
+
     if (top + estimatedHeight > viewportHeight) {
       if (isSidebar) {
         top = Math.max(8, viewportHeight - estimatedHeight - 8)
@@ -373,7 +373,7 @@ export default function NotificationBell({ variant = 'navbar' }: NotificationBel
         }
       }
     }
-    
+
     return {
       top: Math.max(8, top),
       right: Math.max(0, right),
@@ -407,47 +407,33 @@ export default function NotificationBell({ variant = 'navbar' }: NotificationBel
   const navbarButtonStyle = {}
 
   const isDarkTheme = currentTheme === 'dark'
-  
+
   return (
     <div className="relative" ref={dropdownRef}>
       <button
         ref={buttonRef}
         onClick={handleToggleDropdown}
-        className={`relative p-2 rounded-lg transition-all duration-200 ${
-          isSidebar 
-            ? 'hover:bg-[var(--color-surface-2)]' 
-            : 'hover:bg-[var(--color-surface-2)]'
-        }`}
-        style={isSidebar ? sidebarButtonStyle : { 
-          ...navbarButtonStyle,
+        className={`relative p-2.5 rounded-xl transition-all duration-300 group ${isOpen
+            ? 'bg-[var(--color-surface-2)] shadow-inner'
+            : 'hover:bg-[var(--color-surface-2)] active:scale-95'
+          }`}
+        style={{
           color: 'var(--color-text)',
-          backgroundColor: 'transparent',
-          boxShadow: isDarkTheme ? 'var(--shadow-md)' : 'var(--shadow-sm)'
+          backgroundColor: isOpen ? 'var(--color-surface-2)' : 'transparent',
         }}
         title={t('navbar.notifications')}
         aria-label={t('navbar.notifications')}
-        onMouseEnter={(e) => {
-          if (!isOpen) {
-            e.currentTarget.style.backgroundColor = 'var(--color-surface-2)'
-            e.currentTarget.style.boxShadow = 'var(--shadow-md)'
-          }
-        }}
-        onMouseLeave={(e) => {
-          if (!isOpen) {
-            e.currentTarget.style.backgroundColor = 'transparent'
-            e.currentTarget.style.boxShadow = isDarkTheme ? 'var(--shadow-md)' : 'var(--shadow-sm)'
-          }
-        }}
       >
-        <Bell className="w-4 h-4 sm:w-5 sm:h-5" style={{ color: 'var(--color-text)' }} />
+        <Bell
+          className={`w-5 h-5 transition-transform duration-300 group-hover:rotate-12 ${isOpen ? 'scale-110' : ''}`}
+          style={{ color: 'var(--color-text)' }}
+        />
         {hasUnread && (
-          <span 
-            className="absolute top-0 text-white text-[10px] sm:text-xs font-bold rounded-full min-w-[18px] h-[18px] sm:min-w-[20px] sm:h-[20px] flex items-center justify-center leading-none px-0.5 sm:px-1 transform translate-x-1/2 -translate-y-1/2"
-            style={{ 
+          <span
+            className="absolute top-1 text-white text-[10px] font-black rounded-full min-w-[18px] h-[18px] flex items-center justify-center leading-none px-1 shadow-sm ring-2 ring-[var(--color-surface)]"
+            style={{
               backgroundColor: 'var(--color-danger)',
-              borderWidth: '2px',
-              borderColor: isSidebar ? 'var(--color-surface)' : 'var(--color-primary)',
-              [isRTL ? 'left' : 'right']: 0
+              [isRTL ? 'left' : 'right']: '2px'
             }}
           >
             {unreadCount > 9 ? '9+' : unreadCount}
@@ -456,11 +442,12 @@ export default function NotificationBell({ variant = 'navbar' }: NotificationBel
       </button>
 
       {isOpen && dropdownPosition && (
-        <div 
+        <div
           ref={dropdownRef}
-          className="fixed card rounded-xl shadow-2xl border z-[9999] overflow-hidden flex flex-col"
-          style={{ 
+          className="fixed card rounded-2xl shadow-2xl border z-[9999] overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-200"
+          style={{
             borderColor: 'var(--color-border)',
+            backgroundColor: 'var(--color-surface)',
             top: `${dropdownPosition.top}px`,
             ...(dropdownPosition.left > 0 ? { left: `${dropdownPosition.left}px` } : {}),
             ...(dropdownPosition.right > 0 ? { right: `${dropdownPosition.right}px` } : {}),
@@ -470,24 +457,24 @@ export default function NotificationBell({ variant = 'navbar' }: NotificationBel
           }}
         >
           {/* Header */}
-          <div className="px-4 py-3 flex items-center justify-between" style={{ backgroundColor: 'var(--color-primary)' }}>
-            <h3 className="text-white font-bold text-lg">{t('navbar.notifications')}</h3>
-            <div className={`flex items-center gap-2 ${dir === 'rtl' ? 'flex-row-reverse' : ''}`}>
+          <div className="px-5 py-4 flex items-center justify-between border-b shadow-sm relative z-10" style={{ backgroundColor: 'var(--color-surface)', borderColor: 'var(--color-border)' }}>
+            <h3 className="font-black text-lg tracking-tight" style={{ color: 'var(--color-text)' }}>{t('navbar.notifications')}</h3>
+            <div className={`flex items-center gap-1 ${dir === 'rtl' ? 'flex-row-reverse' : ''}`}>
               {hasUnread && (
                 <button
                   onClick={handleMarkAllAsRead}
-                  className="text-white hover:bg-white/20 rounded-lg p-1 transition-colors"
+                  className="p-2 rounded-xl transition-all hover:bg-[var(--color-surface-2)] text-[var(--color-primary)] group"
                   title={t('navbar.markAllAsRead')}
                 >
-                  <Check className="w-4 h-4" />
+                  <Check className="w-5 h-5 group-active:scale-90 transition-transform" />
                 </button>
               )}
               <button
                 onClick={() => setIsOpen(false)}
-                className="text-white hover:bg-white/20 rounded-lg p-1 transition-colors"
+                className="p-2 rounded-xl transition-all hover:bg-[var(--color-surface-2)] text-[var(--color-muted)]"
                 aria-label={t('common.close')}
               >
-                <X className="w-4 h-4" />
+                <X className="w-5 h-5" />
               </button>
             </div>
           </div>
@@ -495,87 +482,88 @@ export default function NotificationBell({ variant = 'navbar' }: NotificationBel
           {/* Notifications List */}
           <div className="overflow-y-auto flex-1">
             {recentNotifications.length === 0 ? (
-              <div className="p-8 text-center text-gray-500">
-                <Bell className="w-12 h-12 mx-auto mb-3 text-gray-300" />
-                <p>{t('dashboard.noNotifications')}</p>
+              <div className="p-12 text-center">
+                <div className="w-20 h-20 mx-auto mb-4 rounded-3xl bg-[var(--color-surface-2)] flex items-center justify-center">
+                  <Bell className="w-10 h-10" style={{ color: 'var(--color-muted)' }} />
+                </div>
+                <p className="font-bold" style={{ color: 'var(--color-muted)' }}>{t('dashboard.noNotifications')}</p>
               </div>
             ) : (
-              <div className="divide-y divide-gray-200">
+              <div className="divide-y" style={{ borderColor: 'var(--color-border)' }}>
                 {recentNotifications.map((notification) => {
                   const isTeamInvitation = notification.type === 'TeamInvitation'
                   const notificationIcon = getNotificationIcon(notification)
                   return (
                     <div
                       key={notification.id}
-                      className={`w-full transition-colors ${
-                        !notification.isRead ? 'bg-indigo-50' : ''
-                      } ${dir === 'rtl' ? 'text-right' : 'text-left'}`}
+                      className={`relative w-full transition-all group/item ${!notification.isRead ? 'bg-[var(--color-primary-soft)]/30' : 'bg-transparent'
+                        } ${dir === 'rtl' ? 'text-right' : 'text-left'}`}
                     >
+                      {!notification.isRead && (
+                        <div className={`absolute top-0 bottom-0 w-1 bg-[var(--color-primary)] ${dir === 'rtl' ? 'right-0' : 'left-0'}`} />
+                      )}
+
                       <button
                         onClick={() => handleNotificationClick(notification)}
-                        className={`w-full p-4 hover:bg-gray-50 transition-colors ${
-                          isTeamInvitation ? 'pb-2' : ''
-                        }`}
+                        className={`w-full p-4 sm:p-5 transition-all hover:bg-[var(--color-surface-2)] ${isTeamInvitation ? 'pb-2' : ''
+                          }`}
                       >
-                        <div className={`flex items-start gap-3 ${dir === 'rtl' ? 'flex-row-reverse' : ''}`}>
-                          <div className={`flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center ${notificationIcon.bgColor}`}>
+                        <div className={`flex items-start gap-4 ${dir === 'rtl' ? 'flex-row-reverse' : ''}`}>
+                          <div className={`flex-shrink-0 w-10 h-10 rounded-2xl flex items-center justify-center shadow-sm ${notificationIcon.bgColor} group-hover/item:scale-110 transition-transform duration-300`}>
                             {notificationIcon.icon}
                           </div>
                           <div className="flex-1 min-w-0">
-                            <p className={`text-sm font-semibold mb-1 ${
-                              !notification.isRead ? 'text-gray-900' : 'text-gray-600'
-                            }`}>
-                              {notification.title}
-                            </p>
-                            <p className="text-xs text-gray-500 line-clamp-2">
+                            <div className="flex justify-between items-start gap-2 mb-1">
+                              <p className={`text-sm leading-tight line-clamp-2 ${!notification.isRead ? 'font-black' : 'font-bold'
+                                }`} style={{ color: 'var(--color-text)' }}>
+                                {notification.title}
+                              </p>
+                            </div>
+                            <p className="text-xs font-medium leading-relaxed line-clamp-2 mb-2" style={{ color: 'var(--color-muted)' }}>
                               {notification.message}
                             </p>
-                            <p className="text-xs text-gray-400 mt-1">
-                              {new Date(notification.createdDate).toLocaleDateString('ar-SA', {
-                                month: 'short',
-                                day: 'numeric',
-                                hour: '2-digit',
-                                minute: '2-digit'
-                              })}
-                            </p>
+                            <div className={`flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider ${dir === 'rtl' ? 'flex-row-reverse' : ''}`} style={{ color: 'var(--color-muted)', opacity: 0.6 }}>
+                              <RefreshCw className="w-3 h-3" />
+                              <span>
+                                {new Date(notification.createdDate).toLocaleDateString('ar-SA', {
+                                  month: 'short',
+                                  day: 'numeric',
+                                  hour: '2-digit',
+                                  minute: '2-digit'
+                                })}
+                              </span>
+                            </div>
                           </div>
                         </div>
                       </button>
+
                       {isTeamInvitation && (
-                        <div className={`px-4 pb-4 flex gap-2 ${dir === 'rtl' ? 'flex-row-reverse' : ''}`}>
+                        <div className={`px-5 pb-5 flex gap-2 ${dir === 'rtl' ? 'flex-row-reverse' : ''}`}>
                           <button
                             onClick={(e) => handleAcceptInvitation(e, notification)}
                             disabled={acceptInvitationMutation.isLoading}
-                            className="flex-1 btn-primary text-xs py-2 flex items-center justify-center gap-1"
+                            className="flex-1 py-2.5 rounded-xl font-bold text-xs flex items-center justify-center gap-2 shadow-sm transition-all hover:shadow-md hover:-translate-y-0.5"
+                            style={{ backgroundColor: 'var(--color-primary)', color: 'white' }}
                           >
                             {acceptInvitationMutation.isLoading ? (
-                              <>
-                                <div className="animate-spin rounded-full h-3 w-3 border-b-2 border-white"></div>
-                                <span>{t('navbar.accepting')}</span>
-                              </>
+                              <div className="w-3 h-3 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
                             ) : (
-                              <>
-                                <CheckCircle className="w-3 h-3" />
-                                <span>{t('navbar.accept')}</span>
-                              </>
+                              <CheckCircle className="w-3.5 h-3.5" />
                             )}
+                            {t('navbar.accept')}
                           </button>
                           <button
                             onClick={(e) => handleRejectInvitation(e, notification)}
                             disabled={rejectInvitationMutation.isLoading}
-                            className="flex-1 btn-secondary text-xs py-2 flex items-center justify-center gap-1 text-red-600 hover:bg-red-50"
+                            className="flex-1 py-2.5 rounded-xl font-bold text-xs flex items-center justify-center gap-2 transition-all hover:bg-red-50 border border-transparent hover:border-red-100"
+                            style={{ color: 'var(--color-danger)', backgroundColor: 'rgba(244, 63, 94, 0.05)' }}
                           >
                             {rejectInvitationMutation.isLoading ? (
-                              <>
-                                <div className="animate-spin rounded-full h-3 w-3 border-b-2 border-red-600"></div>
-                                <span>{t('navbar.rejecting')}</span>
-                              </>
+                              <div className="w-3 h-3 border-2 border-red-500/30 border-t-red-500 rounded-full animate-spin"></div>
                             ) : (
-                              <>
-                                <X className="w-3 h-3" />
-                                <span>{t('navbar.reject')}</span>
-                              </>
+                              <X className="w-3.5 h-3.5" />
                             )}
+                            {t('navbar.reject')}
                           </button>
                         </div>
                       )}
@@ -588,22 +576,24 @@ export default function NotificationBell({ variant = 'navbar' }: NotificationBel
 
           {/* Footer */}
           {notifications.length > 5 && (
-            <div className="border-t p-3" style={{ borderColor: 'var(--color-border)', backgroundColor: 'var(--color-surface-2)' }}>
+            <div className="p-4 border-t shadow-inner" style={{ borderColor: 'var(--color-border)', backgroundColor: 'var(--color-surface-2)' }}>
               <button
                 onClick={() => {
                   navigate('/notifications')
                   setIsOpen(false)
                 }}
-                className="w-full text-center text-sm font-semibold transition-colors"
-                style={{ color: 'var(--color-primary)' }}
+                className="w-full py-2.5 rounded-xl text-center text-sm font-black transition-all hover:translate-y-[-1px] active:translate-y-0 shadow-sm"
+                style={{ backgroundColor: 'var(--color-surface)', color: 'var(--color-primary)', border: '1px solid var(--color-border)' }}
                 onMouseEnter={(e) => {
-                  e.currentTarget.style.color = 'var(--color-primary-dark)'
+                  e.currentTarget.style.backgroundColor = 'var(--color-primary-soft)'
+                  e.currentTarget.style.borderColor = 'var(--color-primary)'
                 }}
                 onMouseLeave={(e) => {
-                  e.currentTarget.style.color = 'var(--color-primary)'
+                  e.currentTarget.style.backgroundColor = 'var(--color-surface)'
+                  e.currentTarget.style.borderColor = 'var(--color-border)'
                 }}
               >
-                {t('navbar.viewAllNotifications')} ({notifications.length})
+                {t('navbar.viewAllNotifications') || 'عرض الكل'} ({notifications.length})
               </button>
             </div>
           )}

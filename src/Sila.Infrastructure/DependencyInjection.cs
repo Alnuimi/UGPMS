@@ -76,6 +76,7 @@ public static class DependencyInjection
         services.AddScoped<Application.Common.Interfaces.IAuditService, AuditService>();
         services.AddScoped<Application.Common.Interfaces.IApplicationEventService, ApplicationEventService>();
         // File Storage Service
+        
         services.Configure<FileStorageOptions>(options =>
         {
             var section = configuration.GetSection(FileStorageOptions.SectionName);

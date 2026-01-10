@@ -5,15 +5,18 @@ using Sila.Infrastructure.Persistence;
 
 namespace Sila.Infrastructure.Persistence.Repositories;
 
-internal sealed class GraduationProjectRepository : IGraduationProjectRepository
+internal sealed class GraduationProjectRepository : 
+    IGraduationProjectRepository
 {
     private readonly ApplicationDbContext _context;
 
     public GraduationProjectRepository(ApplicationDbContext context)
+       
     {
         _context = context;
     }
-
+    
+   
     public async Task<GraduationProject?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
     {
         return await _context.GraduationProjects

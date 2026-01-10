@@ -82,7 +82,7 @@ export default function StartProjectConfirmationModal({
 
   return (
     <div 
-      className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-2 sm:p-4 overflow-y-auto"
+      className="fixed inset-0 bg-slate-900/10 backdrop-blur-sm flex items-center justify-center z-50 p-4 animate-in fade-in duration-300"
       onClick={(e) => {
         if (e.target === e.currentTarget && !isLoading) {
           onCancel()
@@ -98,18 +98,19 @@ export default function StartProjectConfirmationModal({
         className={`rounded-lg shadow-2xl w-full max-w-[720px] transform transition-all border my-4 max-h-[80vh] flex flex-col ${dir === 'rtl' ? 'text-right' : 'text-left'}`}
         style={{
           backgroundColor: 'var(--color-surface)',
-          borderColor: 'var(--color-border)'
+          borderColor: 'var(--color-border)',
+          borderRadius: '28px'
         }}
       >
         {/* A) Header */}
-        <div className="px-4 sm:px-6 py-4 border-b flex-shrink-0" style={{ borderBottomColor: 'var(--color-border)' }}>
-          <div className={`flex items-start justify-between gap-3 ${dir === 'rtl' ? 'flex-row-reverse' : ''}`}>
+        <div className="px-4 sm:px-6 py-4 border-b flex-shrink-0 items-start" style={{ borderBottomColor: 'var(--color-border)' }}>
+          <div className={`flex items-start justify-between gap-3 `}>
             <div className="flex-1">
               <div className="flex items-center gap-2 mb-1">
                 <h3 id="modal-title" className="text-lg sm:text-xl font-bold" style={{ color: 'var(--color-text)' }}>
                   {t('startProject.confirmStart')}
                 </h3>
-                <span className="px-2 py-0.5 rounded-full text-xs font-semibold" style={{ backgroundColor: 'var(--color-primary-soft)', color: 'var(--color-primary-dark)' }}>
+                <span className="px-2 py-0.5 rounded-full text-xs font-semibold" style={{ backgroundColor: 'var(--color-primary-dark)', color: 'white' }}>
                   {t('startProject.finalAction') || 'إجراء نهائي'}
                 </span>
               </div>
@@ -119,25 +120,24 @@ export default function StartProjectConfirmationModal({
             </div>
             <button
               onClick={onCancel}
-              className="rounded-lg p-1.5 transition-colors flex-shrink-0 focus:outline-none focus:ring-2"
+              className=" rounded-lg p-1.5  flex-shrink-0 focus:outline-none"
               style={{
-                color: 'var(--color-muted)',
-                backgroundColor: 'transparent',
-                '--tw-ring-color': 'var(--color-primary)'
+                
+                backgroundColor: 'var(--color-warning)'
               } as React.CSSProperties}
               onMouseEnter={(e) => {
-                e.currentTarget.style.color = 'var(--color-text)'
-                e.currentTarget.style.backgroundColor = 'var(--color-surface-2)'
+                e.currentTarget.style.color = 'var(--color-bg)'
+                e.currentTarget.style.backgroundColor = 'var(--color-danger)'
               }}
               onMouseLeave={(e) => {
-                e.currentTarget.style.color = 'var(--color-muted)'
-                e.currentTarget.style.backgroundColor = 'transparent'
+                e.currentTarget.style.color = 'var(--color-text)'
+                e.currentTarget.style.backgroundColor ='var(--color-warning)'
               }}
               aria-label={t('common.close')}
               disabled={isLoading}
               ref={dir === 'rtl' ? lastFocusableRef : firstFocusableRef}
             >
-              <X className="w-5 h-5" />
+              <X className="w-5 h-5" style={{color: 'var(--color-text)'}}/>
             </button>
           </div>
         </div>
@@ -189,7 +189,7 @@ export default function StartProjectConfirmationModal({
               <div className="flex items-center gap-2">
                 <span className="text-xs font-semibold" style={{ color: 'var(--color-muted)' }}>{t('startProject.currentStatus') || 'الحالة الحالية'}:</span>
                 {currentStatusInfo && (
-                  <span className="px-2 py-1 rounded-full text-xs font-semibold" style={{ backgroundColor: 'var(--color-success)', color: 'white' }}>
+                  <span className="px-2 py-1 rounded-full text-xs font-semibold" style={{ backgroundColor: 'var(--color-primary-dark)', color: 'white' }}>
                     {currentStatusInfo.label}
                   </span>
                 )}
@@ -198,7 +198,7 @@ export default function StartProjectConfirmationModal({
               <div className="flex items-center gap-2">
                 <span className="text-xs font-semibold" style={{ color: 'var(--color-muted)' }}>{t('startProject.futureStatus') || 'بعد البدء'}:</span>
                 {futureStatusInfo && (
-                  <span className="px-2 py-1 rounded-full text-xs font-semibold border" style={{ backgroundColor: 'var(--color-primary-soft)', color: 'var(--color-primary-dark)', borderColor: 'var(--color-primary)' }}>
+                  <span className="px-2 py-1 rounded-full text-xs font-semibold border" style={{ backgroundColor: 'var(--color-success)', color: 'white', borderColor: 'var(--color-border)' }}>
                     {futureStatusInfo.label}
                   </span>
                 )}
@@ -213,7 +213,7 @@ export default function StartProjectConfirmationModal({
               <span 
                 className="px-2 py-1 rounded-full text-xs font-semibold"
                 style={{
-                  backgroundColor: completedCount === totalCount ? 'var(--color-success)' : 'var(--color-warning)',
+                  backgroundColor: completedCount === totalCount ? 'var(--color-primary-dark)' : 'var(--color-warning)',
                   color: 'white'
                 }}
               >
@@ -236,7 +236,7 @@ export default function StartProjectConfirmationModal({
               {requirements.map((req) => (
                 <li key={req.id} className="flex items-center gap-2 text-sm">
                   {req.met ? (
-                    <CheckCircle className="w-4 h-4 flex-shrink-0" style={{ color: 'var(--color-success)' }} aria-hidden="true" />
+                    <CheckCircle className="w-4 h-4 flex-shrink-0" style={{ color: 'var(--color-primary-dark)' }} aria-hidden="true" />
                   ) : (
                     <Circle className="w-4 h-4 flex-shrink-0" style={{ color: 'var(--color-muted)' }} aria-hidden="true" />
                   )}
@@ -250,26 +250,25 @@ export default function StartProjectConfirmationModal({
         </div>
 
         {/* C) Footer */}
-        <div className="px-4 sm:px-6 py-4 border-t flex-shrink-0" style={{ borderTopColor: 'var(--color-border)', backgroundColor: 'var(--color-surface-2)' }}>
+        <div className="px-4 sm:px-6 py-4 border-t flex-shrink-0" style={{
+          borderTopColor: 'var(--color-border)',
+          backgroundColor: 'var(--color-surface-2)',
+          borderRadius:'28px'
+
+
+         }}>
           <p className="text-xs mb-3 text-center" style={{ color: 'var(--color-muted)' }}>
             {t('startProject.canCancelBeforeConfirm') || 'يمكنك التراجع قبل التأكيد.'}
           </p>
-          <div className={`flex flex-col sm:flex-row gap-2 ${dir === 'rtl' ? 'sm:flex-row-reverse' : ''}`}>
-            <button
-              type="button"
-              onClick={onCancel}
-              className="btn-secondary px-4 py-2.5 text-sm font-medium order-2 sm:order-1"
-              disabled={isLoading}
-              ref={dir === 'rtl' ? firstFocusableRef : lastFocusableRef}
-            >
-              {t('startProject.cancelButton')}
-            </button>
+          <div className={`flex flex-col flex-row gap-2 flex-col-left `}>
+            
             <button
               type="button"
               onClick={onConfirm}
-              className={`btn-primary px-4 py-2.5 text-sm font-semibold flex items-center justify-center gap-2 order-1 sm:order-2 ${
+              className={`btn-primary px-4 py-2.5 text-sm font-semibold flex items-center justify-center gap-2 order-1 sm:order-1 ${
                 !canStart || isLoading ? 'opacity-50 cursor-not-allowed' : ''
               }`}
+              style={{ backgroundColor: 'var(--color-primary-dark)', color: 'var(--color-primary-soft)' }}
               disabled={isLoading || !canStart}
               ref={dir === 'rtl' ? lastFocusableRef : firstFocusableRef}
             >
@@ -284,6 +283,18 @@ export default function StartProjectConfirmationModal({
                   <span>{t('startProject.startButton')}</span>
                 </>
               )}
+            </button>
+            <button
+              type="button"
+              onClick={onCancel}
+              className="btn-primary px-4 py-2.5 text-sm font-medium order-2 sm:order-2 "
+              style={{
+               
+                backgroundColor: 'var(--color-warning)',borderColor: 'var(--color-border)'}}
+              disabled={isLoading}
+              ref={dir === 'rtl' ? firstFocusableRef : lastFocusableRef}
+            >
+              {t('startProject.cancelButton')}
             </button>
           </div>
         </div>

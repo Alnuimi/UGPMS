@@ -1797,15 +1797,15 @@ const DepartmentHeadApprovalSection = React.memo(function DepartmentHeadApproval
       {/* Status */}
       <div 
         className="p-6 rounded-xl text-center"
-        style={{ 
-          backgroundColor: isApproved ? 'rgba(16, 185, 129, 0.1)' : 'rgba(249, 115, 22, 0.1)',
-          border: `1px solid ${isApproved ? 'var(--color-success)' : 'var(--color-warning)'}`
+         style={{ 
+          backgroundColor: isApproved ? 'var(--color-primary-soft)' : 'var(--color-primary-soft)' ,
+          border: `1px solid ${isApproved ? 'var(--color-primary-soft)' : 'var(--color-border)'}`
         }}
       >
         {isApproved ? (
           <>
-            <CheckCircle className="w-16 h-16 mx-auto mb-3" style={{ color: 'var(--color-success)' }} />
-            <h4 className="text-xl font-bold mb-2" style={{ color: 'var(--color-success)' }}>
+            <CheckCircle className="w-16 h-16 mx-auto mb-3" style={{ color: 'var(--color-accent)' }}/>
+            <h4 className="text-xl font-bold mb-2" style={{ color: 'var(--color-accent)' }}>
              { t('projectLifecycle.step.departmentHeadApproval.status.approved') }
             </h4>
             <p style={{ color: 'var(--color-muted)' }}>
@@ -1855,17 +1855,17 @@ const SupervisorApprovalSection = React.memo(function SupervisorApprovalSection(
       <div 
         className="p-6 rounded-xl text-center"
         style={{ 
-          backgroundColor: isApproved ? 'var(--color-accent-2)' : 'var(--color-primary-soft)' ,
-          border: `1px solid ${isApproved ? 'var(--color-success)' : 'var(--color-border)'}`
+          backgroundColor: isApproved ? 'var(--color-primary-soft)' : 'var(--color-primary-soft)' ,
+          border: `1px solid ${isApproved ? 'var(--color-primary-soft)' : 'var(--color-border)'}`
         }}
       >
         {isApproved ? (
           <>
-            <CheckCircle className="w-16 h-16 mx-auto mb-3" style={{ color: 'var(--color-success)' }} />
-            <h4 className="text-xl font-bold mb-2" style={{ color: 'var(--color-success)' }}>
+            <CheckCircle className="w-16 h-16 mx-auto mb-3" style={{ color: 'var(--color-accent)' }} />
+            <h4 className="text-xl font-bold mb-2" style={{ color: 'var(--color-accent)' }}>
              { t('projectLifecycle.step.supervisorApproval.status.approved') }
             </h4>
-            <p style={{ color: 'var(--color-muted)' }}>
+            <p style={{ color: 'var(--color-text)' }}>
               { t('projectLifecycle.step.supervisorApproval.status.okStart') }
             </p>
           </>
@@ -1934,7 +1934,7 @@ const StartProjectSection = React.memo(function StartProjectSection({
         <div className="grid grid-cols-2 gap-4 mt-4 text-sm">
           <div>
             <span style={{ color: 'var(--color-muted)' }}>{t('projectLifecycle.step.startProject.team')} </span>
-            <span style={{ color: 'var(--color-text)' }}>{selectedTeam?.name || '-'}</span>
+            <span style={{ color: 'var(--color-text)' }}>{selectedTeam?.leaderName || '-'}</span>
           </div>
           <div>
             <span style={{ color: 'var(--color-muted)' }}>{t('projectLifecycle.step.startProject.statusDesc')}</span>
@@ -1951,15 +1951,17 @@ const StartProjectSection = React.memo(function StartProjectSection({
         {isInProgress ? (
           <div 
             className="flex items-center gap-3 px-6 py-3 rounded-xl"
-            style={{ backgroundColor: 'rgba(16, 185, 129, 0.1)', border: '1px solid var(--color-success)' }}
+            style={{ backgroundColor: 'var(--color-primary-soft)', border: '1px solid var(--color-border)' }}
           >
-            <CheckCircle className="w-6 h-6" style={{ color: 'var(--color-success)' }} />
-            <span className="font-semibold" style={{ color: 'var(--color-success)' }}>
+            <CheckCircle className="w-6 h-6" style={{ color: 'var(--color-accent)' }} />
+            <span className="font-semibold" style={{ color: 'var(--color-accent)' }}>
               {t('projectLifecycle.step.startProject.status.executingProject')}
             </span>
           </div>
         ) : canStart ? (
-          <button onClick={onStart} className="btn-primary flex items-center gap-2 px-8">
+          <button onClick={onStart} className="btn-primary flex items-center gap-2 px-8"
+           style={{ backgroundColor: 'var(--color-primary-dark)', color: 'white' }}
+          >
             <GraduationCap className="w-5 h-5" />
             <span>{t('projectLifecycle.step.startProject.canStart')}</span>
           </button>
@@ -2002,6 +2004,7 @@ const DeliverablesSection = React.memo(function DeliverablesSection({
         <button
           onClick={onCreateDeliverable}
           className="btn-primary flex items-center gap-2"
+          style={{ backgroundColor: 'var(--color-primary-dark)', color: 'white' }}
         >
           <Plus className="w-5 h-5" />
           <span>{t('projectLifecycle.step.deliverables.create')}</span>
@@ -2012,10 +2015,10 @@ const DeliverablesSection = React.memo(function DeliverablesSection({
       {deliverables.length === 0 ? (
         <div 
           className="text-center py-12 rounded-xl border-2 border-dashed"
-          style={{ backgroundColor: 'rgba(16, 185, 129, 0.1)', borderColor: 'var(--color-success)' }}
+          style={{ backgroundColor: 'rgba(16, 185, 129, 0.1)', borderColor: 'var(--color-accent)' }}
         >
-          <Package className="w-12 h-12 mx-auto mb-3" style={{ color: 'var(--color-success)' }} />
-          <h4 className="text-lg font-semibold mb-2" style={{ color: 'var(--color-text)' }}>
+          <Package className="w-12 h-12 mx-auto mb-3" style={{ color: 'var(--color-accent)' }} />
+          <h4 className="text-lg font-semibold mb-2" style={{ color: 'var(--color-accent)' }}>
            {t('projectLifecycle.step.deliverables.notFound')}
           </h4>
           <p className="text-sm mb-4" style={{ color: 'var(--color-muted)' }}>
@@ -2315,16 +2318,18 @@ const ScheduleDiscussionSection = React.memo(function ScheduleDiscussionSection(
     <div className="space-y-6">
       <div 
         className="p-6 rounded-xl text-center"
-        style={{ backgroundColor: 'rgba(167, 139, 250, 0.1)', border: '1px solid var(--color-accent)' }}
+        style={{ backgroundColor: 'var(--color-surface-2)', border: '1px solid var(--color-accent)' }}
       >
         <Clock className="w-16 h-16 mx-auto mb-3" style={{ color: 'var(--color-accent)' }} />
-        <h4 className="text-xl font-bold mb-2" style={{ color: 'var(--color-text)' }}>
+        <h4 className="text-xl font-bold mb-2" style={{ color: 'var(--color-accent)' }}>
           {t('projectLifecycle.step.proposeDiscussion.title') || t('projectLifecycle.step.scheduleDiscussion.scheduleDiscussion')}
         </h4>
         <p className="text-sm mb-4" style={{ color: 'var(--color-muted)' }}>
           {t('projectLifecycle.step.proposeDiscussion.description') || t('projectLifecycle.step.scheduleDiscussion.scheduleDescription')}
         </p>
-        <button onClick={onSchedule} className="btn-primary">
+        <button onClick={onSchedule} className="btn-primary"
+          style={{backgroundColor: 'var(--color-primary-dark)', color:'white'}}
+        >
           {t('projectLifecycle.step.proposeDiscussion.proposeButton') || t('projectLifecycle.step.scheduleDiscussion.Schedule')}
         </button>
       </div>

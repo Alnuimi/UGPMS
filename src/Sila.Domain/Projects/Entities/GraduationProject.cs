@@ -208,11 +208,21 @@ public class GraduationProject : AggregateRoot
     {
         if (supervisor == null)
             throw new ArgumentNullException(nameof(supervisor));
-
+        
         if (_supervisors.Any(s => s.Id == supervisor.Id))
             throw new InvalidOperationException("Supervisor already assigned to this project");
-
-        _supervisors.Add(supervisor);
+        
+        if (Status != ProjectStatus.Submitted || Status != ProjectStatus.Draft)
+        {
+            AddDomainEvent(new SupervisorProposedEvent(Id,supervisor.StaffId,
+                TeamId.Value, Title.Value));
+        }
+        // AddDomainEvent(new SupervisorProposedEvent(Id,supervisor.StaffId,
+        //     TeamId.Value, Title.Value));
+        
+         _supervisors.Add(supervisor);
+        MarkAsUpdated();
+        
     }
 
     public void RemoveSupervisor(Supervisor supervisor)
@@ -318,20 +328,26 @@ public class GraduationProject : AggregateRoot
 
         if (!_supervisors.Any())
             throw new InvalidOperationException("Cannot start project without an approved supervisor");
-
+        
+        if(!TeamId.HasValue)
+            throw new InvalidOperationException("Cannot start project without team");
+        
         var startedDate = DateTime.UtcNow;
         Status = ProjectStatus.InProgress;
         StartedDate = startedDate;
         
         // Get first supervisor (primary supervisor)
         var primarySupervisor = _supervisors.FirstOrDefault();
-        var supervisorStaffId = primarySupervisor?.StaffId;
+        if(primarySupervisor?.StaffId == Guid.Empty)
+            throw new InvalidOperationException($"Cannot start project without supervisor.");
+       
+        var supervisorStaffId = primarySupervisor.StaffId;
 
         // Raise domain event
         AddDomainEvent(new ProjectStartedEvent(
             Id,
             Title.Value,
-            TeamId,
+            TeamId.Value,
             supervisorStaffId,
             startedDate,
             DateTime.UtcNow));

@@ -54,12 +54,12 @@ export default function DeliverableModal({ projectId, onClose }: DeliverableModa
   }
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+    <div className="fixed inset-0 bg-slate-900/10 backdrop-blur-sm flex items-center justify-center z-50 p-4 animate-in fade-in duration-300">
       <div className="card rounded-2xl shadow-2xl w-full max-w-2xl transform transition-all border" style={{ borderColor: 'var(--color-border)' }}>
         <div className="px-6 py-4 rounded-t-2xl relative overflow-hidden" style={{ backgroundColor: 'var(--color-success)' }}>
           <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent"></div>
           <div className="flex justify-between items-center relative z-10">
-            <h3 className="text-xl font-bold text-white drop-shadow-lg">تقديم تسليم جديد</h3>
+            <h3 className="text-xl font-bold text-white drop-shadow-lg">تقديم تسليsssم جديد</h3>
             <button 
               onClick={onClose} 
               className="text-white rounded-xl p-2 transition-all duration-200 hover:scale-110 backdrop-blur-sm border"
