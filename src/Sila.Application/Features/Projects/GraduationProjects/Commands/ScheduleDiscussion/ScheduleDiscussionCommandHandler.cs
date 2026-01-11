@@ -12,6 +12,7 @@ internal sealed class ScheduleDiscussionCommandHandler : IRequestHandler<Schedul
     private readonly IGraduationProjectRepository _projectRepository;
     private readonly ITeamRepository _teamRepository;
     private readonly IUniversityStaffRepository _staffRepository;
+    private readonly IDeliverableRepository _deliverableRepository;
     private readonly INotificationRepository _notificationRepository;
     private readonly IUnitOfWork _unitOfWork;
 
@@ -19,12 +20,14 @@ internal sealed class ScheduleDiscussionCommandHandler : IRequestHandler<Schedul
         IGraduationProjectRepository projectRepository,
         ITeamRepository teamRepository,
         IUniversityStaffRepository staffRepository,
+        IDeliverableRepository deliverableRepository,
         INotificationRepository notificationRepository,
         IUnitOfWork unitOfWork)
     {
         _projectRepository = projectRepository;
         _teamRepository = teamRepository;
         _staffRepository = staffRepository;
+        _deliverableRepository = deliverableRepository;
         _notificationRepository = notificationRepository;
         _unitOfWork = unitOfWork;
     }
@@ -38,6 +41,16 @@ internal sealed class ScheduleDiscussionCommandHandler : IRequestHandler<Schedul
                 "GraduationProject.NotFound",
                 $"Project with ID {request.ProjectId} not found.",
                 "The specified graduation project does not exist in the system."
+            ));
+        }
+
+        var deliverableNotEvaluation = await _deliverableRepository.GetByProjectIdIfNoEvaluationsAsync(request.ProjectId, cancellationToken);
+        if(deliverableNotEvaluation is not null)
+        {
+             return Result.Failure<Unit>(Error.NotFound(
+                "GraduationProject.DeliverableNotEvaluation",
+                $"Project with ID {request.ProjectId} it have deliverable not evaluation.",
+                "The specified graduation project it have deliverable not evaluation."
             ));
         }
 
@@ -67,8 +80,8 @@ internal sealed class ScheduleDiscussionCommandHandler : IRequestHandler<Schedul
         }
 
         // Schedule discussion using domain method
-        try
-        {
+        // try
+        // {
             // استخدام Domain Method
             project.ScheduleDiscussion(request.DiscussionDate, request.ChairpersonId, request.MemberIds);
 
@@ -133,23 +146,23 @@ internal sealed class ScheduleDiscussionCommandHandler : IRequestHandler<Schedul
             await _unitOfWork.SaveChangesAsync(cancellationToken);
 
             return Result.Success(Unit.Value);
-        }
-        catch (ArgumentException ex)
-        {
-            return Result.Failure<Unit>(Error.Validation(
-                "ScheduleDiscussion.InvalidDate",
-                ex.Message,
-                "Please provide a valid discussion date in the future."
-            ));
-        }
-        catch (InvalidOperationException ex)
-        {
-            return Result.Failure<Unit>(Error.Validation(
-                "ScheduleDiscussion.InvalidStatus",
-                ex.Message,
-                "The project must be in progress or defended status to schedule a discussion."
-            ));
-        }
+        // }
+        // catch (ArgumentException ex)
+        // {
+        //     return Result.Failure<Unit>(Error.Validation(
+        //         "ScheduleDiscussion.InvalidDate",
+        //         ex.Message,
+        //         "Please provide a valid discussion date in the future."
+        //     ));
+        // }
+        // catch (InvalidOperationException ex)
+        // {
+        //     return Result.Failure<Unit>(Error.Validation(
+        //         "ScheduleDiscussion.InvalidStatus",
+        //         ex.Message,
+        //         "The project must be in progress or defended status to schedule a discussion."
+        //     ));
+        // }
     }
 }
 

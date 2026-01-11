@@ -1779,5 +1779,36 @@
     "notFoundNotRead": "No unread notifications",
     "setAsRead": "Mark as read",
     "notFound": "No notifications"
+  },
+  "messagesSystem":{
+    "projects":{
+      "graduationProjects":{
+       "command": {
+        "ProposeDiscussion":
+        
+        {
+          "GraduationProject":{
+            "NotFound":"The specified graduation project is not found in the system.",
+            "DeliverableNotEvaluation": "The graduation project includes deliverables that have not yet been evaluated."
+          },
+          "UniversityStaff":{
+             "NotFound":"The designated committee chairman is not listed in the system.",
+             "NotFoundMember": "One of the discussion members is not in the system."
+          },
+          "Room": {
+            "NotFound": "The specified hall does not exist in the system.",
+            "NotAvailable":"The selected hall is not available at the specified date and time.",
+            "InsufficientCapacity": "The selected hall does not accommodate a sufficient number of people (total number of people)."
+          },
+          "ProposeDiscussion": {
+            "InvalidStatus": "A discussion cannot be proposed for a project with a specific status.",
+            "AlreadyExists": "There is already a proposal for discussion regarding this project."
+            
+          }
+        
+        }
+       }
+    }
+    }
   }
 }

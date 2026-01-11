@@ -27,7 +27,8 @@ export default function ProposeDiscussionModal({ project, staff, onClose, onSucc
   const queryClient = useQueryClient()
   const { t } = useTranslation()
   const staffId = getStaffIdFromToken()
-
+  const messagesSystemCommand = 'messagesSystem.projects.graduationProjects.command.ProposeDiscussion.'
+  const messagesSystemQuery = 'messagesSystem.projects.graduationProjects.query.ProposeDiscussion'
   // Fetch available rooms when date/time is selected
   const { data: availableRooms, isLoading: isLoadingRooms } = useQuery(
     ['availableRooms', discussionDate, discussionTime],
@@ -74,11 +75,15 @@ export default function ProposeDiscussionModal({ project, staff, onClose, onSucc
         onClose()
       },
       onError: (error: any) => {
+        var m = (error?.response?.data?.error?.code)
+        const err = t(`${messagesSystemCommand}${error?.response?.data?.error?.code}`)
         const errorMessage = error?.response?.data?.error?.message || 
                            error?.response?.data?.message || 
                            t('projectLifecycle.step.proposeDiscussion.errorDefault') || 
                            'حدث خطأ أثناء اقتراح موعد المناقشة'
-        toast.error(errorMessage)
+        toast.error(errorMessage+"dd")
+        console.log(err)
+        console.log(error?.response?.data?.error?.code)
       },
     }
   )

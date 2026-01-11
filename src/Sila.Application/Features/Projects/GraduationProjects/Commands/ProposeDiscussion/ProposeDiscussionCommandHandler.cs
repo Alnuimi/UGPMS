@@ -19,6 +19,7 @@ internal sealed class ProposeDiscussionCommandHandler : IRequestHandler<ProposeD
     private readonly ITeamRepository _teamRepository;
     private readonly IUniversityStaffRepository _staffRepository;
     private readonly IRoomRepository _roomRepository;
+    private readonly IDeliverableRepository _deliverableRepository;
     private readonly INotificationRepository _notificationRepository;
     private readonly IUserRepository _userRepository;
     private readonly INotificationService _notificationService;
@@ -31,6 +32,7 @@ internal sealed class ProposeDiscussionCommandHandler : IRequestHandler<ProposeD
         ITeamRepository teamRepository,
         IUniversityStaffRepository staffRepository,
         IRoomRepository roomRepository,
+        IDeliverableRepository deliverableRepository,
         INotificationRepository notificationRepository,
         IUserRepository userRepository,
         INotificationService notificationService,
@@ -42,6 +44,7 @@ internal sealed class ProposeDiscussionCommandHandler : IRequestHandler<ProposeD
         _teamRepository = teamRepository;
         _staffRepository = staffRepository;
         _roomRepository = roomRepository;
+        _deliverableRepository = deliverableRepository;
         _notificationRepository = notificationRepository;
         _userRepository = userRepository;
         _notificationService = notificationService;
@@ -63,6 +66,17 @@ internal sealed class ProposeDiscussionCommandHandler : IRequestHandler<ProposeD
             ));
         }
 
+        var deliverableNotEvaluation = await _deliverableRepository.GetByProjectIdIfNoEvaluationsAsync(request.ProjectId, cancellationToken);
+        if(deliverableNotEvaluation is not null)
+        {
+             return Result.Failure<Unit>(Error.NotFound(
+                "GraduationProject.DeliverableNotEvaluation",
+                $"Project with ID {request.ProjectId} it have deliverable not evaluation.",
+                "The specified graduation project it have deliverable not evaluation."
+            ));
+        }
+
+
         // Validate chairperson exists
         var chairperson = await _staffRepository.GetByIdAsync(request.ChairpersonId, cancellationToken);
         if (chairperson == null)
@@ -81,7 +95,7 @@ internal sealed class ProposeDiscussionCommandHandler : IRequestHandler<ProposeD
             if (member == null)
             {
                 return Result.Failure<Unit>(Error.NotFound(
-                    "UniversityStaff.NotFound",
+                    "UniversityStaff.NotFoundMember",
                     $"Staff member with ID {memberId} not found.",
                     "One or more committee members do not exist in the system."
                 ));

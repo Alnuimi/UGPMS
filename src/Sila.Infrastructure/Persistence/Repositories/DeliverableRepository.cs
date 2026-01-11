@@ -53,6 +53,13 @@ internal sealed class DeliverableRepository : IDeliverableRepository
     {
         return await _context.Deliverables.AnyAsync(d => d.Id == id, cancellationToken);
     }
+    
+    public async Task<Deliverable?> GetByProjectIdIfNoEvaluationsAsync(Guid projectId, CancellationToken cancellationToken = default)
+    {
+        return await _context.Deliverables
+            .Where(d => d.ProjectId == projectId && !d.Evaluations.Any())
+            .FirstOrDefaultAsync(cancellationToken);
+    }
 
     public async Task AddAsync(Deliverable deliverable, CancellationToken cancellationToken = default)
     {

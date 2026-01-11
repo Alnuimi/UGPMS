@@ -51,6 +51,7 @@ internal sealed class ProposeSupervisorCommandHandler
             ));
         }
         
+        try{
         var newSupervisor = Domain.Projects.Entities.Supervisor.Create(
             request.SupervisorStaffId,
             project.Id,
@@ -62,5 +63,27 @@ internal sealed class ProposeSupervisorCommandHandler
         
         await _unitOfWork.SaveChangesAsync(cancellationToken);
         return Result.Success(Unit.Value);
+        }
+        catch(ArgumentException ex)
+        {
+            return Result.Failure<Unit>(Error.Validation(
+                "ProposeSupervisor.InvalidInput",
+                ex.Message,
+                "Please provide valid supervisor details."
+            ));
+        }
+        catch(InvalidOperationException ex)
+        {
+             return Result.Failure<Unit>(Error.Validation(
+                "ProposeSupervisor.AlreadyExists",
+                
+                "A supervisor already exists for this project",
+                ex.Message
+            ));   
+        }
+        // catch(Exception ex)
+        // {
+        //   throw ex
+        // }
     }
 }

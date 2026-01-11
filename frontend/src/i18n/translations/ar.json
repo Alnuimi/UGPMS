@@ -1775,5 +1775,145 @@
     "notFoundNotRead": "لا توجد إشعارات غير مقروءة",
     "setAsRead": "تحديد كمقروء",
     "notFound":"لا توجد إشعارات"
+  },
+  "messagesSystem":{
+    "projects":{
+      "graduationProjects":{
+       "command": {
+        "ProposeDiscussion": {
+          "GraduationProject":{
+             "NotFound": "مشروع التخرج المحدد غير موجود في النظام.",
+             "DeliverableNotEvaluation": "مشروع التخرج يتضمن تسليمات لم يتم تقييمها بعد."
+          },
+          "UniversityStaff":{
+            "NotFound": "رئيس اللجنة المحدد غير موجود في النظام",
+            "NotFoundMember": "أحد اعضاء المناقشة غير موجود في النظام"
+          },
+          "Room":{
+             "NotFound": "القاعة المحددة غير موجودة في النظام.",
+             "NotAvailable": "القاعة المختارة غير متاحة في التاريخ والوقت المحددين.",
+             "InsufficientCapacity": "القاعة المختارة لا تتسع لعدد كافٍ من الأشخاص (عدد الأشخاص الإجمالي)."
+          },
+          "ProposeDiscussion":{
+            "InvalidStatus": "لا يمكن اقتراح مناقشة للمشروع في هذه المرحلة ",
+            "AlreadyExists": "توجد بالفعل مقترح مناقشة لهذا المشروع. ",
+            "InvalidInput": "يرجى تقديم تفاصيل صحيحة عن المناقشة."
+          }
+          
+         
+          
+        },
+        "ApproveDiscussion":{
+          "GraduationProject":{
+            "NotFound": "مشروع التخرج المحدد غير موجود في النظام."
+          },
+          "DiscussionCommittee":{
+            "NotFound": "لا توجد لجنة مناقشة محددة لهذا المشروع."
+          },
+          "ApproveDiscussion":{
+            "InvalidStatus":"لا يمكن تغيير المناقشة في وضعها الحالي."
+          }
+        },
+        "ApproveSupervision":{
+          "GraduationProject":{
+            "NotFound": "مشروع التخرج المحدد غير موجود في النظام."
+            
+          },
+          "Supervisor":{
+            "NotProposed": "يجب اقتراح المشرف أولاً قبل الموافقة عليه, هذا المشرف غير مقترح."
+          }
+        },
+        "CancelDiscussion":{
+          "GraduationProject":{
+             "NotFound": "مشروع التخرج المحدد غير موجود في النظام."
+
+          },
+          "DiscussionCommittee":{
+            "NotFound": "لا توجد لجنة مناقشة محددة لهذا المشروع."
+
+          },
+          "CancelDiscussion": {
+            "RequiresApproval":"يتطلب إلغاء المناقشة قبل  14 يومًا من موعد المناقشة موافقة رئيس القسم وسببًا لذلك.",
+            "InvalidStatus":"لا يمكن تغيير المناقشة في وضعها الحالي."
+          }
+        },
+        "ChangeDiscussion": {
+          "GraduationProject":{
+            "NotFound": "مشروع التخرج المحدد غير موجود في النظام."
+          },
+          "DiscussionCommittee":{
+            "NotFound": "لا توجد لجنة مناقشة محددة لهذا المشروع."
+          },
+          "ChangeDiscussion": {
+            "RequiresApproval": "يتطلب تعديل المناقشة قبل 7 أيام من موعد المناقشة موافقة رئيس القسم وسبباً لذلك."
+          },
+          "Room":{
+             "NotFound": "القاعة المحددة غير موجودة في النظام.",
+             "NotAvailable": "القاعة المختارة غير متاحة في التاريخ والوقت المحددين."
+
+          },
+          "UniversityStaff":{
+            "NotFound": "رئيس اللجنة المحدد غير موجود في النظام",
+            "NotFoundMember": "أحد اعضاء المناقشة غير موجود في النظام"
+          }
+          
+        },
+        "ChangeProjectStatus":{
+          "GraduationProject":{
+             "NotFound": "مشروع التخرج المحدد غير موجود في النظام.",
+             "Status":{
+              "Invalid": "حالة المشروع غير صالحة",
+              "Transition": {
+                "Invalid": "لا يُسمح بتغيير الحالة المطلوب بناءً على حالة المشروع الحالية."
+              }
+              
+             },
+             "ChangeDiscussion":{
+              "InvalidInput": "يرجى تقديم تفاصيل صحيحة عن تغييرات المناقشة.",
+              "InvalidStatus" : "لا يمكن تغيير المناقشة في وضعها الحالي."
+             }
+          }
+        },
+        "CreateGraduationProject":{
+          "GraduationProject":{
+            "TeamOrStudent":{
+              "Required": "يجب إسناد مشروع التخرج إما إلى فريق أو إلى طالب."
+            },
+            "Team":{
+              "NotFound": "الفريق المحدد غير موجود في النظام.",
+              "AlreadyHasProject": "تم تكليف الفريق بالفعل بمشروع تخرج آخر."
+            },
+            "Student":{
+               "NotFound": "الطالب المحدد غير موجود في النظام."
+            }
+          }
+        },
+        "DeleteGraduationProject":{
+          "GraduationProject":{
+            "NotFound":"مشروع التخرج المحدد غير موجود في النظام."
+          }
+        },
+        "ProposeSupervisor":{
+          "GraduationProject": {
+            "NotFound":"مشروع التخرج المحدد غير موجود في النظام.",
+            "InvalidStatus": "لا يمكن اقتراح مشرف إلا للمشاريع التي لا تزال في حالة مسودة أو حالة تقديم او يشرف عليه مشرف من سابق."
+          },
+          "ProposeSupervisor":{
+            "InvalidInput":"يرجى تقديم بيانات المشرف الصحيحة.",
+            "AlreadyExists": "يوجد بالفعل مشرف لهذا المشروع"
+          }
+        },
+        "RejectSupervision":{
+          "GraduationProject":{
+            "NotFound":"مشروع التخرج المحدد غير موجود في النظام."
+          },
+          "Supervisor":{
+            "NotProposed":"يجب اقتراح المشرف أولاً قبل رفضه."
+          }
+        }
+       
+       }
+    }
+    }
   }
 }

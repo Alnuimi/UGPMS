@@ -7,15 +7,15 @@ namespace Sila.Domain.Projects.ValueObjects;
 /// </summary>
 public class ProjectStatus : ValueObject
 {
-    public static readonly ProjectStatus Draft = new(nameof(Draft));
-    public static readonly ProjectStatus Submitted = new(nameof(Submitted));
-    public static readonly ProjectStatus UnderReview = new(nameof(UnderReview));
-    public static readonly ProjectStatus Approved = new(nameof(Approved));
-    public static readonly ProjectStatus Rejected = new(nameof(Rejected));
-    public static readonly ProjectStatus InProgress = new(nameof(InProgress));
-    public static readonly ProjectStatus ScheduledForDiscussion = new(nameof(ScheduledForDiscussion));
-    public static readonly ProjectStatus Defended = new(nameof(Defended));
-    public static readonly ProjectStatus Completed = new(nameof(Completed));
+    public static readonly ProjectStatus Draft = new(nameof(Draft)); //مسودة (قبل التقديم)
+    public static readonly ProjectStatus Submitted = new(nameof(Submitted)); //تم التقديم (بعد تقديم الفكرة لرئيس القسم)
+    public static readonly ProjectStatus UnderReview = new(nameof(UnderReview)); //قيد المراجعة (رئيس القسم يفحص الفكرة)
+    public static readonly ProjectStatus Approved = new(nameof(Approved));//مقبول (بعد موافقة رئيس القسم والمشرف)
+    public static readonly ProjectStatus Rejected = new(nameof(Rejected)); //مرفوض (من قبل رئيس القسم أو المشرف)
+    public static readonly ProjectStatus InProgress = new(nameof(InProgress)); //قيد التنفيذ (بعد الموافقة النهائية)
+    public static readonly ProjectStatus ScheduledForDiscussion = new(nameof(ScheduledForDiscussion)); // مجدول للمناقشة
+    public static readonly ProjectStatus Defended = new(nameof(Defended)); //تمت المناقشة
+    public static readonly ProjectStatus Completed = new(nameof(Completed)); // مكتمل
 
     public string Value { get; private set; }
 

@@ -14,6 +14,7 @@ public interface IDeliverableRepository
     Task<IEnumerable<Deliverable>> GetAllAsync(CancellationToken cancellationToken = default);
     Task<bool> ExistsAsync(Guid id, CancellationToken cancellationToken = default);
     
+    Task<Deliverable?> GetByProjectIdIfNoEvaluationsAsync(Guid id, CancellationToken cancellationToken = default);
     // Entity operations
     Task AddAsync(Deliverable deliverable, CancellationToken cancellationToken = default);
     void Update(Deliverable deliverable);
