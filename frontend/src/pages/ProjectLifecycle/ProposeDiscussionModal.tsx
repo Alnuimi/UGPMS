@@ -75,14 +75,24 @@ export default function ProposeDiscussionModal({ project, staff, onClose, onSucc
         onClose()
       },
       onError: (error: any) => {
+        const errSystem = `${messagesSystemCommand}${error?.response?.data?.error?.code}`
+        const translated = t(errSystem)
+
+const errorMessage =
+  translated !== errSystem
+    ? translated
+    : error?.response?.data?.error?.message ||
+      error?.response?.data?.message ||
+        t('projectLifecycle.step.proposeDiscussion.errorDefault') ||
+      'حدث خطأ أثناء اقتراح موعد المناقشة'
         var m = (error?.response?.data?.error?.code)
-        const err = t(`${messagesSystemCommand}${error?.response?.data?.error?.code}`)
-        const errorMessage = error?.response?.data?.error?.message || 
-                           error?.response?.data?.message || 
-                           t('projectLifecycle.step.proposeDiscussion.errorDefault') || 
-                           'حدث خطأ أثناء اقتراح موعد المناقشة'
-        toast.error(errorMessage+"dd")
-        console.log(err)
+        
+        // const errorMessage =  t('projectLifecycle.step.proposeDiscussion.errorDefaults') || error?.response?.data?.error?.message || 
+        //                    error?.response?.data?.message || 
+        //                    t('projectLifecycle.step.proposeDiscussion.errorDefault') || 
+        //                    'حدث خطأ أثناء اقتراح موعد المناقشة'
+        toast.error(errorMessage)
+        console.log(errSystem)
         console.log(error?.response?.data?.error?.code)
       },
     }

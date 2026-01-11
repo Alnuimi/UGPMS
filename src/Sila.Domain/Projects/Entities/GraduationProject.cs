@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using Sila.Domain.Projects.DomainEvents;
-using Sila.Domain.Projects.Exceptions;
 using Sila.Domain.Projects.ValueObjects;
 using Sila.Domain.SharedKernel;
 
@@ -40,19 +39,19 @@ public class GraduationProject : AggregateRoot
     private GraduationProject(ProjectTitle title, string description, Guid? teamId = null, Guid? studentId = null)
     {
         if (title == null)
-            throw new InvalidProjectException(code: "GraduationProject.Title", filedName: "title");
-            
+            throw new ArgumentNullException(nameof(title));
+
         if (string.IsNullOrWhiteSpace(description))
-            throw new InvalidProjectException(code: "GraduationProject.Description",filedName: "description");
+            throw new ArgumentException("Description cannot be null or empty", nameof(description));
 
         if (!teamId.HasValue && !studentId.HasValue)
-            throw new ProjectOwnerRequiredException(code: "TeamOrStudent.Required");
+            throw new ArgumentException("Either TeamId or StudentId must be provided");
 
         if (teamId.HasValue && teamId.Value == Guid.Empty)
-            throw new InvalidProjectException(code: "TeamOrStudent.TeamId", filedName: "teamId");
+            throw new ArgumentException("Team ID cannot be empty", nameof(teamId));
 
         if (studentId.HasValue && studentId.Value == Guid.Empty)
-            throw new InvalidProjectException(code: "TeamOrStudent.StudentId", filedName: "studentId");
+            throw new ArgumentException("Student ID cannot be empty", nameof(studentId));
 
         Title = title;
         Description = description;
@@ -69,16 +68,16 @@ public class GraduationProject : AggregateRoot
     private GraduationProject(Guid id, ProjectTitle title, string description, ProjectStatus status, Guid? teamId, Guid? studentId, DateTime createdDate, Guid? projectProposalId = null, DateTime? startedDate = null) : base(id)
     {
         if (title == null)
-              throw new InvalidProjectException(code: "GraduationProject.Title", filedName: "title");
+            throw new ArgumentNullException(nameof(title));
 
         if (string.IsNullOrWhiteSpace(description))
-            throw new InvalidProjectException(code: "GraduationProject.Description",filedName: "description");
+            throw new ArgumentException("Description cannot be null or empty", nameof(description));
 
         if (status == null)
-           throw new InvalidProjectException(code: "GraduationProject.Status", filedName: "status");
+            throw new ArgumentNullException(nameof(status));
 
         if (!teamId.HasValue && !studentId.HasValue)
-            throw new ProjectOwnerRequiredException(code: "TeamOrStudent.Required");
+            throw new ArgumentException("Either TeamId or StudentId must be provided");
 
         Title = title;
         Description = description;
@@ -96,7 +95,7 @@ public class GraduationProject : AggregateRoot
     public static GraduationProject CreateForTeam(ProjectTitle title, string description, Guid teamId)
     {
         if (teamId == Guid.Empty)
-           throw new InvalidProjectException(code: "GraduationProject.TeamId", filedName: "teamId");
+            throw new ArgumentException("Team ID cannot be empty", nameof(teamId));
 
         return new GraduationProject(title, description, teamId: teamId);
     }
@@ -108,7 +107,7 @@ public class GraduationProject : AggregateRoot
     public static GraduationProject CreateForStudent(ProjectTitle title, string description, Guid studentId)
     {
         if (studentId == Guid.Empty)
-           throw new InvalidProjectException(code: "GraduationProject.StudentId", filedName: "studentId");
+            throw new ArgumentException("Student ID cannot be empty", nameof(studentId));
 
         return new GraduationProject(title, description, studentId: studentId);
     }
@@ -119,10 +118,10 @@ public class GraduationProject : AggregateRoot
     public static GraduationProject CreateFromProposal(ProjectTitle title, string description, Guid proposalId, Guid teamId)
     {
         if (proposalId == Guid.Empty)
-            throw new InvalidProjectException(code: "GraduationProject.ProposalId", filedName: "proposalId");
+            throw new ArgumentException("Proposal ID cannot be empty", nameof(proposalId));
 
         if (teamId == Guid.Empty)
-             throw new InvalidProjectException(code: "GraduationProject.TeamId", filedName: "teamId");
+            throw new ArgumentException("Team ID cannot be empty", nameof(teamId));
 
         var project = new GraduationProject(title, description, teamId: teamId);
         project.ProjectProposalId = proposalId;
@@ -149,10 +148,10 @@ public class GraduationProject : AggregateRoot
     public void AssignTeam(Guid teamId)
     {
         if (teamId == Guid.Empty)
-            throw new InvalidProjectException(code: "GraduationProject.TeamId", filedName: "teamId");
+            throw new ArgumentException("Team ID cannot be empty", nameof(teamId));
 
         if (TeamId.HasValue)
-            throw new ProjectAlreadyAssignedTeam("GraduationProject.AlreadyHasTeam");
+            throw new InvalidOperationException("Project is already assigned to a team");
 
         TeamId = teamId;
         MarkAsUpdated();
@@ -161,8 +160,7 @@ public class GraduationProject : AggregateRoot
     public void AssignProposal(Guid proposalId)
     {
         if (proposalId == Guid.Empty)
-            // throw new ArgumentException("Proposal ID cannot be empty", nameof(proposalId));
-            throw new InvalidProjectException(code: "GraduationProject.ProposalId", filedName: "proposalId");
+            throw new ArgumentException("Proposal ID cannot be empty", nameof(proposalId));
 
         ProjectProposalId = proposalId;
         MarkAsUpdated();
@@ -171,7 +169,7 @@ public class GraduationProject : AggregateRoot
     public void UpdateTitle(ProjectTitle title)
     {
         if (title == null)
-             throw new InvalidProjectException(code: "GraduationProject.Title", filedName: "title");
+            throw new ArgumentNullException(nameof(title));
 
         Title = title;
         MarkAsUpdated();
@@ -180,9 +178,8 @@ public class GraduationProject : AggregateRoot
     public void UpdateDescription(string description)
     {
         if (string.IsNullOrWhiteSpace(description))
-            // throw new ArgumentException("Description cannot be null or empty", nameof(description));
-            throw new InvalidProjectException(code: "GraduationProject.Description", filedName: "description");
-            
+            throw new ArgumentException("Description cannot be null or empty", nameof(description));
+
         Description = description;
         MarkAsUpdated();
     }
@@ -580,4 +577,3 @@ public class GraduationProject : AggregateRoot
         MarkAsUpdated();
     }
 }
-

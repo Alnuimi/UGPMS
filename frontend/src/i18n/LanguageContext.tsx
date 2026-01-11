@@ -57,6 +57,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     }
     
     if (typeof value !== 'string') {
+      console.warn(typeof value)
       console.warn(`Translation missing for key: ${key}`)
       return key
     }

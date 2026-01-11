@@ -1,4 +1,5 @@
 using MediatR;
+using Microsoft.Extensions.Logging;
 using Sila.Application.Common.Interfaces;
 using Sila.Application.Features.Notifications.Dtos;
 using Sila.Domain.Academic.Repositories;
@@ -26,6 +27,7 @@ internal sealed class ProposeDiscussionCommandHandler : IRequestHandler<ProposeD
     private readonly IDepartmentRepository _departmentRepository;
     private readonly IStudentRepository _studentRepository;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly ILogger<ProposeDiscussionCommandHandler> _logger;
 
     public ProposeDiscussionCommandHandler(
         IGraduationProjectRepository projectRepository,
@@ -38,7 +40,8 @@ internal sealed class ProposeDiscussionCommandHandler : IRequestHandler<ProposeD
         INotificationService notificationService,
         IDepartmentRepository departmentRepository,
         IStudentRepository studentRepository,
-        IUnitOfWork unitOfWork)
+        IUnitOfWork unitOfWork,
+        ILogger<ProposeDiscussionCommandHandler> logger)
     {
         _projectRepository = projectRepository;
         _teamRepository = teamRepository;
@@ -51,6 +54,7 @@ internal sealed class ProposeDiscussionCommandHandler : IRequestHandler<ProposeD
         _departmentRepository = departmentRepository;
         _studentRepository = studentRepository;
         _unitOfWork = unitOfWork;
+        _logger = logger;
     }
 
     public async Task<Result<Unit>> Handle(ProposeDiscussionCommand request, CancellationToken cancellationToken)
@@ -66,15 +70,15 @@ internal sealed class ProposeDiscussionCommandHandler : IRequestHandler<ProposeD
             ));
         }
 
-        var deliverableNotEvaluation = await _deliverableRepository.GetByProjectIdIfNoEvaluationsAsync(request.ProjectId, cancellationToken);
-        if(deliverableNotEvaluation is not null)
-        {
-             return Result.Failure<Unit>(Error.NotFound(
-                "GraduationProject.DeliverableNotEvaluation",
-                $"Project with ID {request.ProjectId} it have deliverable not evaluation.",
-                "The specified graduation project it have deliverable not evaluation."
-            ));
-        }
+        // var deliverableNotEvaluation = await _deliverableRepository.GetByProjectIdIfNoEvaluationsAsync(request.ProjectId, cancellationToken);
+        // if(deliverableNotEvaluation is not null)
+        // {
+        //      return Result.Failure<Unit>(Error.NotFound(
+        //         "GraduationProject.DeliverableNotEvaluation",
+        //         $"Project with ID {request.ProjectId} it have deliverable not evaluation.",
+        //         "The specified graduation project it have deliverable not evaluation."
+        //     ));
+        // }
 
 
         // Validate chairperson exists
@@ -192,12 +196,12 @@ internal sealed class ProposeDiscussionCommandHandler : IRequestHandler<ProposeD
                 request.DiscussionDate,
                 request.RoomId,
                 request.ProposedBy);
-            
+
             committee.MarkAsPendingReview();
-            
+
             // Add committee directly to repository - this avoids touching the tracked project entity
             await _projectRepository.AddDiscussionCommitteeAsync(committee, cancellationToken);
-            
+
             // Raise domain events using public method (doesn't modify collection)
             project.RaiseDiscussionProposedEvents(
                 committee.Id,
@@ -221,7 +225,8 @@ internal sealed class ProposeDiscussionCommandHandler : IRequestHandler<ProposeD
                     foreach (var member in team.Members)
                     {
                         // Get User.Id from StudentId
-                        var studentUser = await _userRepository.GetByStudentIdAsync(member.StudentId, cancellationToken);
+                        var studentUser =
+                            await _userRepository.GetByStudentIdAsync(member.StudentId, cancellationToken);
                         if (studentUser != null)
                         {
                             var notification = Domain.Common.Entities.Notification.Create(
@@ -234,7 +239,7 @@ internal sealed class ProposeDiscussionCommandHandler : IRequestHandler<ProposeD
                                 "GraduationProject"
                             );
                             await _notificationRepository.AddAsync(notification, cancellationToken);
-                            
+
                             // Send real-time notification via SignalR
                             var notificationDto = new NotificationDto
                             {
@@ -249,7 +254,8 @@ internal sealed class ProposeDiscussionCommandHandler : IRequestHandler<ProposeD
                                 IsRead = notification.IsRead,
                                 CreatedDate = notification.CreatedAt
                             };
-                            await _notificationService.SendNotificationToUserAsync(studentUser.Id, notificationDto, cancellationToken);
+                            await _notificationService.SendNotificationToUserAsync(studentUser.Id, notificationDto,
+                                cancellationToken);
                         }
                     }
                 }
@@ -272,7 +278,7 @@ internal sealed class ProposeDiscussionCommandHandler : IRequestHandler<ProposeD
                         "GraduationProject"
                     );
                     await _notificationRepository.AddAsync(notification, cancellationToken);
-                    
+
                     // Send real-time notification via SignalR
                     var notificationDto = new NotificationDto
                     {
@@ -287,7 +293,8 @@ internal sealed class ProposeDiscussionCommandHandler : IRequestHandler<ProposeD
                         IsRead = notification.IsRead,
                         CreatedDate = notification.CreatedAt
                     };
-                    await _notificationService.SendNotificationToUserAsync(staffUser.Id, notificationDto, cancellationToken);
+                    await _notificationService.SendNotificationToUserAsync(staffUser.Id, notificationDto,
+                        cancellationToken);
                 }
             }
 
@@ -317,6 +324,11 @@ internal sealed class ProposeDiscussionCommandHandler : IRequestHandler<ProposeD
                 "The project must be in progress or defended status to propose a discussion."
             ));
         }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Unexpected error in application layer while handling {Command}", nameof(ProposeDiscussionCommand));
+            throw;
+        }
     }
 
     private async Task NotifyDepartmentHeadAsync(
@@ -324,8 +336,7 @@ internal sealed class ProposeDiscussionCommandHandler : IRequestHandler<ProposeD
         DateTime discussionDate,
         CancellationToken cancellationToken)
     {
-        try
-        {
+      
             // Get project's department
             Guid? departmentId = null;
             
@@ -394,13 +405,7 @@ internal sealed class ProposeDiscussionCommandHandler : IRequestHandler<ProposeD
                  CreatedDate = notification.CreatedAt
             };
             await _notificationService.SendNotificationToUserAsync(departmentHeadUser.Id, notificationDto, cancellationToken);
-        }
-        catch (Exception ex)
-        {
-            // Log error but don't fail the entire operation if notification fails
-            // TODO: Add logging here if ILogger is available
-            System.Diagnostics.Debug.WriteLine($"Error notifying department head: {ex.Message}");
-        }
+
     }
 
     private async Task NotifySupervisorAsync(
@@ -408,9 +413,7 @@ internal sealed class ProposeDiscussionCommandHandler : IRequestHandler<ProposeD
         DateTime discussionDate,
         CancellationToken cancellationToken)
     {
-        try
-        {
-            // Get the first supervisor (primary supervisor) from the project
+       // Get the first supervisor (primary supervisor) from the project
             var supervisor = project.Supervisors?.FirstOrDefault();
             if (supervisor == null)
                 return;
@@ -447,13 +450,7 @@ internal sealed class ProposeDiscussionCommandHandler : IRequestHandler<ProposeD
                  CreatedDate = notification.CreatedAt
             };
             await _notificationService.SendNotificationToUserAsync(supervisorUser.Id, notificationDto, cancellationToken);
-        }
-        catch (Exception ex)
-        {
-            // Log error but don't fail the entire operation if notification fails
-            // TODO: Add logging here if ILogger is available
-            System.Diagnostics.Debug.WriteLine($"Error notifying supervisor: {ex.Message}");
-        }
+       
     }
 }
 

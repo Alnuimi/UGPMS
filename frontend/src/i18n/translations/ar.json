@@ -840,6 +840,8 @@
       "tabs": {
         "review": "مراجعة التسليمات",
         "all": "التسليمات (الكل)",
+        "reject": "المرفوضة",
+        "requestChanges": "طلب تعديل",
         "team": "الفريق",
         "project": "معلومات المشروع"
       },
@@ -858,6 +860,8 @@
         "filterAll": "الكل",
         "filterPending": "بانتظار التقييم",
         "filterEvaluated": "تم التقييم",
+        "fillterRejected": "تم الرفض",
+        "fillterEdited": "طلب تعديل",
         "evaluated": "تم التقييم",
         "pending": "بانتظار التقييم",
         "empty": "لا توجد تسليمات",

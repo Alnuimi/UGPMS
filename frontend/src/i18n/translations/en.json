@@ -840,6 +840,8 @@
       "tabs": {
         "review": "Review Queue",
         "all": "All Deliverables",
+        "reject": "Reject Deliverables",
+        "requestChanges": "Request Changes",
         "team": "Team",
         "project": "Project Info"
       },
@@ -858,6 +860,8 @@
         "filterAll": "All",
         "filterPending": "Pending Evaluation",
         "filterEvaluated": "Evaluated",
+        "fillterRejected": "Rejected",
+        "fillterEdited": "Request Changed",
         "evaluated": "Evaluated",
         "pending": "Pending Evaluation",
         "empty": "No deliverables",
