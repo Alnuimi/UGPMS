@@ -8,7 +8,7 @@ namespace Sila.Application.Features.Projects.GraduationProjects.Queries.CheckCom
 /// </summary>
 public class CheckCommitteeAvailabilityQuery : IRequest<Result<CommitteeAvailabilityResult>>
 {
-    public DateTime DiscussionDate { get; set; }
+    public DateTimeOffset DiscussionDate { get; set; }
     public Guid ChairpersonId { get; set; }
     public List<Guid> MemberIds { get; set; } = new();
 }

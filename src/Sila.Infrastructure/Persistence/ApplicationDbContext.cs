@@ -11,6 +11,8 @@ using Sila.Application.Common.Clock;
 using Newtonsoft.Json;
 using Sila.Application.Exceptions;
 using Sila.Domain.Common;
+using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
+using Microsoft.EntityFrameworkCore.Metadata;
 
 namespace Sila.Infrastructure.Persistence;
 
@@ -82,6 +84,54 @@ public class ApplicationDbContext : DbContext
         // Apply all entity configurations
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(ApplicationDbContext).Assembly);
         base.OnModelCreating(modelBuilder);
+
+        // Converter غير-nullable
+    
+    //      // Converter للـ non-nullable DateTime
+    // var conv = new ValueConverter<DateTime, DateTimeOffset>(
+    //     v => new DateTimeOffset(DateTime.SpecifyKind(v, DateTimeKind.Utc)),
+    //     v => v.UtcDateTime);
+
+    // // Converter للـ nullable DateTime?
+    // var convNullable = new ValueConverter<DateTime?, DateTimeOffset?>(
+    //     v => v.HasValue ? new DateTimeOffset(DateTime.SpecifyKind(v.Value, DateTimeKind.Utc)) : (DateTimeOffset?)null,
+    //     v => v.HasValue ? (DateTime?)v.Value.UtcDateTime : (DateTime?)null);
+
+    // foreach (var entityType in modelBuilder.Model.GetEntityTypes())
+    // {
+    //     var tableName = entityType.GetTableName() ?? "(no table)";
+    //     var schema = entityType.GetSchema() ?? "dbo";
+    //     var tableId = StoreObjectIdentifier.Table(tableName, schema);
+
+    //     foreach (var prop in entityType.GetProperties())
+    //     {
+    //         // نطبق المحولات على الخصائص من نوع DateTime أو Nullable<DateTime>
+    //         if (prop.ClrType == typeof(DateTime))
+    //         {
+    //             // يمكن فحص نوع العمود لو أردت تطبيق فقط حيث العمود datetimeoffset
+    //             string? colType = null;
+    //             try { colType = prop.GetColumnType(tableId) ?? prop.GetColumnType(); } catch { colType = prop.GetColumnType(); }
+
+    //             if (string.IsNullOrEmpty(colType) || colType.Contains("datetimeoffset", StringComparison.OrdinalIgnoreCase))
+    //             {
+    //                 prop.SetValueConverter(conv);
+    //                 prop.SetColumnType("datetimeoffset");
+    //             }
+    //         }
+    //         else if (prop.ClrType == typeof(DateTime?))
+    //         {
+    //             string? colType = null;
+    //             try { colType = prop.GetColumnType(tableId) ?? prop.GetColumnType(); } catch { colType = prop.GetColumnType(); }
+
+    //             if (string.IsNullOrEmpty(colType) || colType.Contains("datetimeoffset", StringComparison.OrdinalIgnoreCase))
+    //             {
+    //                 prop.SetValueConverter(convNullable);
+    //                 prop.SetColumnType("datetimeoffset");
+    //             }
+    //         }
+    //     }
+    // }
+
     }
 
     public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)

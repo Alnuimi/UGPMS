@@ -360,9 +360,9 @@ public class GraduationProject : AggregateRoot
     /// Legacy method - kept for backward compatibility
     /// </summary>
     [Obsolete("Use ProposeDiscussion instead. This method is kept for backward compatibility.")]
-    public void ScheduleDiscussion(DateTime discussionDate, Guid chairpersonId, IEnumerable<Guid> memberIds)
+    public void ScheduleDiscussion(DateTimeOffset discussionDate, Guid chairpersonId, IEnumerable<Guid> memberIds)
     {
-        if (discussionDate < DateTime.UtcNow)
+        if (discussionDate < DateTimeOffset.UtcNow)
             throw new ArgumentException("Discussion date cannot be in the past", nameof(discussionDate));
 
         if (Status != ProjectStatus.InProgress && Status != ProjectStatus.Defended)
@@ -396,13 +396,13 @@ public class GraduationProject : AggregateRoot
     /// Propose a discussion (creates new committee with Proposed status)
     /// </summary>
     public void ProposeDiscussion(
-        DateTime discussionDate,
+        DateTimeOffset discussionDate,
         Guid chairpersonId,
         IEnumerable<Guid> memberIds,
         Guid? roomId = null,
         Guid? proposedBy = null)
     {
-        if (discussionDate < DateTime.UtcNow)
+        if (discussionDate < DateTimeOffset.UtcNow)
             throw new ArgumentException("Discussion date cannot be in the past", nameof(discussionDate));
 
         if (Status != ProjectStatus.InProgress && Status != ProjectStatus.Defended)
@@ -443,7 +443,7 @@ public class GraduationProject : AggregateRoot
     /// </summary>
     public void RaiseDiscussionProposedEvents(
         Guid committeeId,
-        DateTime discussionDate,
+        DateTimeOffset discussionDate,
         Guid chairpersonId,
         List<Guid> memberIds,
         Guid? roomId,
@@ -476,8 +476,8 @@ public class GraduationProject : AggregateRoot
             Id,
             discussionId,
             approvedBy,
-            committee.ApprovedAt!.Value,
-            committee.ScheduledDate!.Value));
+            committee.ApprovedAt?? DateTimeOffset.UtcNow,
+            committee.ScheduledDate?? DateTimeOffset.UtcNow));
 
         MarkAsUpdated();
     }
@@ -488,7 +488,7 @@ public class GraduationProject : AggregateRoot
     public void ChangeDiscussion(
         Guid discussionId,
         Guid changedBy,
-        DateTime? newDate = null,
+        DateTimeOffset? newDate = null,
         Guid? newChairpersonId = null,
         IEnumerable<Guid>? newMemberIds = null,
         Guid? newRoomId = null,

@@ -150,6 +150,10 @@ internal sealed class ScheduleDiscussionCommandHandler : IRequestHandler<Schedul
                 "The project must be in progress or defended status to schedule a discussion."
             ));
         }
+        catch(Exception ex)
+        {
+            throw;
+        }
     }
 }
 

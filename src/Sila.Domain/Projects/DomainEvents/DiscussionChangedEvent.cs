@@ -9,8 +9,8 @@ public class DiscussionChangedEvent : IDomainEvent
 {
     public Guid ProjectId { get; }
     public Guid DiscussionId { get; }
-    public DateTime? OldDate { get; }
-    public DateTime? NewDate { get; }
+    public DateTimeOffset? OldDate { get; }
+    public DateTimeOffset? NewDate { get; }
     public Guid? OldRoomId { get; }
     public Guid? NewRoomId { get; }
     public Guid ChangedBy { get; }
@@ -20,8 +20,8 @@ public class DiscussionChangedEvent : IDomainEvent
     public DiscussionChangedEvent(
         Guid projectId,
         Guid discussionId,
-        DateTime? oldDate,
-        DateTime? newDate,
+        DateTimeOffset? oldDate,
+        DateTimeOffset? newDate,
         Guid? oldRoomId,
         Guid? newRoomId,
         Guid changedBy,

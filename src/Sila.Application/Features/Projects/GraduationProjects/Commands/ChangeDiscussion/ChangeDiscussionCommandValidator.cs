@@ -15,10 +15,13 @@ public class ChangeDiscussionCommandValidator : AbstractValidator<ChangeDiscussi
         RuleFor(x => x.ChangedBy)
             .NotEmpty().WithMessage("Changed by user ID is required.");
 
+        RuleFor(x => x.Reason)
+            .NotEmpty().WithMessage("Reason is required.");
+
         When(x => x.NewDate.HasValue, () =>
         {
             RuleFor(x => x.NewDate!.Value)
-                .Must(date => date > DateTime.UtcNow)
+                .Must(date => date > DateTimeOffset.UtcNow)
                 .WithMessage("New discussion date must be in the future.");
         });
 

@@ -689,8 +689,8 @@ namespace Sila.Infrastructure.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<DateTime?>("ApprovedAt")
-                        .HasColumnType("datetime2");
+                    b.Property<DateTimeOffset?>("ApprovedAt")
+                        .HasColumnType("datetimeoffset");
 
                     b.Property<Guid?>("ApprovedBy")
                         .HasColumnType("uniqueidentifier");
@@ -702,8 +702,8 @@ namespace Sila.Infrastructure.Migrations
                     b.Property<Guid>("ChairpersonId")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<DateTime?>("ChangedAt")
-                        .HasColumnType("datetime2");
+                    b.Property<DateTimeOffset?>("ChangedAt")
+                        .HasColumnType("datetimeoffset");
 
                     b.Property<Guid?>("ChangedBy")
                         .HasColumnType("uniqueidentifier");
@@ -725,8 +725,8 @@ namespace Sila.Infrastructure.Migrations
                     b.Property<Guid?>("RoomId")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<DateTime?>("ScheduledDate")
-                        .HasColumnType("datetime2");
+                    b.Property<DateTimeOffset?>("ScheduledDate")
+                        .HasColumnType("datetimeoffset");
 
                     b.Property<string>("Status")
                         .IsRequired()

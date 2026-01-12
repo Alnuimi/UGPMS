@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Sila.Application.Common.Clock;
 using Sila.Domain.Projects.Entities;
 using Sila.Domain.Projects.Repositories;
 using Sila.Infrastructure.Persistence;
@@ -9,11 +10,13 @@ internal sealed class GraduationProjectRepository :
     IGraduationProjectRepository
 {
     private readonly ApplicationDbContext _context;
+    private readonly IDateTimeProvider _dateTimeProvider;
 
-    public GraduationProjectRepository(ApplicationDbContext context)
+    public GraduationProjectRepository(ApplicationDbContext context, IDateTimeProvider dateTimeProvider)
        
     {
         _context = context;
+        _dateTimeProvider = dateTimeProvider;
     }
     
    
@@ -234,7 +237,7 @@ internal sealed class GraduationProjectRepository :
         int daysUntilDiscussion, 
         CancellationToken cancellationToken = default)
     {
-        var targetDate = DateTime.UtcNow.Date.AddDays(daysUntilDiscussion);
+        var targetDate = _dateTimeProvider.UtcNowOffSet.Date.AddDays(daysUntilDiscussion);
         var nextDay = targetDate.AddDays(1);
 
         // Load all committees with scheduled dates first (to avoid Value Object translation issues)

@@ -9,7 +9,7 @@ public class DiscussionProposedEvent : IDomainEvent
 {
     public Guid ProjectId { get; }
     public Guid DiscussionId { get; }
-    public DateTime ProposedDate { get; }
+    public DateTimeOffset ProposedDate { get; }
     public Guid ChairpersonId { get; }
     public List<Guid> MemberIds { get; }
     public Guid? RoomId { get; }
@@ -19,7 +19,7 @@ public class DiscussionProposedEvent : IDomainEvent
     public DiscussionProposedEvent(
         Guid projectId,
         Guid discussionId,
-        DateTime proposedDate,
+        DateTimeOffset proposedDate,
         Guid chairpersonId,
         List<Guid> memberIds,
         Guid? roomId,

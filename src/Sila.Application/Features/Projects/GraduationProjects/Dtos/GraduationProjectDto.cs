@@ -34,7 +34,7 @@ public class DiscussionCommitteeDto
     public string? ChairpersonName { get; set; }
     public List<string> MemberIds { get; set; } = new();
     public List<string>? MemberNames { get; set; }
-    public DateTime? ScheduledDate { get; set; }
+    public DateTimeOffset? ScheduledDate { get; set; }
     public string Status { get; set; } = string.Empty;
     public Guid? RoomId { get; set; }
     public string? RoomName { get; set; }
@@ -42,10 +42,10 @@ public class DiscussionCommitteeDto
     public string? ProposedByName { get; set; }
     public Guid? ApprovedBy { get; set; }
     public string? ApprovedByName { get; set; }
-    public DateTime? ApprovedAt { get; set; }
+    public DateTimeOffset? ApprovedAt { get; set; }
     public string? CancellationReason { get; set; }
     public Guid? ChangedBy { get; set; }
     public string? ChangedByName { get; set; }
-    public DateTime? ChangedAt { get; set; }
+    public DateTimeOffset? ChangedAt { get; set; }
 }
 

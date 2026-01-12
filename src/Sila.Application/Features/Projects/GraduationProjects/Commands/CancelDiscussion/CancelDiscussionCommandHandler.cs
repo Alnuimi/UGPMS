@@ -117,6 +117,10 @@ internal sealed class CancelDiscussionCommandHandler : IRequestHandler<CancelDis
                 "The discussion cannot be cancelled in its current status."
             ));
         }
+        catch(Exception ex)
+        {
+            throw;
+        }
     }
 }
 
