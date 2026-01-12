@@ -14,7 +14,7 @@ export interface DeliverableEvaluationDto {
   deliverableId: string
   evaluatedBy: string
   evaluatedByName?: string
-  status: 'Approved' | 'Rejected' | 'RevisionRequested'
+  status: 'Approved' | 'Rejected' | 'RevisionRequested' 
   score?: number
   comments: string
   evaluationDate: string

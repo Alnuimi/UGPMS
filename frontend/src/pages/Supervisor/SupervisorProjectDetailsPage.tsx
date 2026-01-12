@@ -15,7 +15,8 @@ import {
   Star, ExternalLink, X, TrendingUp, Search,
   Filter, CheckCircle2, XCircle, RefreshCw,
   ChevronDown, ChevronUp,
-  Edit
+  Edit,
+  BookLockIcon
 } from 'lucide-react'
 import { useTranslation } from '../../i18n/useTranslation'
 import { useState, useMemo } from 'react'
@@ -530,8 +531,8 @@ export default function SupervisorProjectDetailsPage() {
                   
                   {tab.id === 'all' && <AllDeliverablesTab deliverables={filteredDeliverables} searchQuery={searchQuery} onSearchChange={setSearchQuery} filter={deliverableFilter} onFilterChange={setDeliverableFilter} onEvaluate={handleEvaluateClick} isLoading={isLoadingDeliverables} t={t} dir={dir} getTypeLabel={getTypeLabel} />}
                   {/* {tab.id === 'reject' && <EvaluationDrawer deliverables={filteredDeliverables} searchQuery={searchQuery} onSearchChange={setSearchQuery} filter={deliverableFilter} onFilterChange={setDeliverableFilter} onEvaluate={handleEvaluateClick} isLoading={isLoadingDeliverables} t={t} dir={dir} getTypeLabel={getTypeLabel} />} */}
-                  {tab.id === 'reject' && <ReviewQueueTab deliverables={rejectedDeliverables} onEvaluate={handleEvaluateClick} t={t} dir={dir} getTypeLabel={getTypeLabel} />}
-                  {tab.id === 'requestChanges' && <ReviewQueueTab deliverables={requestChangeDeliverables} onEvaluate={handleEvaluateClick} t={t} dir={dir} getTypeLabel={getTypeLabel} />}
+                  {tab.id === 'reject' && <RejectTab deliverables={rejectedDeliverables} onEvaluate={handleEvaluateClick} t={t} dir={dir} getTypeLabel={getTypeLabel} />}
+                  {tab.id === 'requestChanges' && <RequestChangeTab deliverables={requestChangeDeliverables} onEvaluate={handleEvaluateClick} t={t} dir={dir} getTypeLabel={getTypeLabel} />}
                   {tab.id === 'team' && <TeamTab team={team} isLoading={isLoadingTeam} teamLeader={teamLeader} t={t} dir={dir} />}
                   {tab.id === 'project' && <ProjectInfoTab project={project} proposal={proposal} proposalStatusInfo={proposalStatusInfo} isLoadingProposal={isLoadingProposal} expandedDescriptions={expandedDescriptions} toggleDescription={toggleDescription} statusInfo={statusInfo} t={t} />}
                   {tab.id === 'project' && <ProjectInfoTab project={project} proposal={proposal} proposalStatusInfo={proposalStatusInfo} isLoadingProposal={isLoadingProposal} expandedDescriptions={expandedDescriptions} toggleDescription={toggleDescription} statusInfo={statusInfo} t={t} />}
@@ -548,10 +549,10 @@ export default function SupervisorProjectDetailsPage() {
           <ReviewQueueTab deliverables={pendingDeliverables} onEvaluate={handleEvaluateClick} t={t} dir={dir} getTypeLabel={getTypeLabel} />
         )}
          {activeTab === 'reject' && (
-          <ReviewQueueTab deliverables={rejectedDeliverables} onEvaluate={handleEvaluateClick} t={t} dir={dir} getTypeLabel={getTypeLabel} />
+          <RejectTab deliverables={rejectedDeliverables} onEvaluate={handleEvaluateClick} t={t} dir={dir} getTypeLabel={getTypeLabel} />
         )}
          {activeTab === 'requestChanges' && (
-          <ReviewQueueTab deliverables={requestChangeDeliverables} onEvaluate={handleEvaluateClick} t={t} dir={dir} getTypeLabel={getTypeLabel} />
+          <RequestChangeTab deliverables={requestChangeDeliverables} onEvaluate={handleEvaluateClick} t={t} dir={dir} getTypeLabel={getTypeLabel} />
         )}
         {activeTab === 'all' && (
           <AllDeliverablesTab deliverables={filteredDeliverables} searchQuery={searchQuery} onSearchChange={setSearchQuery} filter={deliverableFilter} onFilterChange={setDeliverableFilter} onEvaluate={handleEvaluateClick} isLoading={isLoadingDeliverables} t={t} dir={dir} getTypeLabel={getTypeLabel} />
@@ -660,6 +661,7 @@ function ReviewQueueTab({
                 </span>
                 <span className="px-2 py-1 rounded-full text-xs font-semibold" style={{ backgroundColor: 'var(--color-warning)', color: 'white' }}>
                   {t('supervisor.dashboard.reviewQueue.pending') || 'معلق'}
+                 
                 </span>
               </div>
             </div>
@@ -732,6 +734,300 @@ function ReviewQueueTab({
                   >
                     <Star className="w-4 h-4" />
                     <span>{t('supervisor.dashboard.reviewQueue.evaluateNow') || 'تقييم الآن'}</span>
+                  </button>
+                </>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+function RejectTab({
+  deliverables,
+  onEvaluate,
+  t,
+  dir,
+  getTypeLabel
+}: {
+  deliverables: DeliverableDto[]
+  onEvaluate: (deliverable: DeliverableDto) => void
+  t: any
+  dir: string
+  getTypeLabel: (type: string) => string
+}) {
+  const isRTL = dir === 'rtl'
+  if (deliverables.length === 0) {
+    return (
+      <div className="card rounded-lg p-12 text-center border" style={{ borderColor: 'var(--color-border)' }}>
+        <CheckCircle2 className="w-16 h-16 mx-auto mb-4" style={{ color: 'var(--color-success)' }} />
+        <h3 className="text-xl font-bold mb-2" style={{ color: 'var(--color-text)' }}>{t('supervisor.dashboard.reject.empty') }</h3>
+        <p style={{ color: 'var(--color-muted)' }}>{t('supervisor.dashboard.reject.emptyDescription') }</p>
+      </div>
+    )
+  }
+
+  return (
+    <div className="card rounded-lg p-6 border" style={{ borderColor: 'var(--color-border)' }}>
+      <div className="flex items-center justify-between mb-6">
+        <div>
+          <h2 className="text-xl font-bold" style={{ color: 'var(--color-text)' }}>{t('supervisor.dashboard.reject.title') }</h2>
+          <p className="text-sm mt-1" style={{ color: 'var(--color-muted)' }}>{t('supervisor.dashboard.reject.description')}</p>
+        </div>
+        <span className="px-3 py-1 rounded-full text-sm font-semibold" style={{ backgroundColor: 'var(--color-danger)', color: 'white' }}>
+          {deliverables.length} {t('supervisor.dashboard.reject.pending')}
+        </span>
+      </div>
+
+      <div className="space-y-4">
+        {deliverables.map((deliverable) => (
+          <div 
+            key={deliverable.id} 
+            className="border-2 rounded-lg p-4 transition-all" 
+            style={{ 
+              backgroundColor: 'var(--color-surface)', 
+              borderColor: 'var(--color-danger)'
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.backgroundColor = 'var(--color-surface-2)'
+              e.currentTarget.style.boxShadow = 'var(--shadow-md)'
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.backgroundColor = 'var(--color-surface)'
+              e.currentTarget.style.boxShadow = 'none'
+            }}
+          >
+            <div className={`flex items-start justify-between gap-4 mb-3 ${isRTL ? 'flex-row-reverse' : ''}`}>
+              <div className="flex-1">
+                <h4 className="text-base font-bold mb-1" style={{ color: 'var(--color-text)' }}>{deliverable.title}</h4>
+                {deliverable.description && (
+                  <p className="text-sm line-clamp-2" style={{ color: 'var(--color-muted)' }}>{deliverable.description}</p>
+                )}
+              </div>
+              <div className={`flex items-center gap-2 flex-shrink-0 ${isRTL ? 'flex-row-reverse' : ''}`}>
+                <span className="px-2 py-1 rounded-full text-xs font-semibold" style={{ backgroundColor: 'var(--color-primary-soft)', color: 'var(--color-primary-dark)' }}>
+                  {getTypeLabel(deliverable.type)}
+                </span>
+                <span className="px-2 py-1 rounded-full text-xs font-semibold" style={{ backgroundColor: 'var(--color-danger)', color: 'white' }}>
+                  {t('supervisor.dashboard.reject.pending')}
+                  
+                </span>
+              </div>
+            </div>
+            
+            <div className={`flex items-center justify-between text-xs mb-3 ${isRTL ? 'flex-row-reverse' : ''}`} style={{ color: 'var(--color-muted)' }}>
+              <span>{t('supervisor.dashboard.reject.submitted')}: {new Date(deliverable.submittedDate).toLocaleDateString('ar-SA')}</span>
+            </div>
+
+            <div className={`flex items-center gap-2 pt-3 border-t ${isRTL ? 'flex-row-reverse' : ''}`} style={{ borderColor: 'var(--color-danger)' }}>
+              {isRTL ? (
+                <>
+                  <button
+                    disabled
+                    onClick={() => onEvaluate(deliverable)}
+                    className="flex items-center gap-2 px-4 py-2 text-sm text-white rounded-lg transition-colors font-semibold flex-row-reverse"
+                    style={{ backgroundColor: 'var(--color-warning)' }}
+                   
+                  >
+                    <span>{t('supervisor.dashboard.reject.evaluateNow')}</span>
+                    <X className="w-4 h-4" />
+                  </button>
+                  <a
+                    href={deliverable.fileLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-2 px-4 py-2 text-sm border rounded-lg transition-colors btn-secondary flex-row-reverse"
+                  >
+                    <span>{t('supervisor.dashboard.reject.viewFile')}</span>
+                    <ExternalLink className="w-4 h-4" />
+                  </a>
+                </>
+              ) : (
+                <>
+                  <a
+                    href={deliverable.fileLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-2 px-4 py-2 text-sm border rounded-lg transition-colors font-medium"
+                    style={{ 
+                      backgroundColor: 'var(--color-primary-soft)', 
+                      color: 'var(--color-primary-dark)',
+                      borderColor: 'var(--color-primary)'
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.backgroundColor = 'var(--color-primary-soft)'
+                      e.currentTarget.style.opacity = '0.9'
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.backgroundColor = 'var(--color-primary-soft)'
+                      e.currentTarget.style.opacity = '1'
+                    }}
+                  >
+                    <ExternalLink className="w-4 h-4" style={{ color: 'var(--color-primary-dark)' }} />
+                    <span>{t('supervisor.dashboard.reject.viewFile')}</span>
+                  </a>
+                  <button
+                    onClick={() => onEvaluate(deliverable)}
+                    className="flex items-center gap-2 px-4 py-2 text-sm text-white rounded-lg transition-colors font-semibold"
+                    style={{ backgroundColor: 'var(--color-primary)' }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.backgroundColor = 'var(--color-primary-dark)'
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.backgroundColor = 'var(--color-primary)'
+                    }}
+                  >
+                    <Star className="w-4 h-4" />
+                    <span>{t('supervisor.dashboard.reject.evaluateNow')}</span>
+                  </button>
+                </>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+function RequestChangeTab({
+  deliverables,
+  onEvaluate,
+  t,
+  dir,
+  getTypeLabel
+}: {
+  deliverables: DeliverableDto[]
+  onEvaluate: (deliverable: DeliverableDto) => void
+  t: any
+  dir: string
+  getTypeLabel: (type: string) => string
+}) {
+  const isRTL = dir === 'rtl'
+  if (deliverables.length === 0) {
+    return (
+      <div className="card rounded-lg p-12 text-center border" style={{ borderColor: 'var(--color-border)' }}>
+        <CheckCircle2 className="w-16 h-16 mx-auto mb-4" style={{ color: 'var(--color-success)' }} />
+        <h3 className="text-xl font-bold mb-2" style={{ color: 'var(--color-text)' }}>{t('supervisor.dashboard.requestChange.empty') }</h3>
+        <p style={{ color: 'var(--color-muted)' }}>{t('supervisor.dashboard.requestChange.emptyDescription') }</p>
+      </div>
+    )
+  }
+
+  return (
+    <div className="card rounded-lg p-6 border" style={{ borderColor: 'var(--color-border)' }}>
+      <div className="flex items-center justify-between mb-6">
+        <div>
+          <h2 className="text-xl font-bold" style={{ color: 'var(--color-text)' }}>{t('supervisor.dashboard.requestChange.title') }</h2>
+          <p className="text-sm mt-1" style={{ color: 'var(--color-muted)' }}>{t('supervisor.dashboard.requestChange.description')}</p>
+        </div>
+        <span className="px-3 py-1 rounded-full text-sm font-semibold" style={{ backgroundColor: 'var(--color-danger)', color: 'white' }}>
+          {deliverables.length} {t('supervisor.dashboard.requestChange.pending')}
+        </span>
+      </div>
+
+      <div className="space-y-4">
+        {deliverables.map((deliverable) => (
+          <div 
+            key={deliverable.id} 
+            className="border-2 rounded-lg p-4 transition-all" 
+            style={{ 
+              backgroundColor: 'var(--color-surface)', 
+              borderColor: 'var(--color-danger)'
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.backgroundColor = 'var(--color-surface-2)'
+              e.currentTarget.style.boxShadow = 'var(--shadow-md)'
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.backgroundColor = 'var(--color-surface)'
+              e.currentTarget.style.boxShadow = 'none'
+            }}
+          >
+            <div className={`flex items-start justify-between gap-4 mb-3 ${isRTL ? 'flex-row-reverse' : ''}`}>
+              <div className="flex-1">
+                <h4 className="text-base font-bold mb-1" style={{ color: 'var(--color-text)' }}>{deliverable.title}</h4>
+                {deliverable.description && (
+                  <p className="text-sm line-clamp-2" style={{ color: 'var(--color-muted)' }}>{deliverable.description}</p>
+                )}
+              </div>
+              <div className={`flex items-center gap-2 flex-shrink-0 ${isRTL ? 'flex-row-reverse' : ''}`}>
+                <span className="px-2 py-1 rounded-full text-xs font-semibold" style={{ backgroundColor: 'var(--color-primary-soft)', color: 'var(--color-primary-dark)' }}>
+                  {getTypeLabel(deliverable.type)}
+                </span>
+                <span className="px-2 py-1 rounded-full text-xs font-semibold" style={{ backgroundColor: 'var(--color-danger)', color: 'white' }}>
+                  {t('supervisor.dashboard.requestChange.pending')}
+                  
+                </span>
+              </div>
+            </div>
+            
+            <div className={`flex items-center justify-between text-xs mb-3 ${isRTL ? 'flex-row-reverse' : ''}`} style={{ color: 'var(--color-muted)' }}>
+              <span>{t('supervisor.dashboard.requestChange.submitted')}: {new Date(deliverable.submittedDate).toLocaleDateString('ar-SA')}</span>
+            </div>
+
+            <div className={`flex items-center gap-2 pt-3 border-t ${isRTL ? 'flex-row-reverse' : ''}`} style={{ borderColor: 'var(--color-danger)' }}>
+              {isRTL ? (
+                <>
+                  <button
+                    disabled
+                    onClick={() => onEvaluate(deliverable)}
+                    className="flex items-center gap-2 px-4 py-2 text-sm text-white rounded-lg transition-colors font-semibold flex-row-reverse"
+                    style={{ backgroundColor: 'var(--color-warning)' }}
+                   
+                  >
+                    <span>{t('supervisor.dashboard.requestChange.evaluateNow')}</span>
+                    <X className="w-4 h-4" />
+                  </button>
+                  <a
+                    href={deliverable.fileLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-2 px-4 py-2 text-sm border rounded-lg transition-colors btn-secondary flex-row-reverse"
+                  >
+                    <span>{t('supervisor.dashboard.requestChange.viewFile')}</span>
+                    <ExternalLink className="w-4 h-4" />
+                  </a>
+                </>
+              ) : (
+                <>
+                  <a
+                    href={deliverable.fileLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-2 px-4 py-2 text-sm border rounded-lg transition-colors font-medium"
+                    style={{ 
+                      backgroundColor: 'var(--color-primary-soft)', 
+                      color: 'var(--color-primary-dark)',
+                      borderColor: 'var(--color-primary)'
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.backgroundColor = 'var(--color-primary-soft)'
+                      e.currentTarget.style.opacity = '0.9'
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.backgroundColor = 'var(--color-primary-soft)'
+                      e.currentTarget.style.opacity = '1'
+                    }}
+                  >
+                    <ExternalLink className="w-4 h-4" style={{ color: 'var(--color-primary-dark)' }} />
+                    <span>{t('supervisor.dashboard.requestChange.viewFile')}</span>
+                  </a>
+                  <button
+                    onClick={() => onEvaluate(deliverable)}
+                    className="flex items-center gap-2 px-4 py-2 text-sm text-white rounded-lg transition-colors font-semibold"
+                    style={{ backgroundColor: 'var(--color-primary)' }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.backgroundColor = 'var(--color-primary-dark)'
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.backgroundColor = 'var(--color-primary)'
+                    }}
+                  >
+                    <Star className="w-4 h-4" />
+                    <span>{t('supervisor.dashboard.requestChange.evaluateNow')}</span>
                   </button>
                 </>
               )}
@@ -884,9 +1180,15 @@ function AllDeliverablesTab({
                       {t('supervisor.dashboard.allDeliverables.evaluated') || 'تم التقييم'}
                     </span>
                   ) : (
+                    isReject ? (
+                       <span className="px-2 py-1 rounded-full text-xs font-semibold" style={{ backgroundColor: 'var(--color-warning)', color: 'white' }}>
+                      {t('supervisor.dashboard.allDeliverables.reject') || 'بانتظار التقييم'}
+                    </span>
+                    ):(
                     <span className="px-2 py-1 rounded-full text-xs font-semibold" style={{ backgroundColor: 'var(--color-warning)', color: 'white' }}>
                       {t('supervisor.dashboard.allDeliverables.pending') || 'بانتظار التقييم'}
                     </span>
+                    )
                   )}
                 </div>
               </div>

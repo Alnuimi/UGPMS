@@ -393,7 +393,10 @@ public class GraduationProjectsController : ControllerBase
 
         // Extract ChangedBy from JWT token
         var staffIdClaim = User.FindFirst("StaffId")?.Value;
-        if (string.IsNullOrWhiteSpace(staffIdClaim) || !Guid.TryParse(staffIdClaim, out var staffId))
+        var studentIdClaim = User.FindFirst("StudentId")?.Value;
+
+        if ((string.IsNullOrWhiteSpace(staffIdClaim) || !Guid.TryParse(staffIdClaim, out var staffId) )&& 
+        (string.IsNullOrWhiteSpace(studentIdClaim) || !Guid.TryParse(studentIdClaim, out  staffId)))
         {
             return Unauthorized(new { message = "Staff ID not found in token." });
         }
