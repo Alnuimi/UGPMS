@@ -40,7 +40,7 @@ public sealed class VerificationCodeRequestedEventHandler
             UserId = notification.UserId,
             Email = notification.Email,
             Code = code,
-            CreatedAtUtc = _dateTimeProvider.UtcNow
+            CreatedAtUtc = _dateTimeProvider.UtcNowOffSet
         };
         
         var ttl = TimeSpan.FromMinutes(10);

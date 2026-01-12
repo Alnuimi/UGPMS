@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Sila.Application.Common.Clock;
 using Sila.Domain.Projects.Entities;
 using Sila.Domain.Projects.Repositories;
 using Sila.Infrastructure.Persistence;
@@ -12,10 +13,11 @@ namespace Sila.Infrastructure.Persistence.Repositories;
 internal sealed class RoomRepository : IRoomRepository
 {
     private readonly ApplicationDbContext _context;
-
-    public RoomRepository(ApplicationDbContext context)
+    private IDateTimeProvider _dateTimeProvider;
+    public RoomRepository(ApplicationDbContext context, IDateTimeProvider dateTimeProvider)
     {
         _context = context;
+        _dateTimeProvider = dateTimeProvider;
     }
 
     public async Task<Room?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
@@ -92,7 +94,7 @@ internal sealed class RoomRepository : IRoomRepository
                 // Allow 2-hour buffer (discussions typically last 1-2 hours)
                 var scheduledDateTime = dc.ScheduledDate!.Value;
                 // Ensure both dates are in the same timezone for comparison
-                var scheduledLocal = scheduledDateTime.Kind == DateTimeKind.Utc 
+                var scheduledLocal = scheduledDateTime == _dateTimeProvider.UtcNowOffSet
                     ? scheduledDateTime.ToLocalTime() 
                     : scheduledDateTime;
                 var timeDifference = Math.Abs((scheduledLocal - localDateTime).TotalHours);
@@ -121,7 +123,7 @@ internal sealed class RoomRepository : IRoomRepository
             .ToListAsync(cancellationToken);
     }
 
-    public async Task<bool> IsRoomAvailableAsync(Guid roomId, DateTime dateTime, CancellationToken cancellationToken = default)
+    public async Task<bool> IsRoomAvailableAsync(Guid roomId, DateTimeOffset dateTime, CancellationToken cancellationToken = default)
     {
         var room = await _context.Rooms
             .AsNoTracking()
@@ -131,9 +133,9 @@ internal sealed class RoomRepository : IRoomRepository
             return false;
 
         // Ensure we work with local time (not UTC) for time comparisons
-        var localDateTime = dateTime.Kind == DateTimeKind.Utc 
-            ? dateTime.ToLocalTime() 
-            : dateTime;
+        var localDateTime =dateTime.DateTime;
+            // ? dateTime.ToLocalTime() 
+            // : dateTime;
 
         // Check if room is available at the specified time
         if (!room.IsAvailableAt(localDateTime))
@@ -156,10 +158,10 @@ internal sealed class RoomRepository : IRoomRepository
             .Any(dc =>
             {
                 var scheduledDateTime = dc.ScheduledDate!.Value;
-                var scheduledLocal = scheduledDateTime.Kind == DateTimeKind.Utc 
-                    ? scheduledDateTime.ToLocalTime() 
-                    : scheduledDateTime;
-                var timeDifference = Math.Abs((scheduledLocal - localDateTime).TotalHours);
+                // var scheduledLocal = scheduledDateTime ==  
+                //     ? scheduledDateTime.ToLocalTime() 
+                //     : scheduledDateTime;
+                var timeDifference = Math.Abs((scheduledDateTime - dateTime).TotalHours);
                 return timeDifference < 2; // If within 2 hours, consider it a conflict
             });
 

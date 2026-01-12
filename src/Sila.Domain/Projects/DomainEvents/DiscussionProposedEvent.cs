@@ -9,17 +9,17 @@ public class DiscussionProposedEvent : IDomainEvent
 {
     public Guid ProjectId { get; }
     public Guid DiscussionId { get; }
-    public DateTime ProposedDate { get; }
+    public DateTimeOffset ProposedDate { get; }
     public Guid ChairpersonId { get; }
     public List<Guid> MemberIds { get; }
     public Guid? RoomId { get; }
     public Guid ProposedBy { get; }
-    public DateTime OccurredOn { get; }
+    public DateTimeOffset OccurredOn { get; }
 
     public DiscussionProposedEvent(
         Guid projectId,
         Guid discussionId,
-        DateTime proposedDate,
+        DateTimeOffset proposedDate,
         Guid chairpersonId,
         List<Guid> memberIds,
         Guid? roomId,
@@ -32,7 +32,7 @@ public class DiscussionProposedEvent : IDomainEvent
         MemberIds = memberIds ?? new List<Guid>();
         RoomId = roomId;
         ProposedBy = proposedBy;
-        OccurredOn = DateTime.UtcNow;
+        OccurredOn = DateTimeOffset.UtcNow;
     }
 }
 

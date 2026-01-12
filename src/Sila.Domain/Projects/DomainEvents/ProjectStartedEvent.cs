@@ -11,16 +11,16 @@ public class ProjectStartedEvent : IDomainEvent
     public string ProjectTitle { get; }
     public Guid TeamId { get; }
     public Guid SupervisorStaffId { get; }
-    public DateTime StartedDate { get; }
-    public DateTime OccurredOn { get; }
+    public DateTimeOffset StartedDate { get; }
+    public DateTimeOffset OccurredOn { get; }
 
     public ProjectStartedEvent(
         Guid projectId,
         string projectTitle,
         Guid teamId,
         Guid supervisorStaffId,
-        DateTime startedDate,
-        DateTime occurredOn)
+        DateTimeOffset startedDate,
+        DateTimeOffset occurredOn)
     {
         ProjectId = projectId;
         ProjectTitle = projectTitle;

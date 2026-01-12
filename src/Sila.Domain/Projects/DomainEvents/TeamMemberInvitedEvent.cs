@@ -10,13 +10,13 @@ public class TeamMemberInvitedEvent : IDomainEvent
     public Guid TeamId { get; }
     public Guid LeaderId { get; }
     public Guid InvitedStudentId { get; }
-    public DateTime OccurredOn { get; }
+    public DateTimeOffset OccurredOn { get; }
 
     public TeamMemberInvitedEvent(
         Guid teamId,
         Guid leaderId,
         Guid invitedStudentId,
-        DateTime occurredOn)
+        DateTimeOffset occurredOn)
     {
         TeamId = teamId;
         LeaderId = leaderId;

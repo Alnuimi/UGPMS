@@ -17,7 +17,7 @@ public class Deliverable : AggregateRoot
     public string Description { get; private set; }
     public DeliverableType Type { get; private set; }
     public string FileLink { get; private set; }
-    public DateTime SubmittedDate { get; private set; }
+    public DateTimeOffset SubmittedDate { get; private set; }
 
     public IReadOnlyCollection<DeliverableEvaluation> Evaluations => _evaluations.AsReadOnly();
 
@@ -53,7 +53,7 @@ public class Deliverable : AggregateRoot
         Description = description;
         Type = type;
         FileLink = fileLink;
-        SubmittedDate = DateTime.UtcNow;
+        SubmittedDate = DateTimeOffset.UtcNow;
 
         // Raise domain event for new submission
         AddDomainEvent(new DeliverableSubmittedEvent(
@@ -64,7 +64,7 @@ public class Deliverable : AggregateRoot
     }
 
     // Private constructor for EF Core reconstruction
-    private Deliverable(Guid id, Guid projectId, string title, string description, DeliverableType type, string fileLink, DateTime submittedDate) : base(id)
+    private Deliverable(Guid id, Guid projectId, string title, string description, DeliverableType type, string fileLink, DateTimeOffset submittedDate) : base(id)
     {
         if (projectId == Guid.Empty)
             throw new ArgumentException("Project ID cannot be empty", nameof(projectId));

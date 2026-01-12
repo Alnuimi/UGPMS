@@ -10,13 +10,13 @@ public class TeamCreatedEvent : IDomainEvent
     public Guid TeamId { get; }
     public Guid? LeaderId { get; }
     public string JoinLink { get; }
-    public DateTime OccurredOn { get; }
+    public DateTimeOffset OccurredOn { get; }
 
     public TeamCreatedEvent(
         Guid teamId,
         Guid? leaderId,
         string joinLink,
-        DateTime occurredOn)
+        DateTimeOffset occurredOn)
     {
         TeamId = teamId;
         LeaderId = leaderId;

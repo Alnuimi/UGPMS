@@ -10,6 +10,7 @@ using Sila.Domain.Projects.Entities;
 using Sila.Domain.Projects.DomainEvents;
 using Sila.Domain.Projects.ValueObjects;
 using Sila.Domain.SharedKernel;
+using Sila.Application.Common.Clock;
 
 namespace Sila.Application.Features.Projects.GraduationProjects.Commands.ProposeDiscussion;
 
@@ -25,6 +26,7 @@ internal sealed class ProposeDiscussionCommandHandler : IRequestHandler<ProposeD
     private readonly IDepartmentRepository _departmentRepository;
     private readonly IStudentRepository _studentRepository;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly IDateTimeProvider _dateTimeProvider;
 
     public ProposeDiscussionCommandHandler(
         IGraduationProjectRepository projectRepository,
@@ -36,7 +38,9 @@ internal sealed class ProposeDiscussionCommandHandler : IRequestHandler<ProposeD
         INotificationService notificationService,
         IDepartmentRepository departmentRepository,
         IStudentRepository studentRepository,
-        IUnitOfWork unitOfWork)
+        IUnitOfWork unitOfWork,
+         IDateTimeProvider dateTimeProvider)
+       
     {
         _projectRepository = projectRepository;
         _teamRepository = teamRepository;
@@ -48,6 +52,7 @@ internal sealed class ProposeDiscussionCommandHandler : IRequestHandler<ProposeD
         _departmentRepository = departmentRepository;
         _studentRepository = studentRepository;
         _unitOfWork = unitOfWork;
+        _dateTimeProvider = dateTimeProvider;
     }
 
     public async Task<Result<Unit>> Handle(ProposeDiscussionCommand request, CancellationToken cancellationToken)
@@ -81,7 +86,7 @@ internal sealed class ProposeDiscussionCommandHandler : IRequestHandler<ProposeD
             if (member == null)
             {
                 return Result.Failure<Unit>(Error.NotFound(
-                    "UniversityStaff.NotFound",
+                    "UniversityStaff.NotFoundMember",
                     $"Staff member with ID {memberId} not found.",
                     "One or more committee members do not exist in the system."
                 ));
@@ -303,11 +308,15 @@ internal sealed class ProposeDiscussionCommandHandler : IRequestHandler<ProposeD
                 "The project must be in progress or defended status to propose a discussion."
             ));
         }
+        catch(Exception ex)
+        {
+            throw;
+        }
     }
 
     private async Task NotifyDepartmentHeadAsync(
         GraduationProject project,
-        DateTime discussionDate,
+        DateTimeOffset discussionDate,
         CancellationToken cancellationToken)
     {
         try
@@ -391,7 +400,7 @@ internal sealed class ProposeDiscussionCommandHandler : IRequestHandler<ProposeD
 
     private async Task NotifySupervisorAsync(
         GraduationProject project,
-        DateTime discussionDate,
+        DateTimeOffset discussionDate,
         CancellationToken cancellationToken)
     {
         try

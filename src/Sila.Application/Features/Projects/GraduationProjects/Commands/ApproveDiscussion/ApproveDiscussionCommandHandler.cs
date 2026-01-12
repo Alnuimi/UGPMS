@@ -75,6 +75,10 @@ internal sealed class ApproveDiscussionCommandHandler : IRequestHandler<ApproveD
                 "The discussion cannot be approved in its current status."
             ));
         }
+        catch(Exception ex)
+        {
+            throw;
+        }
     }
 }
 

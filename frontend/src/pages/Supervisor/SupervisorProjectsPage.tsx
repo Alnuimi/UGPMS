@@ -254,7 +254,7 @@ export default function SupervisorProjectsPage() {
                     >
                       {t('supervisor.review') || 'مراجعة'}
                     </button>
-                  ) : project.status === 'InProgress' || project.status === 'Completed' ? (
+                  ) : project.status === 'InProgress' || project.status ==='ScheduledForDiscussion' || project.status === 'Completed' ? (
                     <button
                       onClick={() => navigate(`/supervisor/projects/${project.id}`)}
                       className="btn-secondary text-sm px-4 py-2"

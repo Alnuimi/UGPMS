@@ -11,14 +11,14 @@ public class TeamJoinRequestCreatedEvent : IDomainEvent
     public Guid RequestId { get; }
     public Guid StudentId { get; }
     public string RequestType { get; }
-    public DateTime OccurredOn { get; }
+    public DateTimeOffset OccurredOn { get; }
 
     public TeamJoinRequestCreatedEvent(
         Guid teamId,
         Guid requestId,
         Guid studentId,
         string requestType,
-        DateTime occurredOn)
+        DateTimeOffset occurredOn)
     {
         TeamId = teamId;
         RequestId = requestId;

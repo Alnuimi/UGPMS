@@ -215,7 +215,7 @@ internal sealed class DiscussionReminderJob : IJob
 
     private static (string title, string message) GetReminderContent(
         string projectTitle,
-        DateTime scheduledDate,
+        DateTimeOffset scheduledDate,
         int daysUntil)
     {
         var dateStr = scheduledDate.ToString("yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.GetCultureInfo("ar-SA"));

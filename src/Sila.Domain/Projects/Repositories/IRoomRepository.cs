@@ -37,7 +37,7 @@ public interface IRoomRepository
     /// Check if a room is available at a specific date and time
     /// This checks both room availability and if it's already reserved for another discussion
     /// </summary>
-    Task<bool> IsRoomAvailableAsync(Guid roomId, DateTime dateTime, CancellationToken cancellationToken = default);
+    Task<bool> IsRoomAvailableAsync(Guid roomId, DateTimeOffset dateTime, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Get rooms by IDs

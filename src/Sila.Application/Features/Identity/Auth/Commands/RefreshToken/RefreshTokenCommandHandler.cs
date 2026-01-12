@@ -4,6 +4,7 @@ using Sila.Domain.Common;
 using Sila.Domain.Identity.Repositories;
 using Sila.Domain.SharedKernel;
 using Microsoft.Extensions.Logging;
+using Sila.Application.Common.Clock;
 
 namespace Sila.Application.Features.Identity.Auth.Commands.RefreshToken;
 
@@ -15,6 +16,7 @@ internal sealed class RefreshTokenCommandHandler : IRequestHandler<RefreshTokenC
     private readonly IPermissionService _permissionService;
     private readonly IUnitOfWork _unitOfWork;
     private readonly ILogger<RefreshTokenCommandHandler> _logger;
+    private readonly IDateTimeProvider _dateTimeProvider;
 
     public RefreshTokenCommandHandler(
         IRefreshTokenRepository refreshTokenRepository,
@@ -22,7 +24,8 @@ internal sealed class RefreshTokenCommandHandler : IRequestHandler<RefreshTokenC
         IJwtService jwtService,
         IPermissionService permissionService,
         IUnitOfWork unitOfWork,
-        ILogger<RefreshTokenCommandHandler> logger)
+        ILogger<RefreshTokenCommandHandler> logger,
+        IDateTimeProvider dateTimeProvider)
     {
         _refreshTokenRepository = refreshTokenRepository;
         _userRepository = userRepository;
@@ -30,6 +33,7 @@ internal sealed class RefreshTokenCommandHandler : IRequestHandler<RefreshTokenC
         _permissionService = permissionService;
         _unitOfWork = unitOfWork;
         _logger = logger;
+        _dateTimeProvider = dateTimeProvider;
     }
 
     public async Task<Result<RefreshTokenResponse>> Handle(RefreshTokenCommand request, CancellationToken cancellationToken)
@@ -85,7 +89,7 @@ internal sealed class RefreshTokenCommandHandler : IRequestHandler<RefreshTokenC
         {
             AccessToken = accessToken,
             RefreshToken = newRefreshToken.Token,
-            AccessTokenExpiry = DateTime.UtcNow.AddMinutes(15),
+            AccessTokenExpiry = _dateTimeProvider.UtcNowOffSet.AddMinutes(15),
             RefreshTokenExpiry = newRefreshToken.ExpiryDate
         };
         

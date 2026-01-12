@@ -13,7 +13,7 @@ public class DeliverableEvaluation : BaseEntity
     public EvaluationStatus Status { get; private set; }
     public decimal? Score { get; private set; }
     public string? Comments { get; private set; }
-    public DateTime EvaluationDate { get; private set; }
+    public DateTimeOffset EvaluationDate { get; private set; }
 
     // Private constructor for EF Core
     private DeliverableEvaluation()
@@ -38,11 +38,11 @@ public class DeliverableEvaluation : BaseEntity
         Status = status;
         Score = score;
         Comments = comments;
-        EvaluationDate = DateTime.UtcNow;
+        EvaluationDate = DateTimeOffset.UtcNow;
     }
 
     // Private constructor for EF Core reconstruction
-    private DeliverableEvaluation(Guid id, Guid deliverableId, Guid evaluatedBy, EvaluationStatus status, decimal? score, string? comments, DateTime evaluationDate) : base(id)
+    private DeliverableEvaluation(Guid id, Guid deliverableId, Guid evaluatedBy, EvaluationStatus status, decimal? score, string? comments, DateTimeOffset evaluationDate) : base(id)
     {
         if (deliverableId == Guid.Empty)
             throw new ArgumentException("Deliverable ID cannot be empty", nameof(deliverableId));
@@ -69,7 +69,7 @@ public class DeliverableEvaluation : BaseEntity
     /// <summary>
     /// Factory method for EF Core reconstruction (internal use only)
     /// </summary>
-    internal static DeliverableEvaluation Reconstruct(Guid id, Guid deliverableId, Guid evaluatedBy, EvaluationStatus status, decimal? score, string? comments, DateTime evaluationDate)
+    internal static DeliverableEvaluation Reconstruct(Guid id, Guid deliverableId, Guid evaluatedBy, EvaluationStatus status, decimal? score, string? comments, DateTimeOffset evaluationDate)
     {
         return new DeliverableEvaluation(id, deliverableId, evaluatedBy, status, score, comments, evaluationDate);
     }

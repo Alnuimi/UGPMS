@@ -125,8 +125,8 @@
       "teams": "الفرق",
       "proposals": "المقترحات"
     },
-    "projects":{
-      "status":{
+    "projects": {
+      "status": {
         "Draft": "مسودة📝",
         "Submitted": "تم تقديمه📤",
         "UnderReview": "موافقة مبدائية⏳",
@@ -134,7 +134,7 @@
         "Rejected": "مرفوض❌",
         "InProgress": "🚀 جارٍ العمل عليه",
         "ScheduledForDiscussion": "مُقرر للمناقشة📅",
-        "Defended":  "تمت المناقشة🎓",
+        "Defended": "تمت المناقشة🎓",
         "Completed": "مكتمل🏆"
       },
       "statusWithPutIcon": {
@@ -148,7 +148,6 @@
         "Defended": "تمت مناقشة المشروع",
         "Completed": "تم إنجاز المشروع بالكامل"
       }
-
     },
     "recentProjects": "آخر المشاريع",
     "recentNotifications": "آخر الإشعارات",
@@ -264,8 +263,8 @@
     "timelineSteps": {
       "building": "التأسيس",
       "approvals": "الموافقات",
-      "implementation":"التنفيذ",
-      "discussion":"المناقشة",
+      "implementation": "التنفيذ",
+      "discussion": "المناقشة",
       "end": "الإنهاء",
       "defense": "المناقشة النهائية"
     },
@@ -840,6 +839,8 @@
       "tabs": {
         "review": "مراجعة التسليمات",
         "all": "التسليمات (الكل)",
+        "reject": "المرفوضة",
+        "requestChanges": "طلب تعديل",
         "team": "الفريق",
         "project": "معلومات المشروع"
       },
@@ -853,13 +854,36 @@
         "empty": "لا توجد تسليمات بانتظار المراجعة",
         "emptyDescription": "جميع التسليمات تم تقييمها"
       },
+      "reject": {
+        "title": "قائمة المراجعة",
+        "description": "التسليمات التي تم رفضها",
+        "pending": "مرفوض",
+        "submitted": "تم الرفع",
+        "viewFile": "عرض الملف",
+        "evaluateNow": "تم رفضه",
+        "empty": "لا توجد تسليمات تم رفضها",
+        "emptyDescription": "لا توجد تسليمات مرفوضة"
+      },
+      "requestChange": {
+        "title": "قائمة المراجعة",
+        "description": "التسليمات التي تم طلب تعديل عليها",
+        "pending": "غير مقبول",
+        "submitted": "تم الرفع",
+        "viewFile": "عرض الملف",
+        "evaluateNow": "غير مقبول",
+        "empty": "لا توجد تسليمات تم طلب تعديل عليها",
+        "emptyDescription": "لا توجد تسليمات غير مقبوله"
+      },
       "allDeliverables": {
         "searchPlaceholder": "بحث في التسليمات...",
         "filterAll": "الكل",
         "filterPending": "بانتظار التقييم",
         "filterEvaluated": "تم التقييم",
+        "fillterRejected": "تم الرفض",
+        "fillterEdited": "طلب تعديل",
         "evaluated": "تم التقييم",
         "pending": "بانتظار التقييم",
+        "reject": "مرفوض",
         "empty": "لا توجد تسليمات",
         "emptyDescription": "لم يتم تقديم أي تسليمات بعد"
       },
@@ -1005,6 +1029,7 @@
     },
     "modal": {
       "title": "تقديم تسليم جديد",
+      "resubmitTitle": "إعادة تقديم التسليم",
       "description": "نموذج لتقديم تسليم جديد للمشروع",
       "titleLabel": "عنوان التسليم",
       "titlePlaceholder": "مثال: التقرير الأولي للمشروع",
@@ -1765,15 +1790,191 @@
       "viewDetails": "عرض التفاصيل"
     },
     "change": {
+      "title": "تعديل موعد المناقشة",
+      "projectLabel": "المشروع",
+      "currentInfo": "المعلومات الحالية",
+      "newDateLabel": "التاريخ الجديد",
+      "newTimeLabel": "الوقت الجديد",
+      "newRoomLabel": "القاعة الجديدة",
+      "chooseRoom": "اختر قاعة (اختياري)",
+      "reasonLabel": "سبب التغيير",
+      "reasonPlaceholder": "أدخل سبب تغيير موعد المناقشة...",
+      "warningMessage": "سيتم إشعار جميع أعضاء اللجنة والفريق بهذا التغيير",
+      "confirmButton": "تأكيد التغيير",
       "success": "تم تغيير موعد المناقشة بنجاح",
-      "error": "حدث خطأ أثناء تغيير موعد المناقشة"
+      "error": "حدث خطأ أثناء تغيير موعد المناقشة",
+      "noChanges": "لا توجد تغييرات",
+      "reasonRequired": "يرجى إدخال سبب التغيير",
+      "noAvailableRooms": "لا توجد قاعات متاحة في هذا التاريخ والوقت",
+      "currentRoom": "الحالية"
     }
   },
-  "notifications":{
+  "notifications": {
     "title": "الإشعارات",
     "notRead": "إشعار غير مقروء",
     "notFoundNotRead": "لا توجد إشعارات غير مقروءة",
     "setAsRead": "تحديد كمقروء",
-    "notFound":"لا توجد إشعارات"
+    "notFound": "لا توجد إشعارات"
+  },
+  "messagesSystem": {
+    "projects": {
+      "graduationProjects": {
+        "command": {
+          "ProposeDiscussion": {
+            "GraduationProject": {
+              "NotFound": "مشروع التخرج المحدد غير موجود في النظام.",
+              "DeliverableNotEvaluation": "مشروع التخرج يتضمن تسليمات لم يتم تقييمها بعد."
+            },
+            "UniversityStaff": {
+              "NotFound": "رئيس اللجنة المحدد غير موجود في النظام",
+              "NotFoundMember": "أحد اعضاء المناقشة غير موجود في النظام"
+            },
+            "Room": {
+              "NotFound": "القاعة المحددة غير موجودة في النظام.",
+              "NotAvailable": "القاعة المختارة غير متاحة في التاريخ والوقت المحددين.",
+              "InsufficientCapacity": "القاعة المختارة لا تتسع لعدد كافٍ من الأشخاص (عدد الأشخاص الإجمالي)."
+            },
+            "ProposeDiscussion": {
+              "InvalidStatus": "لا يمكن اقتراح مناقشة للمشروع في هذه المرحلة ",
+              "AlreadyExists": "توجد بالفعل مقترح مناقشة لهذا المشروع. ",
+              "InvalidInput": "يرجى تقديم تفاصيل صحيحة عن المناقشة."
+            }
+          },
+          "ApproveDiscussion": {
+            "GraduationProject": {
+              "NotFound": "مشروع التخرج المحدد غير موجود في النظام."
+            },
+            "DiscussionCommittee": {
+              "NotFound": "لا توجد لجنة مناقشة محددة لهذا المشروع."
+            },
+            "ApproveDiscussion": {
+              "InvalidStatus": "لا يمكن تغيير المناقشة في وضعها الحالي."
+            }
+          },
+          "ApproveSupervision": {
+            "GraduationProject": {
+              "NotFound": "مشروع التخرج المحدد غير موجود في النظام."
+            },
+            "Supervisor": {
+              "NotProposed": "يجب اقتراح المشرف أولاً قبل الموافقة عليه, هذا المشرف غير مقترح."
+            }
+          },
+          "CancelDiscussion": {
+            "GraduationProject": {
+              "NotFound": "مشروع التخرج المحدد غير موجود في النظام."
+            },
+            "DiscussionCommittee": {
+              "NotFound": "لا توجد لجنة مناقشة محددة لهذا المشروع."
+            },
+            "CancelDiscussion": {
+              "RequiresApproval": "يتطلب إلغاء المناقشة قبل  14 يومًا من موعد المناقشة موافقة رئيس القسم وسببًا لذلك.",
+              "InvalidStatus": "لا يمكن تغيير المناقشة في وضعها الحالي."
+            }
+          },
+          "ChangeDiscussion": {
+            "GraduationProject": {
+              "NotFound": "مشروع التخرج المحدد غير موجود في النظام."
+            },
+            "DiscussionCommittee": {
+              "NotFound": "لا توجد لجنة مناقشة محددة لهذا المشروع."
+            },
+            "ChangeDiscussion": {
+              "RequiresApproval": "يتطلب تعديل المناقشة قبل 7 أيام من موعد المناقشة موافقة رئيس القسم وسبباً لذلك."
+            },
+            "Room": {
+              "NotFound": "القاعة المحددة غير موجودة في النظام.",
+              "NotAvailable": "القاعة المختارة غير متاحة في التاريخ والوقت المحددين."
+            },
+            "UniversityStaff": {
+              "NotFound": "رئيس اللجنة المحدد غير موجود في النظام",
+              "NotFoundMember": "أحد اعضاء المناقشة غير موجود في النظام"
+            }
+          },
+          "ChangeProjectStatus": {
+            "GraduationProject": {
+              "NotFound": "مشروع التخرج المحدد غير موجود في النظام.",
+              "Status": {
+                "Invalid": "حالة المشروع غير صالحة",
+                "Transition": {
+                  "Invalid": "لا يُسمح بتغيير الحالة المطلوب بناءً على حالة المشروع الحالية."
+                }
+              },
+              "ChangeDiscussion": {
+                "InvalidInput": "يرجى تقديم تفاصيل صحيحة عن تغييرات المناقشة.",
+                "InvalidStatus": "لا يمكن تغيير المناقشة في وضعها الحالي."
+              }
+            }
+          },
+          "CreateGraduationProject": {
+            "GraduationProject": {
+              "TeamOrStudent": {
+                "Required": "يجب إسناد مشروع التخرج إما إلى فريق أو إلى طالب."
+              },
+              "Team": {
+                "NotFound": "الفريق المحدد غير موجود في النظام.",
+                "AlreadyHasProject": "تم تكليف الفريق بالفعل بمشروع تخرج آخر."
+              },
+              "Student": {
+                "NotFound": "الطالب المحدد غير موجود في النظام."
+              }
+            }
+          },
+          "DeleteGraduationProject": {
+            "GraduationProject": {
+              "NotFound": "مشروع التخرج المحدد غير موجود في النظام."
+            }
+          },
+          "ProposeSupervisor": {
+            "GraduationProject": {
+              "NotFound": "مشروع التخرج المحدد غير موجود في النظام.",
+              "InvalidStatus": "لا يمكن اقتراح مشرف إلا للمشاريع التي لا تزال في حالة مسودة أو حالة تقديم او يشرف عليه مشرف من سابق."
+            },
+            "ProposeSupervisor": {
+              "InvalidInput": "يرجى تقديم بيانات المشرف الصحيحة.",
+              "AlreadyExists": "يوجد بالفعل مشرف لهذا المشروع"
+            }
+          },
+          "RejectSupervision": {
+            "GraduationProject": {
+              "NotFound": "مشروع التخرج المحدد غير موجود في النظام."
+            },
+            "Supervisor": {
+              "NotProposed": "يجب اقتراح المشرف أولاً قبل رفضه."
+            }
+          }
+        }
+      },
+      "Teams": {
+        "command": {
+          "CreateTeam":{
+            "Team":{
+              "Student":{
+                "AlreadyHasTeam": "لا يمكن لكل طالب الانضمام إلا إلى فريق واحد. غادر فريقك الحالي قبل إنشاء فريق جديد."
+              }
+            }
+          }
+        }
+      }
+    },
+    "auth": {
+      "command":{
+        "Register": {
+          "Auth":{
+            "Register":{
+              "UsernameExists": "اسم المستخدم موجود بالفعل",
+              "EmailExists": "تم تسجيل مستخدم بالفعل بالبريد الإلكتروني",
+              "StudentHasAccount": "هذا الطالب لديه بالفعل حساب مستخدم",
+              "StaffHasAccount": "يمتلك هذا الموظف حساب مستخدم بالفعل"
+            }
+          },
+          "Student":{
+            "NotFound": "يرجى التحقق من رقمك الجامعي. إذا كنت تعتقد أن هذا خطأ، فيرجى الاتصال بالإدارة."
+          },
+          "UniversityStaff": {
+            "NotFound": "يرجى التحقق من رقمك الوظيفي. إذا كنت تعتقد أن هذا خطأ، فيرجى الاتصال بالإدارة."
+          }
+        }
+      }
+    }
   }
 }

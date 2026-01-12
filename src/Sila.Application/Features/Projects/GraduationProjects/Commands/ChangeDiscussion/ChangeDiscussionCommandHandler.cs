@@ -1,4 +1,5 @@
 using MediatR;
+using Sila.Application.Common.Clock;
 using Sila.Domain.Academic.Repositories;
 using Sila.Domain.Common;
 using Sila.Domain.Common.Repositories;
@@ -15,6 +16,7 @@ internal sealed class ChangeDiscussionCommandHandler : IRequestHandler<ChangeDis
     private readonly IRoomRepository _roomRepository;
     private readonly INotificationRepository _notificationRepository;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly IDateTimeProvider _dateTimeProvider;
 
     public ChangeDiscussionCommandHandler(
         IGraduationProjectRepository projectRepository,
@@ -22,7 +24,8 @@ internal sealed class ChangeDiscussionCommandHandler : IRequestHandler<ChangeDis
         IUniversityStaffRepository staffRepository,
         IRoomRepository roomRepository,
         INotificationRepository notificationRepository,
-        IUnitOfWork unitOfWork)
+        IUnitOfWork unitOfWork,
+        IDateTimeProvider dateTimeProvider)
     {
         _projectRepository = projectRepository;
         _teamRepository = teamRepository;
@@ -30,6 +33,7 @@ internal sealed class ChangeDiscussionCommandHandler : IRequestHandler<ChangeDis
         _roomRepository = roomRepository;
         _notificationRepository = notificationRepository;
         _unitOfWork = unitOfWork;
+        _dateTimeProvider = dateTimeProvider;
     }
 
     public async Task<Result<Unit>> Handle(ChangeDiscussionCommand request, CancellationToken cancellationToken)
@@ -55,7 +59,7 @@ internal sealed class ChangeDiscussionCommandHandler : IRequestHandler<ChangeDis
         }
 
         // Check if change requires approval
-        if (!committee.CanBeChangedWithoutApproval() && request.Reason == null)
+        if (!committee.CanBeChangedWithoutApproval())
         {
             return Result.Failure<Unit>(Error.Validation(
                 "ChangeDiscussion.RequiresApproval",
@@ -63,7 +67,8 @@ internal sealed class ChangeDiscussionCommandHandler : IRequestHandler<ChangeDis
                 "Please provide a reason and ensure you have approval from the department head."
             ));
         }
-
+        
+        //  var daysUntil = (committee.ScheduledDate - DateTime.UtcNow).TotalDays;
         // Validate new room if provided
         if (request.NewRoomId.HasValue)
         {
@@ -119,7 +124,7 @@ internal sealed class ChangeDiscussionCommandHandler : IRequestHandler<ChangeDis
                 if (member == null)
                 {
                     return Result.Failure<Unit>(Error.NotFound(
-                        "UniversityStaff.NotFound",
+                        "UniversityStaff.NotFoundMember",
                         $"Staff member with ID {memberId} not found.",
                         "One or more committee members do not exist in the system."
                     ));
@@ -199,6 +204,11 @@ internal sealed class ChangeDiscussionCommandHandler : IRequestHandler<ChangeDis
                 ex.Message,
                 "The discussion cannot be changed in its current status."
             ));
+        }
+        catch(Exception ex)
+        {
+            
+            throw;
         }
     }
 }

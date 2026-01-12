@@ -57,6 +57,6 @@ public abstract class AggregateRoot : BaseEntity
 /// </summary>
 public interface IDomainEvent : INotification
 {
-    DateTime OccurredOn { get; }
+    DateTimeOffset OccurredOn { get; }
 }
 

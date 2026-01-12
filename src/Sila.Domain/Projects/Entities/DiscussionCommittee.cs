@@ -15,15 +15,15 @@ public class DiscussionCommittee : BaseEntity
 
     public Guid ProjectId { get; private set; }
     public Guid ChairpersonId { get; private set; }
-    public DateTime? ScheduledDate { get; private set; }
+    public  DateTimeOffset? ScheduledDate { get; private set; }
     public DiscussionStatus Status { get; private set; }
     public Guid? RoomId { get; private set; }
     public Guid? ProposedBy { get; private set; }
     public Guid? ApprovedBy { get; private set; }
-    public DateTime? ApprovedAt { get; private set; }
+    public  DateTimeOffset? ApprovedAt { get; private set; }
     public string? CancellationReason { get; private set; }
     public Guid? ChangedBy { get; private set; }
-    public DateTime? ChangedAt { get; private set; }
+    public  DateTimeOffset? ChangedAt { get; private set; }
 
     public IReadOnlyCollection<Guid> MemberIds => _memberIds.AsReadOnly();
     private const int MinMembers = 2;
@@ -40,7 +40,7 @@ public class DiscussionCommittee : BaseEntity
         Guid projectId,
         Guid chairpersonId,
         IEnumerable<Guid> memberIds,
-        DateTime scheduledDate,
+        DateTimeOffset scheduledDate,
         Guid? roomId = null,
         Guid? proposedBy = null)
     {
@@ -67,7 +67,7 @@ public class DiscussionCommittee : BaseEntity
         if (membersList.Any(id => id == Guid.Empty))
             throw new ArgumentException("Member IDs cannot be empty", nameof(memberIds));
 
-        if (scheduledDate < DateTime.UtcNow)
+        if (scheduledDate < DateTimeOffset.UtcNow)
             throw new ArgumentException("Scheduled date cannot be in the past", nameof(scheduledDate));
 
         ProjectId = projectId;
@@ -85,15 +85,15 @@ public class DiscussionCommittee : BaseEntity
         Guid projectId,
         Guid chairpersonId,
         IEnumerable<Guid> memberIds,
-        DateTime? scheduledDate,
+        DateTimeOffset? scheduledDate,
         DiscussionStatus status,
         Guid? roomId,
         Guid? proposedBy,
         Guid? approvedBy,
-        DateTime? approvedAt,
+        DateTimeOffset? approvedAt,
         string? cancellationReason,
         Guid? changedBy,
-        DateTime? changedAt) : base(id)
+        DateTimeOffset? changedAt) : base(id)
     {
         if (projectId == Guid.Empty)
             throw new ArgumentException("Project ID cannot be empty", nameof(projectId));
@@ -139,7 +139,7 @@ public class DiscussionCommittee : BaseEntity
         Guid projectId,
         Guid chairpersonId,
         IEnumerable<Guid> memberIds,
-        DateTime scheduledDate,
+        DateTimeOffset scheduledDate,
         Guid? roomId = null,
         Guid? proposedBy = null)
     {
@@ -155,15 +155,15 @@ public class DiscussionCommittee : BaseEntity
         Guid projectId,
         Guid chairpersonId,
         IEnumerable<Guid> memberIds,
-        DateTime? scheduledDate,
+        DateTimeOffset? scheduledDate,
         DiscussionStatus status,
         Guid? roomId,
         Guid? proposedBy,
         Guid? approvedBy,
-        DateTime? approvedAt,
+        DateTimeOffset? approvedAt,
         string? cancellationReason,
         Guid? changedBy,
-        DateTime? changedAt)
+        DateTimeOffset? changedAt)
     {
         return new DiscussionCommittee(
             id,
@@ -184,9 +184,9 @@ public class DiscussionCommittee : BaseEntity
     /// <summary>
     /// Update scheduled date (only if status allows changes)
     /// </summary>
-    public void UpdateScheduledDate(DateTime scheduledDate, Guid changedBy, string? reason = null)
+    public void UpdateScheduledDate( DateTimeOffset scheduledDate, Guid changedBy, string? reason = null)
     {
-        if (scheduledDate < DateTime.UtcNow)
+        if (scheduledDate <  DateTimeOffset.UtcNow)
             throw new ArgumentException("Scheduled date cannot be in the past", nameof(scheduledDate));
 
         if (!Status.CanBeChanged())
@@ -195,7 +195,7 @@ public class DiscussionCommittee : BaseEntity
         var oldDate = ScheduledDate;
         ScheduledDate = scheduledDate;
         ChangedBy = changedBy;
-        ChangedAt = DateTime.UtcNow;
+        ChangedAt =  DateTimeOffset.UtcNow;
         MarkAsUpdated();
     }
 
@@ -210,7 +210,7 @@ public class DiscussionCommittee : BaseEntity
         var oldRoomId = RoomId;
         RoomId = roomId;
         ChangedBy = changedBy;
-        ChangedAt = DateTime.UtcNow;
+        ChangedAt =  DateTimeOffset.UtcNow;
         MarkAsUpdated();
     }
 
@@ -236,7 +236,7 @@ public class DiscussionCommittee : BaseEntity
 
         Status = DiscussionStatus.Approved;
         ApprovedBy = approvedBy;
-        ApprovedAt = DateTime.UtcNow;
+        ApprovedAt =  DateTimeOffset.UtcNow;
         MarkAsUpdated();
     }
 
@@ -251,7 +251,7 @@ public class DiscussionCommittee : BaseEntity
         Status = DiscussionStatus.Cancelled;
         CancellationReason = reason;
         ChangedBy = cancelledBy;
-        ChangedAt = DateTime.UtcNow;
+        ChangedAt =  DateTimeOffset.UtcNow;
         MarkAsUpdated();
     }
 
@@ -263,7 +263,7 @@ public class DiscussionCommittee : BaseEntity
         if (!ScheduledDate.HasValue)
             return true;
 
-        var daysUntil = (ScheduledDate.Value - DateTime.UtcNow).TotalDays;
+        var daysUntil = (ScheduledDate.Value -  DateTimeOffset.UtcNow).TotalDays;
         return daysUntil >= 7; // More than 7 days: no approval needed
     }
 
@@ -275,7 +275,7 @@ public class DiscussionCommittee : BaseEntity
         if (!ScheduledDate.HasValue)
             return true;
 
-        var daysUntil = (ScheduledDate.Value - DateTime.UtcNow).TotalDays;
+        var daysUntil = (ScheduledDate.Value -  DateTimeOffset.UtcNow).TotalDays;
         return daysUntil >= 14; // More than 14 days: no approval needed
     }
 

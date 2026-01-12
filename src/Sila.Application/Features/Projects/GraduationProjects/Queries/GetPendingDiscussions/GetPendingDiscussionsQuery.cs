@@ -17,13 +17,13 @@ public class PendingDiscussionDto
     public Guid ProjectId { get; set; }
     public string ProjectTitle { get; set; } = string.Empty;
     public Guid DiscussionId { get; set; }
-    public DateTime ScheduledDate { get; set; }
+    public DateTimeOffset ScheduledDate { get; set; }
     public Guid ChairpersonId { get; set; }
     public string? ChairpersonName { get; set; }
     public List<Guid> MemberIds { get; set; } = new();
     public Guid? RoomId { get; set; }
     public string? RoomName { get; set; }
     public Guid? ProposedBy { get; set; }
-    public DateTime? ProposedAt { get; set; }
+    public DateTimeOffset? ProposedAt { get; set; }
 }
 

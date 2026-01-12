@@ -10,23 +10,23 @@ public class DiscussionApprovedEvent : IDomainEvent
     public Guid ProjectId { get; }
     public Guid DiscussionId { get; }
     public Guid ApprovedBy { get; }
-    public DateTime ApprovedAt { get; }
-    public DateTime ScheduledDate { get; }
-    public DateTime OccurredOn { get; }
+    public DateTimeOffset ApprovedAt { get; }
+    public DateTimeOffset ScheduledDate { get; }
+    public DateTimeOffset OccurredOn { get; }
 
     public DiscussionApprovedEvent(
         Guid projectId,
         Guid discussionId,
         Guid approvedBy,
-        DateTime approvedAt,
-        DateTime scheduledDate)
+        DateTimeOffset approvedAt,
+        DateTimeOffset scheduledDate)
     {
         ProjectId = projectId;
         DiscussionId = discussionId;
         ApprovedBy = approvedBy;
         ApprovedAt = approvedAt;
         ScheduledDate = scheduledDate;
-        OccurredOn = DateTime.UtcNow;
+        OccurredOn = DateTimeOffset.UtcNow;
     }
 }
 

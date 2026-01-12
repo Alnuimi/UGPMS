@@ -9,7 +9,7 @@ namespace Sila.Application.Features.Projects.GraduationProjects.Commands.Propose
 public class ProposeDiscussionCommand : IRequest<Result<Unit>>
 {
     public Guid ProjectId { get; set; }
-    public DateTime DiscussionDate { get; set; }
+    public DateTimeOffset DiscussionDate { get; set; }
     public Guid ChairpersonId { get; set; }
     public List<Guid> MemberIds { get; set; } = new();
     public Guid? RoomId { get; set; }

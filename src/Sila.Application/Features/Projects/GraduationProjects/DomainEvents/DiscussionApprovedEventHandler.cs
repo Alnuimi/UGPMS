@@ -287,7 +287,7 @@ internal sealed class DiscussionApprovedEventHandler
 
     private async Task NotifySupervisorAsync(
         GraduationProject project,
-        DateTime discussionDate,
+        DateTimeOffset discussionDate,
         List<(NotificationDto dto, Guid userId)> notificationsToSend,
         CancellationToken cancellationToken)
     {
@@ -340,7 +340,7 @@ internal sealed class DiscussionApprovedEventHandler
 
     private async Task NotifyDepartmentHeadAsync(
         GraduationProject project,
-        DateTime discussionDate,
+        DateTimeOffset discussionDate,
         List<(NotificationDto dto, Guid userId)> notificationsToSend,
         CancellationToken cancellationToken)
     {

@@ -13,7 +13,7 @@ public class ScheduleDiscussionCommandValidator : AbstractValidator<ScheduleDisc
         RuleFor(x => x.DiscussionDate)
             .NotEmpty()
             .WithMessage("Discussion date is required.")
-            .Must(date => date > DateTime.UtcNow)
+            .Must(date => date > DateTimeOffset.UtcNow)
             .WithMessage("Discussion date must be in the future.");
 
         RuleFor(x => x.ChairpersonId)

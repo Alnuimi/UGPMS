@@ -12,8 +12,8 @@ public class StudentEnrolledEvent : IDomainEvent
     public string StudentName { get; }
     public Guid DepartmentId { get; }
     public string DepartmentName { get; }
-    public DateTime EnrollmentDate { get; }
-    public DateTime OccurredOn { get; }
+    public DateTimeOffset EnrollmentDate { get; }
+    public DateTimeOffset OccurredOn { get; }
 
     public StudentEnrolledEvent(
         Guid studentId,
@@ -21,7 +21,7 @@ public class StudentEnrolledEvent : IDomainEvent
         string studentName,
         Guid departmentId,
         string departmentName,
-        DateTime enrollmentDate)
+        DateTimeOffset enrollmentDate)
     {
         StudentId = studentId;
         StudentNumber = studentNumber;
@@ -29,7 +29,7 @@ public class StudentEnrolledEvent : IDomainEvent
         DepartmentId = departmentId;
         DepartmentName = departmentName;
         EnrollmentDate = enrollmentDate;
-        OccurredOn = DateTime.UtcNow;
+        OccurredOn = DateTimeOffset.UtcNow;
     }
 }
 

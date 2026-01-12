@@ -14,14 +14,16 @@ import {
   Package, CheckCircle, Clock, AlertCircle, 
   Star, ExternalLink, X, TrendingUp, Search,
   Filter, CheckCircle2, XCircle, RefreshCw,
-  ChevronDown, ChevronUp
+  ChevronDown, ChevronUp,
+  Edit,
+  BookLockIcon
 } from 'lucide-react'
 import { useTranslation } from '../../i18n/useTranslation'
 import { useState, useMemo } from 'react'
 import toast from 'react-hot-toast'
 import { getStaffIdFromToken } from '../../utils/jwtUtils'
 
-type TabType = 'review' | 'all' | 'team' | 'project'
+type TabType = 'review' | 'all' | 'team' | 'project' | 'reject' | 'requestChanges'
 
 export default function SupervisorProjectDetailsPage() {
   const { id } = useParams<{ id: string }>()
@@ -36,7 +38,7 @@ export default function SupervisorProjectDetailsPage() {
   const [evaluationComments, setEvaluationComments] = useState<string>('')
   const [evaluationAction, setEvaluationAction] = useState<'accept' | 'requestChanges' | 'reject' | null>(null)
   const [activeTab, setActiveTab] = useState<TabType>('review')
-  const [deliverableFilter, setDeliverableFilter] = useState<'all' | 'pending' | 'evaluated'>('all')
+  const [deliverableFilter, setDeliverableFilter] = useState<'all' | 'pending' | 'evaluated' |'reject' |'requestChanges'>('all')
   const [searchQuery, setSearchQuery] = useState<string>('')
   const [expandedAccordion, setExpandedAccordion] = useState<string>('review')
   const staffId = getStaffIdFromToken()
@@ -67,7 +69,7 @@ export default function SupervisorProjectDetailsPage() {
     ['deliverables', project?.id],
     () => deliverablesService.getByProject(project!.id),
     { 
-      enabled: !!project?.id && (project.status === 'InProgress' || project.status === 'Completed')
+      enabled: !!project?.id && (project.status === 'InProgress' || project.status ==='ScheduledForDiscussion' || project.status === 'Completed')
     }
   )
 
@@ -76,19 +78,38 @@ export default function SupervisorProjectDetailsPage() {
     return deliverables?.filter(d => {
       const hasEvaluation = d.evaluations.length > 0
       const hasScore = d.evaluations.some(e => e.score !== null && e.score !== undefined)
-      return !hasEvaluation || !hasScore
+      const reiject = d.evaluations.some(e=>e.status === 'Rejected' || e.status === "RevisionRequested")
+      // const reiject = d.evaluations.some(e=>e.status !== 'Approved')
+      return (!hasEvaluation || !hasScore)  && !reiject
     }) || []
   }, [deliverables])
   
+  const rejectedDeliverables = useMemo(() => {
+    return deliverables?.filter(d => {
+      const reiject = d.evaluations.some(e=>e.status === 'Rejected')
+      return reiject
+    }) || []
+  }, [deliverables])
+
+   const requestChangeDeliverables = useMemo(() => {
+    return deliverables?.filter(d => {
+      const requestChange = d.evaluations.some(e=>e.status === 'RevisionRequested')
+      return requestChange
+    }) || []
+  }, [deliverables])
+
   const evaluatedDeliverables = useMemo(() => {
     return deliverables?.filter(d => {
       const hasScore = d.evaluations.some(e => e.score !== null && e.score !== undefined)
-      return hasScore
+      
+      return hasScore 
     }) || []
   }, [deliverables])
 
   const totalDeliverables = deliverables?.length || 0
   const pendingCount = pendingDeliverables.length
+  const rejectCount = rejectedDeliverables.length || 0
+  const requestChangeCount = requestChangeDeliverables.length || 0
   const lastDeliverable = deliverables && deliverables.length > 0 
     ? deliverables[deliverables.length - 1] 
     : null
@@ -104,11 +125,19 @@ export default function SupervisorProjectDetailsPage() {
       if (deliverableFilter === 'pending') {
         const hasEvaluation = d.evaluations.length > 0
         const hasScore = d.evaluations.some(e => e.score !== null && e.score !== undefined)
-        return matchesSearch && (!hasEvaluation || !hasScore)
+         const reiject = d.evaluations.some(e=>e.status === 'Rejected' || e.status === "RevisionRequested")
+        return matchesSearch && ((!hasEvaluation || !hasScore) && !reiject)
       } else if (deliverableFilter === 'evaluated') {
         const hasScore = d.evaluations.some(e => e.score !== null && e.score !== undefined)
         return matchesSearch && hasScore
+      } else if (deliverableFilter === 'reject') {
+          const reiject = d.evaluations.some(e=>e.status === 'Rejected')
+        return matchesSearch && reiject
+      } else if (deliverableFilter === 'requestChanges') {
+          const requestChange = d.evaluations.some(e=>e.status === 'RevisionRequested')
+        return matchesSearch && requestChange
       }
+      
       return matchesSearch
     }) || []
   }, [deliverables, searchQuery, deliverableFilter])
@@ -279,7 +308,7 @@ export default function SupervisorProjectDetailsPage() {
                 {statusInfo.label}
               </span>
             )}
-            {project.status === 'InProgress' || project.status === 'Completed' ? (
+            {project.status === 'InProgress' || project.status ==='ScheduledForDiscussion' || project.status === 'Completed' ? (
               <>
                 <span className="px-3 py-1.5 rounded-full text-sm font-semibold backdrop-blur-sm" style={{ backgroundColor: 'rgba(255, 255, 255, 0.2)' }}>
                   {t('supervisor.dashboard.totalDeliverables') || 'التسليمات'}: {totalDeliverables}
@@ -296,7 +325,7 @@ export default function SupervisorProjectDetailsPage() {
       </div>
 
       {/* KPI Summary Cards */}
-      {(project.status === 'InProgress' || project.status === 'Completed') && (
+      {(project.status === 'InProgress' || project.status === 'ScheduledForDiscussion' || project.status === 'Completed') && (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           <div className="card rounded-lg p-4 border" style={{ borderColor: 'var(--color-border)' }}>
             <div className="flex items-center gap-3">
@@ -304,7 +333,7 @@ export default function SupervisorProjectDetailsPage() {
               <div>
                 <p className="text-xs" style={{ color: 'var(--color-muted)' }}>{t('supervisor.dashboard.kpi.progress') || 'التقدم'}</p>
                 <p className="text-lg font-bold" style={{ color: 'var(--color-text)' }}>
-                  {project.status === 'Completed' ? '100%' : project.status === 'InProgress' ? '75%' : '50%'}
+                  {project.status === 'Completed' ? '100%' : (project.status === 'InProgress' || project.status === 'ScheduledForDiscussion') ? '75%' : '50%'}
                 </p>
               </div>
             </div>
@@ -353,6 +382,8 @@ export default function SupervisorProjectDetailsPage() {
           {[
             { id: 'review' as TabType, label: t('supervisor.dashboard.tabs.review') || 'مراجعة التسليمات', icon: Clock, count: pendingCount, highlight: pendingCount > 0 },
             { id: 'all' as TabType, label: t('supervisor.dashboard.tabs.all') || 'التسليمات (الكل)', icon: Package, count: totalDeliverables },
+            { id: 'reject' as TabType, label: t('supervisor.dashboard.tabs.reject') || 'المرفوضه', icon: RefreshCw, count: rejectCount },
+            { id: 'requestChanges' as TabType, label: t('supervisor.dashboard.tabs.requestChanges') || 'تحتاج تعديل', icon: Edit, count: requestChangeCount },
             { id: 'team' as TabType, label: t('supervisor.dashboard.tabs.team') || 'الفريق', icon: Users },
             { id: 'project' as TabType, label: t('supervisor.dashboard.tabs.project') || 'معلومات المشروع', icon: GraduationCap }
           ].map((tab) => {
@@ -430,6 +461,8 @@ export default function SupervisorProjectDetailsPage() {
         {[
           { id: 'review', label: t('supervisor.dashboard.tabs.review') || 'مراجعة التسليمات', icon: Clock, count: pendingCount, highlight: pendingCount > 0 },
           { id: 'all', label: t('supervisor.dashboard.tabs.all') || 'التسليمات (الكل)', icon: Package, count: totalDeliverables },
+          { id: 'reject', label: t('supervisor.dashboard.tabs.reject') || '', icon: RefreshCw, count: rejectCount },
+          { id: 'requestChange', label: t('supervisor.dashboard.tabs.requestChange') || '', icon: Edit, count: requestChangeCount },
           { id: 'team', label: t('supervisor.dashboard.tabs.team') || 'الفريق', icon: Users },
           { id: 'project', label: t('supervisor.dashboard.tabs.project') || 'معلومات المشروع', icon: GraduationCap }
         ].map((tab) => {
@@ -493,9 +526,15 @@ export default function SupervisorProjectDetailsPage() {
               </button>
               {isExpanded && (
                 <div className="px-4 pb-4">
+                  
                   {tab.id === 'review' && <ReviewQueueTab deliverables={pendingDeliverables} onEvaluate={handleEvaluateClick} t={t} dir={dir} getTypeLabel={getTypeLabel} />}
+                  
                   {tab.id === 'all' && <AllDeliverablesTab deliverables={filteredDeliverables} searchQuery={searchQuery} onSearchChange={setSearchQuery} filter={deliverableFilter} onFilterChange={setDeliverableFilter} onEvaluate={handleEvaluateClick} isLoading={isLoadingDeliverables} t={t} dir={dir} getTypeLabel={getTypeLabel} />}
+                  {/* {tab.id === 'reject' && <EvaluationDrawer deliverables={filteredDeliverables} searchQuery={searchQuery} onSearchChange={setSearchQuery} filter={deliverableFilter} onFilterChange={setDeliverableFilter} onEvaluate={handleEvaluateClick} isLoading={isLoadingDeliverables} t={t} dir={dir} getTypeLabel={getTypeLabel} />} */}
+                  {tab.id === 'reject' && <RejectTab deliverables={rejectedDeliverables} onEvaluate={handleEvaluateClick} t={t} dir={dir} getTypeLabel={getTypeLabel} />}
+                  {tab.id === 'requestChanges' && <RequestChangeTab deliverables={requestChangeDeliverables} onEvaluate={handleEvaluateClick} t={t} dir={dir} getTypeLabel={getTypeLabel} />}
                   {tab.id === 'team' && <TeamTab team={team} isLoading={isLoadingTeam} teamLeader={teamLeader} t={t} dir={dir} />}
+                  {tab.id === 'project' && <ProjectInfoTab project={project} proposal={proposal} proposalStatusInfo={proposalStatusInfo} isLoadingProposal={isLoadingProposal} expandedDescriptions={expandedDescriptions} toggleDescription={toggleDescription} statusInfo={statusInfo} t={t} />}
                   {tab.id === 'project' && <ProjectInfoTab project={project} proposal={proposal} proposalStatusInfo={proposalStatusInfo} isLoadingProposal={isLoadingProposal} expandedDescriptions={expandedDescriptions} toggleDescription={toggleDescription} statusInfo={statusInfo} t={t} />}
                 </div>
               )}
@@ -508,6 +547,12 @@ export default function SupervisorProjectDetailsPage() {
       <div className="hidden md:block">
         {activeTab === 'review' && (
           <ReviewQueueTab deliverables={pendingDeliverables} onEvaluate={handleEvaluateClick} t={t} dir={dir} getTypeLabel={getTypeLabel} />
+        )}
+         {activeTab === 'reject' && (
+          <RejectTab deliverables={rejectedDeliverables} onEvaluate={handleEvaluateClick} t={t} dir={dir} getTypeLabel={getTypeLabel} />
+        )}
+         {activeTab === 'requestChanges' && (
+          <RequestChangeTab deliverables={requestChangeDeliverables} onEvaluate={handleEvaluateClick} t={t} dir={dir} getTypeLabel={getTypeLabel} />
         )}
         {activeTab === 'all' && (
           <AllDeliverablesTab deliverables={filteredDeliverables} searchQuery={searchQuery} onSearchChange={setSearchQuery} filter={deliverableFilter} onFilterChange={setDeliverableFilter} onEvaluate={handleEvaluateClick} isLoading={isLoadingDeliverables} t={t} dir={dir} getTypeLabel={getTypeLabel} />
@@ -616,6 +661,7 @@ function ReviewQueueTab({
                 </span>
                 <span className="px-2 py-1 rounded-full text-xs font-semibold" style={{ backgroundColor: 'var(--color-warning)', color: 'white' }}>
                   {t('supervisor.dashboard.reviewQueue.pending') || 'معلق'}
+                 
                 </span>
               </div>
             </div>
@@ -699,6 +745,300 @@ function ReviewQueueTab({
   )
 }
 
+function RejectTab({
+  deliverables,
+  onEvaluate,
+  t,
+  dir,
+  getTypeLabel
+}: {
+  deliverables: DeliverableDto[]
+  onEvaluate: (deliverable: DeliverableDto) => void
+  t: any
+  dir: string
+  getTypeLabel: (type: string) => string
+}) {
+  const isRTL = dir === 'rtl'
+  if (deliverables.length === 0) {
+    return (
+      <div className="card rounded-lg p-12 text-center border" style={{ borderColor: 'var(--color-border)' }}>
+        <CheckCircle2 className="w-16 h-16 mx-auto mb-4" style={{ color: 'var(--color-success)' }} />
+        <h3 className="text-xl font-bold mb-2" style={{ color: 'var(--color-text)' }}>{t('supervisor.dashboard.reject.empty') }</h3>
+        <p style={{ color: 'var(--color-muted)' }}>{t('supervisor.dashboard.reject.emptyDescription') }</p>
+      </div>
+    )
+  }
+
+  return (
+    <div className="card rounded-lg p-6 border" style={{ borderColor: 'var(--color-border)' }}>
+      <div className="flex items-center justify-between mb-6">
+        <div>
+          <h2 className="text-xl font-bold" style={{ color: 'var(--color-text)' }}>{t('supervisor.dashboard.reject.title') }</h2>
+          <p className="text-sm mt-1" style={{ color: 'var(--color-muted)' }}>{t('supervisor.dashboard.reject.description')}</p>
+        </div>
+        <span className="px-3 py-1 rounded-full text-sm font-semibold" style={{ backgroundColor: 'var(--color-danger)', color: 'white' }}>
+          {deliverables.length} {t('supervisor.dashboard.reject.pending')}
+        </span>
+      </div>
+
+      <div className="space-y-4">
+        {deliverables.map((deliverable) => (
+          <div 
+            key={deliverable.id} 
+            className="border-2 rounded-lg p-4 transition-all" 
+            style={{ 
+              backgroundColor: 'var(--color-surface)', 
+              borderColor: 'var(--color-danger)'
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.backgroundColor = 'var(--color-surface-2)'
+              e.currentTarget.style.boxShadow = 'var(--shadow-md)'
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.backgroundColor = 'var(--color-surface)'
+              e.currentTarget.style.boxShadow = 'none'
+            }}
+          >
+            <div className={`flex items-start justify-between gap-4 mb-3 ${isRTL ? 'flex-row-reverse' : ''}`}>
+              <div className="flex-1">
+                <h4 className="text-base font-bold mb-1" style={{ color: 'var(--color-text)' }}>{deliverable.title}</h4>
+                {deliverable.description && (
+                  <p className="text-sm line-clamp-2" style={{ color: 'var(--color-muted)' }}>{deliverable.description}</p>
+                )}
+              </div>
+              <div className={`flex items-center gap-2 flex-shrink-0 ${isRTL ? 'flex-row-reverse' : ''}`}>
+                <span className="px-2 py-1 rounded-full text-xs font-semibold" style={{ backgroundColor: 'var(--color-primary-soft)', color: 'var(--color-primary-dark)' }}>
+                  {getTypeLabel(deliverable.type)}
+                </span>
+                <span className="px-2 py-1 rounded-full text-xs font-semibold" style={{ backgroundColor: 'var(--color-danger)', color: 'white' }}>
+                  {t('supervisor.dashboard.reject.pending')}
+                  
+                </span>
+              </div>
+            </div>
+            
+            <div className={`flex items-center justify-between text-xs mb-3 ${isRTL ? 'flex-row-reverse' : ''}`} style={{ color: 'var(--color-muted)' }}>
+              <span>{t('supervisor.dashboard.reject.submitted')}: {new Date(deliverable.submittedDate).toLocaleDateString('ar-SA')}</span>
+            </div>
+
+            <div className={`flex items-center gap-2 pt-3 border-t ${isRTL ? 'flex-row-reverse' : ''}`} style={{ borderColor: 'var(--color-danger)' }}>
+              {isRTL ? (
+                <>
+                  <button
+                    disabled
+                    onClick={() => onEvaluate(deliverable)}
+                    className="flex items-center gap-2 px-4 py-2 text-sm text-white rounded-lg transition-colors font-semibold flex-row-reverse"
+                    style={{ backgroundColor: 'var(--color-warning)' }}
+                   
+                  >
+                    <span>{t('supervisor.dashboard.reject.evaluateNow')}</span>
+                    <X className="w-4 h-4" />
+                  </button>
+                  <a
+                    href={deliverable.fileLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-2 px-4 py-2 text-sm border rounded-lg transition-colors btn-secondary flex-row-reverse"
+                  >
+                    <span>{t('supervisor.dashboard.reject.viewFile')}</span>
+                    <ExternalLink className="w-4 h-4" />
+                  </a>
+                </>
+              ) : (
+                <>
+                  <a
+                    href={deliverable.fileLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-2 px-4 py-2 text-sm border rounded-lg transition-colors font-medium"
+                    style={{ 
+                      backgroundColor: 'var(--color-primary-soft)', 
+                      color: 'var(--color-primary-dark)',
+                      borderColor: 'var(--color-primary)'
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.backgroundColor = 'var(--color-primary-soft)'
+                      e.currentTarget.style.opacity = '0.9'
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.backgroundColor = 'var(--color-primary-soft)'
+                      e.currentTarget.style.opacity = '1'
+                    }}
+                  >
+                    <ExternalLink className="w-4 h-4" style={{ color: 'var(--color-primary-dark)' }} />
+                    <span>{t('supervisor.dashboard.reject.viewFile')}</span>
+                  </a>
+                  <button
+                    onClick={() => onEvaluate(deliverable)}
+                    className="flex items-center gap-2 px-4 py-2 text-sm text-white rounded-lg transition-colors font-semibold"
+                    style={{ backgroundColor: 'var(--color-primary)' }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.backgroundColor = 'var(--color-primary-dark)'
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.backgroundColor = 'var(--color-primary)'
+                    }}
+                  >
+                    <Star className="w-4 h-4" />
+                    <span>{t('supervisor.dashboard.reject.evaluateNow')}</span>
+                  </button>
+                </>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+function RequestChangeTab({
+  deliverables,
+  onEvaluate,
+  t,
+  dir,
+  getTypeLabel
+}: {
+  deliverables: DeliverableDto[]
+  onEvaluate: (deliverable: DeliverableDto) => void
+  t: any
+  dir: string
+  getTypeLabel: (type: string) => string
+}) {
+  const isRTL = dir === 'rtl'
+  if (deliverables.length === 0) {
+    return (
+      <div className="card rounded-lg p-12 text-center border" style={{ borderColor: 'var(--color-border)' }}>
+        <CheckCircle2 className="w-16 h-16 mx-auto mb-4" style={{ color: 'var(--color-success)' }} />
+        <h3 className="text-xl font-bold mb-2" style={{ color: 'var(--color-text)' }}>{t('supervisor.dashboard.requestChange.empty') }</h3>
+        <p style={{ color: 'var(--color-muted)' }}>{t('supervisor.dashboard.requestChange.emptyDescription') }</p>
+      </div>
+    )
+  }
+
+  return (
+    <div className="card rounded-lg p-6 border" style={{ borderColor: 'var(--color-border)' }}>
+      <div className="flex items-center justify-between mb-6">
+        <div>
+          <h2 className="text-xl font-bold" style={{ color: 'var(--color-text)' }}>{t('supervisor.dashboard.requestChange.title') }</h2>
+          <p className="text-sm mt-1" style={{ color: 'var(--color-muted)' }}>{t('supervisor.dashboard.requestChange.description')}</p>
+        </div>
+        <span className="px-3 py-1 rounded-full text-sm font-semibold" style={{ backgroundColor: 'var(--color-danger)', color: 'white' }}>
+          {deliverables.length} {t('supervisor.dashboard.requestChange.pending')}
+        </span>
+      </div>
+
+      <div className="space-y-4">
+        {deliverables.map((deliverable) => (
+          <div 
+            key={deliverable.id} 
+            className="border-2 rounded-lg p-4 transition-all" 
+            style={{ 
+              backgroundColor: 'var(--color-surface)', 
+              borderColor: 'var(--color-danger)'
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.backgroundColor = 'var(--color-surface-2)'
+              e.currentTarget.style.boxShadow = 'var(--shadow-md)'
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.backgroundColor = 'var(--color-surface)'
+              e.currentTarget.style.boxShadow = 'none'
+            }}
+          >
+            <div className={`flex items-start justify-between gap-4 mb-3 ${isRTL ? 'flex-row-reverse' : ''}`}>
+              <div className="flex-1">
+                <h4 className="text-base font-bold mb-1" style={{ color: 'var(--color-text)' }}>{deliverable.title}</h4>
+                {deliverable.description && (
+                  <p className="text-sm line-clamp-2" style={{ color: 'var(--color-muted)' }}>{deliverable.description}</p>
+                )}
+              </div>
+              <div className={`flex items-center gap-2 flex-shrink-0 ${isRTL ? 'flex-row-reverse' : ''}`}>
+                <span className="px-2 py-1 rounded-full text-xs font-semibold" style={{ backgroundColor: 'var(--color-primary-soft)', color: 'var(--color-primary-dark)' }}>
+                  {getTypeLabel(deliverable.type)}
+                </span>
+                <span className="px-2 py-1 rounded-full text-xs font-semibold" style={{ backgroundColor: 'var(--color-danger)', color: 'white' }}>
+                  {t('supervisor.dashboard.requestChange.pending')}
+                  
+                </span>
+              </div>
+            </div>
+            
+            <div className={`flex items-center justify-between text-xs mb-3 ${isRTL ? 'flex-row-reverse' : ''}`} style={{ color: 'var(--color-muted)' }}>
+              <span>{t('supervisor.dashboard.requestChange.submitted')}: {new Date(deliverable.submittedDate).toLocaleDateString('ar-SA')}</span>
+            </div>
+
+            <div className={`flex items-center gap-2 pt-3 border-t ${isRTL ? 'flex-row-reverse' : ''}`} style={{ borderColor: 'var(--color-danger)' }}>
+              {isRTL ? (
+                <>
+                  <button
+                    disabled
+                    onClick={() => onEvaluate(deliverable)}
+                    className="flex items-center gap-2 px-4 py-2 text-sm text-white rounded-lg transition-colors font-semibold flex-row-reverse"
+                    style={{ backgroundColor: 'var(--color-warning)' }}
+                   
+                  >
+                    <span>{t('supervisor.dashboard.requestChange.evaluateNow')}</span>
+                    <X className="w-4 h-4" />
+                  </button>
+                  <a
+                    href={deliverable.fileLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-2 px-4 py-2 text-sm border rounded-lg transition-colors btn-secondary flex-row-reverse"
+                  >
+                    <span>{t('supervisor.dashboard.requestChange.viewFile')}</span>
+                    <ExternalLink className="w-4 h-4" />
+                  </a>
+                </>
+              ) : (
+                <>
+                  <a
+                    href={deliverable.fileLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-2 px-4 py-2 text-sm border rounded-lg transition-colors font-medium"
+                    style={{ 
+                      backgroundColor: 'var(--color-primary-soft)', 
+                      color: 'var(--color-primary-dark)',
+                      borderColor: 'var(--color-primary)'
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.backgroundColor = 'var(--color-primary-soft)'
+                      e.currentTarget.style.opacity = '0.9'
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.backgroundColor = 'var(--color-primary-soft)'
+                      e.currentTarget.style.opacity = '1'
+                    }}
+                  >
+                    <ExternalLink className="w-4 h-4" style={{ color: 'var(--color-primary-dark)' }} />
+                    <span>{t('supervisor.dashboard.requestChange.viewFile')}</span>
+                  </a>
+                  <button
+                    onClick={() => onEvaluate(deliverable)}
+                    className="flex items-center gap-2 px-4 py-2 text-sm text-white rounded-lg transition-colors font-semibold"
+                    style={{ backgroundColor: 'var(--color-primary)' }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.backgroundColor = 'var(--color-primary-dark)'
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.backgroundColor = 'var(--color-primary)'
+                    }}
+                  >
+                    <Star className="w-4 h-4" />
+                    <span>{t('supervisor.dashboard.requestChange.evaluateNow')}</span>
+                  </button>
+                </>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
 // All Deliverables Tab Component
 function AllDeliverablesTab({
   deliverables,
@@ -715,8 +1055,8 @@ function AllDeliverablesTab({
   deliverables: DeliverableDto[]
   searchQuery: string
   onSearchChange: (query: string) => void
-  filter: 'all' | 'pending' | 'evaluated'
-  onFilterChange: (filter: 'all' | 'pending' | 'evaluated') => void
+  filter: 'all' | 'pending' | 'evaluated' | 'reject' |'requestChanges'
+  onFilterChange: (filter: 'all' | 'pending' | 'evaluated' | 'reject' |'requestChanges') => void
   onEvaluate: (deliverable: DeliverableDto) => void
   isLoading: boolean
   t: any
@@ -770,7 +1110,7 @@ function AllDeliverablesTab({
             <>
               <select
                 value={filter}
-                onChange={(e) => onFilterChange(e.target.value as 'all' | 'pending' | 'evaluated')}
+                onChange={(e) => onFilterChange(e.target.value as 'all' | 'pending' | 'evaluated'  | 'reject' | 'requestChanges' )}
                 className="px-3 py-2 border rounded-lg focus:ring-2 input-field"
                 style={{ 
                   borderColor: 'var(--color-border)',
@@ -782,6 +1122,8 @@ function AllDeliverablesTab({
                 <option value="all">{t('supervisor.dashboard.allDeliverables.filterAll') || 'الكل'}</option>
                 <option value="pending">{t('supervisor.dashboard.allDeliverables.filterPending') || 'بانتظار التقييم'}</option>
                 <option value="evaluated">{t('supervisor.dashboard.allDeliverables.filterEvaluated') || 'تم التقييم'}</option>
+                <option value="reject">{t('supervisor.dashboard.allDeliverables.fillterRejected') || 'تم التقييم'}</option>
+                <option value="requestChange">{t('supervisor.dashboard.allDeliverables.fillterEdited') || 'تم التقييم'}</option>
               </select>
               <Filter className="w-5 h-5 flex-shrink-0" style={{ color: 'var(--color-muted)' }} />
             </>
@@ -790,7 +1132,7 @@ function AllDeliverablesTab({
               <Filter className="w-5 h-5 flex-shrink-0" style={{ color: 'var(--color-muted)' }} />
               <select
                 value={filter}
-                onChange={(e) => onFilterChange(e.target.value as 'all' | 'pending' | 'evaluated')}
+                onChange={(e) => onFilterChange(e.target.value as 'all' | 'pending' | 'evaluated' | 'reject' | 'requestChanges' )}
                 className="px-3 py-2 border rounded-lg focus:ring-2 input-field"
                 style={{ 
                   borderColor: 'var(--color-border)',
@@ -802,6 +1144,8 @@ function AllDeliverablesTab({
                 <option value="all">{t('supervisor.dashboard.allDeliverables.filterAll') || 'الكل'}</option>
                 <option value="pending">{t('supervisor.dashboard.allDeliverables.filterPending') || 'بانتظار التقييم'}</option>
                 <option value="evaluated">{t('supervisor.dashboard.allDeliverables.filterEvaluated') || 'تم التقييم'}</option>
+                <option value="reject">{t('supervisor.dashboard.allDeliverables.fillterRejected') || 'تم التقييم'}</option>
+                <option value="requestChanges">{t('supervisor.dashboard.allDeliverables.fillterEdited') || 'تم التقييم'}</option>
               </select>
             </>
           )}
@@ -814,7 +1158,10 @@ function AllDeliverablesTab({
             ? deliverable.evaluations[deliverable.evaluations.length - 1]
             : null
           const isEvaluated = latestEvaluation && latestEvaluation.score !== null && latestEvaluation.score !== undefined
+            && !(latestEvaluation.status === 'Rejected' || latestEvaluation.status === 'RevisionRequested')
           
+            const isReject = latestEvaluation?.status === 'Rejected'
+            const isChangeRequest = latestEvaluation?.status === 'RevisionRequested'
           return (
             <div key={deliverable.id} className="border rounded-lg p-4 hover:shadow-md transition-all" style={{ borderColor: 'var(--color-border)' }} onMouseEnter={(e) => { e.currentTarget.style.borderColor = 'var(--color-primary)' }} onMouseLeave={(e) => { e.currentTarget.style.borderColor = 'var(--color-border)' }}>
               <div className="flex items-start justify-between gap-4 mb-3">
@@ -828,14 +1175,20 @@ function AllDeliverablesTab({
                   <span className="px-2 py-1 rounded-full text-xs font-semibold" style={{ backgroundColor: 'var(--color-primary-soft)', color: 'var(--color-primary-dark)' }}>
                     {getTypeLabel(deliverable.type)}
                   </span>
-                  {isEvaluated ? (
+                  {isEvaluated &&!(isReject || isChangeRequest) ? (
                     <span className="px-2 py-1 rounded-full text-xs font-semibold" style={{ backgroundColor: 'var(--color-success)', color: 'white' }}>
                       {t('supervisor.dashboard.allDeliverables.evaluated') || 'تم التقييم'}
                     </span>
                   ) : (
+                    isReject ? (
+                       <span className="px-2 py-1 rounded-full text-xs font-semibold" style={{ backgroundColor: 'var(--color-warning)', color: 'white' }}>
+                      {t('supervisor.dashboard.allDeliverables.reject') || 'بانتظار التقييم'}
+                    </span>
+                    ):(
                     <span className="px-2 py-1 rounded-full text-xs font-semibold" style={{ backgroundColor: 'var(--color-warning)', color: 'white' }}>
                       {t('supervisor.dashboard.allDeliverables.pending') || 'بانتظار التقييم'}
                     </span>
+                    )
                   )}
                 </div>
               </div>

@@ -10,20 +10,20 @@ public class ProjectCreatedEvent : IDomainEvent
     public Guid ProjectId { get; }
     public string ProjectTitle { get; }
     public Guid StudentId { get; }
-    public DateTime CreatedDate { get; }
-    public DateTime OccurredOn { get; }
+    public DateTimeOffset CreatedDate { get; }
+    public DateTimeOffset OccurredOn { get; }
 
     public ProjectCreatedEvent(
         Guid projectId,
         string projectTitle,
         Guid studentId,
-        DateTime createdDate)
+        DateTimeOffset createdDate)
     {
         ProjectId = projectId;
         ProjectTitle = projectTitle;
         StudentId = studentId;
         CreatedDate = createdDate;
-        OccurredOn = DateTime.UtcNow;
+        OccurredOn = DateTimeOffset.UtcNow;
     }
 }
 

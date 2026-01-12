@@ -8,7 +8,7 @@ public class DeliverableDto
     public string Description { get; set; } = string.Empty;
     public string Type { get; set; } = string.Empty;
     public string FileLink { get; set; } = string.Empty;
-    public DateTime SubmittedDate { get; set; }
+    public DateTimeOffset SubmittedDate { get; set; }
     public List<DeliverableEvaluationDto> Evaluations { get; set; } = new();
 }
 
@@ -21,6 +21,6 @@ public class DeliverableEvaluationDto
     public string Status { get; set; } = string.Empty;
     public decimal? Score { get; set; }
     public string Comments { get; set; } = string.Empty;
-    public DateTime EvaluationDate { get; set; }
+    public DateTimeOffset EvaluationDate { get; set; }
 }
 

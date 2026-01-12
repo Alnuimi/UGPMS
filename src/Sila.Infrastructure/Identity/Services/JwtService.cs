@@ -4,6 +4,7 @@ using System.Security.Cryptography;
 using System.Text;
 using Microsoft.Extensions.Configuration;
 using Microsoft.IdentityModel.Tokens;
+using Sila.Application.Common.Clock;
 using Sila.Application.Common.Interfaces;
 using Sila.Domain.Identity.Entities;
 
@@ -17,8 +18,9 @@ internal sealed class JwtService : Application.Common.Interfaces.IJwtService
     private readonly string _audience;
     private readonly int _accessTokenExpiryMinutes;
     private readonly int _refreshTokenExpiryDays;
+    private readonly IDateTimeProvider _dateTimeProvider;
 
-    public JwtService(IConfiguration configuration)
+    public JwtService(IConfiguration configuration, IDateTimeProvider dateTimeProvider)
     {
         _configuration = configuration;
         _secretKey = _configuration["Jwt:SecretKey"] ?? throw new InvalidOperationException("JWT SecretKey is not configured");
@@ -26,6 +28,7 @@ internal sealed class JwtService : Application.Common.Interfaces.IJwtService
         _audience = _configuration["Jwt:Audience"] ?? "Sila";
         _accessTokenExpiryMinutes = int.Parse(_configuration["Jwt:AccessTokenExpiryMinutes"] ?? "15");
         _refreshTokenExpiryDays = int.Parse(_configuration["Jwt:RefreshTokenExpiryDays"] ?? "7");
+        _dateTimeProvider = dateTimeProvider;
     }
 
     public string GenerateAccessToken(User user, List<string> roles, List<string> permissions)
@@ -67,7 +70,7 @@ internal sealed class JwtService : Application.Common.Interfaces.IJwtService
             issuer: _issuer,
             audience: _audience,
             claims: claims,
-            expires: DateTime.UtcNow.AddMinutes(_accessTokenExpiryMinutes),
+            expires: _dateTimeProvider.UtcNow.AddMinutes(_accessTokenExpiryMinutes),
             signingCredentials: credentials
         );
 

@@ -11,7 +11,7 @@ public class DiscussionCancelledEvent : IDomainEvent
     public Guid DiscussionId { get; }
     public Guid CancelledBy { get; }
     public string? Reason { get; }
-    public DateTime OccurredOn { get; }
+    public DateTimeOffset OccurredOn { get; }
 
     public DiscussionCancelledEvent(
         Guid projectId,
@@ -23,7 +23,7 @@ public class DiscussionCancelledEvent : IDomainEvent
         DiscussionId = discussionId;
         CancelledBy = cancelledBy;
         Reason = reason;
-        OccurredOn = DateTime.UtcNow;
+        OccurredOn = DateTimeOffset.UtcNow;
     }
 }
 
