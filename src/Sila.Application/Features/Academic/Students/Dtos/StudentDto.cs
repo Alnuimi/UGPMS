@@ -8,8 +8,8 @@ public class StudentDto
     public string Email { get; set; } = string.Empty;
     public Guid DepartmentId { get; set; }
     public string? DepartmentName { get; set; }
-    public DateTime EnrollmentDate { get; set; }
-    public DateTime CreatedAt { get; set; }
-    public DateTime? UpdatedAt { get; set; }
+    public DateTimeOffset EnrollmentDate { get; set; }
+    public DateTimeOffset CreatedAt { get; set; }
+    public DateTimeOffset? UpdatedAt { get; set; }
 }
 

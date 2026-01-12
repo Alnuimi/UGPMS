@@ -10,7 +10,7 @@ public class TeamMember : BaseEntity
     public Guid TeamId { get; private set; }
     public Guid StudentId { get; private set; }
     public Guid? JoinRequestId { get; private set; }
-    public DateTime JoinedDate { get; private set; }
+    public DateTimeOffset JoinedDate { get; private set; }
     public TeamMemberRole Role { get; private set; }
 
     // Private constructor for EF Core
@@ -29,11 +29,11 @@ public class TeamMember : BaseEntity
         StudentId = studentId;
         Role = role;
         JoinRequestId = joinRequestId;
-        JoinedDate = DateTime.UtcNow;
+        JoinedDate = DateTimeOffset.UtcNow;
     }
 
     // Private constructor for EF Core reconstruction
-    private TeamMember(Guid id, Guid teamId, Guid studentId, TeamMemberRole role, DateTime joinedDate, Guid? joinRequestId = null) : base(id)
+    private TeamMember(Guid id, Guid teamId, Guid studentId, TeamMemberRole role, DateTimeOffset joinedDate, Guid? joinRequestId = null) : base(id)
     {
         if (teamId == Guid.Empty)
             throw new ArgumentException("Team ID cannot be empty", nameof(teamId));
@@ -59,7 +59,7 @@ public class TeamMember : BaseEntity
     /// <summary>
     /// Factory method for EF Core reconstruction (internal use only)
     /// </summary>
-    internal static TeamMember Reconstruct(Guid id, Guid teamId, Guid studentId, TeamMemberRole role, DateTime joinedDate, Guid? joinRequestId = null)
+    internal static TeamMember Reconstruct(Guid id, Guid teamId, Guid studentId, TeamMemberRole role, DateTimeOffset joinedDate, Guid? joinRequestId = null)
     {
         return new TeamMember(id, teamId, studentId, role, joinedDate, joinRequestId);
     }

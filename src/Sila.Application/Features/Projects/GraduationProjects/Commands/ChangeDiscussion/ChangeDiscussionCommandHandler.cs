@@ -124,7 +124,7 @@ internal sealed class ChangeDiscussionCommandHandler : IRequestHandler<ChangeDis
                 if (member == null)
                 {
                     return Result.Failure<Unit>(Error.NotFound(
-                        "UniversityStaff.NotFound",
+                        "UniversityStaff.NotFoundMember",
                         $"Staff member with ID {memberId} not found.",
                         "One or more committee members do not exist in the system."
                     ));

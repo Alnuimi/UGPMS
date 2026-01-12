@@ -15,7 +15,7 @@ public class DiscussionChangedEvent : IDomainEvent
     public Guid? NewRoomId { get; }
     public Guid ChangedBy { get; }
     public string? Reason { get; }
-    public DateTime OccurredOn { get; }
+    public DateTimeOffset OccurredOn { get; }
 
     public DiscussionChangedEvent(
         Guid projectId,
@@ -35,7 +35,7 @@ public class DiscussionChangedEvent : IDomainEvent
         NewRoomId = newRoomId;
         ChangedBy = changedBy;
         Reason = reason;
-        OccurredOn = DateTime.UtcNow;
+        OccurredOn = DateTimeOffset.UtcNow;
     }
 }
 

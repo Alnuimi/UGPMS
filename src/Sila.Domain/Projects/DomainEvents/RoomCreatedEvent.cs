@@ -9,9 +9,9 @@ public class RoomCreatedEvent : IDomainEvent
 {
     public Guid RoomId { get; }
     public string RoomName { get; }
-    public DateTime OccurredOn { get; }
+    public DateTimeOffset OccurredOn { get; }
 
-    public RoomCreatedEvent(Guid roomId, string roomName, DateTime occurredOn)
+    public RoomCreatedEvent(Guid roomId, string roomName, DateTimeOffset occurredOn)
     {
         RoomId = roomId;
         RoomName = roomName;

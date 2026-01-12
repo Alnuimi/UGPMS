@@ -11,9 +11,9 @@ public class GraduationProjectDto
     public string? DepartmentName { get; set; }
     public Guid? TeamId { get; set; }
     public Guid? ProjectProposalId { get; set; }
-    public DateTime CreatedDate { get; set; }
-    public DateTime? SubmissionDate { get; set; }
-    public DateTime? StartedDate { get; set; }
+    public DateTimeOffset CreatedDate { get; set; }
+    public DateTimeOffset? SubmissionDate { get; set; }
+    public DateTimeOffset? StartedDate { get; set; }
     public List<SupervisorDto> Supervisors { get; set; } = new();
     public List<DiscussionCommitteeDto> DiscussionCommittees { get; set; } = new();
 }
@@ -24,7 +24,7 @@ public class SupervisorDto
     public Guid StaffId { get; set; }
     public string? StaffName { get; set; }
     public string Role { get; set; } = string.Empty;
-    public DateTime AssignedDate { get; set; }
+    public DateTimeOffset AssignedDate { get; set; }
 }
 
 public class DiscussionCommitteeDto

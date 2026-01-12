@@ -10,20 +10,20 @@ public class ProjectStatusChangedEvent : IDomainEvent
     public Guid ProjectId { get; }
     public string OldStatus { get; }
     public string NewStatus { get; }
-    public DateTime ChangedDate { get; }
-    public DateTime OccurredOn { get; }
+    public DateTimeOffset ChangedDate { get; }
+    public DateTimeOffset OccurredOn { get; }
 
     public ProjectStatusChangedEvent(
         Guid projectId,
         string oldStatus,
         string newStatus,
-        DateTime changedDate)
+        DateTimeOffset changedDate)
     {
         ProjectId = projectId;
         OldStatus = oldStatus;
         NewStatus = newStatus;
         ChangedDate = changedDate;
-        OccurredOn = DateTime.UtcNow;
+        OccurredOn = DateTimeOffset.UtcNow;
     }
 }
 

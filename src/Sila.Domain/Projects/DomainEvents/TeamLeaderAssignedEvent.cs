@@ -10,13 +10,13 @@ public class TeamLeaderAssignedEvent : IDomainEvent
     public Guid TeamId { get; }
     public Guid NewLeaderId { get; }
     public Guid? PreviousLeaderId { get; }
-    public DateTime OccurredOn { get; }
+    public DateTimeOffset OccurredOn { get; }
 
     public TeamLeaderAssignedEvent(
         Guid teamId,
         Guid newLeaderId,
         Guid? previousLeaderId,
-        DateTime occurredOn)
+        DateTimeOffset occurredOn)
     {
         TeamId = teamId;
         NewLeaderId = newLeaderId;

@@ -6,7 +6,7 @@ public class VerificationCodeRequestedEvent : IDomainEvent
 {
     public Guid UserId { get; }
     public  string Email { get; }
-    public DateTime OccurredOn { get; }
+    public DateTimeOffset OccurredOn { get; }
 
     public VerificationCodeRequestedEvent(Guid userId, string email)
     {

@@ -12,7 +12,7 @@ public class DiscussionApprovedEvent : IDomainEvent
     public Guid ApprovedBy { get; }
     public DateTimeOffset ApprovedAt { get; }
     public DateTimeOffset ScheduledDate { get; }
-    public DateTime OccurredOn { get; }
+    public DateTimeOffset OccurredOn { get; }
 
     public DiscussionApprovedEvent(
         Guid projectId,
@@ -26,7 +26,7 @@ public class DiscussionApprovedEvent : IDomainEvent
         ApprovedBy = approvedBy;
         ApprovedAt = approvedAt;
         ScheduledDate = scheduledDate;
-        OccurredOn = DateTime.UtcNow;
+        OccurredOn = DateTimeOffset.UtcNow;
     }
 }
 

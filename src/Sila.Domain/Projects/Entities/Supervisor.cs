@@ -10,7 +10,7 @@ public class Supervisor : BaseEntity
     public Guid StaffId { get; private set; }
     public Guid ProjectId { get; private set; }
     public SupervisorRole Role { get; private set; }
-    public DateTime AssignedDate { get; private set; }
+    public DateTimeOffset AssignedDate { get; private set; }
 
     // Private constructor for EF Core
     private Supervisor() { }
@@ -27,11 +27,11 @@ public class Supervisor : BaseEntity
         StaffId = staffId;
         ProjectId = projectId;
         Role = role;
-        AssignedDate = DateTime.UtcNow;
+        AssignedDate = DateTimeOffset.UtcNow;
     }
 
     // Private constructor for EF Core reconstruction
-    private Supervisor(Guid id, Guid staffId, Guid projectId, SupervisorRole role, DateTime assignedDate) : base(id)
+    private Supervisor(Guid id, Guid staffId, Guid projectId, SupervisorRole role, DateTimeOffset assignedDate) : base(id)
     {
         if (staffId == Guid.Empty)
             throw new ArgumentException("Staff ID cannot be empty", nameof(staffId));

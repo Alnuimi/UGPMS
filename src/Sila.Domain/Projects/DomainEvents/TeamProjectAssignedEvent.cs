@@ -9,12 +9,12 @@ public class TeamProjectAssignedEvent : IDomainEvent
 {
     public Guid TeamId { get; }
     public Guid ProjectId { get; }
-    public DateTime OccurredOn { get; }
+    public DateTimeOffset OccurredOn { get; }
 
     public TeamProjectAssignedEvent(
         Guid teamId,
         Guid projectId,
-        DateTime occurredOn)
+        DateTimeOffset occurredOn)
     {
         TeamId = teamId;
         ProjectId = projectId;

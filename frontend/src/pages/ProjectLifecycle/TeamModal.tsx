@@ -10,6 +10,8 @@ interface TeamModalProps {
 }
 
 export default function TeamModal({ onClose }: TeamModalProps) {
+  const messagesSystemCommand = 'messagesSystem.projects.Teams.command.CreateTeam.'
+
   const queryClient = useQueryClient()
   const { t, dir } = useTranslation();
   const closeButtonRef = useRef<HTMLButtonElement | null>(null)
@@ -20,7 +22,15 @@ export default function TeamModal({ onClose }: TeamModalProps) {
       onClose()
     },
     onError: (error: any) => {
-      const errorMessage = error?.response?.data?.message || error?.response?.data?.title || t('projectLifecycle.step.team.messages.createTeamError')
+       const errSystem = `${messagesSystemCommand}${error?.response?.data?.error?.code}`
+        const translated = t(errSystem)
+        const errorMessage =
+          translated !== errSystem
+            ? translated
+            : error?.response?.data?.error?.message ||
+              error?.response?.data?.message ||
+              t('projectLifecycle.step.team.messages.createTeamError')
+      // const errorMessage = error?.response?.data?.message || error?.response?.data?.title || t('projectLifecycle.step.team.messages.createTeamError')
       toast.error(errorMessage)
     },
   })

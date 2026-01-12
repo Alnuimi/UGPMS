@@ -98,7 +98,10 @@
     "printReport": "Print Report",
     "primary": "Primary",
     "notSpecified": "Not Specified",
-    "deliverables": "Deliverables"
+    "deliverables": "Deliverables",
+    "optional": "Optional",
+    "processing": "Processing...",
+    "seats": "seats"
   },
   "api": {
     "errors": {
@@ -125,8 +128,8 @@
       "teams": "Teams",
       "proposals": "Proposals"
     },
-    "projects":{
-      "status":{
+    "projects": {
+      "status": {
         "Draft": "Draft📝",
         "Submitted": "Submitted📤",
         "UnderReview": "UnderReview⏳",
@@ -134,7 +137,7 @@
         "Rejected": "Rejected❌",
         "InProgress": "InProgress🚀",
         "ScheduledForDiscussion": "Discussion📅",
-        "Defended":  "Defended🎓",
+        "Defended": "Defended🎓",
         "Completed": "Completed🏆"
       },
       "statusWithPutIcon": {
@@ -148,7 +151,6 @@
         "Defended": "Discussed",
         "Completed": "Completed"
       }
-
     },
     "recentProjects": "Recent Projects",
     "recentNotifications": "Recent Notifications",
@@ -840,6 +842,8 @@
       "tabs": {
         "review": "Review Queue",
         "all": "All Deliverables",
+        "reject": "Reject Deliverables",
+        "requestChanges": "Request Changes",
         "team": "Team",
         "project": "Project Info"
       },
@@ -853,13 +857,36 @@
         "empty": "No deliverables pending review",
         "emptyDescription": "All deliverables have been evaluated"
       },
+      "reject": {
+        "title": "Checklist",
+        "description": "Rejected Submissions",
+        "pending": "Rejected",
+        "submitted": "Uploaded",
+        "viewFile": "View File",
+        "evaluateNow": "Rejected",
+        "empty": "No Rejected Submissions",
+        "emptyDescription": "No Rejected Submissions"
+      },
+      "requestChange": {
+        "title": "Checklist",
+        "description": "Submissions for which modifications have been requested",
+        "pending": "Not accepted",
+        "submitted": "Uploaded",
+        "viewFile": "View File",
+        "evaluateNow": "Not accepted",
+        "empty": "No submissions for which modifications have been requested",
+        "emptyDescription": "No submissions that are not accepted"
+      },
       "allDeliverables": {
         "searchPlaceholder": "Search deliverables...",
         "filterAll": "All",
         "filterPending": "Pending Evaluation",
         "filterEvaluated": "Evaluated",
+        "fillterRejected": "Rejected",
+        "fillterEdited": "Request Changed",
         "evaluated": "Evaluated",
         "pending": "Pending Evaluation",
+        "reject": "Reject Evaluation",
         "empty": "No deliverables",
         "emptyDescription": "No deliverables have been submitted yet"
       },
@@ -1005,6 +1032,7 @@
     },
     "modal": {
       "title": "Submit New Deliverable",
+      "resubmitTitle": "Re-submitting the delivery",
       "description": "Form to submit a new deliverable for the project",
       "titleLabel": "Deliverable Title",
       "titlePlaceholder": "Example: Initial Project Report",
@@ -1769,8 +1797,23 @@
       "viewDetails": "View Details"
     },
     "change": {
+      "title": "Change Discussion Date",
+      "projectLabel": "Project",
+      "currentInfo": "Current Information",
+      "newDateLabel": "New Date",
+      "newTimeLabel": "New Time",
+      "newRoomLabel": "New Room",
+      "chooseRoom": "Choose a room (optional)",
+      "reasonLabel": "Reason for Change",
+      "reasonPlaceholder": "Enter reason for changing the discussion date...",
+      "warningMessage": "All committee members and team will be notified of this change",
+      "confirmButton": "Confirm Change",
       "success": "Discussion date changed successfully",
-      "error": "An error occurred while changing the discussion date"
+      "error": "An error occurred while changing the discussion date",
+      "noChanges": "No changes made",
+      "reasonRequired": "Please enter a reason for the change",
+      "noAvailableRooms": "No rooms available at this date and time",
+      "currentRoom": "Current"
     }
   },
   "notifications": {
@@ -1779,5 +1822,65 @@
     "notFoundNotRead": "No unread notifications",
     "setAsRead": "Mark as read",
     "notFound": "No notifications"
+  },
+  "messagesSystem": {
+    "projects": {
+      "graduationProjects": {
+        "command": {
+          "ProposeDiscussion": {
+            "GraduationProject": {
+              "NotFound": "The specified graduation project is not found in the system.",
+              "DeliverableNotEvaluation": "The graduation project includes deliverables that have not yet been evaluated."
+            },
+            "UniversityStaff": {
+              "NotFound": "The designated committee chairman is not listed in the system.",
+              "NotFoundMember": "One of the discussion members is not in the system."
+            },
+            "Room": {
+              "NotFound": "The specified hall does not exist in the system.",
+              "NotAvailable": "The selected hall is not available at the specified date and time.",
+              "InsufficientCapacity": "The selected hall does not accommodate a sufficient number of people (total number of people)."
+            },
+            "ProposeDiscussion": {
+              "InvalidStatus": "A discussion cannot be proposed for a project with a specific status.",
+              "AlreadyExists": "There is already a proposal for discussion regarding this project."
+            }
+          }
+        }
+      },
+      "Teams": {
+        "command": {
+          "CreateTeam": {
+            "Team": {
+              "Student": {
+                "AlreadyHasTeam": "Each student can only join one team. Leave your current team before creating a new one."
+              }
+            }
+      }
+  }
+}
+
+    },
+    "auth": {
+      "command": {
+        "Register": {
+          "Auth": {
+            "Register": {
+              "UsernameExists": "The username already exists",
+              "EmailExists": "A user is already registered with this email address",
+              "StudentHasAccount": "This student already has a user account",
+              "StaffHasAccount": "This staff member already has a user account"
+            }
+          },
+          "Student": {
+            "NotFound": "Please verify your university ID number. If you believe this is an error, please contact the administration."
+          },
+          "UniversityStaff": {
+            "NotFound": "Please verify your employee ID number. If you believe this is an error, please contact the administration."
+          }
+        }
+      }
+}
+
   }
 }

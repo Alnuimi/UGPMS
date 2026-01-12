@@ -9,8 +9,8 @@ public class OutboxMessage : BaseEntity
 {
     public string Type { get; private set; }
     public string Content { get; private set; }
-    public DateTime OccurredOn { get; private set; }
-    public DateTime? ProcessedOn { get; private set; }
+    public DateTimeOffset OccurredOn { get; private set; }
+    public DateTimeOffset? ProcessedOn { get; private set; }
     public string? Error { get; private set; }
 
     // Private constructor for EF Core
@@ -21,7 +21,7 @@ public class OutboxMessage : BaseEntity
     }
 
     // Private constructor - only accessible through factory methods
-    private OutboxMessage(string type, string content, DateTime occurredOn)
+    private OutboxMessage(string type, string content, DateTimeOffset occurredOn)
     {
         if (string.IsNullOrWhiteSpace(type))
             throw new ArgumentException("Type cannot be null or empty", nameof(type));
@@ -59,7 +59,7 @@ public class OutboxMessage : BaseEntity
         if (ProcessedOn.HasValue)
             return;
 
-        ProcessedOn = DateTime.UtcNow;
+        ProcessedOn = DateTimeOffset.UtcNow;
         MarkAsUpdated();
     }
 

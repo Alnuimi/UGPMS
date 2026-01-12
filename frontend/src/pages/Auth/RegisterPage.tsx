@@ -20,6 +20,9 @@ export default function RegisterPage() {
     staffNumber: ''
   })
 
+  const messagesSystemCommand = 'messagesSystem.auth.command.Register.'
+  const messagesSystemQuery = 'messagesSystem.auth.query.Register'
+
   // حالة لتخزين أخطاء التحقق لكل حقل
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [showPassword, setShowPassword] = useState(false)
@@ -40,7 +43,16 @@ export default function RegisterPage() {
     if (!formData.username.trim()) {
       newErrors.username = t('auth.validation.required')
     }
+    else if(!/[A-Z]/.test(formData.username) 
+      && !/[a-z]/.test(formData.username)
+    && !/[a-zA-Z0-9_]/.test(formData.username)
 
+    ){
+      newErrors.username =  t('auth.validation.usernameValidation')
+    }
+    else if(!/[a-zA-Z0-9_]/.test(formData.username)){
+       newErrors.username =  t('auth.validation.usernameValidation')
+    }
     // 2. البريد الإلكتروني
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
     if (!formData.email) {
@@ -101,11 +113,23 @@ export default function RegisterPage() {
       navigate('/verify-email', { state: { email: formData.email } });
       // navigate('/login')
     } catch (error: any) {
-      const backendMessage = error.response?.data?.error?.message || 
-                            error.response?.data?.message || 
-                            error.message || ''
+      if(error?.response?.data?.status === 400){
+        
+      }
+       const errSystem = `${messagesSystemCommand}${error?.response?.data?.error?.code}`
+        const translated = t(errSystem)
+
+const errorMessage =
+  translated !== errSystem
+    ? translated
+    : error?.response?.data?.error?.message ||
+      error?.response?.data?.message ||
+      t('auth.register.error')
+//       const backendMessage = error.response?.data?.error?.message || 
+//                             error.response?.data?.message || 
+//                             error.message || ''
       
-      const errorMessage = translateErrorMessage(backendMessage, t) || t('auth.register.error')
+//       const errorMessage = translateErrorMessage(backendMessage, t) || t('auth.register.error')
       toast.error(errorMessage)
     } finally {
       setIsLoading(false)

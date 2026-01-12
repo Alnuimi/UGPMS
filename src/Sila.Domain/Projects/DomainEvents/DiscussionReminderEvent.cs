@@ -12,7 +12,7 @@ public class DiscussionReminderEvent : IDomainEvent
     public DateTime ScheduledDate { get; }
     public int DaysUntilDiscussion { get; }
     public ReminderType ReminderType { get; }
-    public DateTime OccurredOn { get; }
+    public DateTimeOffset OccurredOn { get; }
 
     public DiscussionReminderEvent(
         Guid projectId,
@@ -26,7 +26,7 @@ public class DiscussionReminderEvent : IDomainEvent
         ScheduledDate = scheduledDate;
         DaysUntilDiscussion = daysUntilDiscussion;
         ReminderType = reminderType;
-        OccurredOn = DateTime.UtcNow;
+        OccurredOn = DateTimeOffset.UtcNow;
     }
 }
 

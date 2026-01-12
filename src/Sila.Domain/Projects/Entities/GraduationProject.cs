@@ -20,9 +20,9 @@ public class GraduationProject : AggregateRoot
     public Guid? StudentId { get; private set; } // Deprecated - use TeamId instead
     public Guid? TeamId { get; private set; }
     public Guid? ProjectProposalId { get; private set; }
-    public DateTime CreatedDate { get; private set; }
-    public DateTime? SubmissionDate { get; private set; }
-    public DateTime? StartedDate { get; private set; }
+    public DateTimeOffset CreatedDate { get; private set; }
+    public DateTimeOffset? SubmissionDate { get; private set; }
+    public DateTimeOffset? StartedDate { get; private set; }
 
     public IReadOnlyCollection<Supervisor> Supervisors => _supervisors.AsReadOnly();
     public IReadOnlyCollection<DiscussionCommittee> DiscussionCommittees => _discussionCommittees.AsReadOnly();
@@ -58,14 +58,23 @@ public class GraduationProject : AggregateRoot
         Status = ProjectStatus.Draft;
         TeamId = teamId;
         StudentId = studentId;
-        CreatedDate = DateTime.UtcNow;
+        CreatedDate = DateTimeOffset.UtcNow;
 
         var eventStudentId = teamId.HasValue ? Guid.Empty : (studentId ?? Guid.Empty);
         AddDomainEvent(new ProjectCreatedEvent(Id, Title.Value, eventStudentId, CreatedDate));
     }
 
     // Private constructor for EF Core reconstruction
-    private GraduationProject(Guid id, ProjectTitle title, string description, ProjectStatus status, Guid? teamId, Guid? studentId, DateTime createdDate, Guid? projectProposalId = null, DateTime? startedDate = null) : base(id)
+    private GraduationProject(
+        Guid id,
+         ProjectTitle title, 
+         string description, 
+         ProjectStatus status, 
+         Guid? teamId, 
+         Guid? studentId, 
+         DateTimeOffset createdDate, 
+         Guid? projectProposalId = null, 
+         DateTimeOffset? startedDate = null) : base(id)
     {
         if (title == null)
             throw new ArgumentNullException(nameof(title));
@@ -138,9 +147,9 @@ public class GraduationProject : AggregateRoot
         ProjectStatus status,
         Guid? teamId,
         Guid? studentId,
-        DateTime createdDate,
+        DateTimeOffset createdDate,
         Guid? projectProposalId = null,
-        DateTime? startedDate = null)
+        DateTimeOffset? startedDate = null)
     {
         return new GraduationProject(id, title, description, status, teamId, studentId, createdDate, projectProposalId, startedDate);
     }
@@ -197,11 +206,11 @@ public class GraduationProject : AggregateRoot
 
         if (newStatus == ProjectStatus.Submitted && SubmissionDate == null)
         {
-            SubmissionDate = DateTime.UtcNow;
+            SubmissionDate = DateTimeOffset.UtcNow;
         }
 
         MarkAsUpdated();
-        AddDomainEvent(new ProjectStatusChangedEvent(Id, oldStatus.Value, newStatus.Value, DateTime.UtcNow));
+        AddDomainEvent(new ProjectStatusChangedEvent(Id, oldStatus.Value, newStatus.Value, DateTimeOffset.UtcNow));
     }
 
     public void AddSupervisor(Supervisor supervisor)
@@ -243,7 +252,7 @@ public class GraduationProject : AggregateRoot
             throw new InvalidOperationException("Discussion committee already assigned to this project");
 
         _discussionCommittees.Add(committee);
-        AddDomainEvent(new CommitteeAssignedEvent(Id, committee.Id, committee.ChairpersonId, DateTime.UtcNow));
+        AddDomainEvent(new CommitteeAssignedEvent(Id, committee.Id, committee.ChairpersonId, DateTimeOffset.UtcNow));
         
         // DO NOT call MarkAsUpdated() here
         // Adding a child entity to a collection should NOT update the parent entity
@@ -332,7 +341,7 @@ public class GraduationProject : AggregateRoot
         if(!TeamId.HasValue)
             throw new InvalidOperationException("Cannot start project without team");
         
-        var startedDate = DateTime.UtcNow;
+        var startedDate = DateTimeOffset.UtcNow;
         Status = ProjectStatus.InProgress;
         StartedDate = startedDate;
         

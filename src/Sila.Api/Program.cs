@@ -249,24 +249,24 @@ using(var scope = app.Services.CreateScope())
         if (canConnect)
         {
             
-    foreach (var entity in context.Model.GetEntityTypes())
-    {
-        var tableName = entity.GetTableName() ?? "(no table)";
-        var schema = entity.GetSchema() ?? "dbo";
-        var tableId = StoreObjectIdentifier.Table(tableName, schema);
-        logger.LogWarning($"Entity: {entity.Name} => Table: {schema}.{tableName}");
-        foreach (var prop in entity.GetProperties())
-        {
-            var clr = prop.ClrType.Name;
-            var colName = prop.GetColumnName(tableId) ?? prop.GetColumnName();
-            string colType = prop.GetColumnType(tableId) ?? prop.GetColumnType() ?? "(no colType)";
-            logger.LogWarning($"  {prop.Name} -> CLR: {clr}, Column: {colName}, DbType: {colType}");
-            if (clr == "DateTime" && colType.Contains("datetimeoffset"))
-            {
-                logger.LogWarning("    >>> MISMATCH FOUND!");
-            }
-        }
-    }
+    // foreach (var entity in context.Model.GetEntityTypes())
+    // {
+    //     var tableName = entity.GetTableName() ?? "(no table)";
+    //     var schema = entity.GetSchema() ?? "dbo";
+    //     var tableId = StoreObjectIdentifier.Table(tableName, schema);
+    //     logger.LogWarning($"Entity: {entity.Name} => Table: {schema}.{tableName}");
+    //     foreach (var prop in entity.GetProperties())
+    //     {
+    //         var clr = prop.ClrType.Name;
+    //         var colName = prop.GetColumnName(tableId) ?? prop.GetColumnName();
+    //         string colType = prop.GetColumnType(tableId) ?? prop.GetColumnType() ?? "(no colType)";
+    //         logger.LogWarning($"  {prop.Name} -> CLR: {clr}, Column: {colName}, DbType: {colType}");
+    //         if (clr == "DateTime" && colType.Contains("datetimeoffset"))
+    //         {
+    //             logger.LogWarning("    >>> MISMATCH FOUND!");
+    //         }
+    //     }
+    // }
             logger.LogInformation("Seeding database...");
             // await DbSeeder.SeedAsync(context, logger);
             logger.LogInformation("Database seeded successfully.");

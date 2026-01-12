@@ -14,7 +14,7 @@ public class DiscussionProposedEvent : IDomainEvent
     public List<Guid> MemberIds { get; }
     public Guid? RoomId { get; }
     public Guid ProposedBy { get; }
-    public DateTime OccurredOn { get; }
+    public DateTimeOffset OccurredOn { get; }
 
     public DiscussionProposedEvent(
         Guid projectId,
@@ -32,7 +32,7 @@ public class DiscussionProposedEvent : IDomainEvent
         MemberIds = memberIds ?? new List<Guid>();
         RoomId = roomId;
         ProposedBy = proposedBy;
-        OccurredOn = DateTime.UtcNow;
+        OccurredOn = DateTimeOffset.UtcNow;
     }
 }
 

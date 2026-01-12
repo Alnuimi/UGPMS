@@ -9,9 +9,9 @@ public class RefreshToken : BaseEntity
 {
     public Guid UserId { get; private set; }
     public string Token { get; private set; }
-    public DateTime ExpiryDate { get; private set; }
+    public DateTimeOffset ExpiryDate { get; private set; }
     public bool IsRevoked { get; private set; }
-    public DateTime? RevokedDate { get; private set; }
+    public DateTimeOffset? RevokedDate { get; private set; }
     public string? ReplacedByToken { get; private set; }
 
     // Private constructor for EF Core
@@ -21,7 +21,7 @@ public class RefreshToken : BaseEntity
     }
 
     // Private constructor - only accessible through factory methods
-    private RefreshToken(Guid userId, string token, DateTime expiryDate)
+    private RefreshToken(Guid userId, string token, DateTimeOffset expiryDate)
     {
         if (userId == Guid.Empty)
             throw new ArgumentException("User ID cannot be empty", nameof(userId));
@@ -36,7 +36,7 @@ public class RefreshToken : BaseEntity
     }
 
     // Private constructor for EF Core reconstruction
-    private RefreshToken(Guid id, Guid userId, string token, DateTime expiryDate, bool isRevoked, DateTime? revokedDate, string? replacedByToken) : base(id)
+    private RefreshToken(Guid id, Guid userId, string token, DateTimeOffset expiryDate, bool isRevoked, DateTimeOffset? revokedDate, string? replacedByToken) : base(id)
     {
         if (userId == Guid.Empty)
             throw new ArgumentException("User ID cannot be empty", nameof(userId));
@@ -55,7 +55,7 @@ public class RefreshToken : BaseEntity
     /// <summary>
     /// Factory method to create a new RefreshToken
     /// </summary>
-    public static RefreshToken Create(Guid userId, string token, DateTime expiryDate)
+    public static RefreshToken Create(Guid userId, string token, DateTimeOffset expiryDate)
     {
         return new RefreshToken(userId, token, expiryDate);
     }
@@ -63,7 +63,7 @@ public class RefreshToken : BaseEntity
     /// <summary>
     /// Factory method for EF Core reconstruction (internal use only)
     /// </summary>
-    internal static RefreshToken Reconstruct(Guid id, Guid userId, string token, DateTime expiryDate, bool isRevoked, DateTime? revokedDate, string? replacedByToken)
+    internal static RefreshToken Reconstruct(Guid id, Guid userId, string token, DateTimeOffset expiryDate, bool isRevoked, DateTimeOffset? revokedDate, string? replacedByToken)
     {
         return new RefreshToken(id, userId, token, expiryDate, isRevoked, revokedDate, replacedByToken);
     }
@@ -74,12 +74,12 @@ public class RefreshToken : BaseEntity
             return;
 
         IsRevoked = true;
-        RevokedDate = DateTime.UtcNow;
+        RevokedDate = DateTimeOffset.UtcNow;
         ReplacedByToken = replacedByToken;
         MarkAsUpdated();
     }
 
-    public bool IsExpired => DateTime.UtcNow >= ExpiryDate;
+    public bool IsExpired => DateTimeOffset.UtcNow >= ExpiryDate;
     public bool IsActive => !IsRevoked && !IsExpired;
 }
 

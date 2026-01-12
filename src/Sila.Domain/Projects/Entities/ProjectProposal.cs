@@ -16,7 +16,7 @@ public class ProjectProposal : AggregateRoot
     public ProposalType ProposalType { get; private set; }
     public ProposalStatus Status { get; private set; }
     public Guid? AssignedTeamId { get; private set; }
-    public DateTime CreatedDate { get; private set; }
+    public DateTimeOffset CreatedDate { get; private set; }
 
     // Private constructor for EF Core
     private ProjectProposal()
@@ -51,11 +51,11 @@ public class ProjectProposal : AggregateRoot
         ProposedBy = proposedBy;
         ProposedByStaff = proposedByStaff;
         Status = ProposalStatus.Active;
-        CreatedDate = DateTime.UtcNow;
+        CreatedDate = DateTimeOffset.UtcNow;
     }
 
     // Private constructor for EF Core reconstruction
-    private ProjectProposal(Guid id, string title, string description, ProposalType proposalType, ProposalStatus status, Guid? proposedBy = null, Guid? proposedByStaff = null, Guid? assignedTeamId = null, DateTime? createdDate = null) : base(id)
+    private ProjectProposal(Guid id, string title, string description, ProposalType proposalType, ProposalStatus status, Guid? proposedBy = null, Guid? proposedByStaff = null, Guid? assignedTeamId = null, DateTimeOffset? createdDate = null) : base(id)
     {
         if (string.IsNullOrWhiteSpace(title))
             throw new ArgumentException("Title cannot be null or empty", nameof(title));
@@ -70,7 +70,7 @@ public class ProjectProposal : AggregateRoot
         ProposedBy = proposedBy;
         ProposedByStaff = proposedByStaff;
         AssignedTeamId = assignedTeamId;
-        CreatedDate = createdDate ?? DateTime.UtcNow;
+        CreatedDate = createdDate ?? DateTimeOffset.UtcNow;
     }
 
     /// <summary>
@@ -98,7 +98,7 @@ public class ProjectProposal : AggregateRoot
     /// <summary>
     /// Factory method for EF Core reconstruction (internal use only)
     /// </summary>
-    internal static ProjectProposal Reconstruct(Guid id, string title, string description, ProposalType proposalType, ProposalStatus status, Guid? proposedBy = null, Guid? proposedByStaff = null, Guid? assignedTeamId = null, DateTime? createdDate = null)
+    internal static ProjectProposal Reconstruct(Guid id, string title, string description, ProposalType proposalType, ProposalStatus status, Guid? proposedBy = null, Guid? proposedByStaff = null, Guid? assignedTeamId = null, DateTimeOffset? createdDate = null)
     {
         return new ProjectProposal(id, title, description, proposalType, status, proposedBy, proposedByStaff, assignedTeamId, createdDate);
     }

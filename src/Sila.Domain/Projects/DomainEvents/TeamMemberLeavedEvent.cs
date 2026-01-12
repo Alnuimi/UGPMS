@@ -8,8 +8,8 @@ public sealed class TeamMemberLeavedEvent : IDomainEvent
     public Guid TeamId { get; init;}
     public Guid StudentId { get; init;}
     public Guid MemberId {get; init;}
-    public DateTime OccurredOn {get; init;}
-    public TeamMemberLeavedEvent(Guid teamId, Guid studentId, Guid memberId, DateTime occurredOn)
+    public DateTimeOffset OccurredOn {get; init;}
+    public TeamMemberLeavedEvent(Guid teamId, Guid studentId, Guid memberId, DateTimeOffset occurredOn)
     {
         TeamId = teamId;
         StudentId = studentId;
