@@ -73,6 +73,25 @@
       "incompleteCode": "Please enter the full 6-digit code",
       "invalidCode": "Invalid verification code or it has expired",
       "success": "Your account has been verified! You can now log in"
+    },
+    "forgotPasswordPage": {
+      "title": "Forgot Password?",
+      "subtitle": "No worries! Enter your email and we will send you a reset link.",
+      "submit": "Send Reset Link",
+      "backToLogin": "Return to Login",
+      "enterEmail": "Enter your email",
+      "success": "Reset link sent to your email successfully"
+    },
+    "resetPasswordPage": {
+      "title": "Reset Password",
+      "subtitle": "Enter your new password below.",
+      "newPassword": "New Password",
+      "confirmPassword": "Confirm Password",
+      "submit": "Reset Password",
+      "success": "Password reset successfully! You can now login.",
+      "passwordsDoNotMatch": "Passwords do not match",
+      "backToLogin": "Back to Login",
+      "invalidToken": "Invalid or expired reset token"
     }
   },
   "common": {
@@ -1856,10 +1875,9 @@
                 "AlreadyHasTeam": "Each student can only join one team. Leave your current team before creating a new one."
               }
             }
+          }
+        }
       }
-  }
-}
-
     },
     "auth": {
       "command": {
@@ -1880,7 +1898,6 @@
           }
         }
       }
-}
-
+    }
   }
 }
