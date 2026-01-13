@@ -21,7 +21,7 @@ public class TeamJoinRequestRejectedEvent : IDomainEvent
     /// </summary>
     public string? Message { get; }
     
-    public DateTime OccurredOn { get; }
+    public DateTimeOffset OccurredOn { get; }
 
     public TeamJoinRequestRejectedEvent(
         Guid teamId,
@@ -29,7 +29,7 @@ public class TeamJoinRequestRejectedEvent : IDomainEvent
         Guid studentId,
         string requestType,
         string? message,
-        DateTime occurredOn)
+        DateTimeOffset occurredOn)
     {
         TeamId = teamId;
         RequestId = requestId;

@@ -12,7 +12,7 @@ public class Student : BaseEntity
     public string Email { get; private set; }
     public string? PhoneNumber { get; private set; }
     public Guid DepartmentId { get; private set; }
-    public DateTime EnrollmentDate { get; private set; }
+    public DateTimeOffset EnrollmentDate { get; private set; }
 
     // Private constructor for EF Core
     private Student()
@@ -44,11 +44,11 @@ public class Student : BaseEntity
         Name = name;
         Email = email;
         DepartmentId = departmentId;
-        EnrollmentDate = DateTime.UtcNow;
+        EnrollmentDate = DateTimeOffset.UtcNow;
     }
 
     // Private constructor for EF Core reconstruction
-    private Student(Guid id, string studentNumber, string name, string email, Guid departmentId, DateTime enrollmentDate, string? phoneNumber) : base(id)
+    private Student(Guid id, string studentNumber, string name, string email, Guid departmentId, DateTimeOffset enrollmentDate, string? phoneNumber) : base(id)
     {
         if (string.IsNullOrWhiteSpace(studentNumber))
             throw new ArgumentException("Student number cannot be null or empty", nameof(studentNumber));

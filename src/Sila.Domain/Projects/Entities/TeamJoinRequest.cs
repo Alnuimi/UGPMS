@@ -12,8 +12,8 @@ public class TeamJoinRequest : BaseEntity
     public Guid StudentId { get; private set; }
     public JoinRequestType RequestType { get; private set; }
     public RequestStatus Status { get; private set; }
-    public DateTime RequestedDate { get; private set; }
-    public DateTime? RespondedDate { get; private set; }
+    public DateTimeOffset RequestedDate { get; private set; }
+    public DateTimeOffset? RespondedDate { get; private set; }
     public string? ResponseMessage { get; private set; }
 
     // Private constructor for EF Core
@@ -39,11 +39,11 @@ public class TeamJoinRequest : BaseEntity
         StudentId = studentId;
         RequestType = requestType;
         Status = RequestStatus.Pending;
-        RequestedDate = DateTime.UtcNow;
+        RequestedDate = DateTimeOffset.UtcNow;
     }
 
     // Private constructor for EF Core reconstruction
-    private TeamJoinRequest(Guid id, Guid teamId, Guid studentId, JoinRequestType requestType, RequestStatus status, DateTime requestedDate) : base(id)
+    private TeamJoinRequest(Guid id, Guid teamId, Guid studentId, JoinRequestType requestType, RequestStatus status, DateTimeOffset requestedDate) : base(id)
     {
         if (teamId == Guid.Empty)
             throw new ArgumentException("Team ID cannot be empty", nameof(teamId));
@@ -69,7 +69,7 @@ public class TeamJoinRequest : BaseEntity
     /// <summary>
     /// Factory method for EF Core reconstruction (internal use only)
     /// </summary>
-    internal static TeamJoinRequest Reconstruct(Guid id, Guid teamId, Guid studentId, JoinRequestType requestType, RequestStatus status, DateTime requestedDate)
+    internal static TeamJoinRequest Reconstruct(Guid id, Guid teamId, Guid studentId, JoinRequestType requestType, RequestStatus status, DateTimeOffset requestedDate)
     {
         return new TeamJoinRequest(id, teamId, studentId, requestType, status, requestedDate);
     }
@@ -80,7 +80,7 @@ public class TeamJoinRequest : BaseEntity
             throw new InvalidOperationException($"Cannot approve a request that is not pending. Current status: {Status.Value}");
 
         Status = RequestStatus.Approved;
-        RespondedDate = DateTime.UtcNow;
+        RespondedDate = DateTimeOffset.UtcNow;
         ResponseMessage = message;
         MarkAsUpdated();
     }
@@ -91,7 +91,7 @@ public class TeamJoinRequest : BaseEntity
             throw new InvalidOperationException($"Cannot reject a request that is not pending. Current status: {Status.Value}");
 
         Status = RequestStatus.Rejected;
-        RespondedDate = DateTime.UtcNow;
+        RespondedDate = DateTimeOffset.UtcNow;
         ResponseMessage = message;
         MarkAsUpdated();
     }

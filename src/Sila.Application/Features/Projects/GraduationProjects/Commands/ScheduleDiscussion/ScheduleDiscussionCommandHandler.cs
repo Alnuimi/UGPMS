@@ -80,8 +80,8 @@ internal sealed class ScheduleDiscussionCommandHandler : IRequestHandler<Schedul
         }
 
         // Schedule discussion using domain method
-        // try
-        // {
+        try
+        {
             // استخدام Domain Method
             project.ScheduleDiscussion(request.DiscussionDate, request.ChairpersonId, request.MemberIds);
 
@@ -146,23 +146,27 @@ internal sealed class ScheduleDiscussionCommandHandler : IRequestHandler<Schedul
             await _unitOfWork.SaveChangesAsync(cancellationToken);
 
             return Result.Success(Unit.Value);
-        // }
-        // catch (ArgumentException ex)
-        // {
-        //     return Result.Failure<Unit>(Error.Validation(
-        //         "ScheduleDiscussion.InvalidDate",
-        //         ex.Message,
-        //         "Please provide a valid discussion date in the future."
-        //     ));
-        // }
-        // catch (InvalidOperationException ex)
-        // {
-        //     return Result.Failure<Unit>(Error.Validation(
-        //         "ScheduleDiscussion.InvalidStatus",
-        //         ex.Message,
-        //         "The project must be in progress or defended status to schedule a discussion."
-        //     ));
-        // }
+        }
+        catch (ArgumentException ex)
+        {
+            return Result.Failure<Unit>(Error.Validation(
+                "ScheduleDiscussion.InvalidDate",
+                ex.Message,
+                "Please provide a valid discussion date in the future."
+            ));
+        }
+        catch (InvalidOperationException ex)
+        {
+            return Result.Failure<Unit>(Error.Validation(
+                "ScheduleDiscussion.InvalidStatus",
+                ex.Message,
+                "The project must be in progress or defended status to schedule a discussion."
+            ));
+        }
+        catch(Exception ex)
+        {
+            throw;
+        }
     }
 }
 

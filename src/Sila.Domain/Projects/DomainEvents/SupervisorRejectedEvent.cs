@@ -9,7 +9,7 @@ public class SupervisorRejectedEvent : IDomainEvent
     public Guid TeamId { get; }
     public string ProjectTitle { get; }
     
-    public DateTime OccurredOn { get; }
+    public DateTimeOffset OccurredOn { get; }
 
     public SupervisorRejectedEvent(
         Guid projectId,
@@ -21,6 +21,6 @@ public class SupervisorRejectedEvent : IDomainEvent
         SupervisorStaffId = supervisorStaffId;
         TeamId = teamId;
         ProjectTitle = projectTitle;
-        OccurredOn = DateTime.UtcNow;
+        OccurredOn = DateTimeOffset.UtcNow;
     }
 }

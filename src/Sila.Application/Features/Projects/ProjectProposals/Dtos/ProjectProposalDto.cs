@@ -12,6 +12,6 @@ public class ProjectProposalDto
     public Guid? ProposedByStaff { get; set; }
     public string? ProposedByStaffName { get; set; }
     public Guid? AssignedTeamId { get; set; }
-    public DateTime CreatedDate { get; set; }
+    public DateTimeOffset CreatedDate { get; set; }
 }
 

@@ -14,6 +14,7 @@ using Sila.Api.Extensions;
 using Sila.Api.Hubs;
 using Sila.Api.Services;
 using Sila.Application.Common.Interfaces;
+using Microsoft.EntityFrameworkCore.Metadata;
 
 // var builder = WebApplication.CreateBuilder(args){
 //     ContentRootPath = Directory.GetCurrentDirectory(),
@@ -247,6 +248,25 @@ using(var scope = app.Services.CreateScope())
         var canConnect = await context.Database.CanConnectAsync();
         if (canConnect)
         {
+            
+    // foreach (var entity in context.Model.GetEntityTypes())
+    // {
+    //     var tableName = entity.GetTableName() ?? "(no table)";
+    //     var schema = entity.GetSchema() ?? "dbo";
+    //     var tableId = StoreObjectIdentifier.Table(tableName, schema);
+    //     logger.LogWarning($"Entity: {entity.Name} => Table: {schema}.{tableName}");
+    //     foreach (var prop in entity.GetProperties())
+    //     {
+    //         var clr = prop.ClrType.Name;
+    //         var colName = prop.GetColumnName(tableId) ?? prop.GetColumnName();
+    //         string colType = prop.GetColumnType(tableId) ?? prop.GetColumnType() ?? "(no colType)";
+    //         logger.LogWarning($"  {prop.Name} -> CLR: {clr}, Column: {colName}, DbType: {colType}");
+    //         if (clr == "DateTime" && colType.Contains("datetimeoffset"))
+    //         {
+    //             logger.LogWarning("    >>> MISMATCH FOUND!");
+    //         }
+    //     }
+    // }
             logger.LogInformation("Seeding database...");
             // await DbSeeder.SeedAsync(context, logger);
             logger.LogInformation("Database seeded successfully.");
@@ -259,5 +279,6 @@ using(var scope = app.Services.CreateScope())
         // throw; // Uncomment this line if you want to prevent app from starting with invalid database state
     }
 }
+
 app.MapFallbackToFile("index.html");
 app.Run();

@@ -11,6 +11,6 @@ public class AuditLogDto
     public string TargetName { get; set; } = string.Empty;
     public object? Before { get; set; }
     public object? After { get; set; }
-    public DateTime CreatedAt { get; set; }
+    public DateTimeOffset CreatedAt { get; set; }
 }
 

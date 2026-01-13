@@ -11,8 +11,8 @@ public class UserDto
     public bool IsWhatsAppVerified { get; set; }
     public bool IsActive { get; set; }
     public bool IsLocked { get; set; }
-    public DateTime? LockedUntil { get; set; }
-    public DateTime? LastLoginDate { get; set; }
+    public DateTimeOffset? LockedUntil { get; set; }
+    public DateTimeOffset? LastLoginDate { get; set; }
     public List<string> Roles { get; set; } = new();
 }
 
@@ -29,8 +29,8 @@ public class UserDetailDto
     public bool IsWhatsAppVerified { get; set; }
     public bool IsActive { get; set; }
     public bool IsLocked { get; set; }
-    public DateTime? LockedUntil { get; set; }
-    public DateTime? LastLoginDate { get; set; }
+    public DateTimeOffset? LockedUntil { get; set; }
+    public DateTimeOffset? LastLoginDate { get; set; }
     public List<string> Roles { get; set; } = new();
     public List<string> Permissions { get; set; } = new();
 }

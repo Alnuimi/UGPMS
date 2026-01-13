@@ -9,8 +9,8 @@ public class DepartmentDto
     public string? CollegeName { get; set; }
     public Guid? HeadId { get; set; }
     public string? HeadName { get; set; }
-    public DateTime CreatedAt { get; set; }
-    public DateTime? UpdatedAt { get; set; }
+    public DateTimeOffset CreatedAt { get; set; }
+    public DateTimeOffset? UpdatedAt { get; set; }
     public int StudentCount { get; set; }
 }
 

@@ -28,15 +28,15 @@ public class User : AggregateRoot
     public VerificationMethod PreferredVerificationMethod { get; private set; }
     public bool IsActive { get; private set; }
     public bool IsLocked { get; private set; }
-    public DateTime? LockedUntil { get; private set; }
+    public DateTimeOffset? LockedUntil { get; private set; }
     public int FailedLoginAttempts { get; private set; }
-    public DateTime? LastLoginDate { get; private set; }
-    public DateTime? EmailVerificationTokenExpiry { get; private set; }
+    public DateTimeOffset? LastLoginDate { get; private set; }
+    public DateTimeOffset? EmailVerificationTokenExpiry { get; private set; }
     public string? EmailVerificationToken { get; private set; }
-    public DateTime? WhatsAppVerificationCodeExpiry { get; private set; }
+    public DateTimeOffset? WhatsAppVerificationCodeExpiry { get; private set; }
     public string? WhatsAppVerificationCode { get; private set; }
     public string? PasswordResetToken { get; private set; }
-    public DateTime? PasswordResetTokenExpiry { get; private set; }
+    public DateTimeOffset? PasswordResetTokenExpiry { get; private set; }
 
     public IReadOnlyCollection<UserRole> UserRoles => _userRoles.AsReadOnly();
     public IReadOnlyCollection<UserPermission> UserPermissions => _userPermissions.AsReadOnly();
@@ -150,6 +150,7 @@ public class User : AggregateRoot
             throw new ArgumentException("Password hash cannot be null or empty", nameof(passwordHash));
 
         PasswordHash = passwordHash;
+      
         MarkAsUpdated();
     }
 
@@ -188,6 +189,7 @@ public class User : AggregateRoot
         PasswordResetToken = token;
         PasswordResetTokenExpiry = expiry;
         MarkAsUpdated();
+        AddDomainEvent(new ResetPasswordDomainEvent(Id));
     }
 
     public void ClearPasswordResetToken()
@@ -221,7 +223,7 @@ public class User : AggregateRoot
     public void Lock(TimeSpan? lockDuration = null)
     {
         IsLocked = true;
-        LockedUntil = DateTime.UtcNow.Add(lockDuration ?? TimeSpan.FromMinutes(30));
+        LockedUntil = DateTimeOffset.UtcNow.Add(lockDuration ?? TimeSpan.FromMinutes(30));
         MarkAsUpdated();
     }
 
@@ -320,7 +322,7 @@ public class User : AggregateRoot
         // MarkAsUpdated();
     }
 
-    public bool IsLockedOut => IsLocked && LockedUntil.HasValue && DateTime.UtcNow < LockedUntil.Value;
+    public bool IsLockedOut => IsLocked && LockedUntil.HasValue && DateTimeOffset.UtcNow < LockedUntil.Value;
 
     private static bool IsValidEmail(string email)
     {

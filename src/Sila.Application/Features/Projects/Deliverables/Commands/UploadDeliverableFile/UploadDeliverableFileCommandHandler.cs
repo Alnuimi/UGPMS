@@ -57,7 +57,7 @@ internal sealed class UploadDeliverableFileCommandHandler : IRequestHandler<Uplo
         }
 
         // Verify project is in correct status
-        if (project.Status != ProjectStatus.InProgress && project.Status != ProjectStatus.ScheduledForDiscussion && project.Status != ProjectStatus.Completed)
+         if (project.Status != ProjectStatus.InProgress && project.Status != ProjectStatus.ScheduledForDiscussion && project.Status != ProjectStatus.Completed)
         {
             return Result.Failure<Guid>(Error.Validation(
                 "Deliverable.Project.InvalidStatus",

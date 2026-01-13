@@ -8,7 +8,7 @@ public class SupervisorProposedEvent : IDomainEvent
     public Guid SupervisorStaffId { get; }
     public Guid TeamId { get; }
     public string ProjectTitle { get; }
-    public DateTime OccurredOn { get; }
+    public DateTimeOffset OccurredOn { get; }
 
     public SupervisorProposedEvent(
         Guid projectId,
@@ -20,6 +20,6 @@ public class SupervisorProposedEvent : IDomainEvent
         SupervisorStaffId = supervisorStaffId;
         TeamId = teamId;
         ProjectTitle = projectTitle;
-        OccurredOn = DateTime.UtcNow;
+        OccurredOn = DateTimeOffset.UtcNow;
     }
 }

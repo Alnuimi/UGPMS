@@ -16,7 +16,7 @@ public class AuditLog : BaseEntity
     public string? BeforeState { get; private set; }
     public string? AfterState { get; private set; }
     public string? IpAddress { get; private set; }
-    public DateTime Timestamp { get; private set; }
+    public DateTimeOffset Timestamp { get; private set; }
 
     // Private constructor for EF Core
     private AuditLog() { }
@@ -41,7 +41,7 @@ public class AuditLog : BaseEntity
         BeforeState = beforeState;
         AfterState = afterState;
         IpAddress = ipAddress;
-        Timestamp = DateTime.UtcNow;
+        Timestamp = DateTimeOffset.UtcNow;
     }
 
     /// <summary>

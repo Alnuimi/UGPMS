@@ -9,7 +9,7 @@ public class UserRole : BaseEntity
 {
     public Guid UserId { get; private set; }
     public Guid RoleId { get; private set; }
-    public DateTime AssignedDate { get; private set; }
+    public DateTimeOffset AssignedDate { get; private set; }
 
     // Private constructor for EF Core
     private UserRole() { }
@@ -25,11 +25,11 @@ public class UserRole : BaseEntity
 
         UserId = userId;
         RoleId = roleId;
-        AssignedDate = DateTime.UtcNow;
+        AssignedDate = DateTimeOffset.UtcNow;
     }
 
     // Private constructor for EF Core reconstruction
-    private UserRole(Guid id, Guid userId, Guid roleId, DateTime assignedDate) : base(id)
+    private UserRole(Guid id, Guid userId, Guid roleId, DateTimeOffset assignedDate) : base(id)
     {
         if (userId == Guid.Empty)
             throw new ArgumentException("User ID cannot be empty", nameof(userId));
@@ -53,7 +53,7 @@ public class UserRole : BaseEntity
     /// <summary>
     /// Factory method for EF Core reconstruction (internal use only)
     /// </summary>
-    internal static UserRole Reconstruct(Guid id, Guid userId, Guid roleId, DateTime assignedDate)
+    internal static UserRole Reconstruct(Guid id, Guid userId, Guid roleId, DateTimeOffset assignedDate)
     {
         return new UserRole(id, userId, roleId, assignedDate);
     }

@@ -9,12 +9,12 @@ public class TeamLeaderRemovedEvent : IDomainEvent
 {
     public Guid TeamId { get; }
     public Guid LeaderId { get; }
-    public DateTime OccurredOn { get; }
+    public DateTimeOffset OccurredOn { get; }
 
     public TeamLeaderRemovedEvent(
         Guid teamId,
         Guid leaderId,
-        DateTime occurredOn)
+        DateTimeOffset occurredOn)
     {
         TeamId = teamId;
         LeaderId = leaderId;

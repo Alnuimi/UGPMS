@@ -14,7 +14,7 @@ public class DeliverableEvaluatedEvent : IDomainEvent
     public decimal? Score { get; }
     public string? Comments { get; }
     public string EvaluationStatus { get; }
-    public DateTime OccurredOn { get; }
+    public DateTimeOffset OccurredOn { get; }
 
     public DeliverableEvaluatedEvent(
         Guid deliverableId,
@@ -32,7 +32,7 @@ public class DeliverableEvaluatedEvent : IDomainEvent
         Score = score;
         Comments = comments;
         EvaluationStatus = evaluationStatus;
-        OccurredOn = DateTime.UtcNow;
+        OccurredOn = DateTimeOffset.UtcNow;
     }
 }
 

@@ -10,20 +10,20 @@ public class CommitteeAssignedEvent : IDomainEvent
     public Guid ProjectId { get; }
     public Guid CommitteeId { get; }
     public Guid ChairpersonId { get; }
-    public DateTime AssignedDate { get; }
-    public DateTime OccurredOn { get; }
+    public DateTimeOffset AssignedDate { get; }
+    public DateTimeOffset OccurredOn { get; }
 
     public CommitteeAssignedEvent(
         Guid projectId,
         Guid committeeId,
         Guid chairpersonId,
-        DateTime assignedDate)
+        DateTimeOffset assignedDate)
     {
         ProjectId = projectId;
         CommitteeId = committeeId;
         ChairpersonId = chairpersonId;
         AssignedDate = assignedDate;
-        OccurredOn = DateTime.UtcNow;
+        OccurredOn = DateTimeOffset.UtcNow;
     }
 }
 

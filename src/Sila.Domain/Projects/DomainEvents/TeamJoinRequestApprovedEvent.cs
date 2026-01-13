@@ -16,14 +16,14 @@ public class TeamJoinRequestApprovedEvent : IDomainEvent
     /// </summary>
     public string RequestType { get; }
     
-    public DateTime OccurredOn { get; }
+    public DateTimeOffset OccurredOn { get; }
 
     public TeamJoinRequestApprovedEvent(
         Guid teamId,
         Guid requestId,
         Guid studentId,
         string requestType,
-        DateTime occurredOn)
+        DateTimeOffset occurredOn)
     {
         TeamId = teamId;
         RequestId = requestId;

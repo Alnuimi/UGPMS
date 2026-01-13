@@ -10,7 +10,7 @@ public class SupervisorApprovedEvent : IDomainEvent
     public Guid ProjectId { get; }
     public Guid SupervisorStaffId { get; }
     public string ProjectTitle { get; }
-    public DateTime OccurredOn { get; }
+    public DateTimeOffset OccurredOn { get; }
 
     public SupervisorApprovedEvent(
         Guid projectId,
@@ -20,7 +20,7 @@ public class SupervisorApprovedEvent : IDomainEvent
         ProjectId = projectId;
         SupervisorStaffId = supervisorStaffId;
         ProjectTitle = projectTitle;
-        OccurredOn = DateTime.UtcNow;
+        OccurredOn = DateTimeOffset.UtcNow;
     }
 }
 

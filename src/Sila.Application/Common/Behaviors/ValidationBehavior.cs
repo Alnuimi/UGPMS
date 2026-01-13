@@ -1,5 +1,6 @@
 using FluentValidation;
 using MediatR;
+using Sila.Application.Exceptions;
 
 namespace Sila.Application.Common.Behaviors;
 
@@ -22,18 +23,20 @@ public class ValidationBehavior<TRequest, TResponse> : IPipelineBehavior<TReques
 
         var context = new ValidationContext<TRequest>(request);
 
-        var validationResults = await Task.WhenAll(
-            _validators.Select(v => v.ValidateAsync(context, cancellationToken)));
-
-        var failures = validationResults
-            .Where(r => r.Errors.Any())
-            .SelectMany(r => r.Errors)
+        var validationErrors = _validators
+            .Select(validator => validator.Validate(context))
+            .Where(validationResult => validationResult.Errors.Any())
+            .SelectMany(validationResult => validationResult.Errors)
+            .Select(validationFailure => new ValidationError(
+                validationFailure.PropertyName,
+                validationFailure.ErrorMessage))
             .ToList();
 
-        if (failures.Any())
+        if (validationErrors.Any())
         {
-            throw new ValidationException(failures);
+            throw new Exceptions.ValidationException(validationErrors);
         }
+
 
         return await next();
     }

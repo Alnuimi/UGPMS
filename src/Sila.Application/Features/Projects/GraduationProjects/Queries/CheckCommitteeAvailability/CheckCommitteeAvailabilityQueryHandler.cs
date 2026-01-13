@@ -35,17 +35,17 @@ internal sealed class CheckCommitteeAvailabilityQueryHandler : IRequestHandler<C
                 // Ensure both dates are in the same timezone for comparison
                 if (committee.ScheduledDate.HasValue)
                 {
-                    var scheduledDateTime = committee.ScheduledDate.Value;
-                    var scheduledLocal = scheduledDateTime.Kind == DateTimeKind.Utc 
-                        ? scheduledDateTime.ToLocalTime() 
-                        : scheduledDateTime;
+                    // var scheduledDateTime = committee.ScheduledDate.Value;
+                    // var scheduledLocal = scheduledDateTime.Kind == DateTimeKind.Utc 
+                    //     ? scheduledDateTime.ToLocalTime() 
+                    //     : scheduledDateTime;
                     
-                    var requestLocal = request.DiscussionDate.Kind == DateTimeKind.Utc 
-                        ? request.DiscussionDate.ToLocalTime() 
-                        : request.DiscussionDate;
+                    // var requestLocal = request.DiscussionDate.Kind == DateTimeKind.Utc 
+                    //     ? request.DiscussionDate.ToLocalTime() 
+                    //     : request.DiscussionDate;
                     
                     // Check if within 2 hours (discussions typically last 1-2 hours)
-                    var timeDifference = Math.Abs((scheduledLocal - requestLocal).TotalHours);
+                    var timeDifference = Math.Abs((committee.ScheduledDate.Value - request.DiscussionDate).TotalHours);
                     if (timeDifference < 2)
                 {
                     // Check chairperson

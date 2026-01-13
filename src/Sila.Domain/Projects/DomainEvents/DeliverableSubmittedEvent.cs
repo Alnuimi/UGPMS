@@ -11,7 +11,7 @@ public class DeliverableSubmittedEvent : IDomainEvent
     public Guid ProjectId { get; }
     public string Title { get; }
     public string DeliverableType { get; }
-    public DateTime OccurredOn { get; }
+    public DateTimeOffset OccurredOn { get; }
 
     public DeliverableSubmittedEvent(
         Guid deliverableId,
@@ -23,6 +23,6 @@ public class DeliverableSubmittedEvent : IDomainEvent
         ProjectId = projectId;
         Title = title;
         DeliverableType = deliverableType;
-        OccurredOn = DateTime.UtcNow;
+        OccurredOn = DateTimeOffset.UtcNow;
     }
 }

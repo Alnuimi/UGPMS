@@ -11,6 +11,7 @@ using Sila.Domain.Projects.Entities;
 using Sila.Domain.Projects.DomainEvents;
 using Sila.Domain.Projects.ValueObjects;
 using Sila.Domain.SharedKernel;
+using Sila.Application.Common.Clock;
 
 namespace Sila.Application.Features.Projects.GraduationProjects.Commands.ProposeDiscussion;
 
@@ -27,7 +28,7 @@ internal sealed class ProposeDiscussionCommandHandler : IRequestHandler<ProposeD
     private readonly IDepartmentRepository _departmentRepository;
     private readonly IStudentRepository _studentRepository;
     private readonly IUnitOfWork _unitOfWork;
-    private readonly ILogger<ProposeDiscussionCommandHandler> _logger;
+    private readonly IDateTimeProvider _dateTimeProvider;
 
     public ProposeDiscussionCommandHandler(
         IGraduationProjectRepository projectRepository,
@@ -41,7 +42,8 @@ internal sealed class ProposeDiscussionCommandHandler : IRequestHandler<ProposeD
         IDepartmentRepository departmentRepository,
         IStudentRepository studentRepository,
         IUnitOfWork unitOfWork,
-        ILogger<ProposeDiscussionCommandHandler> logger)
+         IDateTimeProvider dateTimeProvider)
+       
     {
         _projectRepository = projectRepository;
         _teamRepository = teamRepository;
@@ -54,7 +56,7 @@ internal sealed class ProposeDiscussionCommandHandler : IRequestHandler<ProposeD
         _departmentRepository = departmentRepository;
         _studentRepository = studentRepository;
         _unitOfWork = unitOfWork;
-        _logger = logger;
+        _dateTimeProvider = dateTimeProvider;
     }
 
     public async Task<Result<Unit>> Handle(ProposeDiscussionCommand request, CancellationToken cancellationToken)
@@ -324,16 +326,15 @@ internal sealed class ProposeDiscussionCommandHandler : IRequestHandler<ProposeD
                 "The project must be in progress or defended status to propose a discussion."
             ));
         }
-        catch (Exception ex)
+        catch(Exception ex)
         {
-            _logger.LogError(ex, "Unexpected error in application layer while handling {Command}", nameof(ProposeDiscussionCommand));
             throw;
         }
     }
 
     private async Task NotifyDepartmentHeadAsync(
         GraduationProject project,
-        DateTime discussionDate,
+        DateTimeOffset discussionDate,
         CancellationToken cancellationToken)
     {
       
@@ -410,7 +411,7 @@ internal sealed class ProposeDiscussionCommandHandler : IRequestHandler<ProposeD
 
     private async Task NotifySupervisorAsync(
         GraduationProject project,
-        DateTime discussionDate,
+        DateTimeOffset discussionDate,
         CancellationToken cancellationToken)
     {
        // Get the first supervisor (primary supervisor) from the project
