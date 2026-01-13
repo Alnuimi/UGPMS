@@ -8,6 +8,8 @@ import Layout from './components/Layout/Layout'
 import LoginPage from './pages/Auth/LoginPage'
 import RegisterPage from './pages/Auth/RegisterPage'
 import VerifyEmailPage from './pages/Auth/VerifyEmailPage'
+import ForgotPasswordPage from './pages/Auth/ForgotPasswordPage'
+import ResetPasswordPage from './pages/Auth/ResetPasswordPage'
 import UnauthorizedPage from './pages/UnauthorizedPage'
 import Dashboard from './pages/Dashboard'
 import CollegesPage from './pages/Colleges/CollegesPage'
@@ -46,279 +48,281 @@ function App() {
       <LanguageProvider>
         <AuthProvider>
           <Router>
-          <Routes>
-            {/* Public routes */}
-            <Route path="/login" element={<LoginPage />} />
-            <Route path="/register" element={<RegisterPage />} />
-            <Route path="/verify-email" element={<VerifyEmailPage />} />
-            <Route path="/unauthorized" element={<UnauthorizedPage />} />
+            <Routes>
+              {/* Public routes */}
+              <Route path="/login" element={<LoginPage />} />
+              <Route path="/register" element={<RegisterPage />} />
+              <Route path="/verify-email" element={<VerifyEmailPage />} />
+              <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+              <Route path="/reset-password" element={<ResetPasswordPage />} />
+              <Route path="/unauthorized" element={<UnauthorizedPage />} />
 
-            {/* Protected routes */}
-            <Route
-              path="/"
-              element={
-                <ProtectedRoute>
-                  <Layout>
-                    <Navigate to="/dashboard" replace />
-                  </Layout>
-                </ProtectedRoute>
-              }
+              {/* Protected routes */}
+              <Route
+                path="/"
+                element={
+                  <ProtectedRoute>
+                    <Layout>
+                      <Navigate to="/dashboard" replace />
+                    </Layout>
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/dashboard"
+                element={
+                  <ProtectedRoute>
+                    <Layout>
+                      <Dashboard />
+                    </Layout>
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/colleges"
+                element={
+                  <ProtectedRoute requiredPermission="Colleges.Read">
+                    <Layout>
+                      <CollegesPage />
+                    </Layout>
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/departments"
+                element={
+                  <ProtectedRoute requiredPermission="Departments.Read">
+                    <Layout>
+                      <DepartmentsPage />
+                    </Layout>
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/students"
+                element={
+                  <ProtectedRoute requiredPermission="Students.Read">
+                    <Layout>
+                      <StudentsPage />
+                    </Layout>
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/staff"
+                element={
+                  <ProtectedRoute requiredPermission="UniversityStaff.Read">
+                    <Layout>
+                      <UniversityStaffPage />
+                    </Layout>
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/projects"
+                element={
+                  <ProtectedRoute requiredPermission="Projects.Read">
+                    <Layout>
+                      <ProjectsPage />
+                    </Layout>
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/teams"
+                element={
+                  <ProtectedRoute requiredPermission="Teams.Read">
+                    <Layout>
+                      <TeamsPage />
+                    </Layout>
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/teams/:id"
+                element={
+                  <ProtectedRoute requiredPermission="Teams.Read">
+                    <Layout>
+                      <TeamDetailsPage />
+                    </Layout>
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/teams/join/:joinLink"
+                element={
+                  <ProtectedRoute requiredPermission="Teams.Read">
+                    <Layout>
+                      <JoinTeamPage />
+                    </Layout>
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/proposals"
+                element={
+                  <ProtectedRoute requiredPermission="Proposals.Read">
+                    <Layout>
+                      <ProjectProposalsPage />
+                    </Layout>
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/deliverables"
+                element={
+                  <ProtectedRoute requiredPermission="Deliverables.Read">
+                    <Layout>
+                      <DeliverablesPage />
+                    </Layout>
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/project-lifecycle"
+                element={
+                  <ProtectedRoute requiredRole="Student">
+                    <Layout>
+                      <ProjectLifecyclePage />
+                    </Layout>
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/notifications"
+                element={
+                  <ProtectedRoute requiredPermission="Notifications.Read">
+                    <Layout>
+                      <NotificationsPage />
+                    </Layout>
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/department-head/proposals"
+                element={
+                  <ProtectedRoute requiredPermission="Proposals.Read" requiredRole='DepartmentHead'>
+                    <Layout>
+                      <SubmittedProposalsPage />
+                    </Layout>
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/department-head/pending-discussions"
+                element={
+                  <ProtectedRoute requiredPermission="Projects.ReadPendingDiscussions" requiredRole='DepartmentHead'>
+                    <Layout>
+                      <PendingDiscussionsPage />
+                    </Layout>
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/supervisor/projects"
+                element={
+                  <ProtectedRoute requiredPermission="Projects.Supervised.Read" >
+                    <Layout>
+                      <SupervisorProjectsPage />
+                    </Layout>
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/supervisor/projects/:id"
+                element={
+                  <ProtectedRoute requiredPermission="Projects.Supervised.Read">
+                    <Layout>
+                      <SupervisorProjectDetailsPage />
+                    </Layout>
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/admin"
+                element={
+                  <ProtectedRoute requiredPermission="Roles.Read">
+                    <Layout>
+                      <AdminPage />
+                    </Layout>
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/rooms"
+                element={
+                  <ProtectedRoute requiredPermission="Rooms.Read">
+                    <Layout>
+                      <RoomsPage />
+                    </Layout>
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/settings"
+                element={
+                  <ProtectedRoute>
+                    <Layout>
+                      <SettingsPage />
+                    </Layout>
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/profile"
+                element={
+                  <ProtectedRoute>
+                    <Layout>
+                      <ProfilePage />
+                    </Layout>
+                  </ProtectedRoute>
+                }
+              />
+            </Routes>
+            <Toaster
+              position="top-center"
+              reverseOrder={false}
+              gutter={8}
+              containerClassName=""
+              containerStyle={{}}
+              toastOptions={{
+                className: '',
+                duration: 4000,
+                style: {
+                  background: 'var(--color-surface)',
+                  color: 'var(--color-text)',
+                  borderRadius: '16px',
+                  boxShadow: 'var(--shadow-xl)',
+                  padding: '16px',
+                  fontSize: '14px',
+                  fontFamily: 'inherit',
+                  border: '1px solid var(--color-border)',
+                },
+                success: {
+                  duration: 3000,
+                  iconTheme: {
+                    primary: 'var(--color-success)',
+                    secondary: '#fff',
+                  },
+                  style: {
+                    borderLeft: '4px solid var(--color-success)',
+                    background: 'var(--color-surface)',
+                  },
+                },
+                error: {
+                  duration: 4000,
+                  iconTheme: {
+                    primary: 'var(--color-danger)',
+                    secondary: '#fff',
+                  },
+                  style: {
+                    borderLeft: '4px solid var(--color-danger)',
+                    background: 'var(--color-surface)',
+                  },
+                },
+              }}
             />
-            <Route
-              path="/dashboard"
-              element={
-                <ProtectedRoute>
-                  <Layout>
-                    <Dashboard />
-                  </Layout>
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/colleges"
-              element={
-                <ProtectedRoute requiredPermission="Colleges.Read">
-                  <Layout>
-                    <CollegesPage />
-                  </Layout>
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/departments"
-              element={
-                <ProtectedRoute requiredPermission="Departments.Read">
-                  <Layout>
-                    <DepartmentsPage />
-                  </Layout>
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/students"
-              element={
-                <ProtectedRoute requiredPermission="Students.Read">
-                  <Layout>
-                    <StudentsPage />
-                  </Layout>
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/staff"
-              element={
-                <ProtectedRoute requiredPermission="UniversityStaff.Read">
-                  <Layout>
-                    <UniversityStaffPage />
-                  </Layout>
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/projects"
-              element={
-                <ProtectedRoute requiredPermission="Projects.Read">
-                  <Layout>
-                    <ProjectsPage />
-                  </Layout>
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/teams"
-              element={
-                <ProtectedRoute requiredPermission="Teams.Read">
-                  <Layout>
-                    <TeamsPage />
-                  </Layout>
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/teams/:id"
-              element={
-                <ProtectedRoute requiredPermission="Teams.Read">
-                  <Layout>
-                    <TeamDetailsPage />
-                  </Layout>
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/teams/join/:joinLink"
-              element={
-                <ProtectedRoute requiredPermission="Teams.Read">
-                  <Layout>
-                    <JoinTeamPage />
-                  </Layout>
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/proposals"
-              element={
-                <ProtectedRoute requiredPermission="Proposals.Read">
-                  <Layout>
-                    <ProjectProposalsPage />
-                  </Layout>
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/deliverables"
-              element={
-                <ProtectedRoute requiredPermission="Deliverables.Read">
-                  <Layout>
-                    <DeliverablesPage />
-                  </Layout>
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/project-lifecycle"
-              element={
-                <ProtectedRoute requiredRole="Student">
-                  <Layout>
-                    <ProjectLifecyclePage />
-                  </Layout>
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/notifications"
-              element={
-                <ProtectedRoute requiredPermission="Notifications.Read">
-                  <Layout>
-                    <NotificationsPage />
-                  </Layout>
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/department-head/proposals"
-              element={
-                <ProtectedRoute requiredPermission="Proposals.Read" requiredRole='DepartmentHead'>
-                  <Layout>
-                    <SubmittedProposalsPage />
-                  </Layout>
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/department-head/pending-discussions"
-              element={
-                <ProtectedRoute requiredPermission="Projects.ReadPendingDiscussions" requiredRole='DepartmentHead'>
-                  <Layout>
-                    <PendingDiscussionsPage />
-                  </Layout>
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/supervisor/projects"
-              element={
-                <ProtectedRoute requiredPermission="Projects.Supervised.Read" >
-                  <Layout>
-                    <SupervisorProjectsPage />
-                  </Layout>
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/supervisor/projects/:id"
-              element={
-                <ProtectedRoute requiredPermission="Projects.Supervised.Read">
-                  <Layout>
-                    <SupervisorProjectDetailsPage />
-                  </Layout>
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/admin"
-              element={
-                <ProtectedRoute requiredPermission="Roles.Read">
-                  <Layout>
-                    <AdminPage />
-                  </Layout>
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/rooms"
-              element={
-                <ProtectedRoute requiredPermission="Rooms.Read">
-                  <Layout>
-                    <RoomsPage />
-                  </Layout>
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/settings"
-              element={
-                <ProtectedRoute>
-                  <Layout>
-                    <SettingsPage />
-                  </Layout>
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/profile"
-              element={
-                <ProtectedRoute>
-                  <Layout>
-                    <ProfilePage />
-                  </Layout>
-                </ProtectedRoute>
-              }
-            />
-          </Routes>
-          <Toaster
-          position="top-center"
-          reverseOrder={false}
-          gutter={8}
-          containerClassName=""
-          containerStyle={{}}
-          toastOptions={{
-            className: '',
-            duration: 4000,
-            style: {
-              background: 'var(--color-surface)',
-              color: 'var(--color-text)',
-              borderRadius: '16px',
-              boxShadow: 'var(--shadow-xl)',
-              padding: '16px',
-              fontSize: '14px',
-              fontFamily: 'inherit',
-              border: '1px solid var(--color-border)',
-            },
-            success: {
-              duration: 3000,
-              iconTheme: {
-                primary: 'var(--color-success)',
-                secondary: '#fff',
-              },
-              style: {
-                borderLeft: '4px solid var(--color-success)',
-                background: 'var(--color-surface)',
-              },
-            },
-            error: {
-              duration: 4000,
-              iconTheme: {
-                primary: 'var(--color-danger)',
-                secondary: '#fff',
-              },
-              style: {
-                borderLeft: '4px solid var(--color-danger)',
-                background: 'var(--color-surface)',
-              },
-            },
-          }}
-        />
-        </Router>
+          </Router>
         </AuthProvider>
       </LanguageProvider>
     </QueryClientProvider>

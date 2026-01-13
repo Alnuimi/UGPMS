@@ -28,7 +28,19 @@ internal sealed class EmailService :IEmailService
         await Task.CompletedTask;
         _logger.LogInformation("End Sending email to {email}, subject is {subject}, body is {body} processed successfully", recipient,subject,body);
     }
-
+    
+    public async Task SendAsync(string recipient, string subject, string url, string content)
+    {
+        var to = new List<string>
+        {
+            recipient
+        };
+        _logger.LogInformation("Start Sending email to {email}, subject is {subject}, body is {body} processed successfully", recipient,subject,url);
+        var message = Message.Create(to, _emailConfig.From, subject,content);
+        await SendAsync(message.CreateEmailMessage(url));
+        await Task.CompletedTask;
+        _logger.LogInformation("End Sending email to {email}, subject is {subject}, body is {body} processed successfully", recipient,subject,url);
+    }
     private async Task SendAsync(MimeMessage mailMessage)
     {
         using (var client = new SmtpClient())

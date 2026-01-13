@@ -150,6 +150,7 @@ public class User : AggregateRoot
             throw new ArgumentException("Password hash cannot be null or empty", nameof(passwordHash));
 
         PasswordHash = passwordHash;
+      
         MarkAsUpdated();
     }
 
@@ -188,6 +189,7 @@ public class User : AggregateRoot
         PasswordResetToken = token;
         PasswordResetTokenExpiry = expiry;
         MarkAsUpdated();
+        AddDomainEvent(new ResetPasswordDomainEvent(Id));
     }
 
     public void ClearPasswordResetToken()
