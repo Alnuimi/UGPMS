@@ -120,6 +120,7 @@
     "deliverables": "Deliverables",
     "optional": "Optional",
     "processing": "Processing...",
+    "characters": "characters",
     "seats": "seats"
   },
   "api": {
@@ -370,6 +371,7 @@
     "proposals": "Proposals",
     "departmentHeadProposals": "Review Submitted Proposals",
     "pendingDiscussions": "Pending Discussions",
+    "teamSettings": "Team Settings",
     "supervisorProjects": "My Supervision Projects",
     "deliverables": "Deliverables",
     "notifications": "Notifications",
@@ -419,6 +421,8 @@
     "theStep": "Step",
     "from": "From",
     "completeSteps": "Completed stages",
+    "selectProject": "Select Project:",
+    "selectProjectPlaceholder": "-- Select Project --",
     "step": {
       "messages": {
         "completePreviousStep": "You must complete the current step first before moving to this step"
@@ -470,18 +474,20 @@
         "creating": "Creating..."
       },
       "selectProposal": {
-        "title": "Stage 3: Select Proposal",
-        "shortTitle": "Select Proposal",
-        "description": "Select an approved proposal for the team",
+        "title": "Stage 3: Confirm Proposal",
+        "shortTitle": "Confirm Proposal",
+        "description": "Confirm an approved proposal for the team",
         "searchPlaceholder": "Search for a project...",
-        "notFoundProposals": "No proposals available",
-        "notFoundProposalsDescription": "No proposals are currently available for selection",
-        "choose": "Select",
+          "notFoundProposals": "No proposals available",
+          "notFoundProposalsDescription": "No proposals are currently available for selection",
+          "confirmedProposal": "Confirmed Project",
+          "projectCreated": "Project created successfully",
+          "choose": "Confirm",
         "typeGeneral": "General",
         "typeTeamSpecific": "Team Specific",
         "messages": {
-          "chooseProposalSuccess": "Proposal selected and project created successfully",
-          "chooseProposalError": "Error occurred while choosing proposal"
+          "chooseProposalSuccess": "Proposal confirmed and project created successfully",
+          "chooseProposalError": "Error occurred while confirming proposal"
         }
       },
       "proposeSupervisor": {
@@ -662,7 +668,23 @@
       "completion": {
         "title": "Stage 12: Project Completion",
         "shortTitle": "Completion",
-        "description": "Mark the project as completed"
+        "description": "Mark the project as completed",
+        "confirmMessage": "The project has been successfully defended. You can now confirm project completion.",
+        "confirmButton": "Confirm Project Completion",
+        "completedMessage": "Graduation project completed successfully",
+        "pendingMessage": "Complete all previous stages to finish your project",
+        "confirmModalTitle": "Confirm Project Completion",
+        "confirmModalMessage": "Are you sure you want to confirm project completion? The project will be automatically archived after confirmation.",
+        "successMessage": "Project completion confirmed successfully",
+        "errorMessage": "An error occurred while confirming project completion"
+      },
+      "archived": {
+        "title": "Final Stage: Archive",
+        "shortTitle": "Archive",
+        "description": "Project has been closed and archived permanently",
+        "noProject": "No project selected",
+        "archivedDate": "Archived Date",
+        "readOnlyMessage": "This project is archived and cannot be modified"
       }
     }
   },
@@ -788,6 +810,12 @@
     "noCompletedProjectsDescription": "No completed projects",
     "noProjects": "No Projects",
     "noProjectsDescription": "No supervised projects",
+    "archived": {
+      "title": "Archived Projects",
+      "subtitle": "View all archived projects you supervise",
+      "noProjects": "No archived projects",
+      "noProjectsDescription": "There are no archived projects you supervise currently."
+    },
     "review": "Review",
     "viewDetails": "View Details",
     "viewProjectDetails": "View Project Details",
@@ -1266,6 +1294,23 @@
         "noPermission": "You do not have permission to delete departments",
         "error": "Error occurred while deleting department"
       }
+    },
+    "teamSettings": {
+      "title": "Team Capacity Settings",
+      "defaultMaxMembers": "Default Max Members",
+      "defaultMaxMembersPlaceholder": "Enter max members",
+      "defaultMaxMembersHint": "This limit will be applied to all new teams in the department",
+      "update": "Update",
+      "messages": {
+        "update": {
+          "success": "Team settings updated successfully",
+          "notAuthorized": "You are not authorized to update team settings",
+          "error": "Error occurred while updating settings"
+        },
+        "validation": {
+          "minMembers": "Min members must be at least 1"
+        }
+      }
     }
   },
   "staffs": {
@@ -1467,8 +1512,12 @@
       "removeMember": "Are you sure you want to remove {{memberName}} from the team?",
       "leaveTitle": "Leave Team",
       "leaveMessage": "Are you sure you want to leave the team? You will lose access to team information after leaving.",
-      "leave": "Leave"
+      "leave": "Leave",
+      "lockTitle": "Team complete",
+      "lockMessage": "Are you unsure about the legal team?",
+      "lock": "Yes"
     },
+    "lockError": "Error on processing",
     "requestApproveSuccess": "Join request approved",
     "requestApproveError": "Error approving join request",
     "requestRejectSuccess": "Join request rejected",
@@ -1533,7 +1582,9 @@
       "reject": "Reject",
       "sendInvitation": "Send Invitation",
       "inviteMember": "Invite Member",
-      "leave": "Leave"
+      "lockTeam": "Team Done",
+      "leave": "Leave",
+      "requestCapacityIncrease": "Request Capacity Increase"
     },
     "status": {
       "pending": "Pending",
@@ -1552,7 +1603,37 @@
     },
     "copied": "Copied",
     "copy": "Copy",
-    "copySuccess": "Copied"
+    "copySuccess": "Copied",
+    "increaseRequest": {
+      "title": "Team Capacity Increase Request",
+      "currentCapacity": "Current Capacity:",
+      "members": "members",
+      "requestedCapacity": "Requested Capacity:",
+      "requestedCapacityPlaceholder": "Enter requested capacity",
+      "requestedCapacityHint": "Must be greater than current capacity ({{maxMembers}})",
+      "reason": "Reason for Request:",
+      "reasonPlaceholder": "Enter reason for capacity increase request...",
+      "characters": "characters",
+      "submit": "Submit Request",
+      "businessRule": {
+        "dailyLimitExceeded": "Daily request limit exceeded (3 requests per day)",
+        "noRemainingRequests": "No remaining requests for today",
+        "remainingRequests": "Remaining requests for today: {{count}}",
+        "resetTime": "Limit will reset at midnight"
+      },
+      "messages": {
+        "create": {
+          "success": "Request submitted successfully",
+          "notAuthorized": "You are not authorized to create an increase request",
+          "error": "An error occurred while submitting the request"
+        },
+        "validation": {
+          "capacityTooLow": "Requested capacity must be greater than current capacity ({{currentCapacity}})",
+          "reasonRequired": "Please enter a reason for the request",
+          "reasonTooLong": "Reason must not exceed 500 characters"
+        }
+      }
+    }
   },
   "admin": {
     "title": "Roles & Permissions Management",
@@ -1707,6 +1788,25 @@
         "update": "Update",
         "updating": "Updating..."
       },
+      "archive": {
+        "title": "Archive Project",
+        "confirmMessage": "Are you sure you want to archive this project?",
+        "success": "Project archived successfully",
+        "error": "An error occurred while archiving the project"
+      },
+      "archived": {
+        "title": "Archived Projects",
+        "subtitle": "View all archived projects",
+        "noProjects": "No archived projects",
+        "noProjectsDescription": "There are no archived projects in this department currently."
+      },
+      "tabs": {
+        "active": "Active Projects",
+        "archived": "Archive"
+      },
+      "badges": {
+        "archived": "Archived"
+      },
       "pagination": {
         "page": "Page",
         "of": "of",
@@ -1777,6 +1877,14 @@
     }
   },
   "discussions": {
+    "management": {
+      "title": "Discussions Management",
+      "subtitle": "Manage pending and scheduled discussions"
+    },
+    "tabs": {
+      "pending": "Pending Discussions",
+      "scheduled": "Scheduled for Discussion"
+    },
     "pending": {
       "title": "Pending Discussions for Review",
       "subtitle": "Discussions that need approval from the department head",
@@ -1787,6 +1895,10 @@
       "daysUntil": "days remaining",
       "today": "Today",
       "viewAndApprove": "View and Approve"
+    },
+    "scheduled": {
+      "noProjects": "No projects scheduled for discussion",
+      "noProjectsDescription": "There are currently no projects in scheduled for discussion status"
     },
     "approve": {
       "title": "Approve Discussion Date",
@@ -1813,7 +1925,12 @@
       "days": "days",
       "today": "Today",
       "changeButton": "Change Date",
-      "viewDetails": "View Details"
+      "viewDetails": "View Details",
+      "markAsDefended": "Confirm Discussion Completed",
+      "confirmDefended": "Confirm Discussion Completed",
+      "markingAsDefended": "Confirming...",
+      "defendedSuccess": "Discussion completion confirmed successfully",
+      "defendedError": "An error occurred while confirming discussion completion"
     },
     "change": {
       "title": "Change Discussion Date",
@@ -1897,6 +2014,81 @@
             "NotFound": "Please verify your employee ID number. If you believe this is an error, please contact the administration."
           }
         }
+      }
+    }
+  },
+  "teamSettingsPage": {
+    "title": "Team Capacity Settings",
+    "description": "Set the default maximum number of members for new teams in this department",
+    "departmentLabel": "Department",
+    "currentDefaultLabel": "Current Default Max Members",
+    "defaultMaxMembers": "Default Max Members:",
+    "defaultMaxMembersPlaceholder": "Enter max members",
+    "defaultMaxMembersHint": "Minimum must be at least 1 member",
+    "updateButton": "Update Settings",
+    "members": "members",
+    "unknownDepartment": "Unknown",
+    "infoText": "This default maximum will be applied to all new teams created in this department. Teams can later request capacity increases through capacity increase requests.",
+    "tabs": {
+      "public": "Public Settings",
+      "private": "Team Settings",
+      "requests": "Increase Requests"
+    },
+    "private": {
+      "title": "Team Settings",
+      "noTeams": "No teams in this department",
+      "teamName": "Team Name",
+      "currentMembers": "Current Members",
+      "maxMembers": "Max Members",
+      "departmentDefault": "Department Default",
+      "custom": "Custom"
+    },
+    "requests": {
+      "title": "Capacity Increase Requests",
+      "pending": "Pending Requests",
+      "noPending": "No pending requests",
+      "team": "Team",
+      "requestedBy": "Requested By",
+      "reason": "Reason",
+      "requestedCapacity": "Requested Capacity",
+      "currentMax": "Current Max",
+      "approve": "Approve",
+      "reject": "Reject",
+      "history": "History",
+      "messages": {
+        "approveSuccess": "Request approved successfully",
+        "approveError": "Error occurred while approving request",
+        "rejectSuccess": "Request rejected successfully",
+        "rejectError": "Error occurred while rejecting request",
+        "teamNotFound": "Team not found"
+      }
+    },
+    "approveModal": {
+      "title": "Approve Capacity Increase Request",
+      "finalCapacity": "Final Capacity",
+      "finalCapacityHint": "Must be greater than or equal to requested capacity",
+      "validation": {
+        "minCapacity": "Final capacity must be greater than or equal to requested capacity",
+        "minCurrentMembers": "Final capacity must be greater than or equal to current member count"
+      }
+    },
+    "rejectModal": {
+      "title": "Reject Capacity Increase Request",
+      "rejectionReason": "Rejection Reason (Optional)",
+      "rejectionReasonPlaceholder": "Enter rejection reason (optional)...",
+      "validation": {
+        "maxLength": "Rejection reason must not exceed 500 characters"
+      }
+    },
+    "messages": {
+      "fetchStaffError": "Error fetching staff information",
+      "fetchError": "Error fetching team settings",
+      "updateSuccess": "Team settings updated successfully",
+      "updateError": "Error occurred while updating team settings",
+      "notAuthorized": "You are not authorized to update team settings",
+      "noDepartment": "Could not find department information",
+      "validation": {
+        "minMembers": "Minimum members must be at least 1"
       }
     }
   }

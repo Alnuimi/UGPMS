@@ -1,5 +1,21 @@
 import api from './api'
-import { TeamDto, TeamInvitationDto, InviteMemberRequest, CreateJoinRequestRequest, ApproveJoinRequestRequest, RejectJoinRequestRequest, AcceptInvitationRequest, RejectInvitationRequest, LeaveTeamRequest, AssignProjectToTeamRequest, AssignLeaderRequest, RemoveMemberRequest } from '../types/team'
+import { TeamDto,
+   TeamInvitationDto, 
+   InviteMemberRequest, 
+   CreateJoinRequestRequest, 
+   ApproveJoinRequestRequest, 
+   RejectJoinRequestRequest, 
+   AcceptInvitationRequest, 
+   RejectInvitationRequest, 
+   LeaveTeamRequest, 
+   AssignProjectToTeamRequest, 
+   AssignLeaderRequest, 
+   RemoveMemberRequest, 
+   TeamIncreaseRequestDto, 
+   CreateTeamIncreaseRequestRequest, 
+   ApproveTeamIncreaseRequestRequest, 
+   RejectTeamIncreaseRequestRequest,
+  LockTeamRequest } from '../types/team'
 
 export const teamsService = {
   getById: async (id: string): Promise<TeamDto> => {
@@ -70,12 +86,51 @@ export const teamsService = {
     await api.delete(`/Teams/${data.teamId}/members/${data.memberId}`, { data })
   },
 
+  
+  lockTeam: async (data: LockTeamRequest): Promise<void> => {
+    
+    await api.put(`/Teams/${data.teamId}/lock-team`,  data )
+  },
+
   removeMember: async (data: RemoveMemberRequest): Promise<void> => {
     await api.delete(`/Teams/${data.teamId}/members/remove/${data.memberId}`, { data })
   },
 
   assignProject: async (data: AssignProjectToTeamRequest): Promise<void> => {
     await api.put(`/Teams/${data.teamId}/assign-project`, data)
+  },
+
+  createIncreaseRequest: async (data: CreateTeamIncreaseRequestRequest): Promise<string> => {
+    const response = await api.post<string>(`/Teams/${data.teamId}/increase-requests`, {
+      teamId: data.teamId,
+      reason: data.reason,
+      requestedCapacity: data.requestedCapacity
+    })
+    return response.data
+  },
+
+  getIncreaseRequests: async (teamId: string): Promise<TeamIncreaseRequestDto[]> => {
+    const response = await api.get<TeamIncreaseRequestDto[]>(`/Teams/${teamId}/increase-requests`)
+    return response.data
+  },
+
+  approveIncreaseRequest: async (data: ApproveTeamIncreaseRequestRequest): Promise<void> => {
+    await api.post(`/Teams/requests/${data.requestId}/approve`, {
+      requestId: data.requestId,
+      finalCapacity: data.finalCapacity
+    })
+  },
+
+  rejectIncreaseRequest: async (data: RejectTeamIncreaseRequestRequest): Promise<void> => {
+    await api.post(`/Teams/requests/${data.requestId}/reject`, {
+      requestId: data.requestId,
+      rejectionReason: data.rejectionReason
+    })
+  },
+
+  getPendingIncreaseRequestsForDepartment: async (departmentId: string): Promise<TeamIncreaseRequestDto[]> => {
+    const response = await api.get<TeamIncreaseRequestDto[]>(`/Teams/requests/pending/${departmentId}`)
+    return response.data
   },
 }
 

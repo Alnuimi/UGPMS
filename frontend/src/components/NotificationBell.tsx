@@ -10,6 +10,7 @@ import { teamsService } from '../services/teamsService'
 import toast from 'react-hot-toast'
 import ConfirmModal from './ConfirmModal'
 import { useTranslation } from '../i18n/useTranslation'
+import { formatNotificationMessage, formatNotificationMessageEn } from '../utils/notificationMessageFormatter'
 
 interface NotificationBellProps {
   variant?: 'navbar' | 'sidebar'
@@ -520,7 +521,7 @@ export default function NotificationBell({ variant = 'navbar' }: NotificationBel
                               </p>
                             </div>
                             <p className="text-xs font-medium leading-relaxed line-clamp-2 mb-2" style={{ color: 'var(--color-muted)' }}>
-                              {notification.message}
+                              {dir === 'rtl' ? formatNotificationMessage(notification.message) : formatNotificationMessageEn(notification.message)}
                             </p>
                             <div className={`flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider ${dir === 'rtl' ? 'flex-row-reverse' : ''}`} style={{ color: 'var(--color-muted)', opacity: 0.6 }}>
                               <RefreshCw className="w-3 h-3" />

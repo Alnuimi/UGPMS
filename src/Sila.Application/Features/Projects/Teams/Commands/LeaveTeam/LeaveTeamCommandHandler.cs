@@ -13,6 +13,7 @@ namespace Sila.Application.Features.Projects.Teams.Commands.LeaveTeam;
 internal sealed class LeaveTeamCommandHandler : IRequestHandler<LeaveTeamCommand, Result<Unit>>
 {
     private readonly ITeamRepository _teamRepository;
+    private readonly IGraduationProjectRepository _projectRepository;
     private readonly IStudentRepository _studentRepository;
     private readonly INotificationRepository _notificationRepository;
     private readonly IUserRepository _userRepository;
@@ -20,12 +21,14 @@ internal sealed class LeaveTeamCommandHandler : IRequestHandler<LeaveTeamCommand
 
     public LeaveTeamCommandHandler(
         ITeamRepository teamRepository,
+        IGraduationProjectRepository projectRepository,
         IStudentRepository studentRepository,
         INotificationRepository notificationRepository,
         IUserRepository userRepository,
         IUnitOfWork unitOfWork)
     {
         _teamRepository = teamRepository;
+        _projectRepository = projectRepository;
         _studentRepository = studentRepository;
         _notificationRepository = notificationRepository;
         _userRepository = userRepository;
@@ -66,7 +69,7 @@ internal sealed class LeaveTeamCommandHandler : IRequestHandler<LeaveTeamCommand
         }
 
         // Check if trying to remove the leader
-        if (team.LeaderId.HasValue && team.LeaderId.Value == request.MemberId)
+        if (team.LeaderId.HasValue && team.LeaderId.Value == request.MemberId && team.Members.Count != 1)
         {
             return Result.Failure<Unit>(Error.BusinessRule(
                 "TeamLeave.LeaderCannotLeave",
@@ -76,7 +79,7 @@ internal sealed class LeaveTeamCommandHandler : IRequestHandler<LeaveTeamCommand
         }
 
         // Check if trying to remove the creator
-        if (team.CreatorId.HasValue && team.CreatorId.Value == request.MemberId)
+        if (team.CreatorId.HasValue && team.CreatorId.Value == request.MemberId &&  team.Members.Count != 1)
         {
             return Result.Failure<Unit>(Error.BusinessRule(
                 "TeamLeave.CreatorCannotLeave",
@@ -86,12 +89,29 @@ internal sealed class LeaveTeamCommandHandler : IRequestHandler<LeaveTeamCommand
         }
 
         // استخدام Domain Method
-        team.LeaveTeam(member.Id);
+        if ((team.Members.Count - 1) == 0)
+        {
+            
+           var project = await _projectRepository.GetProjectByTeamIdAsync(request.TeamId, cancellationToken);
+           if (project != null)
+           {
+               return Result.Failure<Unit>(Error.BusinessRule(
+                   "TeamLeave.TeamHaveProject",
+                   "You can not remove or leve team where have a project..",
+                   "You can not remove or leve team where have a project.."
+               ));
+           }
+           _teamRepository.Delete(team);
+            
+        }
+        else
+        {
+            team.LeaveTeam(member.Id);
 
-        // Team متتبع بالفعل من GetByIdWithDetailsAsync، EF Core سيكتشف التغييرات تلقائياً
-        // إزالة Child Entity مباشرة
-        _teamRepository.RemoveMember(member);
-
+            // Team متتبع بالفعل من GetByIdWithDetailsAsync، EF Core سيكتشف التغييرات تلقائياً
+            // إزالة Child Entity مباشرة
+            _teamRepository.RemoveMember(member);
+        }
         // Create notifications for remaining team members
         // var leavingStudent = await _studentRepository.GetByIdAsync(member.StudentId, cancellationToken);
         // var remainingMembers = team.Members.Where(m => m.StudentId != request.MemberId).ToList();

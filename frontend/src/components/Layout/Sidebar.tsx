@@ -19,7 +19,8 @@ import {
   Settings,
   Briefcase,
   Menu,
-  Shield
+  Shield,
+  Archive
 } from 'lucide-react'
 import { useAuth } from '../../auth/useAuth'
 import Logo from '../Logo'
@@ -73,10 +74,13 @@ const menuGroups: MenuGroup[] = [
     items: [
       { path: '/project-lifecycle', labelKey: 'sidebar.projectLifecycle', icon: Workflow, role: 'Student' },
       { path: '/projects', labelKey: 'sidebar.projects', icon: GraduationCap, permission: 'Projects.Read' },
+      { path: '/projects/archived', labelKey: 'sidebar.archivedProjects', icon: Archive, permission: 'Projects.Read' },
       { path: '/proposals', labelKey: 'sidebar.proposals', icon: FileText, permission: 'Proposals.Read' },
       { path: '/department-head/proposals', labelKey: 'sidebar.departmentHeadProposals', icon: ClipboardCheck, permission: 'Proposals.Read', role: 'DepartmentHead' },
       { path: '/department-head/pending-discussions', labelKey: 'sidebar.pendingDiscussions', icon: ClipboardCheck, permission: 'Projects.ReadPendingDiscussions', role: 'DepartmentHead' },
+      { path: '/department-head/team-settings', labelKey: 'sidebar.teamSettings', icon: Settings, permission: 'Departments.Update', role: 'DepartmentHead' },
       { path: '/supervisor/projects', labelKey: 'sidebar.supervisorProjects', icon: UserCheck, role: 'Supervisor' },
+      { path: '/supervisor/projects/archived', labelKey: 'sidebar.archivedProjects', icon: Archive, permission: 'Projects.Supervised.Read', role: 'Supervisor' },
     ]
   },
   {

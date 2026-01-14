@@ -9,6 +9,9 @@ using Sila.Application.Features.Academic.Departments.Queries.GetAllDepartments;
 using Sila.Application.Features.Academic.Departments.Queries.GetDepartmentById;
 using Microsoft.AspNetCore.Authorization;
 using Sila.Application.Features.Academic.Departments.Queries.GetPagedDepartments;
+using Sila.Application.Features.Academic.Departments.Queries.GetDepartmentTeamSettings;
+using Sila.Application.Features.Academic.Departments.Commands.UpdateDepartmentTeamSettings;
+using System.Security.Claims;
 
 namespace Sila.Api.Controllers;
 
@@ -85,6 +88,36 @@ public class DepartmentsController : ControllerBase
     public async Task<IActionResult> Delete(Guid id)
     {
         var result = await _mediator.Send(new DeleteDepartmentCommand { Id = id });
+        return result.ToNoContentActionResult();
+    }
+
+    [HttpGet("{departmentId}/team-settings")]
+    [Authorize(Policy = "Permission:Departments.ManageTeamCapacity")]
+    public async Task<ActionResult<DepartmentTeamSettingsDto>> GetTeamSettings(Guid departmentId)
+    {
+        var result = await _mediator.Send(new GetDepartmentTeamSettingsQuery { DepartmentId = departmentId });
+        return result.ToActionResult();
+    }
+
+    [HttpPut("{departmentId}/team-settings")]
+    [Authorize(Policy = "Permission:Departments.ManageTeamCapacity")]
+    public async Task<IActionResult> UpdateTeamSettings(Guid departmentId, [FromBody] UpdateDepartmentTeamSettingsCommand command)
+    {
+        if (departmentId != command.DepartmentId)
+        {
+            return BadRequest(new { message = "Department ID mismatch" });
+        }
+
+        // Extract StaffId from JWT token
+        var staffIdClaim = User.FindFirst("StaffId")?.Value;
+        if (string.IsNullOrWhiteSpace(staffIdClaim) || !Guid.TryParse(staffIdClaim, out var staffId))
+        {
+            return Unauthorized(new { message = "Staff ID not found in token. Only department heads can update team settings." });
+        }
+
+        command.StaffId = staffId;
+
+        var result = await _mediator.Send(command);
         return result.ToNoContentActionResult();
     }
 }

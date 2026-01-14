@@ -26,6 +26,15 @@ public class DepartmentConfiguration : IEntityTypeConfiguration<Department>
         builder.Property(d => d.HeadId)
             .IsRequired(false);
 
+        // Configure TeamSettings as owned entity (value object)
+        builder.OwnsOne(d => d.TeamSettings, ts =>
+        {
+            ts.Property(t => t.DefaultMaxMembers)
+                .IsRequired()
+                .HasDefaultValue(5)
+                .HasColumnName("DefaultMaxMembers");
+        });
+
         builder.HasIndex(d => d.Code)
             .IsUnique();
 

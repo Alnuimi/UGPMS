@@ -53,7 +53,7 @@ const Logo: React.FC<LogoProps> = ({
                     transform="rotate(-15 50 50)"
                 />
                 {/* Center Connection Point */}
-                <circle cx="50" cy="50" r="7" fill={primaryColor} />
+                {/* <circle cx="50" cy="50" r="7" fill={primaryColor} /> */}
             </svg>
         </div>
     )

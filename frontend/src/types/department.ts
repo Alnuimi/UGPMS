@@ -11,6 +11,10 @@ export interface DepartmentDto {
   studentCount: number
 }
 
+export interface DepartmentTeamSettingsDto {
+  defaultMaxMembers: number
+}
+
 export interface PagedDepartmentsResponse{
   items: DepartmentDto[],
   totalCount: number

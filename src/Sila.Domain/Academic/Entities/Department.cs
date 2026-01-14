@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Sila.Domain.Academic.ValueObjects;
 using Sila.Domain.SharedKernel;
 
 namespace Sila.Domain.Academic.Entities;
@@ -15,6 +16,7 @@ public class Department : AggregateRoot
     public string Code { get; private set; }
     public Guid CollegeId { get; private set; }
     public Guid? HeadId { get; private set; }
+    public DepartmentTeamSettings? TeamSettings { get; private set; }
 
     public IReadOnlyCollection<Student> Students => _students.AsReadOnly();
 
@@ -65,7 +67,9 @@ public class Department : AggregateRoot
     /// </summary>
     public static Department Create(string name, string code, Guid collegeId)
     {
-        return new Department(name, code, collegeId);
+        var department = new Department(name, code, collegeId);
+        department.TeamSettings = DepartmentTeamSettings.Create(5); // Default value
+        return department;
     }
 
     /// <summary>
@@ -78,15 +82,18 @@ public class Department : AggregateRoot
 
         var department = new Department(name, code, collegeId);
         department.HeadId = headId;
+        department.TeamSettings = DepartmentTeamSettings.Create(5); // Default value
         return department;
     }
 
     /// <summary>
     /// Factory method for EF Core reconstruction (internal use only)
     /// </summary>
-    internal static Department Reconstruct(Guid id, string name, string code, Guid collegeId, Guid? headId)
+    internal static Department Reconstruct(Guid id, string name, string code, Guid collegeId, Guid? headId, DepartmentTeamSettings? teamSettings = null)
     {
-        return new Department(id, name, code, collegeId, headId);
+        var department = new Department(id, name, code, collegeId, headId);
+        department.TeamSettings = teamSettings ?? DepartmentTeamSettings.Create(5);
+        return department;
     }
 
     public void UpdateName(string name)
@@ -142,6 +149,18 @@ public class Department : AggregateRoot
         if (!_students.Remove(student))
             throw new InvalidOperationException("Student not found in this department");
 
+        MarkAsUpdated();
+    }
+
+    /// <summary>
+    /// Update team settings for the department
+    /// </summary>
+    public void UpdateTeamSettings(DepartmentTeamSettings settings)
+    {
+        if (settings == null)
+            throw new ArgumentNullException(nameof(settings));
+
+        TeamSettings = settings;
         MarkAsUpdated();
     }
 }

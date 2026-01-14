@@ -125,14 +125,7 @@ internal static class MessageSetup
                             </td>
                         </tr>
                     </table>
-                     <div style=""background-color: #f9fafb; border-radius: 6px; padding: 15px; margin-bottom: 30px;"">
-                        <p style=""margin: 0 0 8px; color: #6b7280; font-size: 12px;"">
-                            إذا كنت تواجه مشكلة في الزر أعلاه، انسخ الرابط التالي:
-                        </p>
-                        <p style=""margin: 0; font-size: 12px; word-break: break-all;"">
-                            <a href=""{2}"" style=""color: #4f46e5; text-decoration: underline;"">{2}</a>
-                        </p>
-                    </div>
+                    
                     <p style=""margin: 0; color: #9ca3af; font-size: 14px; line-height: 1.5;"">
                         هذا الرابط صالح لمدة محدودة. إذا لم تقم بهذا الطلب، يمكنك تجاهل هذه الرسالة بأمان.
                     </p>

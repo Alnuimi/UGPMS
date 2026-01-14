@@ -1,5 +1,5 @@
 import { UserWithRoles } from '../types/admin'
-
+import api from './api'
 // Types for System Health
 export interface SystemHealth {
     status: 'Online' | 'Degraded' | 'Down'
@@ -20,19 +20,21 @@ export interface UsersOverview {
 // Mock Data Service
 export const systemHealthService = {
     getSystemHealth: async (): Promise<SystemHealth> => {
+        const response = await api.get<SystemHealth>('/System/health')
+         return response.data
         // Simulate API call
-        return new Promise((resolve) => {
-            setTimeout(() => {
-                resolve({
-                    status: 'Online',
-                    activeUsers: 124,
-                    dailyOperations: 4521,
-                    criticalErrors: 2,
-                    responseTime: 45,
-                    lastUpdate: new Date().toISOString()
-                })
-            }, 500)
-        })
+        // return new Promise((resolve) => {
+        //     setTimeout(() => {
+        //         resolve({
+        //             status: 'Online',
+        //             activeUsers: 124,
+        //             dailyOperations: 4521,
+        //             criticalErrors: 2,
+        //             responseTime: 45,
+        //             lastUpdate: new Date().toISOString()
+        //         })
+        //     }, 500)
+        // })
     },
 
     getUsersOverview: async (): Promise<UsersOverview> => {
@@ -45,7 +47,7 @@ export const systemHealthService = {
                     inactiveUsers: 42,
                     activeAdmins: 3
                 })
-            }, 500)
+            }, 5)
         })
     }
 }

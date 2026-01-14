@@ -38,23 +38,31 @@ internal sealed class ChangeProjectStatusCommandHandler : IRequestHandler<Change
             return Result.Failure<Unit>(Error.Validation(
                 "GraduationProject.Status.Invalid",
                 $"Invalid project status: {request.Status}",
-                "Valid status values are: Draft, Submitted, UnderReview, Approved, Rejected, Defended, Completed."
+                "Valid status values are: Draft, Submitted, UnderReview, Approved, Rejected, Defended, Completed, Archived."
             ));
         }
 
         var newStatus = ProjectStatus.FromString(request.Status);
         
-        // Check if status transition is valid
-        if (!project.Status.CanTransitionTo(newStatus))
+        // If transitioning to Completed, automatically archive the project
+        if (newStatus == ProjectStatus.Completed)
         {
-            return Result.Failure<Unit>(Error.BusinessRule(
-                "GraduationProject.Status.Transition.Invalid",
-                $"Cannot transition from {project.Status.Value} to {newStatus.Value}",
-                "The requested status transition is not allowed based on the current project status."
-            ));
+            project.Archive(); // Automatic transition to Archived
         }
+        else
+        {
+            // Check if status transition is valid
+            if (!project.Status.CanTransitionTo(newStatus))
+            {
+                return Result.Failure<Unit>(Error.BusinessRule(
+                    "GraduationProject.Status.Transition.Invalid",
+                    $"Cannot transition from {project.Status.Value} to {newStatus.Value}",
+                    "The requested status transition is not allowed based on the current project status."
+                ));
+            }
 
-        project.ChangeStatus(newStatus);
+            project.ChangeStatus(newStatus);
+        }
         
         _projectRepository.Update(project);
 

@@ -17,6 +17,7 @@ import DepartmentsPage from './pages/Departments/DepartmentsPage'
 import StudentsPage from './pages/Students/StudentsPage'
 import UniversityStaffPage from './pages/UniversityStaff/UniversityStaffPage'
 import ProjectsPage from './pages/Projects/ProjectsPage'
+import ArchivedProjectsPage from './pages/Projects/ArchivedProjectsPage'
 import TeamsPage from './pages/Teams/TeamsPage'
 import TeamDetailsPage from './pages/Teams/TeamDetailsPage'
 import JoinTeamPage from './pages/Teams/JoinTeamPage'
@@ -26,7 +27,9 @@ import ProjectLifecyclePage from './pages/ProjectLifecycle/ProjectLifecyclePage'
 import NotificationsPage from './pages/Notifications/NotificationsPage'
 import SubmittedProposalsPage from './pages/DepartmentHead/SubmittedProposalsPage'
 import PendingDiscussionsPage from './pages/DepartmentHead/PendingDiscussionsPage'
+import TeamSettingsPage from './pages/DepartmentHead/TeamSettingsPage'
 import SupervisorProjectsPage from './pages/Supervisor/SupervisorProjectsPage'
+import SupervisorArchivedProjectsPage from './pages/Supervisor/SupervisorArchivedProjectsPage'
 import SupervisorProjectDetailsPage from './pages/Supervisor/SupervisorProjectDetailsPage'
 import SettingsPage from './pages/Settings/SettingsPage'
 import AdminPage from './pages/Admin/AdminPage'
@@ -129,6 +132,16 @@ function App() {
                 }
               />
               <Route
+                path="/projects/archived"
+                element={
+                  <ProtectedRoute requiredPermission="Projects.Read">
+                    <Layout>
+                      <ArchivedProjectsPage />
+                    </Layout>
+                  </ProtectedRoute>
+                }
+              />
+              <Route
                 path="/teams"
                 element={
                   <ProtectedRoute requiredPermission="Teams.Read">
@@ -219,11 +232,31 @@ function App() {
                 }
               />
               <Route
+                path="/department-head/team-settings"
+                element={
+                  <ProtectedRoute requiredPermission="Departments.Update" requiredRole='DepartmentHead'>
+                    <Layout>
+                      <TeamSettingsPage />
+                    </Layout>
+                  </ProtectedRoute>
+                }
+              />
+              <Route
                 path="/supervisor/projects"
                 element={
                   <ProtectedRoute requiredPermission="Projects.Supervised.Read" >
                     <Layout>
                       <SupervisorProjectsPage />
+                    </Layout>
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/supervisor/projects/archived"
+                element={
+                  <ProtectedRoute requiredPermission="Projects.Supervised.Read">
+                    <Layout>
+                      <SupervisorArchivedProjectsPage />
                     </Layout>
                   </ProtectedRoute>
                 }

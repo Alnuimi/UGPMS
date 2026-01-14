@@ -15,6 +15,8 @@ using Sila.Application.Features.Projects.GraduationProjects.Commands.ProposeDisc
 using Sila.Application.Features.Projects.GraduationProjects.Commands.ApproveDiscussion;
 using Sila.Application.Features.Projects.GraduationProjects.Commands.ChangeDiscussion;
 using Sila.Application.Features.Projects.GraduationProjects.Commands.CancelDiscussion;
+using Sila.Application.Features.Projects.GraduationProjects.Commands.CompleteProject;
+using Sila.Application.Features.Projects.GraduationProjects.Commands.ArchiveProject;
 using Sila.Application.Features.Projects.GraduationProjects.Dtos;
 using Sila.Application.Features.Projects.GraduationProjects.Queries.GetAllGraduationProjects;
 using Sila.Application.Features.Projects.GraduationProjects.Queries.GetGraduationProjectById;
@@ -26,6 +28,8 @@ using Sila.Application.Features.Projects.GraduationProjects.Queries.GetPagedGrad
 using Sila.Application.Features.Projects.GraduationProjects.Queries.GetPagedProjectsByDepartment;
 using Sila.Application.Features.Projects.GraduationProjects.Queries.GetPendingDiscussions;
 using Sila.Application.Features.Projects.GraduationProjects.Queries.CheckCommitteeAvailability;
+using Sila.Application.Features.Projects.GraduationProjects.Queries.GetArchivedProjectsByDepartment;
+using Sila.Application.Features.Projects.GraduationProjects.Queries.GetArchivedProjectsBySupervisor;
 using PendingDiscussionDto = Sila.Application.Features.Projects.GraduationProjects.Queries.GetPendingDiscussions.PendingDiscussionDto;
 
 namespace Sila.Api.Controllers;
@@ -242,6 +246,110 @@ public class GraduationProjectsController : ControllerBase
 
         var result = await _mediator.Send(command);
         return result.ToNoContentActionResult();
+    }
+
+    [HttpPost("{id}/complete")]
+    public async Task<IActionResult> CompleteProject(Guid id)
+    {
+        // Extract StudentId from JWT token
+        var studentIdClaim = User.FindFirst("StudentId")?.Value;
+        if (string.IsNullOrWhiteSpace(studentIdClaim) || !Guid.TryParse(studentIdClaim, out var studentId))
+        {
+            return Unauthorized(new { message = "Student ID not found in token. Only students can complete projects." });
+        }
+
+        var command = new CompleteProjectCommand
+        {
+            ProjectId = id,
+            StudentId = studentId
+        };
+        
+        var result = await _mediator.Send(command);
+        return result.ToNoContentActionResult();
+    }
+
+    /// <summary>
+    /// Archive a project (Department Head only)
+    /// </summary>
+    /// <param name="id">Project ID</param>
+    /// <returns>No content on success</returns>
+    [HttpPost("{id}/archive")]
+    [Authorize(Policy = "Permission:Projects.Archive")]
+    public async Task<IActionResult> ArchiveProject(Guid id)
+    {
+        var staffIdClaim = User.FindFirst("StaffId")?.Value;
+        if (string.IsNullOrWhiteSpace(staffIdClaim) || !Guid.TryParse(staffIdClaim, out var staffId))
+        {
+            return Unauthorized(new { message = "Staff ID not found in token. Only staff can archive projects." });
+        }
+
+        var command = new ArchiveProjectCommand
+        {
+            ProjectId = id,
+            DepartmentHeadStaffId = staffId
+        };
+        
+        var result = await _mediator.Send(command);
+        return result.ToNoContentActionResult();
+    }
+
+    /// <summary>
+    /// Get archived projects by department
+    /// </summary>
+    /// <param name="departmentId">Department ID</param>
+    /// <param name="pageNumber">Page number</param>
+    /// <param name="pageSize">Page size</param>
+    /// <param name="searchTerm">Optional search term</param>
+    /// <returns>Paged list of archived projects</returns>
+    [HttpGet("archived/by-department/{departmentId}")]
+    [Authorize(Policy = "Permission:Projects.Read")]
+    public async Task<ActionResult<PagedGraduationProjectsDto>> GetArchivedProjectsByDepartment(
+        Guid departmentId,
+        [FromQuery] int pageNumber = 1,
+        [FromQuery] int pageSize = 10,
+        [FromQuery] string? searchTerm = null)
+    {
+        var staffIdClaim = User.FindFirst("StaffId")?.Value;
+        if (string.IsNullOrWhiteSpace(staffIdClaim) || !Guid.TryParse(staffIdClaim, out var staffId))
+        {
+            return Unauthorized(new { message = "Staff ID not found in token. Only staff can view archived projects." });
+        }
+
+        var result = await _mediator.Send(new GetArchivedProjectsByDepartmentQuery
+        {
+            DepartmentId = departmentId,
+            PageNumber = pageNumber,
+            PageSize = pageSize,
+            SearchTerm = searchTerm
+        });
+        return result.ToActionResult();
+    }
+
+    /// <summary>
+    /// Get archived projects by supervisor
+    /// </summary>
+    /// <param name="supervisorStaffId">Supervisor Staff ID</param>
+    /// <returns>List of archived projects</returns>
+    [HttpGet("archived/by-supervisor/{supervisorStaffId}")]
+    [Authorize(Policy = "Permission:Projects.Supervised.Read")]
+    public async Task<ActionResult<List<GraduationProjectDto>>> GetArchivedProjectsBySupervisor(Guid supervisorStaffId)
+    {
+        var staffIdClaim = User.FindFirst("StaffId")?.Value;
+        if (string.IsNullOrWhiteSpace(staffIdClaim) || !Guid.TryParse(staffIdClaim, out var staffId))
+        {
+            return Unauthorized(new { message = "Staff ID not found in token. Only staff can view archived projects." });
+        }
+
+        if (supervisorStaffId != staffId)
+        {
+            return Forbid("You can only view archived projects you supervise.");
+        }
+
+        var result = await _mediator.Send(new GetArchivedProjectsBySupervisorQuery
+        {
+            SupervisorStaffId = supervisorStaffId
+        });
+        return result.ToActionResult();
     }
 
     [HttpDelete("{id}")]

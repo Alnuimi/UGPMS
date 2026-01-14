@@ -78,13 +78,13 @@ public class ExceptionHandlingMiddleware
                 HttpStatusCode.BadRequest,
                 "ArgumentException",
                 "This bad request has occurred",
-                "A n ArgumentException has occurred",
+                ex.Message,
                 null), 
             InvalidOperationException ex => new ExceptionDetails(
                 HttpStatusCode.BadRequest,
                 "InvalidOperationException",
                 "This bad request has occurred",
-                "A n InvalidOperationException has occurred",
+                ex.Message,
                 null), 
             UnauthorizedAccessException ex => new ExceptionDetails(
                 HttpStatusCode.BadRequest,

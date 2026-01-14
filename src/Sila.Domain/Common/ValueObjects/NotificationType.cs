@@ -30,6 +30,9 @@ public class NotificationType : ValueObject
     public static readonly NotificationType Evaluation = new(nameof(Evaluation));
     public static readonly NotificationType General = new(nameof(General));
     public static readonly NotificationType TeamMemberRemoved = new(nameof(TeamMemberRemoved));
+    public static readonly NotificationType TeamIncreaseRequest = new(nameof(TeamIncreaseRequest));
+    public static readonly NotificationType TeamIncreaseRequestApproved = new(nameof(TeamIncreaseRequestApproved));
+    public static readonly NotificationType TeamIncreaseRequestRejected = new(nameof(TeamIncreaseRequestRejected));
 
     public string Value { get; private set; }
 
@@ -65,6 +68,9 @@ public class NotificationType : ValueObject
             "evaluation" => Evaluation,
             "general" => General,
             "teammemberremoved" => TeamMemberRemoved,
+            "teamincreaserequest" => TeamIncreaseRequest,
+            "teamincreaserequestapproved" => TeamIncreaseRequestApproved,
+            "teamincreaserequestrejected" => TeamIncreaseRequestRejected,
             _ => throw new ArgumentException($"Invalid notification type: {value}", nameof(value))
         };
     }

@@ -1,10 +1,11 @@
-import React, { useState, useEffect, useMemo } from 'react'
+import React, { useState, useEffect, useMemo, useCallback } from 'react'
 import ProjectTimeline, { TimelineStep } from '../../components/ProjectTimeline'
 import { useQuery, useMutation, useQueryClient } from 'react-query'
 import toast from 'react-hot-toast'
 import { projectProposalsService } from '../../services/projectProposalsService'
 import { teamsService } from '../../services/teamsService'
 import { graduationProjectsService } from '../../services/graduationProjectsService'
+import ConfirmModal from '../../components/ConfirmModal'
 import { deliverablesService } from '../../services/deliverablesService'
 import { universityStaffService } from '../../services/universityStaffService'
 import { ProjectProposalDto, PROPOSAL_STATUSES } from '../../types/projectProposal'
@@ -34,10 +35,12 @@ import {
   ChevronLeft,
   ChevronRight,
   Calendar,
-  MapPin
+  MapPin,
+  Archive
 } from 'lucide-react'
 import { useTranslation } from '../../i18n/useTranslation'
 import { getStaffIdFromToken, getStudentIdFromToken } from '../../utils/jwtUtils'
+import { useAuth } from '../../auth/useAuth'
 import ProposalModal from './ProposalModal'
 import TeamModal from './TeamModal'
 import ProjectModal from './ProjectModal'
@@ -50,7 +53,7 @@ import ChangeDiscussionModal from './ChangeDiscussionModal'
 import StartProjectConfirmationModal from './StartProjectConfirmationModal'
 
 
-type Step = 'proposal' | 'team' | 'selectProposal' | 'submitProposal' | 'proposeSupervisor' | 'departmentHeadApproval' | 'supervisorApproval' | 'startProject' | 'deliverables' | 'evaluation' | 'scheduleDiscussion' | 'completion'
+type Step = 'proposal' | 'team' | 'selectProposal' | 'submitProposal' | 'proposeSupervisor' | 'departmentHeadApproval' | 'supervisorApproval' | 'startProject' | 'deliverables' | 'evaluation' | 'scheduleDiscussion' | 'completion' | 'archived'
 
 interface StepInfo {
   id: Step
@@ -160,6 +163,14 @@ const buildSteps = (tr?: (key: string) => string): StepInfo[] => {
       description: translate('projectLifecycle.step.completion.description'),
       icon: Award,
       phase: 5
+    },
+    {
+      id: 'archived',
+      title: translate('projectLifecycle.step.archived.title'),
+      shortTitle: translate('projectLifecycle.step.archived.shortTitle'),
+      description: translate('projectLifecycle.step.archived.description'),
+      icon: Archive,
+      phase: 6
     }
   ]
 }
@@ -179,7 +190,8 @@ const PHASES = [
   { key: 'approvals', id: 2, title: 'الموافقات', steps: ['proposeSupervisor', 'submitProposal', 'departmentHeadApproval', 'supervisorApproval'] },
   { key: 'implementation', id: 3, title: 'التنفيذ', steps: ['startProject', 'deliverables', 'evaluation'] },
   { key: 'discussion', id: 4, title: 'المناقشة', steps: ['scheduleDiscussion'] },
-  { key: 'building', id: 5, title: 'الإنهاء', steps: ['scheduleDiscussion', 'completion'] }
+  { key: 'building', id: 5, title: 'الإنهاء', steps: ['scheduleDiscussion', 'completion'] },
+  { key: 'archive', id: 6, title: 'الأرشيف', steps: ['archived'] }
 ]
 // Utilities to allow injecting a translator at runtime and to update STEPS/PHASES
 export function initializeProjectLifecycleTranslations(t?: (key: string) => string) {
@@ -223,6 +235,7 @@ export default function ProjectLifecyclePage() {
   const [selectedTeam, setSelectedTeam] = useState<TeamDto | null>(null)
   const [selectedProject, setSelectedProject] = useState<GraduationProjectDto | null>(null)
   const [selectedDeliverable, setSelectedDeliverable] = useState<DeliverableDto | null>(null)
+  const [availableProjects, setAvailableProjects] = useState<GraduationProjectDto[]>([])
 
   const [isProposalModalOpen, setIsProposalModalOpen] = useState(false)
   const [isTeamModalOpen, setIsTeamModalOpen] = useState(false)
@@ -235,6 +248,7 @@ export default function ProjectLifecyclePage() {
   const [isStartProjectConfirmationModalOpen, setIsStartProjectConfirmationModalOpen] = useState(false)
   const [isStartingProject, setIsStartingProject] = useState(false)
   const [isManualStepChange, setIsManualStepChange] = useState(false) // ✅ لتتبع التغيير اليدوي
+  const [showCompleteProjectConfirm, setShowCompleteProjectConfirm] = useState(false)
 
   const queryClient = useQueryClient()
 
@@ -291,12 +305,43 @@ export default function ProjectLifecyclePage() {
     }
   )
 
-  // Auto-select first team if available and no team is selected
+  // جمع جميع المشاريع من جميع الفرق
+  React.useEffect(() => {
+    if (myTeams && myTeams.length > 0) {
+      const allProjectsPromises = myTeams.map(team => 
+        graduationProjectsService.getProjectsByTeam(team.id)
+      )
+      
+      Promise.all(allProjectsPromises).then(results => {
+        const allProjects = results.flat()
+        setAvailableProjects(allProjects)
+      }).catch(error => {
+        console.error('Error fetching all projects:', error)
+      })
+    }
+  }, [myTeams])
+
+  // Auto-select team based on last active project or first team
   React.useEffect(() => {
     if (myTeams && myTeams.length > 0 && !selectedTeam) {
+      // محاولة استعادة آخر مشروع نشط
+      const lastActiveProjectId = localStorage.getItem('projectLifecycle_lastActiveProjectId')
+      
+      if (lastActiveProjectId && availableProjects.length > 0) {
+        const lastProject = availableProjects.find(p => p.id === lastActiveProjectId)
+        if (lastProject?.teamId) {
+          const lastTeam = myTeams.find(t => t.id === lastProject.teamId)
+          if (lastTeam) {
+            setSelectedTeam(lastTeam)
+            return
+          }
+        }
+      }
+      
+      // إذا لم يتم العثور على آخر فريق، اختر أول فريق
       setSelectedTeam(myTeams[0])
     }
-  }, [myTeams, selectedTeam])
+  }, [myTeams, selectedTeam, availableProjects])
 
   // Get deliverables for selected project
   const { data: deliverables } = useQuery(
@@ -309,6 +354,25 @@ export default function ProjectLifecyclePage() {
   React.useEffect(() => {
     if (!selectedTeam || !proposals || !projects) return
 
+    // محاولة استعادة آخر مشروع نشط من localStorage
+    const lastActiveProjectId = localStorage.getItem('projectLifecycle_lastActiveProjectId')
+    
+    if (lastActiveProjectId && projects.length > 0) {
+      const lastProject = projects.find(p => p.id === lastActiveProjectId)
+      if (lastProject && lastProject.teamId === selectedTeam.id) {
+        // إذا كان آخر مشروع نشط موجود في الفريق الحالي
+        setSelectedProject(lastProject)
+        if (lastProject.projectProposalId) {
+          const projectProposal = proposals.find(p => p.id === lastProject.projectProposalId)
+          if (projectProposal && !selectedProposal) {
+            setSelectedProposal(projectProposal)
+          }
+        }
+        return
+      }
+    }
+
+    // إذا لم يتم العثور على آخر مشروع نشط، استخدم المنطق الأصلي
     const teamProposal = proposals.find(p =>
       p.assignedTeamId === selectedTeam.id &&
       (p.status === 'Selected' || p.status === 'Submitted' || p.status === 'UnderReview' ||
@@ -341,6 +405,29 @@ export default function ProjectLifecyclePage() {
       }
     }
   }, [selectedTeam, proposals, projects, selectedProposal, selectedProject])
+
+  // حفظ آخر مشروع نشط في localStorage
+  React.useEffect(() => {
+    if (selectedProject?.id) {
+      localStorage.setItem('projectLifecycle_lastActiveProjectId', selectedProject.id)
+    }
+  }, [selectedProject?.id])
+
+  // Update selectedProposal when proposals are updated (e.g., after mutations)
+  React.useEffect(() => {
+    if (proposals && selectedProposal) {
+      const updatedProposal = proposals.find(p => p.id === selectedProposal.id)
+      if (updatedProposal) {
+        // Only update if status or other relevant fields changed
+        const statusChanged = updatedProposal.status !== selectedProposal.status
+        const proposalChanged = JSON.stringify(updatedProposal) !== JSON.stringify(selectedProposal)
+        
+        if (statusChanged || proposalChanged) {
+          setSelectedProposal(updatedProposal)
+        }
+      }
+    }
+  }, [proposals, selectedProposal])
 
   // Update selectedProject when projects are updated (e.g., after discussion approval)
   React.useEffect(() => {
@@ -394,6 +481,10 @@ export default function ProjectLifecyclePage() {
   // Determine current step based on project and proposal status
   // Priority: Project Status > Proposal Status > Default Step
   const determineCurrentStep = useMemo((): Step => {
+
+    if (selectedProject?.status === 'Archived') {
+      return 'archived'
+    }
 
     if (selectedProject?.status === 'Completed') {
       return 'completion'
@@ -498,7 +589,7 @@ export default function ProjectLifecyclePage() {
         localStorage.setItem('projectLifecycle_activeStep', calculatedStep)
       }
     }
-  }, [determineCurrentStep, projects, proposals, myTeams, activeStep, isManualStepChange])
+  }, [determineCurrentStep, activeStep, isManualStepChange, projects, proposals, myTeams])
 
   // ✅ إعادة تعيين isManualStepChange فقط عند تغيير status فعلي (تقدم في المشروع)
   // هذا يسمح بإعادة تعيين المرحلة تلقائياً عند التقدم الفعلي (مثل Approved)
@@ -592,6 +683,21 @@ export default function ProjectLifecyclePage() {
     }
   )
 
+  const completeProjectMutation = useMutation(
+    (projectId: string) => graduationProjectsService.completeProject(projectId),
+    {
+      onSuccess: () => {
+        queryClient.invalidateQueries(['projects', selectedTeam?.id])
+        queryClient.invalidateQueries('myProjects')
+        toast.success(t('projectLifecycle.step.completion.successMessage') || 'تم تأكيد إكمال المشروع بنجاح')
+        setShowCompleteProjectConfirm(false)
+      },
+      onError: (error: any) => {
+        toast.error(error?.response?.data?.message || t('projectLifecycle.step.completion.errorMessage') || 'حدث خطأ أثناء تأكيد إكمال المشروع')
+      }
+    }
+  )
+
   const proposeSupervisorMutation = useMutation(
     ({ projectId, supervisorStaffId }: { projectId: string; supervisorStaffId: string }) =>
       graduationProjectsService.proposeSupervisor(projectId, { projectId, supervisorStaffId }),
@@ -660,7 +766,7 @@ export default function ProjectLifecyclePage() {
     }
   }
 
-  const getStepStatus = (step: Step): 'completed' | 'active' | 'pending' => {
+  const getStepStatus = useCallback((step: Step): 'completed' | 'active' | 'pending' => {
     if (step === 'proposal') {
       return proposals && proposals.length > 0 ? 'completed' : 'active'
     }
@@ -714,17 +820,101 @@ export default function ProjectLifecyclePage() {
     if (step === 'completion') {
       return selectedProject?.status === 'Completed' ? 'completed' : 'pending'
     }
+    if (step === 'archived') {
+      return selectedProject?.status === 'Archived' ? 'completed' : 'pending'
+    }
     return 'pending'
-  }
+  }, [proposals, selectedTeam, myTeams, selectedProposal, selectedProject, deliverables, supervisorProposalSkipped])
 
-  // Get current step index and phase
-  const currentStepIndex = STEPS.findIndex(s => s.id === activeStep)
-  const currentStep = STEPS[currentStepIndex]
-  const currentPhase = PHASES.find(p => p.steps.includes(activeStep))
+  // Get current step index and phase (memoized)
+  const currentStepIndex = useMemo(() => 
+    STEPS.findIndex(s => s.id === activeStep),
+    [activeStep]
+  )
 
-  // Calculate overall progress
-  const completedSteps = STEPS.filter(s => getStepStatus(s.id) === 'completed').length
-  const progressPercentage = Math.round((completedSteps / STEPS.length) * 100)
+  const currentStep = useMemo(() => 
+    STEPS[currentStepIndex],
+    [currentStepIndex]
+  )
+
+  const currentPhase = useMemo(() => 
+    PHASES.find(p => p.steps.includes(activeStep)),
+    [activeStep]
+  )
+
+  // Calculate overall progress (memoized)
+  const completedSteps = useMemo(() => 
+    STEPS.filter(s => getStepStatus(s.id) === 'completed').length,
+    [getStepStatus]
+  )
+
+  const progressPercentage = useMemo(() => 
+    Math.round((completedSteps / STEPS.length) * 100),
+    [completedSteps]
+  )
+
+  const handleProjectChange = useCallback((projectId: string) => {
+    const project = availableProjects.find(p => p.id === projectId)
+    if (project) {
+      // تحديث الفريق المحدد
+      const projectTeam = myTeams?.find(t => t.id === project.teamId)
+      if (projectTeam) {
+        setSelectedTeam(projectTeam)
+      }
+      
+      // تحديث المشروع المحدد
+      setSelectedProject(project)
+      
+      // تحديث الـ proposal المرتبط
+      if (project.projectProposalId) {
+        const projectProposal = proposals?.find(p => p.id === project.projectProposalId)
+        if (projectProposal) {
+          setSelectedProposal(projectProposal)
+        }
+      }
+      
+      // حفظ في localStorage
+      localStorage.setItem('projectLifecycle_lastActiveProjectId', project.id)
+    }
+  }, [availableProjects, myTeams, proposals])
+
+  // Component for Project Selector
+  const ProjectSelector = React.memo(function ProjectSelector() {
+    if (availableProjects.length <= 1) return null
+
+    return (
+      <div className="mb-4">
+        <label className="block text-sm font-medium mb-2" style={{ color: 'var(--color-text)' }}>
+          {t('projectLifecycle.selectProject') || 'اختر المشروع:'}
+        </label>
+        <select
+          value={selectedProject?.id || ''}
+          onChange={(e) => {
+            if (e.target.value) {
+              handleProjectChange(e.target.value)
+            }
+          }}
+          className="input-field px-4 py-2 w-full md:w-auto"
+          style={{
+            backgroundColor: 'var(--color-surface)',
+            border: '1px solid var(--color-border)',
+            color: 'var(--color-text)'
+          }}
+        >
+          <option value="">{t('projectLifecycle.selectProjectPlaceholder') || '-- اختر مشروع --'}</option>
+          {availableProjects.map((project) => {
+            const projectTeam = myTeams?.find(t => t.id === project.teamId)
+            const statusTranslation = t(`dashboard.projects.status.${project.status}`) || project.status
+            return (
+              <option key={project.id} value={project.id}>
+                {project.title} {projectTeam ? `(${projectTeam.leaderName})` : ''} - {statusTranslation}
+              </option>
+            )
+          })}
+        </select>
+      </div>
+    )
+  })
 
   return (
     <div className="space-y-6">
@@ -923,6 +1113,9 @@ export default function ProjectLifecyclePage() {
           boxShadow: 'var(--shadow-lg)'
         }}
       >
+        {/* Project Selector */}
+        <ProjectSelector />
+
         {activeStep === 'proposal' && (
           <ProposalSection
             proposals={proposals || []}
@@ -947,6 +1140,7 @@ export default function ProjectLifecyclePage() {
             proposals={proposals?.filter(p => p.status === 'Active') || []}
             selectedProposal={selectedProposal}
             selectedTeam={selectedTeam}
+            selectedProject={selectedProject}
             onSelectProposal={setSelectedProposal}
             onSelectProposalForTeam={(proposal, team) => {
               selectProposalMutation.mutate({ proposalId: proposal.id, teamId: team.id })
@@ -1032,9 +1226,33 @@ export default function ProjectLifecyclePage() {
         {activeStep === 'completion' && (
           <CompletionSection
             project={selectedProject}
+            onComplete={() => setShowCompleteProjectConfirm(true)}
+          />
+        )}
+
+        {activeStep === 'archived' && (
+          <ArchivedSection
+            project={selectedProject}
           />
         )}
       </div>
+
+      {/* Complete Project Confirmation Modal */}
+      {showCompleteProjectConfirm && selectedProject && (
+        <ConfirmModal
+          onCancel={() => setShowCompleteProjectConfirm(false)}
+          onConfirm={() => {
+            if (selectedProject) {
+              completeProjectMutation.mutate(selectedProject.id)
+            }
+          }}
+          title={t('projectLifecycle.step.completion.confirmModalTitle') || 'تأكيد إكمال المشروع'}
+          message={t('projectLifecycle.step.completion.confirmModalMessage') || 'هل أنت متأكد من تأكيد إكمال المشروع؟ سيتم أرشفة المشروع تلقائياً بعد التأكيد.'}
+          confirmText={t('projectLifecycle.step.completion.confirmButton') || 'تأكيد'}
+          cancelText={t('common.cancel') || 'إلغاء'}
+          variant="info"
+        />
+      )}
 
       {/* Modals */}
       {isProposalModalOpen && (
@@ -1540,12 +1758,14 @@ const SelectProposalSection = React.memo(function SelectProposalSection({
   proposals,
   selectedProposal,
   selectedTeam,
+  selectedProject,
   onSelectProposal,
   onSelectProposalForTeam
 }: {
   proposals: ProjectProposalDto[]
   selectedProposal: ProjectProposalDto | null
   selectedTeam: TeamDto | null
+  selectedProject: GraduationProjectDto | null
   onSelectProposal: (proposal: ProjectProposalDto) => void
   onSelectProposalForTeam: (proposal: ProjectProposalDto, team: TeamDto) => void
 }) {
@@ -1569,21 +1789,55 @@ const SelectProposalSection = React.memo(function SelectProposalSection({
 
       {/* Proposals Grid */}
       {filteredProposals.length === 0 ? (
-        <div
-          className="text-center py-12 rounded-xl border-2 border-dashed"
-          style={{ backgroundColor: 'rgba(167, 139, 250, 0.1)', borderColor: 'var(--color-accent)' }}
-        >
-          <FileText className="w-12 h-12 mx-auto mb-3" style={{ color: 'var(--color-accent)' }} />
-          <h4 className="text-lg font-semibold mb-2" style={{ color: 'var(--color-text)' }}>
-            {t('projectLifecycle.step.selectProposal.notFoundProposals')}
-          </h4>
-          <p className="text-sm" style={{ color: 'var(--color-muted)' }}>
-            {t('projectLifecycle.step.selectProposal.notFoundProposalsDescription')}
-          </p>
-        </div>
+        // إذا كان المقترح مؤكد (Selected) والمشروع موجود، اعرض المشروع
+        selectedProposal?.status === 'Selected' && selectedProject ? (
+          <div
+            className="p-6 rounded-xl border-2"
+            style={{ backgroundColor: 'var(--color-success-soft)', borderColor: 'var(--color-success)' }}
+          >
+            <div className="flex items-start gap-4">
+              <div className="p-3 rounded-xl" style={{ backgroundColor: 'var(--color-success)', color: 'white' }}>
+                <GraduationCap className="w-6 h-6" />
+              </div>
+              <div className="flex-1">
+                <div className="flex items-center gap-2 mb-2">
+                  <CheckCircle className="w-5 h-5" style={{ color: 'var(--color-success)' }} />
+                  <h4 className="text-lg font-semibold" style={{ color: 'var(--color-text)' }}>
+                    {t('projectLifecycle.step.selectProposal.confirmedProposal') || 'المشروع المؤكد'}
+                  </h4>
+                </div>
+                <h5 className="font-semibold mb-2" style={{ color: 'var(--color-text)' }}>
+                  {selectedProject.title || selectedProposal.title}
+                </h5>
+                <p className="text-sm mb-3" style={{ color: 'var(--color-muted)' }}>
+                  {selectedProject.description || selectedProposal.description}
+                </p>
+                <div className="flex items-center gap-2 text-xs" style={{ color: 'var(--color-muted)' }}>
+                  <span>{t('projectLifecycle.step.selectProposal.projectCreated') || 'تم إنشاء المشروع بنجاح'}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        ) : (
+          <div
+            className="text-center py-12 rounded-xl border-2 border-dashed"
+            style={{ backgroundColor: 'rgba(167, 139, 250, 0.1)', borderColor: 'var(--color-accent)' }}
+          >
+            <FileText className="w-12 h-12 mx-auto mb-3" style={{ color: 'var(--color-accent)' }} />
+            <h4 className="text-lg font-semibold mb-2" style={{ color: 'var(--color-text)' }}>
+              {t('projectLifecycle.step.selectProposal.notFoundProposals')}
+            </h4>
+            <p className="text-sm" style={{ color: 'var(--color-muted)' }}>
+              {t('projectLifecycle.step.selectProposal.notFoundProposalsDescription')}
+            </p>
+          </div>
+        )
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {filteredProposals.map((proposal) => {
+            console.log("selectedProposal: "+selectedProposal?.id)
+            console.log("proposal: "+ proposal.id)
+           
             const isSelected = selectedProposal?.id === proposal.id
             return (
               <div
@@ -1611,7 +1865,7 @@ const SelectProposalSection = React.memo(function SelectProposalSection({
                   >
                     {proposal.proposalType === 'General' ? t('projectLifecycle.step.selectProposal.typeGeneral') : t('projectLifecycle.step.selectProposal.typeTeamSpecific')}
                   </span>
-                  {selectedTeam && !isSelected && (
+                  {selectedTeam && proposal.status !== 'Selected' && (
                     <button
                       onClick={() => onSelectProposalForTeam(proposal, selectedTeam)}
                       className="btn-primary text-sm py-1 px-3"
@@ -1619,7 +1873,7 @@ const SelectProposalSection = React.memo(function SelectProposalSection({
                       {t('projectLifecycle.step.selectProposal.choose')}
                     </button>
                   )}
-                  {isSelected && (
+                  {proposal.status === 'Selected' && (
                     <CheckCircle className="w-6 h-6" style={{ color: 'var(--color-success)' }} />
                   )}
                 </div>
@@ -2155,7 +2409,29 @@ const ScheduleDiscussionSection = React.memo(function ScheduleDiscussionSection(
 }) {
   const { t } = useTranslation()
   const queryClient = useQueryClient()
+  const { hasPermission, hasRole } = useAuth()
   const [isChangingDiscussion, setIsChangingDiscussion] = useState(false)
+  const [isScheduling, setIsScheduling] = useState(false)
+  
+  const currentStaffId = useMemo(() => getStaffIdFromToken(), [])
+  
+  // Check if user can mark as defended
+  const canMarkAsDefended = useMemo(() => {
+    if (!project || !currentStaffId) return false
+    
+    // Check permission
+    if (hasPermission('Projects.Update')) {
+      // Additional check: is supervisor or department head
+      const isSupervisor = project.supervisors?.some(
+        s => String(s.staffId) === String(currentStaffId)
+      )
+      const isDepartmentHead = hasRole('DepartmentHead')
+      
+      return isSupervisor || isDepartmentHead
+    }
+    
+    return false
+  }, [project, currentStaffId, hasPermission, hasRole])
 
   // Find approved discussion (case-insensitive status check)
   const approvedDiscussion = project?.discussionCommittees?.find(
@@ -2261,12 +2537,51 @@ const ScheduleDiscussionSection = React.memo(function ScheduleDiscussionSection(
             >
               {t('discussions.approved.changeButton') || 'تغيير الموعد'}
             </button>
-            <button
-              onClick={onSchedule}
-              className="btn-primary flex-1"
-            >
-              {t('discussions.approved.viewDetails') || 'عرض التفاصيل'}
-            </button>
+            {project?.status === 'ScheduledForDiscussion' && canMarkAsDefended && (
+              <button
+                onClick={async () => {
+                  if (!project) return
+                  
+                  setIsScheduling(true)
+                  try {
+                    await graduationProjectsService.changeStatus(project.id, 'Defended')
+                    toast.success(t('discussions.approved.defendedSuccess') || 'تم تأكيد إتمام المناقشة بنجاح')
+                    // Refresh project data
+                    if (project.teamId) {
+                      await queryClient.invalidateQueries(['graduationProjects', project.teamId])
+                      const updatedProjects = await queryClient.fetchQuery(
+                        ['graduationProjects', project.teamId],
+                        () => graduationProjectsService.getProjectsByTeam(project.teamId!)
+                      )
+                      if (updatedProjects) {
+                        const updatedProject = updatedProjects.find(p => p.id === project.id)
+                        if (updatedProject) {
+                          // Project status should now be Defended
+                        }
+                      }
+                    }
+                  } catch (error: any) {
+                    toast.error(error?.response?.data?.message || t('discussions.approved.defendedError') || 'حدث خطأ أثناء تأكيد إتمام المناقشة')
+                  } finally {
+                    setIsScheduling(false)
+                  }
+                }}
+                className="btn-primary flex-1"
+                disabled={isScheduling}
+              >
+                {isScheduling 
+                  ? (t('discussions.approved.markingAsDefended') || 'جاري التأكيد...')
+                  : (t('discussions.approved.markAsDefended') || 'تأكيد إتمام المناقشة')}
+              </button>
+            )}
+            {project?.status !== 'ScheduledForDiscussion' && (
+              <button
+                onClick={onSchedule}
+                className="btn-primary flex-1"
+              >
+                {t('discussions.approved.viewDetails') || 'عرض التفاصيل'}
+              </button>
+            )}
           </div>
         </div>
 
@@ -2311,11 +2626,16 @@ const ScheduleDiscussionSection = React.memo(function ScheduleDiscussionSection(
 
 // Completion Section Component
 const CompletionSection = React.memo(function CompletionSection({
-  project
+  project,
+  onComplete
 }: {
   project: GraduationProjectDto | null
+  onComplete: () => void
 }) {
+  const { t } = useTranslation()
   const isCompleted = project?.status === 'Completed'
+  const isDefended = project?.status === 'Defended'
+  const canComplete = isDefended && !isCompleted
 
   return (
     <div className="space-y-6">
@@ -2333,20 +2653,88 @@ const CompletionSection = React.memo(function CompletionSection({
               🎉 تهانينا!
             </h4>
             <p className="text-lg" style={{ color: 'var(--color-text)' }}>
-              تم إكمال مشروع التخرج بنجاح
+              {t('projectLifecycle.step.completion.completedMessage') || 'تم إكمال مشروع التخرج بنجاح'}
             </p>
+          </>
+        ) : canComplete ? (
+          <>
+            <Award className="w-20 h-20 mx-auto mb-4" style={{ color: 'var(--color-accent)' }} />
+            <h4 className="text-xl font-bold mb-2" style={{ color: 'var(--color-text)' }}>
+              {t('projectLifecycle.step.completion.title') || 'المرحلة 12: إكمال المشروع'}
+            </h4>
+            <p className="mb-6" style={{ color: 'var(--color-muted)' }}>
+              {t('projectLifecycle.step.completion.confirmMessage') || 'تمت مناقشة المشروع بنجاح. يمكنك الآن تأكيد إكمال المشروع.'}
+            </p>
+            <button
+              onClick={onComplete}
+              className="btn-primary px-8 py-3 text-lg flex items-center gap-2 mx-auto"
+            >
+              <CheckCircle className="w-5 h-5" />
+              {t('projectLifecycle.step.completion.confirmButton') || 'تأكيد إكمال المشروع'}
+            </button>
           </>
         ) : (
           <>
             <Award className="w-20 h-20 mx-auto mb-4" style={{ color: 'var(--color-accent)' }} />
             <h4 className="text-xl font-bold mb-2" style={{ color: 'var(--color-text)' }}>
-              المرحلة النهائية
+              {t('projectLifecycle.step.completion.title') || 'المرحلة النهائية'}
             </h4>
             <p style={{ color: 'var(--color-muted)' }}>
-              أكمل جميع المراحل السابقة لإتمام مشروعك
+              {t('projectLifecycle.step.completion.pendingMessage') || 'أكمل جميع المراحل السابقة لإتمام مشروعك'}
             </p>
           </>
         )}
+      </div>
+    </div>
+  )
+})
+
+// Archived Section Component
+const ArchivedSection = React.memo(function ArchivedSection({
+  project
+}: {
+  project: GraduationProjectDto | null
+}) {
+  const { t } = useTranslation()
+  const isArchived = project?.status === 'Archived'
+
+  if (!project) {
+    return (
+      <div className="text-center py-12">
+        <AlertCircle className="w-12 h-12 mx-auto mb-3" style={{ color: 'var(--color-warning)' }} />
+        <p style={{ color: 'var(--color-muted)' }}>{t('projectLifecycle.step.archived.noProject') || 'لا يوجد مشروع محدد'}</p>
+      </div>
+    )
+  }
+
+  return (
+    <div className="space-y-6">
+      <div
+        className="p-8 rounded-xl text-center"
+        style={{
+          backgroundColor: 'rgba(107, 114, 128, 0.1)',
+          border: `1px solid var(--color-border)`
+        }}
+      >
+        <Archive className="w-20 h-20 mx-auto mb-4" style={{ color: 'var(--color-muted)' }} />
+        <h4 className="text-2xl font-bold mb-2" style={{ color: 'var(--color-text)' }}>
+          {t('projectLifecycle.step.archived.title') || 'المرحلة النهائية: الأرشيف'}
+        </h4>
+        <p className="text-lg mb-4" style={{ color: 'var(--color-muted)' }}>
+          {t('projectLifecycle.step.archived.description') || 'تم إغلاق المشروع وأرشفته بشكل نهائي'}
+        </p>
+        <div className="mt-6 p-4 rounded-lg" style={{ backgroundColor: 'var(--color-surface)', border: '1px solid var(--color-border)' }}>
+          <h5 className="font-semibold mb-2" style={{ color: 'var(--color-text)' }}>{project.title}</h5>
+          <p className="text-sm mb-3" style={{ color: 'var(--color-muted)' }}>{project.description}</p>
+          <div className="flex items-center justify-center gap-4 text-xs" style={{ color: 'var(--color-muted)' }}>
+            <span>{t('projectLifecycle.step.archived.archivedDate') || 'تاريخ الأرشفة'}: {project.createdDate ? new Date(project.createdDate).toLocaleDateString('ar-SA') : 'N/A'}</span>
+          </div>
+        </div>
+        <div className="mt-4 p-3 rounded-lg" style={{ backgroundColor: 'rgba(107, 114, 128, 0.1)' }}>
+          <p className="text-sm" style={{ color: 'var(--color-muted)' }}>
+            {t('projectLifecycle.step.archived.readOnlyMessage') || 'هذا المشروع مؤرشف ولا يمكن تعديله'}
+          </p>
+        </div>
       </div>
     </div>
   )

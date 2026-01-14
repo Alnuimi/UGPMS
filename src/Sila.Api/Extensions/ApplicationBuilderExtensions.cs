@@ -69,4 +69,11 @@ internal static class ApplicationBuilderExtensions
 
         return app;
     }
+
+    public static IApplicationBuilder UseActiveUserMiddleware(this IApplicationBuilder app)
+    {
+        app.UseMiddleware<ActiveUserMiddleware>();
+
+        return app;
+    }
 }

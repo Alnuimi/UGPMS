@@ -4,15 +4,20 @@ import toast from 'react-hot-toast'
 import { departmentsService } from '../../services/departmentsService'
 import { DepartmentDto,PagedDepartmentsResponse } from '../../types/department'
 import DepartmentModal from './DepartmentModal'
+import TeamSettingsModal from './TeamSettingsModal'
 import DeleteConfirmModal from '../../components/Common/DeleteConfirmModal'
-import { Plus, Edit, Trash2,GraduationCap, Building2 } from 'lucide-react'
+import { Plus, Edit, Trash2,GraduationCap, Building2, Settings } from 'lucide-react'
 import { useTranslation } from '../../i18n/useTranslation'
 import { Search, Printer } from 'lucide-react'
 import PrintLayout from '../../components/PrintLayout'
+import { useAuth } from '../../auth/useAuth'
 export default function DepartmentsPage() {
   const { t } = useTranslation()
+  const { hasRole } = useAuth()
   const [isModalOpen, setIsModalOpen] = useState(false)
+  const [isTeamSettingsModalOpen, setIsTeamSettingsModalOpen] = useState(false)
   const [selectedDepartment, setSelectedDepartment] = useState<DepartmentDto | null>(null)
+  const [selectedDepartmentForSettings, setSelectedDepartmentForSettings] = useState<string | null>(null)
   const [deleteModal, setDeleteModal] = useState<{ isOpen: boolean; department: DepartmentDto | null }>({
     isOpen: false,
     department: null,
@@ -93,6 +98,11 @@ export default function DepartmentsPage() {
 
   const handleDeleteCancel = () => {
     setDeleteModal({ isOpen: false, department: null })
+  }
+
+  const handleTeamSettings = (department: DepartmentDto) => {
+    setSelectedDepartmentForSettings(department.id)
+    setIsTeamSettingsModalOpen(true)
   }
 
     const handlePrint = () => {
@@ -284,6 +294,24 @@ return (
                           >
                             <Edit className="w-5 h-5" />
                           </button>
+                          {hasRole('DepartmentHead') && (
+                            <button
+                              onClick={() => handleTeamSettings(department)}
+                              className="p-2.5 rounded-xl transition-all duration-200 hover:scale-110 hover:shadow-md border border-transparent"
+                              style={{ color: 'var(--color-accent)', backgroundColor: 'transparent' }}
+                              onMouseEnter={(e) => {
+                                e.currentTarget.style.backgroundColor = 'rgba(139, 92, 246, 0.1)'
+                                e.currentTarget.style.borderColor = 'var(--color-accent)'
+                              }}
+                              onMouseLeave={(e) => {
+                                e.currentTarget.style.backgroundColor = 'transparent'
+                                e.currentTarget.style.borderColor = 'transparent'
+                              }}
+                              title={t('departments.teamSettings.title') || 'إعدادات سعة الفرق'}
+                            >
+                              <Settings className="w-5 h-5" />
+                            </button>
+                          )}
                           <button
                             onClick={() => handleDeleteClick(department)}
                             disabled={deleteMutation.isLoading}
@@ -413,6 +441,16 @@ return (
           onClose={() => {
             setIsModalOpen(false)
             setSelectedDepartment(null)
+          }}
+        />
+      )}
+
+      {isTeamSettingsModalOpen && selectedDepartmentForSettings && (
+        <TeamSettingsModal
+          departmentId={selectedDepartmentForSettings}
+          onClose={() => {
+            setIsTeamSettingsModalOpen(false)
+            setSelectedDepartmentForSettings(null)
           }}
         />
       )}

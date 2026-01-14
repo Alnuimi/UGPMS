@@ -109,7 +109,7 @@ internal sealed class DiscussionApprovedEventHandler
                             studentUser.Id,
                             Domain.Common.ValueObjects.UserType.Student,
                             "اعتماد موعد المناقشة",
-                            $"تم اعتماد موعد مناقشة مشروعك '{project.Title.Value}' في {notification.ScheduledDate:yyyy-MM-dd HH:mm}. يرجى الاستعداد للمناقشة.",
+                            $"تم اعتماد موعد مناقشة مشروعك '{project.Title.Value}' في {notification.ScheduledDate:O}. يرجى الاستعداد للمناقشة.",
                             Domain.Common.ValueObjects.NotificationType.DiscussionScheduled,
                             project.Id,
                             "GraduationProject"
@@ -142,7 +142,7 @@ internal sealed class DiscussionApprovedEventHandler
                             member.StudentId,
                             Domain.Common.ValueObjects.UserType.Student,
                             "اعتماد موعد المناقشة",
-                            $"تم اعتماد موعد مناقشة مشروعك '{project.Title.Value}' في {notification.ScheduledDate:yyyy-MM-dd HH:mm}. يرجى الاستعداد للمناقشة.",
+                            $"تم اعتماد موعد مناقشة مشروعك '{project.Title.Value}' في {notification.ScheduledDate:O}. يرجى الاستعداد للمناقشة.",
                             Domain.Common.ValueObjects.NotificationType.DiscussionScheduled,
                             project.Id,
                             "GraduationProject"
@@ -183,7 +183,7 @@ internal sealed class DiscussionApprovedEventHandler
                     staffUser.Id,
                     Domain.Common.ValueObjects.UserType.Staff,
                     "اعتماد موعد المناقشة",
-                    $"تم اعتماد موعد مناقشة مشروع '{project.Title.Value}' في {notification.ScheduledDate:yyyy-MM-dd HH:mm}.",
+                    $"تم اعتماد موعد مناقشة مشروع '{project.Title.Value}' في {notification.ScheduledDate:O}.",
                     Domain.Common.ValueObjects.NotificationType.DiscussionScheduled,
                     project.Id,
                     "GraduationProject"
@@ -213,7 +213,7 @@ internal sealed class DiscussionApprovedEventHandler
                     memberId,
                     Domain.Common.ValueObjects.UserType.Staff,
                     "اعتماد موعد المناقشة",
-                    $"تم اعتماد موعد مناقشة مشروع '{project.Title.Value}' في {notification.ScheduledDate:yyyy-MM-dd HH:mm}.",
+                    $"تم اعتماد موعد مناقشة مشروع '{project.Title.Value}' في {notification.ScheduledDate:O}.",
                     Domain.Common.ValueObjects.NotificationType.DiscussionScheduled,
                     project.Id,
                     "GraduationProject"
@@ -305,7 +305,7 @@ internal sealed class DiscussionApprovedEventHandler
                 supervisorUser.Id,
                 Domain.Common.ValueObjects.UserType.Staff,
                 "اعتماد موعد مناقشة المشروع",
-                $"تم اعتماد موعد مناقشة مشروع '{project.Title.Value}' الذي تشرف عليه في {discussionDate:yyyy-MM-dd HH:mm}.",
+                $"تم اعتماد موعد مناقشة مشروع '{project.Title.Value}' الذي تشرف عليه في {discussionDate:O}.",
                 Domain.Common.ValueObjects.NotificationType.DiscussionScheduled,
                 project.Id,
                 "GraduationProject"
@@ -380,7 +380,7 @@ internal sealed class DiscussionApprovedEventHandler
                 departmentHeadUser.Id,
                 Domain.Common.ValueObjects.UserType.Staff,
                 "اعتماد موعد مناقشة جديد",
-                $"تم اعتماد موعد مناقشة لمشروع '{project.Title.Value}' في {discussionDate:yyyy-MM-dd HH:mm}.",
+                $"تم اعتماد موعد مناقشة لمشروع '{project.Title.Value}' في {discussionDate:O}.",
                 Domain.Common.ValueObjects.NotificationType.DiscussionScheduled,
                 project.Id,
                 "GraduationProject"

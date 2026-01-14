@@ -16,6 +16,7 @@ public class ProjectStatus : ValueObject
     public static readonly ProjectStatus ScheduledForDiscussion = new(nameof(ScheduledForDiscussion)); // مجدول للمناقشة
     public static readonly ProjectStatus Defended = new(nameof(Defended)); //تمت المناقشة
     public static readonly ProjectStatus Completed = new(nameof(Completed)); // مكتمل
+    public static readonly ProjectStatus Archived = new(nameof(Archived)); // مؤرشف
 
     public string Value { get; private set; }
 
@@ -37,6 +38,7 @@ public class ProjectStatus : ValueObject
             "scheduledfordiscussion" => ScheduledForDiscussion,
             "defended" => Defended,
             "completed" => Completed,
+            "archived" => Archived,
             _ => throw new ArgumentException($"Invalid project status: {value}", nameof(value))
         };
     }
@@ -44,7 +46,7 @@ public class ProjectStatus : ValueObject
     public static bool IsValid(string value)
     {
         return value.ToLowerInvariant() is "draft" or "submitted" or "underreview" or 
-               "approved" or "rejected" or "inprogress" or "scheduledfordiscussion" or "defended" or "completed";
+               "approved" or "rejected" or "inprogress" or "scheduledfordiscussion" or "defended" or "completed" or "archived";
     }
 
     /// <summary>
@@ -62,7 +64,8 @@ public class ProjectStatus : ValueObject
             "InProgress" => newStatus.Value is "ScheduledForDiscussion" or "Defended" or "InProgress",
             "ScheduledForDiscussion" => newStatus.Value is "Defended" or "InProgress" or "ScheduledForDiscussion",
             "Defended" => newStatus.Value is "Completed" or "Defended",
-            "Completed" => newStatus.Value == "Completed",
+            "Completed" => newStatus.Value is "Archived" or "Completed",
+            "Archived" => newStatus.Value == "Archived",
             _ => false
         };
     }

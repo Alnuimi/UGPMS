@@ -1,5 +1,5 @@
 import api from './api'
-import { DepartmentDto, PagedDepartmentsResponse } from '../types/department'
+import { DepartmentDto, PagedDepartmentsResponse, DepartmentTeamSettingsDto } from '../types/department'
 
 export const departmentsService = {
   getAll: async (): Promise<DepartmentDto[]> => {
@@ -30,6 +30,15 @@ export const departmentsService = {
 
   delete: async (id: string): Promise<void> => {
     await api.delete(`/Departments/${id}`)
+  },
+
+  getTeamSettings: async (departmentId: string): Promise<DepartmentTeamSettingsDto> => {
+    const response = await api.get<DepartmentTeamSettingsDto>(`/Departments/${departmentId}/team-settings`)
+    return response.data
+  },
+
+  updateTeamSettings: async (departmentId: string, settings: { defaultMaxMembers: number,departmentId: string }): Promise<void> => {
+    await api.put(`/Departments/${departmentId}/team-settings`, settings)
   },
 }
 

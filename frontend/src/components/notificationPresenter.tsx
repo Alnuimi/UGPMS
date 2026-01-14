@@ -41,5 +41,5 @@ export async function showNotification(notification: NotificationDto) {
     }
 
     // 3) fallback (Toast)
-    showNotificationToast(notification)
+    // showNotificationToast(notification)
 }

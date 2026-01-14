@@ -3,15 +3,18 @@ import { useQuery, useMutation, useQueryClient } from 'react-query'
 import { useParams, useNavigate } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import { teamsService } from '../../services/teamsService'
+import { departmentsService } from '../../services/departmentsService'
 import { TeamDto, TeamMemberDto, TeamJoinRequestDto } from '../../types/team'
 import { useAuth } from '../../auth/useAuth'
 import { getStudentIdFromToken } from '../../utils/jwtUtils'
 import { 
-  Copy, CheckCircle, UserPlus, UserMinus, Crown, Trash2, LogOut, 
-  Check, X, Users, Clock, FileText, Calendar, AlertCircle, Mail, Lock
+  Copy, CheckCircle, UserPlus, UserMinus, Crown, Trash2, LogOut, PlusCircle, 
+  Check, X, Users, Clock, FileText, Calendar, AlertCircle, Mail, Lock,
+  UserCheck2Icon
 } from 'lucide-react'
 import InviteMemberModal from './InviteMemberModal'
 import AssignLeaderModal from './AssignLeaderModal'
+import IncreaseRequestModal from './IncreaseRequestModal'
 import ConfirmModal from '../../components/ConfirmModal'
 import { useTranslation } from '../../i18n/useTranslation'
 
@@ -24,7 +27,9 @@ export default function TeamDetailsPage() {
   const [activeTab, setActiveTab] = useState<'members' | 'requests' | 'invitations' | 'info'>('members')
   const [showInviteModal, setShowInviteModal] = useState(false)
   const [showAssignLeaderModal, setShowAssignLeaderModal] = useState(false)
+  const [showIncreaseRequestModal, setShowIncreaseRequestModal] = useState(false)
   const [showLeaveConfirm, setShowLeaveConfirm] = useState(false)
+  const [showLockTeam, setShowLockTeamConfirm] =  useState(false)
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
   const [showAcceptInvitationConfirm, setShowAcceptInvitationConfirm] = useState(false)
   const [showRejectInvitationConfirm, setShowRejectInvitationConfirm] = useState(false)
@@ -42,6 +47,30 @@ export default function TeamDetailsPage() {
     ['team', id],
     () => teamsService.getById(id!),
     { enabled: !!id }
+  )
+
+  // Fetch department default max members if team has departmentId
+  const { data: departmentSettings } = useQuery(
+    ['departmentTeamSettings', team?.departmentId],
+    () => departmentsService.getTeamSettings(team!.departmentId!),
+    {
+      enabled: !!team?.departmentId,
+      onError: () => {
+        // Silently fail - not critical
+      }
+    }
+  )
+
+  // Fetch increase request history for context
+  const { data: increaseRequests } = useQuery(
+    ['teamIncreaseRequests', team?.id],
+    () => teamsService.getIncreaseRequests(team!.id),
+    {
+      enabled: !!team?.id,
+      onError: () => {
+        // Silently fail - not critical
+      }
+    }
   )
 
   // جلب دعوات الطالب للتحقق من وجود دعوة pending
@@ -64,13 +93,13 @@ export default function TeamDetailsPage() {
   )
   
   // استخدام useMemo لضمان إعادة حساب القيم عند تغيير team
-  const { isLeader, currentMember, canManage, hasPendingInvitation, pendingInvitationId } = useMemo(() => {
+  const { isLeader, currentMember, canManage, hasPendingInvitation, pendingInvitationId, currentMemberCount } = useMemo(() => {
     if (!team) {
-      return { isLeader: false, currentMember: undefined, canManage: false, hasPendingInvitation: false, pendingInvitationId: undefined }
+      return { isLeader: false, currentMember: undefined, canManage: false, hasPendingInvitation: false, pendingInvitationId: undefined, currentMemberCount: 0 }
     }
     
     if (!currentStudentId) {
-      return { isLeader: false, currentMember: undefined, canManage: false, hasPendingInvitation: false, pendingInvitationId: undefined }
+      return { isLeader: false, currentMember: undefined, canManage: false, hasPendingInvitation: false, pendingInvitationId: undefined,currentMemberCount: 0 }
     }
     
     // تحويل كل شيء إلى string للمقارنة
@@ -90,7 +119,7 @@ export default function TeamDetailsPage() {
     // يمكن إدارة الفريق إذا كان قائد أو منشئ الفريق (CreatorId)
     const isCreator = team.creatorId && String(team.creatorId) === currentStudentIdStr
     const canManageValue = isLeaderValue || isCreator
-    
+    const currentMemberCount = team.currentMemberCount
     // التحقق من وجود دعوة pending للفريق الحالي
     // فقط إذا لم يكن الطالب عضوًا بالفعل
     // تجاهل الأخطاء في حالة عدم وجود صلاحية
@@ -110,7 +139,8 @@ export default function TeamDetailsPage() {
       currentMember: currentMemberValue,
       canManage: canManageValue,
       hasPendingInvitation: hasPendingInvitationValue,
-      pendingInvitationId: pendingInvitationIdValue
+      pendingInvitationId: pendingInvitationIdValue,
+      currentMemberCount: currentMemberCount
     }
   }, [team, currentStudentId, myInvitations, invitationsError])
 
@@ -179,6 +209,23 @@ export default function TeamDetailsPage() {
     }
   )
 
+  const lockTeamMutation = useMutation(
+    () => teamsService.lockTeam({
+      teamId: team!.id,
+      maxMember: team!.currentMemberCount
+    }),
+    {
+      onSuccess: () => {
+        toast.success(t('teamsPage.lockSuccess'))
+        queryClient.invalidateQueries('myTeams')
+        navigate('/teams')
+      },
+      onError: (error: any) => {
+        toast.error(error?.response?.data?.message || t('teamsPage.lockError'))
+      }
+    }
+  )
+
   const removeMemberMutation = useMutation(
     (memberId: string) => teamsService.removeMember({
       teamId: team!.id,
@@ -236,7 +283,7 @@ export default function TeamDetailsPage() {
   }
 
   const handleLeaveTeam = () => {
-    if (isLeader) {
+    if (isLeader && team?.currentMemberCount!>1) {
       toast.error(t('teamsPage.cannotLeaderLeave'))
       return
     }
@@ -248,6 +295,18 @@ export default function TeamDetailsPage() {
     setShowLeaveConfirm(false)
   }
 
+   const handleLockTeam = () => {
+    if (isLeader && team?.currentMemberCount!>1) {
+      toast.error(t('teamsPage.cannotLockLeave'))
+      return
+    }
+    setShowLockTeamConfirm(true)
+  }
+
+  const handleConfirmLock = () => {
+    lockTeamMutation.mutate()
+    setShowLockTeamConfirm(false)
+  }
   const acceptInvitationMutation = useMutation(
     (invitationId: string) => teamsService.acceptInvitation({ invitationId }),
     {
@@ -517,14 +576,34 @@ export default function TeamDetailsPage() {
     <div className="min-h-screen py-8" style={{ backgroundColor: 'var(--color-bg)' }}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
-        <div className="card rounded-xl shadow-lg p-6 mb-6">
+        <div className="card card-academic card-academic-body  rounded-xl shadow-lg p-6 mb-6">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div>
               <h1 className="text-3xl font-bold mb-2" style={{ color: 'var(--color-text)' }}>{t('teamsPage.details.pageTitle')}</h1>
-              <div className="flex items-center gap-4 text-sm" style={{ color: 'var(--color-muted)' }}>
-                <div className="flex items-center gap-2">
-                  <Users className="w-4 h-4" />
-                  <span>{team.currentMemberCount} / {team.maxMembers} {t('teamsPage.member')}</span>
+              <div className="flex items-center gap-4 flex-wrap">
+                {/* Enhanced Capacity Display */}
+                <div className="flex items-center gap-3 px-4 py-2 rounded-lg border" style={{ backgroundColor: 'var(--color-surface)', borderColor: 'var(--color-border)' }}>
+                  <Users className="w-5 h-5" style={{ color: 'var(--color-primary)' }} />
+                  <div className="flex items-baseline gap-2">
+                    <span className="text-2xl font-bold" style={{ color: 'var(--color-text)' }}>
+                      {team.currentMemberCount}
+                    </span>
+                    <span className="text-lg" style={{ color: 'var(--color-muted)' }}>/</span>
+                    <span className="text-2xl font-bold" style={{ color: 'var(--color-primary)' }}>
+                      {team.maxMembers}
+                    </span>
+                    <span className="text-sm mr-2" style={{ color: 'var(--color-muted)' }}>
+                      {t('teamsPage.member')}
+                    </span>
+                  </div>
+                  {team.currentMemberCount >= team.maxMembers && (
+                    <span 
+                      className="px-2 py-1 rounded-full text-xs font-semibold"
+                      style={{ backgroundColor: 'var(--color-danger)', color: 'white' }}
+                    >
+                      {t('teamsPage.details.atCapacity') || 'السعة ممتلئة'}
+                    </span>
+                  )}
                 </div>
                 {team.leaderName && (
                   <div className="flex items-center gap-2">
@@ -534,34 +613,55 @@ export default function TeamDetailsPage() {
                 )}
                 {!team.leaderId && (
                   <span 
-                    className="px-3 py-1 rounded-full text-xs font-semibold"
-                    style={{
-                      backgroundColor: 'rgba(245, 158, 11, 0.15)',
-                      color: 'var(--color-warning)'
-                    }}
+                    className="badge-under-review  rounded-lg border px-7 py-1 rounded-full text-xs font-bold"
+                    // style={{
+                    //   backgroundColor: 'rgba(245, 158, 11, 0.15)',
+                    //   color: 'var(--color-warning)'
+                    // }}
                   >
                     {t('teamsPage.noLeader')}
                   </span>
                 )}
               </div>
             </div>
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-3" style={{flexWrap: 'wrap'}}>
               {canManage && (
                 <button
                   onClick={() => setShowInviteModal(true)}
                   className="btn-primary flex items-center gap-2"
                   disabled={team.currentMemberCount >= team.maxMembers}
                 >
-                  <UserPlus className="w-4 h-4" />
+                  <UserPlus className="w-5 h-5" />
                   {t('teamsPage.actions.inviteMember')}
                 </button>
+                
               )}
-              {!isLeader && currentMember && (
+              {canManage && (
+                <button
+                  onClick={handleLockTeam}
+                  className="btn-academic-submit flex items-center gap-2"
+                  disabled={team.currentMemberCount == team.maxMembers}
+                >
+                  <UserCheck2Icon className="w-5 h-5" />
+                  {t('teamsPage.actions.lockTeam')}
+                </button>
+                
+              )}
+              {currentMember && (
+                <button
+                  onClick={() => setShowIncreaseRequestModal(true)}
+                  className="btn-secondary flex items-center gap-2"
+                >
+                  <PlusCircle className="w-5 h-5" />
+                  {t('teamsPage.actions.requestCapacityIncrease')}
+                </button>
+              )}
+              {((!isLeader  && currentMember )|| (currentMemberCount == 1) ) && (
                 <button
                   onClick={handleLeaveTeam}
                   className="btn-secondary flex items-center gap-2 text-red-600 hover:bg-red-50"
                 >
-                  <LogOut className="w-4 h-4" />
+                  <LogOut className="w-5 h-5" />
                   {t('teamsPage.actions.leave')}
                 </button>
               )}
@@ -570,9 +670,9 @@ export default function TeamDetailsPage() {
         </div>
 
         {/* Tabs */}
-        <div className="card rounded-xl shadow-lg mb-6">
+        <div className="card card-academic card-academic-body  rounded-xl shadow-lg mb-6">
           <div className="border-b" style={{ borderColor: 'var(--color-border)' }}>
-            <nav className="flex -mb-px">
+            <nav className="-mb-px">
               <button
                 onClick={() => setActiveTab('members')}
                 className="px-6 py-4 text-sm font-medium border-b-2 transition-colors"
@@ -750,7 +850,7 @@ export default function TeamDetailsPage() {
                             {canManage && member.role !== 'Leader' && (
                               <button
                                 onClick={() => handleRemoveMember(member)}
-                                className="p-1 rounded transition-colors hover:bg-red-100"
+                                className="badge-submitted p-1 rounded transition-colors hover:bg-red-100"
                                 style={{ color: 'var(--color-danger)' }}
                                 title={t('teamsPage.tooltips.removeMember')}
                               >
@@ -765,7 +865,7 @@ export default function TeamDetailsPage() {
                               setSelectedMember(member)
                               setShowAssignLeaderModal(true)
                             }}
-                            className="mt-3 w-full text-sm btn-secondary flex items-center justify-center gap-2"
+                            className="badge-submitted mt-3 w-full text-sm btn-secondary flex items-center justify-center gap-2"
                           >
                             <Crown className="w-4 h-4" />
                                 {t('teamsPage.assignLeaderButton')}
@@ -863,7 +963,7 @@ export default function TeamDetailsPage() {
                     {canManage && (
                       <button
                         onClick={() => setShowInviteModal(true)}
-                        className="btn-primary mt-4"
+                        className="badge-submitted mt-4"
                       >
                         {t('teamsPage.actions.sendInvitation')}
                       </button>
@@ -956,17 +1056,110 @@ export default function TeamDetailsPage() {
                   </p>
                 </div>
 
-                {/* Team Stats */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  <div className="rounded-lg p-4 border" style={{ backgroundColor: 'var(--color-primary-soft)', borderColor: 'var(--color-primary)' }}>
-                    <div className="flex items-center gap-2 mb-2" style={{ color: 'var(--color-primary-dark)' }}>
-                      <Users className="w-5 h-5" />
-                      <span className="font-semibold">{t('teamsPage.stats.members')}</span>
+                {/* Enhanced Capacity Section */}
+                <div className="rounded-lg p-6 border" style={{ backgroundColor: 'var(--color-surface)', borderColor: 'var(--color-border)' }}>
+                  <h3 className="text-lg font-bold mb-4" style={{ color: 'var(--color-text)' }}>
+                    {t('teamsPage.details.capacityTitle') || 'السعة'}
+                  </h3>
+                  
+                  {/* Capacity Display with Progress Bar */}
+                  <div className="space-y-4">
+                    <div>
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="text-sm font-semibold" style={{ color: 'var(--color-text)' }}>
+                          {t('teamsPage.details.capacityUsage') || 'استخدام السعة'}
+                        </span>
+                        <span className="text-sm font-bold" style={{ color: 'var(--color-primary)' }}>
+                          {Math.round((team.currentMemberCount / team.maxMembers) * 100)}%
+                        </span>
+                      </div>
+                      <div className="w-full h-3 rounded-full overflow-hidden" style={{ backgroundColor: 'var(--color-surface-2)' }}>
+                        <div
+                          className="h-full rounded-full transition-all duration-300"
+                          style={{
+                            width: `${Math.min((team.currentMemberCount / team.maxMembers) * 100, 100)}%`,
+                            backgroundColor: team.currentMemberCount >= team.maxMembers
+                              ? 'var(--color-danger)'
+                              : (team.currentMemberCount / team.maxMembers) >= 0.95
+                              ? 'var(--color-warning)'
+                              : (team.currentMemberCount / team.maxMembers) >= 0.8
+                              ? 'var(--color-warning)'
+                              : 'var(--color-success)'
+                          }}
+                        />
+                      </div>
                     </div>
-                    <p className="text-2xl font-bold" style={{ color: 'var(--color-primary-dark)' }}>
-                      {team.currentMemberCount} / {team.maxMembers}
-                    </p>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div className="rounded-lg p-4 border" style={{ backgroundColor: 'var(--color-primary-soft)', borderColor: 'var(--color-primary)' }}>
+                        <div className="flex items-center gap-2 mb-2" style={{ color: 'var(--color-primary-dark)' }}>
+                          <Users className="w-5 h-5" />
+                          <span className="font-semibold">{t('teamsPage.details.maxMembersLabel') || 'الحد الأقصى للأعضاء'}</span>
+                        </div>
+                        <p className="text-2xl font-bold" style={{ color: 'var(--color-primary-dark)' }}>
+                          {team.maxMembers}
+                        </p>
+                        {departmentSettings && departmentSettings.defaultMaxMembers !== team.maxMembers && (
+                          <p className="text-xs mt-1" style={{ color: 'var(--color-muted)' }}>
+                            {t('teamsPage.details.departmentDefaultLabel') || 'الافتراضي للقسم'}: {departmentSettings.defaultMaxMembers}
+                          </p>
+                        )}
+                      </div>
+                      <div className="rounded-lg p-4 border" style={{ backgroundColor: 'rgba(34, 197, 94, 0.1)', borderColor: 'var(--color-success)' }}>
+                        <div className="flex items-center gap-2 mb-2" style={{ color: 'var(--color-success)' }}>
+                          <Users className="w-5 h-5" />
+                          <span className="font-semibold">{t('teamsPage.details.availableSlots') || 'أماكن متاحة'}</span>
+                        </div>
+                        <p className="text-2xl font-bold" style={{ color: 'var(--color-success)' }}>
+                          {Math.max(0, team.maxMembers - team.currentMemberCount)}
+                        </p>
+                        {team.currentMemberCount >= team.maxMembers && (
+                          <p className="text-xs mt-1" style={{ color: 'var(--color-danger)' }}>
+                            {t('teamsPage.details.atCapacity') || 'السعة ممتلئة'}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Department Default Info */}
+                    {departmentSettings && (
+                      <div className="rounded-lg p-3 border" style={{ backgroundColor: 'var(--color-info-soft)', borderColor: 'var(--color-info)' }}>
+                        <p className="text-sm" style={{ color: 'var(--color-text)' }}>
+                          <span className="font-semibold">{t('teamsPage.details.departmentDefaultLabel') || 'الافتراضي للقسم'}:</span>{' '}
+                          {departmentSettings.defaultMaxMembers} {t('teamsPage.member')}
+                          {team.maxMembers !== departmentSettings.defaultMaxMembers && (
+                            <span className="mr-2" style={{ color: 'var(--color-muted)' }}>
+                              {' '}({t('teamsPage.details.customCapacity') || 'تم تعديل السعة'})
+                            </span>
+                          )}
+                        </p>
+                      </div>
+                    )}
+
+                    {/* Increase Request History Summary */}
+                    {increaseRequests && increaseRequests.length > 0 && (
+                      <div className="rounded-lg p-3 border" style={{ backgroundColor: 'var(--color-surface-2)', borderColor: 'var(--color-border)' }}>
+                        <p className="text-sm font-semibold mb-2" style={{ color: 'var(--color-text)' }}>
+                          {t('teamsPage.details.increaseRequestsHistory') || 'سجل طلبات زيادة السعة'}
+                        </p>
+                        <div className="flex items-center gap-4 text-xs" style={{ color: 'var(--color-muted)' }}>
+                          <span>
+                            {t('teamsPage.status.pending')}: {increaseRequests.filter(r => r.status === 'Pending').length}
+                          </span>
+                          <span>
+                            {t('teamsPage.status.approved')}: {increaseRequests.filter(r => r.status === 'Approved').length}
+                          </span>
+                          <span>
+                            {t('teamsPage.status.rejected')}: {increaseRequests.filter(r => r.status === 'Rejected').length}
+                          </span>
+                        </div>
+                      </div>
+                    )}
                   </div>
+                </div>
+
+                {/* Team Stats */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="rounded-lg p-4 border" style={{ backgroundColor: 'rgba(34, 197, 94, 0.1)', borderColor: 'var(--color-success)' }}>
                       <div className="flex items-center gap-2 mb-2" style={{ color: 'var(--color-success)' }}>
                       <Calendar className="w-5 h-5" />
@@ -1052,6 +1245,18 @@ export default function TeamDetailsPage() {
         />
       )}
 
+       {showLockTeam && (
+        <ConfirmModal
+          title={t('teamsPage.confirm.lockTitle')}
+          message={t('teamsPage.confirm.lockMessage')}
+          confirmText={t('teamsPage.confirm.lock')}
+          cancelText={t('common.cancel')}
+          onConfirm={handleConfirmLock}
+          onCancel={() => setShowLockTeamConfirm(false)}
+          variant="info"
+        />
+      )}
+
       {showAcceptInvitationConfirm && (
         <ConfirmModal
           title={t('teamsPage.confirm.acceptTitle')}
@@ -1073,6 +1278,14 @@ export default function TeamDetailsPage() {
           onConfirm={handleConfirmRejectInvitation}
           onCancel={() => setShowRejectInvitationConfirm(false)}
           variant="warning"
+        />
+      )}
+
+      {showIncreaseRequestModal && team && (
+        <IncreaseRequestModal
+          team={team}
+          onClose={() => setShowIncreaseRequestModal(false)}
+          onSuccess={() => refetch()}
         />
       )}
     </div>

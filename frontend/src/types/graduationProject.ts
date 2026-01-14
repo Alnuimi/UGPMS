@@ -161,5 +161,6 @@ export const PROJECT_STATUSES = [
   { value: 'ScheduledForDiscussion', label: 'مجدول للمناقشة', color: 'purple' },
   { value: 'Defended', label: 'تمت المناقشة', color: 'purple' },
   { value: 'Completed', label: 'مكتمل', color: 'emerald' },
+  { value: 'Archived', label: 'مؤرشف', color: 'gray' },
 ]
 

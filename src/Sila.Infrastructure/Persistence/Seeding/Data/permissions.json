@@ -41,6 +41,11 @@
       "Category": "Academic"
     },
     {
+      "Name": "Departments.ManageTeamCapacity",
+      "ArabicName": "إدارة سعة الفرق",
+      "Category": "Academic"
+    },
+    {
       "Name": "Students.Create",
       "ArabicName": "إنشاء طالب",
       "Category": "Academic"
@@ -178,6 +183,11 @@
       "Category": "Projects"
     },
     {
+      "Name": "Projects.Archive",
+      "ArabicName": "أرشفة مشروع",
+      "Category": "Projects"
+    },
+    {
       "Name": "Teams.Create",
       "ArabicName": "إنشاء فريق",
       "Category": "Projects"
@@ -245,6 +255,21 @@
     {
       "Name": "Teams.RejectInvitation",
       "ArabicName": "رفض دعوة انضمام لفريق",
+      "Category": "Projects"
+    },
+    {
+      "Name": "Teams.CreateIncreaseRequest",
+      "ArabicName": "إنشاء طلب زيادة سعة الفريق",
+      "Category": "Projects"
+    },
+    {
+      "Name": "Teams.ApproveIncreaseRequest",
+      "ArabicName": "موافقة على طلب زيادة سعة الفريق",
+      "Category": "Projects"
+    },
+    {
+      "Name": "Teams.RejectIncreaseRequest",
+      "ArabicName": "رفض طلب زيادة سعة الفريق",
       "Category": "Projects"
     },
     {

@@ -139,5 +139,33 @@ export const graduationProjectsService = {
     const response = await api.post<boolean>('/GraduationProjects/discussions/check-availability', data)
     return response.data
   },
+
+  completeProject: async (projectId: string): Promise<void> => {
+    await api.post(`/GraduationProjects/${projectId}/complete`)
+  },
+
+  archiveProject: async (projectId: string): Promise<void> => {
+    await api.post(`/GraduationProjects/${projectId}/archive`)
+  },
+
+  getArchivedProjectsByDepartment: async (
+    departmentId: string,
+    pageNumber: number = 1,
+    pageSize: number = 10,
+    searchTerm?: string
+  ): Promise<PagedGraduationProjectsResponse> => {
+    const response = await api.get<PagedGraduationProjectsResponse>(
+      `/GraduationProjects/archived/by-department/${departmentId}`,
+      { params: { pageNumber, pageSize, searchTerm } }
+    )
+    return response.data
+  },
+
+  getArchivedProjectsBySupervisor: async (supervisorStaffId: string): Promise<GraduationProjectDto[]> => {
+    const response = await api.get<GraduationProjectDto[]>(
+      `/GraduationProjects/archived/by-supervisor/${supervisorStaffId}`
+    )
+    return response.data
+  },
 }
 

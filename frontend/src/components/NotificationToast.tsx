@@ -1,6 +1,8 @@
 import toast, { Toast } from 'react-hot-toast'
 import { X, CheckCircle, XCircle, RefreshCw, Bell, FileCheck, Send, Users, UserPlus, UserCheck, UserX } from 'lucide-react'
 import { NotificationDto } from '../types/notification'
+import { formatNotificationMessage, formatNotificationMessageEn } from '../utils/notificationMessageFormatter'
+import { useTranslation } from '../i18n/useTranslation'
 
 interface NotificationToastProps {
   t: Toast
@@ -138,6 +140,7 @@ function getNotificationStyle(notification: NotificationDto): {
 
 export default function NotificationToast({ t, notification }: NotificationToastProps) {
   const style = getNotificationStyle(notification)
+  const { dir } = useTranslation()
 
   return (
     <div
@@ -163,7 +166,7 @@ export default function NotificationToast({ t, notification }: NotificationToast
               {notification.title}
             </p>
             <p className="text-xs text-white/90 line-clamp-2">
-              {notification.message}
+              {dir === 'rtl' ? formatNotificationMessage(notification.message) : formatNotificationMessageEn(notification.message)}
             </p>
             <p className="text-[10px] text-white/70 mt-2">
               {new Date(notification.createdDate).toLocaleTimeString('ar-SA', {

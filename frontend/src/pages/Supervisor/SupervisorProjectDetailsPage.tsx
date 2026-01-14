@@ -22,6 +22,7 @@ import { useTranslation } from '../../i18n/useTranslation'
 import { useState, useMemo } from 'react'
 import toast from 'react-hot-toast'
 import { getStaffIdFromToken } from '../../utils/jwtUtils'
+import { useAuth } from '../../auth/useAuth'
 
 type TabType = 'review' | 'all' | 'team' | 'project' | 'reject' | 'requestChanges'
 
@@ -42,6 +43,27 @@ export default function SupervisorProjectDetailsPage() {
   const [searchQuery, setSearchQuery] = useState<string>('')
   const [expandedAccordion, setExpandedAccordion] = useState<string>('review')
   const staffId = getStaffIdFromToken()
+  const { hasPermission, hasRole } = useAuth()
+  
+  const currentStaffId = useMemo(() => getStaffIdFromToken(), [])
+  
+  // Check if user can mark as defended
+  const canMarkAsDefended = useMemo(() => {
+    if (!project || !currentStaffId) return false
+    
+    // Check permission
+    if (hasPermission('Projects.Update')) {
+      // Additional check: is supervisor or department head
+      const isSupervisor = project.supervisors?.some(
+        s => String(s.staffId) === String(currentStaffId)
+      )
+      const isDepartmentHead = hasRole('DepartmentHead')
+      
+      return isSupervisor || isDepartmentHead
+    }
+    
+    return false
+  }, [project, currentStaffId, hasPermission, hasRole])
 
   // Fetch project details
   const { data: project, isLoading: isLoadingProject } = useQuery(
@@ -141,6 +163,24 @@ export default function SupervisorProjectDetailsPage() {
       return matchesSearch
     }) || []
   }, [deliverables, searchQuery, deliverableFilter])
+
+  // Mark as defended mutation
+  const markAsDefendedMutation = useMutation(
+    async () => {
+      if (!project?.id) throw new Error('Project ID is required')
+      return graduationProjectsService.changeStatus(project.id, 'Defended')
+    },
+    {
+      onSuccess: () => {
+        toast.success(t('discussions.approved.defendedSuccess') || 'تم تأكيد إتمام المناقشة بنجاح')
+        queryClient.invalidateQueries(['project', id])
+        queryClient.invalidateQueries(['supervisedProjects', staffId])
+      },
+      onError: (error: any) => {
+        toast.error(error?.response?.data?.message || t('discussions.approved.defendedError') || 'حدث خطأ أثناء تأكيد إتمام المناقشة')
+      }
+    }
+  )
 
   // Evaluate deliverable mutation - uses separate endpoints for each action
   const evaluateMutation = useMutation(
@@ -1415,7 +1455,10 @@ function ProjectInfoTab({
   expandedDescriptions,
   toggleDescription,
   statusInfo,
-  t
+  t,
+  canMarkAsDefended,
+  onMarkAsDefended,
+  isMarkingAsDefended
 }: {
   project: GraduationProjectDto
   proposal: ProjectProposalDto | null | undefined
@@ -1425,6 +1468,9 @@ function ProjectInfoTab({
   toggleDescription: (key: string) => void
   statusInfo: any
   t: any
+  canMarkAsDefended?: boolean
+  onMarkAsDefended?: () => void
+  isMarkingAsDefended?: boolean
 }) {
   return (
     <div className="card rounded-lg p-6 space-y-6 border" style={{ borderColor: 'var(--color-border)' }}>
@@ -1464,26 +1510,54 @@ function ProjectInfoTab({
           {statusInfo && (
             <div>
               <p className="text-sm font-semibold mb-1" style={{ color: 'var(--color-muted)' }}>{t('supervisor.dashboard.projectInfo.status') || 'حالة المشروع'}</p>
-              <span 
-                className="px-3 py-1 rounded-full text-sm font-semibold"
-                style={
-                  statusInfo.value === 'Draft' 
-                    ? { backgroundColor: 'var(--color-surface-2)', color: 'var(--color-muted)', border: '1px solid var(--color-border)' }
-                    : statusInfo.value === 'Submitted'
-                    ? { backgroundColor: 'var(--color-primary-soft)', color: 'var(--color-primary-dark)' }
-                    : statusInfo.value === 'UnderReview'
-                    ? { backgroundColor: 'var(--color-warning)', color: 'white' }
-                    : statusInfo.value === 'Approved'
-                    ? { backgroundColor: 'var(--color-success)', color: 'white' }
-                    : statusInfo.value === 'InProgress'
-                    ? { backgroundColor: 'var(--color-primary)', color: 'white' }
-                    : statusInfo.value === 'Completed'
-                    ? { backgroundColor: 'var(--color-success)', color: 'white' }
-                    : { backgroundColor: 'var(--color-surface-2)', color: 'var(--color-muted)', border: '1px solid var(--color-border)' }
-                }
-              >
-                {statusInfo.label}
-              </span>
+              <div className="flex items-center gap-3">
+                <span 
+                  className="px-3 py-1 rounded-full text-sm font-semibold"
+                  style={
+                    statusInfo.value === 'Draft' 
+                      ? { backgroundColor: 'var(--color-surface-2)', color: 'var(--color-muted)', border: '1px solid var(--color-border)' }
+                      : statusInfo.value === 'Submitted'
+                      ? { backgroundColor: 'var(--color-primary-soft)', color: 'var(--color-primary-dark)' }
+                      : statusInfo.value === 'UnderReview'
+                      ? { backgroundColor: 'var(--color-warning)', color: 'white' }
+                      : statusInfo.value === 'Approved'
+                      ? { backgroundColor: 'var(--color-success)', color: 'white' }
+                      : statusInfo.value === 'InProgress'
+                      ? { backgroundColor: 'var(--color-primary)', color: 'white' }
+                      : statusInfo.value === 'Completed'
+                      ? { backgroundColor: 'var(--color-success)', color: 'white' }
+                      : { backgroundColor: 'var(--color-surface-2)', color: 'var(--color-muted)', border: '1px solid var(--color-border)' }
+                  }
+                >
+                  {statusInfo.label}
+                </span>
+                {project.status === 'ScheduledForDiscussion' && canMarkAsDefended && (
+                  <button
+                    onClick={onMarkAsDefended}
+                    disabled={isMarkingAsDefended}
+                    className="px-4 py-2 rounded-lg text-sm font-medium transition-colors flex items-center gap-2"
+                    style={{ 
+                      backgroundColor: 'var(--color-primary)', 
+                      color: 'white' 
+                    }}
+                    onMouseEnter={(e) => {
+                      if (!isMarkingAsDefended) {
+                        e.currentTarget.style.backgroundColor = 'var(--color-primary-dark)'
+                      }
+                    }}
+                    onMouseLeave={(e) => {
+                      if (!isMarkingAsDefended) {
+                        e.currentTarget.style.backgroundColor = 'var(--color-primary)'
+                      }
+                    }}
+                  >
+                    <CheckCircle className="w-4 h-4" />
+                    {isMarkingAsDefended 
+                      ? (t('discussions.approved.markingAsDefended') || 'جاري التأكيد...')
+                      : (t('discussions.approved.confirmDefended') || 'تأكيد إتمام المناقشة')}
+                  </button>
+                )}
+              </div>
             </div>
           )}
         </div>

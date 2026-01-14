@@ -20,6 +20,14 @@ using Sila.Application.Features.Projects.Teams.Queries.GetTeamById;
 using Sila.Application.Features.Projects.Teams.Queries.GetTeamByJoinLink;
 using Sila.Application.Features.Projects.Teams.Queries.GetTeamJoinRequests;
 using Sila.Application.Features.Projects.Teams.Commands.RemoveMember;
+using Sila.Application.Features.Projects.Teams.Queries.GetTeamIncreaseRequests;
+using Sila.Application.Features.Projects.Teams.Queries.GetPendingTeamIncreaseRequests;
+using Sila.Application.Features.Projects.Teams.Commands.CreateTeamIncreaseRequest;
+using Sila.Application.Features.Projects.Teams.Commands.ApproveTeamIncreaseRequest;
+using Sila.Application.Features.Projects.Teams.Commands.RejectTeamIncreaseRequest;
+using System.Security.Claims;
+using Sila.Application.Features.Projects.Teams.Commands.LockTeam;
+using Sila.Application.Features.Projects.Teams.Dtos;
 
 namespace Sila.Api.Controllers;
 
@@ -110,6 +118,27 @@ public class TeamsController : ControllerBase
     [HttpPut("{id}/assign-leader")]
     [Authorize(Policy = "Permission:Teams.AssignLeader")]
     public async Task<IActionResult> AssignLeader(Guid id, [FromBody] AssignLeaderCommand command)
+    {
+        if (id != command.TeamId)
+        {
+            return BadRequest(new { message = "ID mismatch" });
+        }
+
+        // استخراج StudentId من JWT token
+        var studentIdClaim = User.FindFirst("StudentId")?.Value;
+        if (string.IsNullOrWhiteSpace(studentIdClaim) || !Guid.TryParse(studentIdClaim, out var studentId))
+        {
+            return Unauthorized(new { message = "Student ID not found in token. Only students can assign leaders." });
+        }
+
+        command.RequestedByStudentId = studentId;
+
+        var result = await _mediator.Send(command);
+        return result.ToNoContentActionResult();
+    }
+    [HttpPut("{id}/lock-team")]
+    [Authorize(Policy = "Permission:Teams.AssignLeader")]
+    public async Task<IActionResult> LockTeam(Guid id, [FromBody] LockTeamCommand command)
     {
         if (id != command.TeamId)
         {
@@ -299,6 +328,88 @@ public class TeamsController : ControllerBase
         {
             return BadRequest(new { message = "ID mismatch" });
         }
+
+        var result = await _mediator.Send(command);
+        return result.ToNoContentActionResult();
+    }
+
+    [HttpPost("{teamId}/increase-requests")]
+    [Authorize(Policy = "Permission:Teams.Create")]
+    public async Task<ActionResult<Guid>> CreateIncreaseRequest(Guid teamId, [FromBody] CreateTeamIncreaseRequestCommand command)
+    {
+        if (teamId != command.TeamId)
+        {
+            return BadRequest(new { message = "Team ID mismatch" });
+        }
+
+        // Extract StudentId from JWT token
+        var studentIdClaim = User.FindFirst("StudentId")?.Value;
+        if (string.IsNullOrWhiteSpace(studentIdClaim) || !Guid.TryParse(studentIdClaim, out var studentId))
+        {
+            return Unauthorized(new { message = "Student ID not found in token. Only team members can create increase requests." });
+        }
+
+        command.StudentId = studentId;
+
+        var result = await _mediator.Send(command);
+        return result.ToCreatedActionResult(nameof(GetIncreaseRequests), id => new { teamId, requestId = id });
+    }
+
+    [HttpGet("{teamId}/increase-requests")]
+    [Authorize(Policy = "Permission:Teams.Read")]
+    public async Task<ActionResult<List<TeamIncreaseRequestDto>>> GetIncreaseRequests(Guid teamId)
+    {
+        var result = await _mediator.Send(new GetTeamIncreaseRequestsQuery { TeamId = teamId });
+        return result.ToActionResult();
+    }
+
+    [HttpGet("requests/pending/{departmentId}")]
+    [Authorize(Policy = "Permission:Departments.ManageTeamCapacity")]
+    public async Task<ActionResult<List<TeamIncreaseRequestDto>>> GetPendingIncreaseRequestsForDepartment(Guid departmentId)
+    {
+        var result = await _mediator.Send(new GetPendingTeamIncreaseRequestsQuery { DepartmentId = departmentId });
+        return result.ToActionResult();
+    }
+
+    [HttpPost("requests/{requestId}/approve")]
+    [Authorize(Policy = "Permission:Teams.ApproveIncreaseRequest")]
+    public async Task<IActionResult> ApproveIncreaseRequest(Guid requestId, [FromBody] ApproveTeamIncreaseRequestCommand command)
+    {
+        if (requestId != command.RequestId)
+        {
+            return BadRequest(new { message = "Request ID mismatch" });
+        }
+
+        // Extract StaffId from JWT token
+        var staffIdClaim = User.FindFirst("StaffId")?.Value;
+        if (string.IsNullOrWhiteSpace(staffIdClaim) || !Guid.TryParse(staffIdClaim, out var staffId))
+        {
+            return Unauthorized(new { message = "Staff ID not found in token. Only department heads can approve increase requests." });
+        }
+
+        command.StaffId = staffId;
+
+        var result = await _mediator.Send(command);
+        return result.ToNoContentActionResult();
+    }
+
+    [HttpPost("requests/{requestId}/reject")]
+    [Authorize(Policy = "Permission:Teams.RejectIncreaseRequest")]
+    public async Task<IActionResult> RejectIncreaseRequest(Guid requestId, [FromBody] RejectTeamIncreaseRequestCommand command)
+    {
+        if (requestId != command.RequestId)
+        {
+            return BadRequest(new { message = "Request ID mismatch" });
+        }
+
+        // Extract StaffId from JWT token
+        var staffIdClaim = User.FindFirst("StaffId")?.Value;
+        if (string.IsNullOrWhiteSpace(staffIdClaim) || !Guid.TryParse(staffIdClaim, out var staffId))
+        {
+            return Unauthorized(new { message = "Staff ID not found in token. Only department heads can reject increase requests." });
+        }
+
+        command.StaffId = staffId;
 
         var result = await _mediator.Send(command);
         return result.ToNoContentActionResult();

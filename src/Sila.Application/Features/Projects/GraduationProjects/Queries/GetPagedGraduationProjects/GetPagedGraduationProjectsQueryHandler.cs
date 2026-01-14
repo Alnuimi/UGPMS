@@ -35,17 +35,21 @@ internal sealed class GetPagedGraduationProjectsQueryHandler : IRequestHandler<G
 
     public async Task<Result<PagedGraduationProjectsDto>> Handle(GetPagedGraduationProjectsQuery request, CancellationToken cancellationToken)
     {
-        IEnumerable<GraduationProject> allProjects;
-
         // Apply Department Filter if provided
+        IEnumerable<GraduationProject> allProjectsRaw;
         if (request.DepartmentId.HasValue && request.DepartmentId.Value != Guid.Empty)
         {
-            allProjects = await _projectRepository.GetByDepartmentAsync(request.DepartmentId.Value, cancellationToken);
+            allProjectsRaw = await _projectRepository.GetByDepartmentAsync(request.DepartmentId.Value, cancellationToken);
         }
         else
         {
-            allProjects = await _projectRepository.GetAllAsync(cancellationToken);
+            allProjectsRaw = await _projectRepository.GetAllAsync(cancellationToken);
         }
+
+        // Exclude archived projects from active projects list
+        var allProjects = allProjectsRaw
+            .Where(p => p.Status != Domain.Projects.ValueObjects.ProjectStatus.Archived)
+            .ToList();
 
         // To support search by student name/team members, we need names of all involved students
         var directStudentIds = allProjects

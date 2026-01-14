@@ -25,6 +25,7 @@ using Sila.Infrastructure.Clock;
 using Sila.Infrastructure.Email;
 using Sila.Infrastructure.Persistence.Services;
 using Sila.Infrastructure.Security;
+using Sila.Infrastructure.SystemHealth;
 
 namespace Sila.Infrastructure;
 
@@ -57,6 +58,7 @@ public static class DependencyInjection
         services.AddScoped<IGraduationProjectRepository, GraduationProjectRepository>();
         services.AddScoped<IRoomRepository, RoomRepository>();
         services.AddScoped<ITeamRepository, TeamRepository>();
+        services.AddScoped<ITeamIncreaseRequestRepository, TeamIncreaseRequestRepository>();
         services.AddScoped<IProjectProposalRepository, ProjectProposalRepository>();
         services.AddScoped<IDeliverableRepository, DeliverableRepository>();
         services.AddScoped<INotificationRepository, NotificationRepository>();
@@ -75,6 +77,14 @@ public static class DependencyInjection
         services.AddScoped<Application.Common.Interfaces.IPermissionService, PermissionService>();
         services.AddScoped<Application.Common.Interfaces.IAuditService, AuditService>();
         services.AddScoped<Application.Common.Interfaces.IApplicationEventService, ApplicationEventService>();
+        
+        // System Health Services
+        services
+            .AddScoped<Application.Features.SystemHealth.Abstractions.ISystemHealthProvider, SystemHealthProvider>();
+        services
+            .AddSingleton<Application.Features.SystemHealth.Abstractions.IActiveUsersStore, ActiveUsersStore>();
+        services
+            .AddSingleton<Application.Features.SystemHealth.Abstractions.IResponseTimeStore, ResponseTimeStore>();
         // File Storage Service
         
         services.Configure<FileStorageOptions>(options =>
@@ -110,13 +120,16 @@ public static class DependencyInjection
     {
        services.Configure<OutboxOptions>(configuration.GetSection("Outbox"));
        services.Configure<Notifications.DiscussionReminderOptions>(configuration.GetSection(Notifications.DiscussionReminderOptions.SectionName));
-
+       services.Configure<SystemHealth.Jobs.SystemHealthCollectorOptions>(configuration.GetSection(SystemHealth.Jobs.SystemHealthCollectorOptions.SectionName));
         services.AddQuartz();
 
         services.AddQuartzHostedService(options => options.WaitForJobsToComplete = true);
 
         services.ConfigureOptions<Outbox.ProcessOutboxMessagesJobSetup>();
         services.ConfigureOptions<Notifications.DiscussionReminderJobSetup>();
+        
+        services.ConfigureOptions<SystemHealth.Jobs.SystemHealthCollectorJobSetup>();
+        // services.ConfigureOptions<SystemHealth.Jobs.SystemHealthCollectorJob>();
     }
     
     private static void AddCaching(IServiceCollection services, IConfiguration configuration)

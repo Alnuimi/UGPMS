@@ -36,7 +36,11 @@ builder.Services.AddControllers(options =>
     options.ModelBinderProviders.Insert(0, new Sila.Api.ModelBinders.ModelBinderProvider());
 });
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+// builder.Services.AddSwaggerGen();
+builder.Services.AddSwaggerGen(c =>
+{
+    c.CustomSchemaIds(type => type.FullName);
+});
 
 // Add Application layer
 builder.Services.AddApplication();
@@ -98,8 +102,8 @@ builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowFrontend", policy =>
     {
-        // policy.WithOrigins("http://silaapi.runasp.net", "https://silaapi.runasp.net")
-        policy.WithOrigins("http://localhost:3000", "http://localhost:3001")
+        policy.WithOrigins("http://silaapi.runasp.net", "https://silaapi.runasp.net")
+        // policy.WithOrigins("http://localhost:3000", "http://localhost:3001")
             .AllowAnyHeader()
             .AllowAnyMethod()
             .AllowCredentials(); // ضروري لـ SignalR
@@ -140,6 +144,11 @@ if (app.Environment.IsDevelopment())
     app.ApplyMigrations();
    
 }
+else
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
 
 // Add Static Files for uploaded files
 var uploadsPath = Path.Combine(app.Environment.ContentRootPath, "uploads");
@@ -164,6 +173,8 @@ app.UseHttpsRedirection();
 app.UseRequestContextLogging();
 
 app.UseSerilogRequestLogging();
+
+app.UseActiveUserMiddleware();
 
 app.UseCustomExceptionHandler();
 // Add Authentication & Authorization

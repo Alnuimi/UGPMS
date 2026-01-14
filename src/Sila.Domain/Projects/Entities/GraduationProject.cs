@@ -213,10 +213,39 @@ public class GraduationProject : AggregateRoot
         AddDomainEvent(new ProjectStatusChangedEvent(Id, oldStatus.Value, newStatus.Value, DateTimeOffset.UtcNow));
     }
 
+    public void Archive()
+    {
+        if (Status != ProjectStatus.Completed)
+            throw new InvalidOperationException($"Cannot archive project with status {Status.Value}. Only completed projects can be archived.");
+        
+        var oldStatus = Status;
+        Status = ProjectStatus.Archived;
+        MarkAsUpdated();
+        AddDomainEvent(new ProjectArchivedEvent(Id, DateTimeOffset.UtcNow));
+    }
+
+    /// <summary>
+    /// Archive project for department management (can archive from any status)
+    /// This is separate from the lifecycle Archive() method which requires Completed status
+    /// </summary>
+    public void ArchiveForDepartment()
+    {
+        if (Status == ProjectStatus.Archived)
+            throw new InvalidOperationException("Project is already archived.");
+        
+        var oldStatus = Status;
+        Status = ProjectStatus.Archived;
+        MarkAsUpdated();
+        AddDomainEvent(new ProjectArchivedForDepartmentEvent(Id, oldStatus.Value, DateTimeOffset.UtcNow));
+    }
+
     public void AddSupervisor(Supervisor supervisor)
     {
         if (supervisor == null)
             throw new ArgumentNullException(nameof(supervisor));
+        
+        if (Status == ProjectStatus.Archived)
+            throw new InvalidOperationException("Cannot modify archived project.");
         
         if (_supervisors.Any(s => s.Id == supervisor.Id))
             throw new InvalidOperationException("Supervisor already assigned to this project");
@@ -238,6 +267,9 @@ public class GraduationProject : AggregateRoot
     {
         if (supervisor == null)
             throw new ArgumentNullException(nameof(supervisor));
+
+        if (Status == ProjectStatus.Archived)
+            throw new InvalidOperationException("Cannot modify archived project.");
 
         if (!_supervisors.Remove(supervisor))
             throw new InvalidOperationException("Supervisor not found in this project");
@@ -374,7 +406,7 @@ public class GraduationProject : AggregateRoot
         if (discussionDate < DateTimeOffset.UtcNow)
             throw new ArgumentException("Discussion date cannot be in the past", nameof(discussionDate));
 
-        if (Status != ProjectStatus.InProgress && Status != ProjectStatus.Defended)
+        if (Status != ProjectStatus.InProgress && Status != ProjectStatus.ScheduledForDiscussion && Status != ProjectStatus.Defended)
             throw new InvalidOperationException($"Cannot schedule discussion for project with status {Status.Value}");
 
         // Update existing committee or create new one
@@ -393,7 +425,7 @@ public class GraduationProject : AggregateRoot
             AssignDiscussionCommittee(committee);
         }
 
-        if (Status == ProjectStatus.InProgress)
+        if (Status == ProjectStatus.InProgress || Status == ProjectStatus.ScheduledForDiscussion)
         {
             Status = ProjectStatus.Defended;
         }

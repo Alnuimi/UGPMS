@@ -117,7 +117,9 @@
     "printReport": "طباعة تقرير",
     "primary": "رئيسي",
     "notSpecified": "غير محدد",
-    "deliverables": "المسلمات"
+    "deliverables": "المسلمات",
+    "characters": "حرف",
+    "processing": "جاري المعالجة..."
   },
   "api": {
     "errors": {
@@ -365,9 +367,11 @@
     "projectLifecycle": "دورة حياة المشروع",
     "teams": "الفرق",
     "projects": "مشاريع التخرج",
+    "archivedProjects": "المشاريع المؤرشفة",
     "proposals": "مقترحات المشاريع",
     "departmentHeadProposals": "مراجعة المشاريع المقدمة",
     "pendingDiscussions": "المناقشات المعلقة",
+    "teamSettings": "إعدادات الفرق",
     "supervisorProjects": "مشاريعي للإشراف",
     "deliverables": "التسليمات",
     "notifications": "الإشعارات",
@@ -417,6 +421,8 @@
     "completeSteps": "مراحل مكتمله",
     "theStep": "المرحلة",
     "from": "من",
+    "selectProject": "اختر المشروع:",
+    "selectProjectPlaceholder": "-- اختر مشروع --",
     "step": {
       "messages": {
         "completePreviousStep": "يجب إكمال المرحلة الحالية أولاً قبل الانتقال إلى هذه المرحلة"
@@ -468,18 +474,20 @@
         "creating": "جاري الإنشاء..."
       },
       "selectProposal": {
-        "title": "المرحلة 3: اختيار المقترح",
-        "shortTitle": "الاختيار",
-        "description": "اختيار مقترح المشروع من قبل الفريق",
+        "title": "المرحلة 3: تأكيد المقترح",
+        "shortTitle": "التأكيد",
+        "description": "تأكيد مقترح المشروع من قبل الفريق",
         "searchPlaceholder": "ابحث عن مشروع...",
         "notFoundProposals": "لا توجد مقترحات متاحة",
         "notFoundProposalsDescription": "لا توجد مقترحات متاحة للاختيار حالياً",
-        "choose": "اختيار",
+        "confirmedProposal": "المشروع المؤكد",
+        "projectCreated": "تم إنشاء المشروع بنجاح",
+        "choose": "تأكيد",
         "typeGeneral": "عام",
         "typeTeamSpecific": "خاص بالفريق",
         "messages": {
-          "chooseProposalSuccess": "تم اختيار الاقتراح وإنشاء المشروع بنجاح",
-          "chooseProposalError": "حدث خطأ أثناء اختيار الاقتراح"
+          "chooseProposalSuccess": "تم تـاكيد الاقتراح وإنشاء المشروع بنجاح",
+          "chooseProposalError": "حدث خطأ أثناء تأكيد الاقتراح"
         }
       },
       "proposeSupervisor": {
@@ -659,7 +667,23 @@
       "completion": {
         "title": "المرحلة 12: إكمال المشروع",
         "shortTitle": "الإكمال",
-        "description": "إكمال جميع متطلبات مشروع التخرج"
+        "description": "إكمال جميع متطلبات مشروع التخرج",
+        "confirmMessage": "تمت مناقشة المشروع بنجاح. يمكنك الآن تأكيد إكمال المشروع.",
+        "confirmButton": "تأكيد إكمال المشروع",
+        "completedMessage": "تم إكمال مشروع التخرج بنجاح",
+        "pendingMessage": "أكمل جميع المراحل السابقة لإتمام مشروعك",
+        "confirmModalTitle": "تأكيد إكمال المشروع",
+        "confirmModalMessage": "هل أنت متأكد من تأكيد إكمال المشروع؟ سيتم أرشفة المشروع تلقائياً بعد التأكيد.",
+        "successMessage": "تم تأكيد إكمال المشروع بنجاح",
+        "errorMessage": "حدث خطأ أثناء تأكيد إكمال المشروع"
+      },
+      "archived": {
+        "title": "المرحلة النهائية: الأرشيف",
+        "shortTitle": "الأرشيف",
+        "description": "تم إغلاق المشروع وأرشفته بشكل نهائي",
+        "noProject": "لا يوجد مشروع محدد",
+        "archivedDate": "تاريخ الأرشفة",
+        "readOnlyMessage": "هذا المشروع مؤرشف ولا يمكن تعديله"
       }
     }
   },
@@ -785,6 +809,12 @@
     "noCompletedProjectsDescription": "لا توجد مشاريع مكتملة",
     "noProjects": "لا توجد مشاريع",
     "noProjectsDescription": "لا توجد مشاريع مشرفة عليها",
+    "archived": {
+      "title": "المشاريع المؤرشفة",
+      "subtitle": "عرض جميع المشاريع المؤرشفة التي تشرف عليها",
+      "noProjects": "لا توجد مشاريع مؤرشفة",
+      "noProjectsDescription": "لا توجد مشاريع مؤرشفة تشرف عليها حالياً."
+    },
     "review": "مراجعة",
     "viewDetails": "عرض التفاصيل",
     "viewProjectDetails": "عرض تفاصيل المشروع",
@@ -1263,6 +1293,23 @@
         "noPermission": "ليس لديك صلاحية لحذف الاقسام",
         "error": "حدث خطأ أثناء حذف القسم"
       }
+    },
+    "teamSettings": {
+      "title": "إعدادات سعة الفرق",
+      "defaultMaxMembers": "الحد الأقصى الافتراضي للأعضاء",
+      "defaultMaxMembersPlaceholder": "أدخل الحد الأقصى للأعضاء",
+      "defaultMaxMembersHint": "سيتم تطبيق هذا الحد على جميع الفرق الجديدة في القسم",
+      "update": "تحديث",
+      "messages": {
+        "update": {
+          "success": "تم تحديث إعدادات الفرق بنجاح",
+          "notAuthorized": "غير مصرح لك بتحديث إعدادات الفرق",
+          "error": "حدث خطأ أثناء تحديث الإعدادات"
+        },
+        "validation": {
+          "minMembers": "يجب أن يكون الحد الأدنى للأعضاء 1 على الأقل"
+        }
+      }
     }
   },
   "staffs": {
@@ -1460,8 +1507,15 @@
       "accept": "قبول الدعوة",
       "rejectTitle": "رفض دعوة الانضمام",
       "rejectMessage": "هل أنت متأكد من رفض دعوة الانضمام إلى فريق \"{{teamName}}\"؟ لن تتمكن من الانضمام إلى هذا الفريق بعد الرفض.",
-      "reject": "رفض الدعوة"
+      "reject": "رفض الدعوة",
+      "leaveTitle": "مغادرة الفريق",
+      "leaveMessage": "هل انت متأكد من مغادرتك للفريق؟",
+      "leave": "مغادرة",
+      "lockTitle": "اكتمال الفريق",
+      "lockMessage": "هل انت متأكد من اكتمال الفريق؟",
+      "lock": "نعم"
     },
+    "lockError": "حصل خطا اثناء العملية",
     "requestApproveSuccess": "تم قبول طلب الانضمام",
     "requestApproveError": "حدث خطأ أثناء قبول الطلب",
     "requestRejectSuccess": "تم رفض طلب الانضمام",
@@ -1500,7 +1554,15 @@
       "noTitle": "بدون عنوان",
       "viewProject": "عرض تفاصيل المشروع →",
       "noSentInvitations": "لا توجد دعوات مرسلة",
-      "sentInvitationsInfo": "ستظهر الدعوات المرسلة هنا"
+      "sentInvitationsInfo": "ستظهر الدعوات المرسلة هنا",
+      "capacityTitle": "السعة",
+      "maxMembersLabel": "الحد الأقصى للأعضاء",
+      "departmentDefaultLabel": "الافتراضي للقسم",
+      "capacityUsage": "استخدام السعة",
+      "atCapacity": "السعة ممتلئة",
+      "availableSlots": "أماكن متاحة",
+      "customCapacity": "تم تعديل السعة",
+      "increaseRequestsHistory": "سجل طلبات زيادة السعة"
     },
     "tabs": {
       "members": "أعضاء الفريق",
@@ -1526,7 +1588,9 @@
       "reject": "رفض",
       "sendInvitation": "إرسال دعوة",
       "inviteMember": "دعوة عضو",
-      "leave": "مغادرة"
+      "lockTeam": "اكتمال الفريق",
+      "leave": "مغادرة",
+      "requestCapacityIncrease": "طلب زيادة السعة"
     },
     "status": {
       "pending": "قيد الانتظار",
@@ -1545,7 +1609,37 @@
     },
     "copied": "تم النسخ",
     "copy": "نسخ",
-    "copySuccess": "تم النسخ"
+    "copySuccess": "تم النسخ",
+    "increaseRequest": {
+      "title": "طلب زيادة سعة الفريق",
+      "currentCapacity": "السعة الحالية:",
+      "members": "عضو",
+      "requestedCapacity": "السعة المطلوبة:",
+      "requestedCapacityPlaceholder": "أدخل السعة المطلوبة",
+      "requestedCapacityHint": "يجب أن تكون أكبر من السعة الحالية ({{maxMembers}})",
+      "reason": "سبب الطلب:",
+      "reasonPlaceholder": "أدخل سبب طلب زيادة السعة...",
+      "characters": "حرف",
+      "submit": "إرسال الطلب",
+      "businessRule": {
+        "dailyLimitExceeded": "تم تجاوز الحد اليومي للطلبات (3 طلبات في اليوم)",
+        "noRemainingRequests": "لا توجد طلبات متبقية لهذا اليوم",
+        "remainingRequests": "الطلبات المتبقية لهذا اليوم: {{count}}",
+        "resetTime": "سيتم إعادة تعيين الحد في منتصف الليل"
+      },
+      "messages": {
+        "create": {
+          "success": "تم إرسال الطلب بنجاح",
+          "notAuthorized": "غير مصرح لك بإنشاء طلب زيادة",
+          "error": "حدث خطأ أثناء إرسال الطلب"
+        },
+        "validation": {
+          "capacityTooLow": "يجب أن تكون السعة المطلوبة أكبر من السعة الحالية ({{currentCapacity}})",
+          "reasonRequired": "يرجى إدخال سبب الطلب",
+          "reasonTooLong": "يجب ألا يتجاوز السبب 500 حرف"
+        }
+      }
+    }
   },
   "admin": {
     "title": "إدارة الصلاحيات والأدوار",
@@ -1700,6 +1794,25 @@
         "update": "تحديث",
         "updating": "جاري التحديث..."
       },
+      "archive": {
+        "title": "أرشفة المشروع",
+        "confirmMessage": "هل أنت متأكد من أرشفة هذا المشروع؟",
+        "success": "تم أرشفة المشروع بنجاح",
+        "error": "حدث خطأ أثناء أرشفة المشروع"
+      },
+      "archived": {
+        "title": "المشاريع المؤرشفة",
+        "subtitle": "عرض جميع المشاريع المؤرشفة",
+        "noProjects": "لا توجد مشاريع مؤرشفة",
+        "noProjectsDescription": "لا توجد مشاريع مؤرشفة في هذا القسم حالياً."
+      },
+      "tabs": {
+        "active": "المشاريع النشطة",
+        "archived": "الأرشيف"
+      },
+      "badges": {
+        "archived": "مؤرشف"
+      },
       "pagination": {
         "page": "صفحة",
         "of": "من",
@@ -1770,6 +1883,14 @@
     }
   },
   "discussions": {
+    "management": {
+      "title": "إدارة المناقشات",
+      "subtitle": "إدارة المناقشات المعلقة والمجدولة"
+    },
+    "tabs": {
+      "pending": "المناقشات المعلقة",
+      "scheduled": "المشاريع المجدولة للمناقشة"
+    },
     "pending": {
       "title": "المناقشات المعلقة للمراجعة",
       "subtitle": "المناقشات التي تحتاج إلى اعتماد من رئيس القسم",
@@ -1780,6 +1901,10 @@
       "daysUntil": "يوم متبقي",
       "today": "اليوم",
       "viewAndApprove": "عرض والاعتماد"
+    },
+    "scheduled": {
+      "noProjects": "لا توجد مشاريع مجدولة للمناقشة",
+      "noProjectsDescription": "لا توجد مشاريع في حالة مجدولة للمناقشة حالياً"
     },
     "approve": {
       "title": "اعتماد موعد المناقشة",
@@ -1806,7 +1931,12 @@
       "days": "يوم",
       "today": "اليوم",
       "changeButton": "تغيير الموعد",
-      "viewDetails": "عرض التفاصيل"
+      "viewDetails": "عرض التفاصيل",
+      "markAsDefended": "تأكيد إتمام المناقشة",
+      "confirmDefended": "تأكيد إتمام المناقشة",
+      "markingAsDefended": "جاري التأكيد...",
+      "defendedSuccess": "تم تأكيد إتمام المناقشة بنجاح",
+      "defendedError": "حدث خطأ أثناء تأكيد إتمام المناقشة"
     },
     "change": {
       "title": "تعديل موعد المناقشة",
@@ -1993,6 +2123,81 @@
             "NotFound": "يرجى التحقق من رقمك الوظيفي. إذا كنت تعتقد أن هذا خطأ، فيرجى الاتصال بالإدارة."
           }
         }
+      }
+    }
+  },
+  "teamSettingsPage": {
+    "title": "إعدادات سعة الفرق",
+    "description": "تحديد الحد الأقصى الافتراضي لعدد أعضاء الفرق الجديدة في هذا القسم",
+    "departmentLabel": "القسم",
+    "currentDefaultLabel": "الحد الأقصى الافتراضي الحالي",
+    "defaultMaxMembers": "الحد الأقصى الافتراضي للأعضاء:",
+    "defaultMaxMembersPlaceholder": "أدخل الحد الأقصى للأعضاء",
+    "defaultMaxMembersHint": "يجب أن يكون الحد الأدنى 1 عضو على الأقل",
+    "updateButton": "تحديث الإعدادات",
+    "members": "عضو",
+    "unknownDepartment": "غير محدد",
+    "infoText": "سيتم تطبيق هذا الحد الأقصى الافتراضي على جميع الفرق الجديدة التي يتم إنشاؤها في هذا القسم. يمكن للفرق لاحقاً طلب زيادة السعة من خلال طلبات زيادة السعة.",
+    "tabs": {
+      "public": "الإعدادات العامة",
+      "private": "إعدادات الفرق",
+      "requests": "طلبات زيادة السعة"
+    },
+    "private": {
+      "title": "إعدادات الفرق",
+      "noTeams": "لا توجد فرق في هذا القسم",
+      "teamName": "اسم الفريق",
+      "currentMembers": "الأعضاء الحاليون",
+      "maxMembers": "الحد الأقصى",
+      "departmentDefault": "الافتراضي للقسم",
+      "custom": "مخصص"
+    },
+    "requests": {
+      "title": "طلبات زيادة السعة",
+      "pending": "الطلبات المعلقة",
+      "noPending": "لا توجد طلبات معلقة",
+      "team": "الفريق",
+      "requestedBy": "طلب من",
+      "reason": "السبب",
+      "requestedCapacity": "السعة المطلوبة",
+      "currentMax": "الحد الأقصى الحالي",
+      "approve": "الموافقة",
+      "reject": "الرفض",
+      "history": "السجل",
+      "messages": {
+        "approveSuccess": "تمت الموافقة على الطلب بنجاح",
+        "approveError": "حدث خطأ أثناء الموافقة على الطلب",
+        "rejectSuccess": "تم رفض الطلب بنجاح",
+        "rejectError": "حدث خطأ أثناء رفض الطلب",
+        "teamNotFound": "لم يتم العثور على الفريق"
+      }
+    },
+    "approveModal": {
+      "title": "الموافقة على طلب زيادة السعة",
+      "finalCapacity": "السعة النهائية",
+      "finalCapacityHint": "يجب أن تكون أكبر من أو تساوي السعة المطلوبة",
+      "validation": {
+        "minCapacity": "يجب أن تكون السعة النهائية أكبر من أو تساوي السعة المطلوبة",
+        "minCurrentMembers": "يجب أن تكون السعة النهائية أكبر من أو تساوي عدد الأعضاء الحاليين"
+      }
+    },
+    "rejectModal": {
+      "title": "رفض طلب زيادة السعة",
+      "rejectionReason": "سبب الرفض (اختياري)",
+      "rejectionReasonPlaceholder": "أدخل سبب الرفض (اختياري)...",
+      "validation": {
+        "maxLength": "يجب ألا يتجاوز سبب الرفض 500 حرف"
+      }
+    },
+    "messages": {
+      "fetchStaffError": "حدث خطأ أثناء جلب معلومات الموظف",
+      "fetchError": "حدث خطأ أثناء جلب إعدادات الفرق",
+      "updateSuccess": "تم تحديث إعدادات الفرق بنجاح",
+      "updateError": "حدث خطأ أثناء تحديث إعدادات الفرق",
+      "notAuthorized": "غير مصرح لك بتحديث إعدادات الفرق",
+      "noDepartment": "لا يمكن العثور على معلومات القسم",
+      "validation": {
+        "minMembers": "يجب أن يكون الحد الأدنى للأعضاء 1 على الأقل"
       }
     }
   }

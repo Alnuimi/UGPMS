@@ -61,19 +61,21 @@ public class Team : AggregateRoot
     }
 
     // Private constructor - only accessible through factory methods
-    private Team(bool empty)
+    private Team(bool empty, int defaultMaxDept = 5)
     {
         CreatorId = null;
         LeaderId = null;
         JoinLink = GenerateJoinLink();
-        MaxMembers = 1;
+        MaxMembers = defaultMaxDept;
         // Team starts empty - no members added automatically
 
         AddDomainEvent(new TeamCreatedEvent(Id, null, JoinLink, DateTime.UtcNow));
     }
 
     // Private constructor for EF Core reconstruction
-    private Team(Guid id, Guid? creatorId, Guid? leaderId, string joinLink, Guid? projectId = null, string? whatsAppGroupLink = null) : base(id)
+    private Team(Guid id, Guid? creatorId, Guid? leaderId, string joinLink, Guid? projectId = null, string? whatsAppGroupLink = null
+        , int maxMembers = 5
+    ) : base(id)
     {
         if (string.IsNullOrWhiteSpace(joinLink))
             throw new ArgumentException("Join link cannot be null or empty", nameof(joinLink));
@@ -83,23 +85,24 @@ public class Team : AggregateRoot
         JoinLink = joinLink;
         ProjectId = projectId;
         WhatsAppGroupLink = whatsAppGroupLink;
-        MaxMembers = 1;
+        MaxMembers = maxMembers;
     }
 
     /// <summary>
     /// Factory method to create a new empty Team (Jira-style)
     /// </summary>
-    public static Team Create()
+    public static Team Create(int defaultMaxDept)
     {
-        return new Team(true);
+        return new Team(true, defaultMaxDept);
     }
 
     /// <summary>
     /// Factory method for EF Core reconstruction (internal use only)
     /// </summary>
-    internal static Team Reconstruct(Guid id, Guid? creatorId, Guid? leaderId, string joinLink, Guid? projectId = null, string? whatsAppGroupLink = null)
+    internal static Team Reconstruct(Guid id, Guid? creatorId, Guid? leaderId, string joinLink, Guid? projectId = null, string? whatsAppGroupLink = null
+    ,int maxMember = 5)
     {
-        return new Team(id, creatorId, leaderId, joinLink, projectId, whatsAppGroupLink);
+        return new Team(id, creatorId, leaderId, joinLink, projectId, whatsAppGroupLink, maxMember);
     }
 
     public void GenerateNewJoinLink()
@@ -146,10 +149,10 @@ public class Team : AggregateRoot
         if (member == null)
             throw new InvalidOperationException("Member not found in this team");
 
-        if (LeaderId.HasValue && member.StudentId == LeaderId.Value)
+        if (LeaderId.HasValue && member.StudentId == LeaderId.Value && _members.Count != 1)
             throw new InvalidOperationException("Cannot remove the team leader. Remove leader first using RemoveLeader()");
 
-        if (CreatorId.HasValue && member.StudentId == CreatorId.Value)
+        if (CreatorId.HasValue && member.StudentId == CreatorId.Value && _members.Count != 1)
             throw new InvalidOperationException("Cannot remove the team creator. The creator is permanent.");
 
         var studentId = member.StudentId;
@@ -209,6 +212,10 @@ public class Team : AggregateRoot
         AddDomainEvent(new TeamLeaderAssignedEvent(Id, studentId, previousLeaderId, DateTime.UtcNow));
     }
 
+    public void LockTeam(int maxMember)
+    {
+        MaxMembers = maxMember;
+    }
     /// <summary>
     /// Removes the current leader (changes role to Member)
     /// </summary>
@@ -297,6 +304,23 @@ public class Team : AggregateRoot
         request.Reject(message);
         MarkAsUpdated();
         AddDomainEvent(new TeamJoinRequestRejectedEvent(Id, requestId, request.StudentId, request.RequestType.Value, message, DateTime.UtcNow));
+    }
+
+    /// <summary>
+    /// Sets the maximum number of members for the team
+    /// </summary>
+    public void SetMaxMembers(int maxMembers)
+    {
+        if (maxMembers < 1)
+            throw new ArgumentException("MaxMembers must be at least 1", nameof(maxMembers));
+
+        if (maxMembers < _members.Count)
+            throw new InvalidOperationException($"MaxMembers ({maxMembers}) cannot be less than current member count ({_members.Count})");
+
+        var oldCapacity = MaxMembers;
+        MaxMembers = maxMembers;
+        MarkAsUpdated();
+        AddDomainEvent(new TeamCapacityChangedEvent(Id, oldCapacity, maxMembers, DateTimeOffset.UtcNow));
     }
 }
 

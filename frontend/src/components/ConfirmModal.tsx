@@ -22,18 +22,25 @@ export default function ConfirmModal({
   const getVariantStyles = (variant: 'danger' | 'warning' | 'info') => {
     const styles = {
       danger: {
-        header: { backgroundColor: 'var(--color-danger)' },
+        header: {  color: 'var(--color-primary-gradient)'},
+        text: { color: 'var(--color-primary-gradient)' },
+        icon: { color: 'var(--color-primary-gradient)' },
         button: { backgroundColor: 'var(--color-danger)', color: 'white' }
       },
       warning: {
-        header: { backgroundColor: 'var(--color-warning)' },
+        header: { color: 'var(--color-primary-gradient)'},
+        text: { color: 'var(--color-primary-gradient)' },
+        icon: { color: 'var(--color-primary-gradient)' },
         button: { backgroundColor: 'var(--color-warning)', color: 'white' }
       },
       info: {
-        header: { backgroundColor: 'var(--color-primary)' },
-        button: { backgroundColor: 'var(--color-primary)', color: 'white' }
+        header: { color: 'var(--color-primary-gradient)' },
+        text: { color: 'var(--color-primary-gradient)' },
+        icon: { color: 'var(--color-primary-gradient)' },
+        button: { backgroundColor: 'var(--color-info-dark)', color: 'white' }
       }
     }
+    console.log(styles[variant])
     return styles[variant]
   }
 
@@ -44,24 +51,16 @@ export default function ConfirmModal({
       <div className="card rounded-2xl shadow-2xl w-full max-w-md transform transition-all border" style={{ borderColor: 'var(--color-border)' }}>
         <div className={`${style.header} px-6 py-4 rounded-t-2xl relative overflow-hidden`}>
           <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent"></div>
-          <div className="flex justify-between items-center relative z-10">
+          <div className={`${style.header} flex justify-between items-center relative z-10`} style={style.header}>
             <div className="flex items-center gap-2">
-              <AlertTriangle className="w-5 h-5 text-white" />
-              <h3 className="text-xl font-bold text-white drop-shadow-lg">{title}</h3>
+              <AlertTriangle className="w-5 h-5 text-white"  style={style.icon}/>
+              <h3 className="text-xl font-bold text-white drop-shadow-lg" style={style.text}>{title}</h3>
             </div>
             <button 
               onClick={onCancel} 
               className="text-white rounded-xl p-2 transition-all duration-200 hover:scale-110 backdrop-blur-sm border"
-              style={{
-                backgroundColor: 'rgba(255, 255, 255, 0.2)',
-                borderColor: 'rgba(255, 255, 255, 0.3)'
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.3)'
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.2)'
-              }}
+               style={style.button}
+             
             >
               <X className="w-5 h-5" />
             </button>

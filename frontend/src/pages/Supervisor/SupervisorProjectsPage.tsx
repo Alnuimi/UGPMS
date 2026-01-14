@@ -9,7 +9,7 @@ import { useState, useMemo } from 'react'
 import { getStaffIdFromToken } from '../../utils/jwtUtils'
 import { useTranslation } from '../../i18n/useTranslation'
 
-type ProjectTab = 'pending' | 'inProgress' | 'completed' | 'all'
+type ProjectTab = 'pending' | 'inProgress' | 'completed' | 'all' | 'archived'
 
 export default function SupervisorProjectsPage() {
   const { t, dir } = useTranslation()

@@ -4,7 +4,7 @@ using Quartz;
 namespace Sila.Infrastructure.Notifications;
 
 /// <summary>
-/// Configures the DiscussionReminderJob with Quartz scheduler
+    /// Configures the DiscussionReminderJob with Quartz scheduler
 /// </summary>
 internal sealed class DiscussionReminderJobSetup : IConfigureOptions<QuartzOptions>
 {

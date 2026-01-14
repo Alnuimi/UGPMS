@@ -34,6 +34,11 @@ internal sealed class GetPagedProjectsByDepartmentQueryHandler : IRequestHandler
     public async Task<Result<PagedGraduationProjectsDto>> Handle(GetPagedProjectsByDepartmentQuery request, CancellationToken cancellationToken)
     {
         var allDeptProjects = await _projectRepository.GetByDepartmentAsync(request.DepartmentId, cancellationToken);
+        
+        // Exclude archived projects from active projects list
+        var activeProjects = allDeptProjects
+            .Where(p => p.Status != Domain.Projects.ValueObjects.ProjectStatus.Archived)
+            .ToList();
 
         // To support search by student name/team members, we need names of all involved students
         var directStudentIds = allDeptProjects
@@ -74,7 +79,7 @@ internal sealed class GetPagedProjectsByDepartmentQueryHandler : IRequestHandler
         if (!string.IsNullOrWhiteSpace(request.SearchTerm))
         {
             var searchTerm = request.SearchTerm.Trim().ToLower();
-            allDeptProjects = allDeptProjects.Where(p => 
+            activeProjects = activeProjects.Where(p => 
                 p.Title.Value.ToLower().Contains(searchTerm) || 
                 (p.StudentId.HasValue && allStudentNames.TryGetValue(p.StudentId.Value, out var name) && name.ToLower().Contains(searchTerm)) ||
                 (p.TeamId.HasValue && teamsDict.TryGetValue(p.TeamId.Value, out var team) && 
@@ -82,9 +87,9 @@ internal sealed class GetPagedProjectsByDepartmentQueryHandler : IRequestHandler
             ).ToList();
         }
 
-        var totalCount = allDeptProjects.Count();
+        var totalCount = activeProjects.Count();
 
-        var pagedProjects = allDeptProjects
+        var pagedProjects = activeProjects
             .OrderByDescending(p => p.CreatedDate)
             .Skip((request.PageNumber - 1) * request.PageSize)
             .Take(request.PageSize)

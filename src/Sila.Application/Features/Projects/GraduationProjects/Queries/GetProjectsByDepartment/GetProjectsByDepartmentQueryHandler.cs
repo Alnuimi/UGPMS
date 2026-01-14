@@ -27,7 +27,12 @@ internal sealed class GetProjectsByDepartmentQueryHandler : IRequestHandler<GetP
 
     public async Task<Result<List<GraduationProjectDto>>> Handle(GetProjectsByDepartmentQuery request, CancellationToken cancellationToken)
     {
-         var projects = await _projectRepository.GetByDepartmentAsync(request.DepartmentId,cancellationToken);
+         var allProjects = await _projectRepository.GetByDepartmentAsync(request.DepartmentId,cancellationToken);
+         
+         // Exclude archived projects from active projects list
+         var projects = allProjects
+             .Where(p => p.Status != Domain.Projects.ValueObjects.ProjectStatus.Archived)
+             .ToList();
         
         // Get all unique student IDs from projects
         var studentIds = projects

@@ -6,7 +6,7 @@ import { GraduationProjectDto, PROJECT_STATUSES } from '../../types/graduationPr
 import ProjectModal from './ProjectModal'
 import DeleteConfirmModal from '../../components/Common/DeleteConfirmModal'
 import { useTranslation } from '../../i18n/useTranslation'
-import { Plus, Edit, Trash2, GraduationCap, ArrowUpDown } from 'lucide-react'
+import { Plus, Edit, Trash2, GraduationCap, ArrowUpDown, CheckCircle, Archive } from 'lucide-react'
 import { getStaffIdFromToken } from '../../utils/jwtUtils'
 import { universityStaffService } from '../../services/universityStaffService'
 import { useAuth } from '../../auth/useAuth'
@@ -14,6 +14,8 @@ import { useMemo, useEffect } from 'react'
 import { Search, Printer, Filter } from 'lucide-react'
 import { departmentsService } from '../../services/departmentsService'
 import PrintLayout from '../../components/PrintLayout'
+
+type ProjectTab = 'active' | 'archived'
 
 export default function ProjectsPage() {
   const { t } = useTranslation()
@@ -27,8 +29,14 @@ export default function ProjectsPage() {
     isOpen: false,
     project: null,
   })
-  const { user, hasRole } = useAuth()
+  const [archiveModal, setArchiveModal] = useState<{ isOpen: boolean; project: GraduationProjectDto | null }>({
+    isOpen: false,
+    project: null,
+  })
+  const { user, hasRole, hasPermission } = useAuth()
   const staffId = getStaffIdFromToken()
+  
+  const currentStaffId = useMemo(() => getStaffIdFromToken(), [])
   const [newStatus, setNewStatus] = useState('')
   const [pageNumber, setPageNumber] = useState(1)
   const [pageSize] = useState(10)
@@ -36,6 +44,7 @@ export default function ProjectsPage() {
   const [debouncedSearch, setDebouncedSearch] = useState('')
   const [selectedDepartmentId, setSelectedDepartmentId] = useState<string>('all')
   const [selectedDepartmentName, setSelectedDepartmentName] = useState<string>('all')
+  const [activeTab, setActiveTab] = useState<ProjectTab>('active')
   const queryClient = useQueryClient()
 
   useEffect(() => {
@@ -117,6 +126,21 @@ useEffect(() => {
 
   const projects = data?.items || []
 
+  // Mark as defended mutation
+  const markAsDefendedMutation = useMutation(
+    async (projectId: string) => {
+      return graduationProjectsService.changeStatus(projectId, 'Defended')
+    },
+    {
+      onSuccess: () => {
+        toast.success(t('discussions.approved.defendedSuccess') || 'تم تأكيد إتمام المناقشة بنجاح')
+        queryClient.invalidateQueries(['myProjects', user?.userType, staffDept?.departmentId, pageNumber, pageSize, debouncedSearch, selectedDepartmentId])
+      },
+      onError: (error: any) => {
+        toast.error(error?.response?.data?.message || t('discussions.approved.defendedError') || 'حدث خطأ أثناء تأكيد إتمام المناقشة')
+      }
+    }
+  )
 
   const deleteMutation = useMutation(graduationProjectsService.delete, {
     onSuccess: () => {

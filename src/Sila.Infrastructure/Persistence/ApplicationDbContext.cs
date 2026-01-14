@@ -13,6 +13,7 @@ using Sila.Application.Exceptions;
 using Sila.Domain.Common;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Microsoft.EntityFrameworkCore.Metadata;
+using Sila.Infrastructure.SystemHealth.Persistence;
 
 namespace Sila.Infrastructure.Persistence;
 
@@ -58,6 +59,7 @@ public class ApplicationDbContext : DbContext
     public DbSet<Team> Teams { get; set; }
     public DbSet<TeamMember> TeamMembers { get; set; }
     public DbSet<TeamJoinRequest> TeamJoinRequests { get; set; }
+    public DbSet<TeamIncreaseRequest> TeamIncreaseRequests { get; set; }
     public DbSet<ProjectProposal> ProjectProposals { get; set; }
     public DbSet<Deliverable> Deliverables { get; set; }
     public DbSet<DeliverableEvaluation> DeliverableEvaluations { get; set; }
@@ -76,6 +78,10 @@ public class ApplicationDbContext : DbContext
     public DbSet<UserPermission> UserPermissions { get; set; }
     public DbSet<RefreshToken> RefreshTokens { get; set; }
     public DbSet<AuditLog> AuditLogs { get; set; }
+    
+    // System Health 
+    public DbSet<SystemHealthSnapshot> SystemHealthSnapshots { get; set; }
+
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

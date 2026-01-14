@@ -6,12 +6,13 @@ import { NOTIFICATION_TYPES, NotificationDto } from '../../types/notification'
 import { Bell, Check } from 'lucide-react'
 import { useAuth } from '../../auth/useAuth'
 import { useTranslation } from '../../i18n/useTranslation'
+import { formatNotificationMessage, formatNotificationMessageEn } from '../../utils/notificationMessageFormatter'
 
 export default function NotificationsPage() {
   const { user } = useAuth()
   const { notifications, isLoading, unreadCount } = useNotifications()
   const queryClient = useQueryClient()
-  const { t } = useTranslation()
+  const { t, dir } = useTranslation()
   const markAsReadMutation = useMutation(notificationsService.markAsRead, {
     onSuccess: () => {
       queryClient.invalidateQueries(['notifications', user?.id])
@@ -148,7 +149,7 @@ export default function NotificationsPage() {
 
                   <div className="relative">
                     <p className="text-base font-medium leading-relaxed" style={{ color: 'var(--color-muted)' }}>
-                      {notification.message}
+                      {dir === 'rtl' ? formatNotificationMessage(notification.message) : formatNotificationMessageEn(notification.message)}
                     </p>
                   </div>
 

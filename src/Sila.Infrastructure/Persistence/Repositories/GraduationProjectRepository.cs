@@ -116,6 +116,15 @@ internal sealed class GraduationProjectRepository :
         return (result.Title, result.SupervisorId);
     }
 
+    public async Task<GraduationProject?> GetProjectByTeamIdAsync(Guid teamId,
+        CancellationToken cancellationToken = default)
+    {
+        return await _context.GraduationProjects
+            .AsNoTracking()
+            .Where(p => p.TeamId == teamId)
+            .FirstOrDefaultAsync(cancellationToken);
+    }
+
     public async Task<bool> ExistsAsync(Guid id, CancellationToken cancellationToken = default)
     {
         return await _context.GraduationProjects.AnyAsync(p => p.Id == id, cancellationToken);

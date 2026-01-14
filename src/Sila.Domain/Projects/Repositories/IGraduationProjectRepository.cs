@@ -14,6 +14,7 @@ public interface IGraduationProjectRepository
     Task<IEnumerable<GraduationProject>> GetAllAsync(CancellationToken cancellationToken = default);
     Task<IEnumerable<GraduationProject>> GetByDepartmentAsync(Guid departmentId, CancellationToken cancellationToken = default);
     Task<Dictionary<Guid, string>> GetProjectTitlesByIdsAsync(IEnumerable<Guid> projectIds, CancellationToken cancellationToken = default);
+    Task<GraduationProject?> GetProjectByTeamIdAsync(Guid teamId, CancellationToken cancellationToken = default);
     Task<bool> ExistsAsync(Guid id, CancellationToken cancellationToken = default);
     
     // Aggregate Root operations

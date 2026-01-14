@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using Sila.Application.Features.SystemHealth.Abstractions;
 
 namespace Sila.Api.Middleware;
 public sealed class RequestLoggingMiddleware
@@ -11,12 +12,14 @@ public sealed class RequestLoggingMiddleware
         _logger = logger;
     }
 
-    public async Task Invoke(HttpContext context)
+    public async Task Invoke(HttpContext context, IResponseTimeStore store)
     {
         var sw = Stopwatch.StartNew();
         await _next(context);
         sw.Stop();
-
+        
+        store.Record(sw.ElapsedMilliseconds);
+        
         _logger.LogInformation(
             "HTTP {Method} {Path} responded {StatusCode} in {ElapsedMs}ms",
             context.Request.Method,
