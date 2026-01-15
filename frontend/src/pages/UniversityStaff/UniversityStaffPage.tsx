@@ -111,10 +111,10 @@ export default function UniversityStaffPage() {
   return (
     // <div id="print-area">
     <div className="space-y-6">
-      <div className="flex justify-between items-center">
+      <div className="flex justify-between items-center"  style={{ flexWrap: 'wrap'}}>
         <div>
-          <h2 className="text-3xl font-bold mb-2" style={{ color: 'var(--color-text)' }}>{t('staffs.title')}</h2>
-          <p style={{ color: 'var(--color-muted)' }}>{t('staffs.description')}</p>
+          <h2 className="text-3xl font-bold mb-2 font-cari" style={{ color: 'var(--color-text)' }}>{t('staffs.title')}</h2>
+          <p className='mb-2'  style={{ color: 'var(--color-muted)' }}>{t('staffs.description')}</p>
         </div>
         <div className="flex items-center space-x-3 space-x-reverse">
           <button
@@ -178,7 +178,7 @@ export default function UniversityStaffPage() {
       ) : (
         <div className="card overflow-hidden p-0">
           <div className="table-container">
-            <table className="table">
+            <table className="table ">
               <thead className="table-header" style={{ background: 'var(--color-surface-2)' }}>
                 <tr>
                   <th className="table-header-cell">{t('staffs.number')}</th>

@@ -1,19 +1,23 @@
 import { useState, useMemo, useEffect } from 'react'
 import { useQuery } from 'react-query'
+import { useNavigate } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import { graduationProjectsService } from '../../services/graduationProjectsService'
 import { GraduationProjectDto, PROJECT_STATUSES } from '../../types/graduationProject'
 import { useTranslation } from '../../i18n/useTranslation'
-import { GraduationCap, Search, Printer, Filter, Archive } from 'lucide-react'
+import { GraduationCap, Search, Printer, Filter, Archive, FolderOpen,FileText, Calendar,User,Download,CheckCircle, Clock ,RefreshCw,XCircle} from 'lucide-react'
 import { getStaffIdFromToken } from '../../utils/jwtUtils'
 import { universityStaffService } from '../../services/universityStaffService'
 import { useAuth } from '../../auth/useAuth'
 import { departmentsService } from '../../services/departmentsService'
+import {deliverablesService } from '../../services/deliverablesService'
+import {DeliverableEvaluationDto} from  '../../types/deliverable'
 import PrintLayout from '../../components/PrintLayout'
 
 export default function ArchivedProjectsPage() {
   const { t } = useTranslation()
   const { user, hasRole } = useAuth()
+  const navigate = useNavigate()
   const staffId = getStaffIdFromToken()
   
   const [pageNumber, setPageNumber] = useState(1)
@@ -38,10 +42,13 @@ export default function ArchivedProjectsPage() {
     return null
   }, [user, hasRole])
 
-  const { data: departments } = useQuery(
+  const { data: departments, isLoading: departmentsLoading } = useQuery(
     'departments',
     () => departmentsService.getAll(),
-    { enabled: userRole === 'admin' }
+    { 
+      enabled: userRole === 'admin',
+      staleTime: 5 * 60 * 1000, // Cache for 5 minutes
+    }
   )
 
   const { data: staffDept } = useQuery(
@@ -97,6 +104,10 @@ export default function ArchivedProjectsPage() {
 
   const projects = data?.items || []
 
+  const handleViewFiles = (projectId: string) => {
+    navigate(`/projects/archived/files?projectId=${projectId}`)
+  }
+
   const getStatusInfo = (status: string) => {
     const statusInfo = PROJECT_STATUSES.find(s => s.value === status)
     return {
@@ -120,14 +131,21 @@ export default function ArchivedProjectsPage() {
     window.print()
   }
 
+  // Show loading if departments are being fetched for admin
+  if (userRole === 'admin' && departmentsLoading) {
+    return <div className="text-center py-8" style={{ color: 'var(--color-muted)' }}>{t('admin.projectsPage.loading')}</div>
+  }
+
   if (isLoading) {
     return <div className="text-center py-8" style={{ color: 'var(--color-muted)' }}>{t('admin.projectsPage.loading')}</div>
   }
 
-  if (!departmentIdForQuery) {
+  // For admin, always show the page with department selector, even if no department is selected
+  // Only show message if departments are loaded but no department is selected
+  if (!departmentIdForQuery && userRole !== 'admin') {
     return (
       <div className="text-center py-8" style={{ color: 'var(--color-muted)' }}>
-        {userRole === 'admin' ? 'يرجى اختيار قسم لعرض المشاريع المؤرشفة' : 'لا يمكن الوصول إلى هذه الصفحة'}
+        {t('projects.archived.noAccess') || 'لا يمكن الوصول إلى هذه الصفحة'}
       </div>
     )
   }
@@ -180,10 +198,16 @@ export default function ArchivedProjectsPage() {
               }}
               className="input-field pr-12 appearance-none"
             >
-              <option value="all">{t('admin.projectsPage.allDepartments')}</option>
-              {departments?.map(dept => (
-                <option key={dept.id} value={dept.id}>{dept.name}</option>
-              ))}
+              <option value="all">{t('admin.projectsPage.allDepartments') || 'جميع الأقسام'}</option>
+              {departmentsLoading ? (
+                <option disabled>{t('common.loading') || 'جاري التحميل...'}</option>
+              ) : departments && departments.length > 0 ? (
+                departments.map(dept => (
+                  <option key={dept.id} value={dept.id}>{dept.name}</option>
+                ))
+              ) : (
+                <option disabled>{t('admin.projectsPage.noDepartments') || 'لا توجد أقسام'}</option>
+              )}
             </select>
           </div>
         )}
@@ -232,6 +256,7 @@ export default function ArchivedProjectsPage() {
                     <th className="table-header-cell">{t('admin.projectsPage.table.status')}</th>
                     <th className="table-header-cell">{t('admin.projectsPage.table.createdDate')}</th>
                     <th className="table-header-cell">{t('admin.projectsPage.table.supervisors')}</th>
+                    <th className="table-header-cell">{t('admin.projectsPage.table.actions')}</th>
                   </tr>
                 </thead>
                 <tbody className="table-body">
@@ -276,6 +301,28 @@ export default function ArchivedProjectsPage() {
                             ? project.supervisors.map(s => s.staffName || '-').join(', ')
                             : '-'}
                         </td>
+                        <td className="table-cell">
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              handleViewFiles(project.id)
+                            }}
+                            className="flex items-center gap-2 px-3 py-1.5 rounded-lg transition-colors text-sm"
+                            style={{
+                              backgroundColor: 'var(--color-primary)',
+                              color: 'white'
+                            }}
+                            onMouseEnter={(e) => {
+                              e.currentTarget.style.opacity = '0.9'
+                            }}
+                            onMouseLeave={(e) => {
+                              e.currentTarget.style.opacity = '1'
+                            }}
+                          >
+                            <FolderOpen className="w-4 h-4" />
+                            <span>{t('projects.archived.viewFiles')}</span>
+                          </button>
+                        </td>
                       </tr>
                     )
                   })}
@@ -313,6 +360,238 @@ export default function ArchivedProjectsPage() {
         )}
       </PrintLayout>
     </div>
+  )
+}
+
+// Component to display deliverables for a project
+function ProjectDeliverablesRow({ projectId, projectTitle, t }: { projectId: string; projectTitle: string; t: any }) {
+  const { data: deliverables, isLoading } = useQuery(
+    ['deliverables', projectId],
+    () => deliverablesService.getByProject(projectId),
+    {
+      enabled: !!projectId,
+      onError: (error: any) => {
+        toast.error(error?.response?.data?.message || t('projects.archived.deliverables.loadError'))
+      }
+    }
+  )
+
+  const getEvaluationStatus = (evaluations: DeliverableEvaluationDto[]) => {
+    if (!evaluations || evaluations.length === 0) {
+      return { status: 'pending', label: t('projects.archived.deliverables.statusPending'), color: '#f59e0b', icon: Clock }
+    }
+    const latest = [...evaluations].sort((a, b) => new Date(b.evaluationDate).getTime() - new Date(a.evaluationDate).getTime())[0]
+    switch (latest.status) {
+      case 'Approved':
+        return { status: 'approved', label: t('projects.archived.deliverables.statusApproved'), color: '#10b981', icon: CheckCircle }
+      case 'Rejected':
+        return { status: 'rejected', label: t('projects.archived.deliverables.statusRejected'), color: '#ef4444', icon: XCircle }
+      case 'RevisionRequested':
+        return { status: 'revision', label: t('projects.archived.deliverables.statusRevision'), color: '#f97316', icon: RefreshCw }
+      default:
+        return { status: 'pending', label: t('projects.archived.deliverables.statusPending'), color: '#f59e0b', icon: Clock }
+    }
+  }
+
+  const getTypeLabel = (type: string) => {
+    const typeMap: Record<string, string> = {
+      'Report': t('deliverables.type.report') || 'تقرير',
+      'Presentation': t('deliverables.type.presentation') || 'عرض تقديمي',
+      'Code': t('deliverables.type.code') || 'كود',
+      'Documentation': t('deliverables.type.documentation') || 'وثائق',
+      'Other': t('deliverables.type.other') || 'أخرى'
+    }
+    return typeMap[type] || type
+  }
+
+  if (isLoading) {
+    return (
+      <tr>
+        <td colSpan={7} className="table-cell p-4">
+          <div className="flex items-center justify-center gap-2" style={{ color: 'var(--color-muted)' }}>
+            <div className="animate-spin rounded-full h-5 w-5 border-b-2" style={{ borderColor: 'var(--color-primary)', borderTopColor: 'transparent' }}></div>
+            {t('common.loading')}
+          </div>
+        </td>
+      </tr>
+    )
+  }
+
+  if (!deliverables || deliverables.length === 0) {
+    return (
+      <tr>
+        <td colSpan={7} className="table-cell p-4">
+          <div className="text-center" style={{ color: 'var(--color-muted)' }}>
+            {t('projects.archived.deliverables.noDeliverables')}
+          </div>
+        </td>
+      </tr>
+    )
+  }
+
+  return (
+    <tr>
+      <td colSpan={7} className="table-cell p-0">
+        <div className="p-4" style={{ backgroundColor: 'var(--color-surface-2)' }}>
+          <h4 className="font-semibold mb-3" style={{ color: 'var(--color-text)' }}>
+            {t('projects.archived.deliverables.title')} - {projectTitle}
+          </h4>
+          <div className="space-y-3">
+            {deliverables.map((deliverable, index) => {
+              const evalStatus = getEvaluationStatus(deliverable.evaluations)
+              const latestEvaluation = deliverable.evaluations && deliverable.evaluations.length > 0
+                ? [...deliverable.evaluations].sort((a, b) => new Date(b.evaluationDate).getTime() - new Date(a.evaluationDate).getTime())[0]
+                : null
+              const StatusIcon = evalStatus.icon
+
+              return (
+                <div
+                  key={deliverable.id}
+                  className="rounded-lg border p-4 transition-all"
+                  style={{ 
+                    borderColor: 'var(--color-border)',
+                    backgroundColor: 'var(--color-surface)',
+                    animation: `fadeIn 0.3s ease-in-out ${index * 0.05}s both`
+                  }}
+                >
+                  <div className="flex items-start justify-between gap-4">
+                    <div className="flex-1">
+                      <div className="flex items-center gap-2 mb-2">
+                        <FileText className="w-4 h-4" style={{ color: 'var(--color-muted)' }} />
+                        <h5 className="font-semibold" style={{ color: 'var(--color-text)' }}>
+                          {deliverable.title}
+                        </h5>
+                        <span 
+                          className="px-2 py-1 rounded text-xs font-medium"
+                          style={{ 
+                            backgroundColor: 'var(--color-surface-2)',
+                            color: 'var(--color-muted)'
+                          }}
+                        >
+                          {getTypeLabel(deliverable.type)}
+                        </span>
+                      </div>
+                      
+                      {deliverable.description && (
+                        <p className="text-sm mb-3" style={{ color: 'var(--color-muted)' }}>
+                          {deliverable.description}
+                        </p>
+                      )}
+
+                      <div className="flex flex-wrap items-center gap-4 text-sm">
+                        <div className="flex items-center gap-2">
+                          <Calendar className="w-4 h-4" style={{ color: 'var(--color-muted)' }} />
+                          <span style={{ color: 'var(--color-muted)' }}>
+                            {t('projects.archived.deliverables.submittedDate')}: {new Date(deliverable.submittedDate).toLocaleDateString('ar-SA', {
+                              year: 'numeric',
+                              month: 'short',
+                              day: 'numeric',
+                              hour: '2-digit',
+                              minute: '2-digit'
+                            })}
+                          </span>
+                        </div>
+
+                        <div className="flex items-center gap-2">
+                          <StatusIcon className="w-4 h-4" style={{ color: evalStatus.color }} />
+                          <span 
+                            className="px-2 py-1 rounded text-xs font-medium"
+                            style={{ 
+                              backgroundColor: `${evalStatus.color}20`,
+                              color: evalStatus.color
+                            }}
+                          >
+                            {evalStatus.label}
+                          </span>
+                        </div>
+
+                        {latestEvaluation && (
+                          <>
+                            {latestEvaluation.score !== undefined && latestEvaluation.score !== null && (
+                              <div className="flex items-center gap-2">
+                                <span style={{ color: 'var(--color-muted)' }}>
+                                  {t('projects.archived.deliverables.score')}: <strong style={{ color: 'var(--color-text)' }}>{latestEvaluation.score}</strong>
+                                </span>
+                              </div>
+                            )}
+                            {latestEvaluation.evaluatedByName && (
+                              <div className="flex items-center gap-2">
+                                <User className="w-4 h-4" style={{ color: 'var(--color-muted)' }} />
+                                <span style={{ color: 'var(--color-muted)' }}>
+                                  {t('projects.archived.deliverables.evaluatedBy')}: {latestEvaluation.evaluatedByName}
+                                </span>
+                              </div>
+                            )}
+                            <div className="flex items-center gap-2">
+                              <Calendar className="w-4 h-4" style={{ color: 'var(--color-muted)' }} />
+                              <span style={{ color: 'var(--color-muted)' }}>
+                                {t('projects.archived.deliverables.evaluationDate')}: {new Date(latestEvaluation.evaluationDate).toLocaleDateString('ar-SA', {
+                                  year: 'numeric',
+                                  month: 'short',
+                                  day: 'numeric',
+                                  hour: '2-digit',
+                                  minute: '2-digit'
+                                })}
+                              </span>
+                            </div>
+                          </>
+                        )}
+                      </div>
+
+                      {latestEvaluation?.comments && (
+                        <div className="mt-3 p-3 rounded" style={{ backgroundColor: 'var(--color-surface-2)' }}>
+                          <p className="text-sm font-medium mb-1" style={{ color: 'var(--color-text)' }}>
+                            {t('projects.archived.deliverables.comments')}:
+                          </p>
+                          <p className="text-sm" style={{ color: 'var(--color-muted)' }}>
+                            {latestEvaluation.comments}
+                          </p>
+                        </div>
+                      )}
+                    </div>
+
+                    {deliverable.fileLink && (
+                      <a
+                        href={deliverable.fileLink}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center gap-2 px-3 py-2 rounded-lg transition-colors"
+                        style={{ 
+                          backgroundColor: 'var(--color-primary)',
+                          color: 'white'
+                        }}
+                        onMouseEnter={(e) => {
+                          e.currentTarget.style.opacity = '0.9'
+                        }}
+                        onMouseLeave={(e) => {
+                          e.currentTarget.style.opacity = '1'
+                        }}
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        <Download className="w-4 h-4" />
+                        <span className="text-sm">{t('projects.archived.deliverables.download')}</span>
+                      </a>
+                    )}
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+        </div>
+        <style>{`
+          @keyframes fadeIn {
+            from {
+              opacity: 0;
+              transform: translateY(10px);
+            }
+            to {
+              opacity: 1;
+              transform: translateY(0);
+            }
+          }
+        `}</style>
+      </td>
+    </tr>
   )
 }
 

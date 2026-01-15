@@ -46,7 +46,12 @@ export default function SupervisorProjectDetailsPage() {
   const { hasPermission, hasRole } = useAuth()
   
   const currentStaffId = useMemo(() => getStaffIdFromToken(), [])
-  
+  // Fetch project details
+  const { data: project, isLoading: isLoadingProject } = useQuery(
+    ['project', id],
+    () => graduationProjectsService.getSupervisorProjectById(staffId!, id!),
+    { enabled: !!id }
+  )
   // Check if user can mark as defended
   const canMarkAsDefended = useMemo(() => {
     if (!project || !currentStaffId) return false
@@ -65,12 +70,7 @@ export default function SupervisorProjectDetailsPage() {
     return false
   }, [project, currentStaffId, hasPermission, hasRole])
 
-  // Fetch project details
-  const { data: project, isLoading: isLoadingProject } = useQuery(
-    ['project', id],
-    () => graduationProjectsService.getSupervisorProjectById(staffId!, id!),
-    { enabled: !!id }
-  )
+  
 
   // Fetch team information
   const { data: team, isLoading: isLoadingTeam } = useQuery(

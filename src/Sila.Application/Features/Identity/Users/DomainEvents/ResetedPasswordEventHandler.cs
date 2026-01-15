@@ -54,7 +54,7 @@ internal sealed class ResetedPasswordEventHandler
            _logger.LogWarning("User with id {UserId} is not EmailVerified, Skipping send token to email.", notification.UserId);
            return;   
        }
-       string url = $"http://localhost:3000/reset-password?token={user.PasswordResetToken}";
+       string url = $"http://silaapi.runasp.net/reset-password?token={user.PasswordResetToken}";
        var subject = "Sila - Password reset";
        await _emailService.SendAsync(user.Email, subject, url, "Reset Password");
        

@@ -10,25 +10,25 @@ export const QuickActionsSection = () => {
         {
             label: t('adminDashboard.actions.createRole'),
             icon: ShieldPlus,
-            onClick: () => navigate('/admin/roles'), // Assuming route
+            onClick: () => navigate('/admin?tab=roles'),
             color: 'var(--color-primary)'
         },
         {
             label: t('adminDashboard.actions.manageUsers'),
             icon: Users,
-            onClick: () => navigate('/admin/users'), // Assuming route
+            onClick: () => navigate('/admin?tab=users-management'),
             color: 'var(--color-info)'
         },
         {
             label: t('adminDashboard.actions.auditLog'),
             icon: FileText,
-            onClick: () => navigate('/admin/audit'), // Assuming route
+            onClick: () => navigate('/admin?tab=audit'),
             color: 'var(--color-warning)'
         },
         {
             label: t('adminDashboard.actions.systemSettings'),
             icon: Settings,
-            onClick: () => navigate('/admin/settings'), // Assuming route
+            onClick: () => navigate('/settings'),
             color: 'var(--color-muted)'
         }
     ]

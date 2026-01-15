@@ -46,6 +46,7 @@ internal sealed class RoleRepository : IRoleRepository
         return await _context.Roles.AnyAsync(r => r.Id == id, cancellationToken);
     }
 
+
     public async Task<bool> NameExistsAsync(string name, CancellationToken cancellationToken = default)
     {
         return await _context.Roles.AnyAsync(r => r.Name == name, cancellationToken);

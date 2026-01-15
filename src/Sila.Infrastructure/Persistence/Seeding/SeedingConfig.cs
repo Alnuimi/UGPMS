@@ -56,6 +56,7 @@ public class DepartmentHeadConfig
     public string Name { get; set; } = string.Empty;
     public string Email { get; set; } = string.Empty;
     public string AcademicRank { get; set; } = "Professor";
+    public bool IsHead { get; set; } = true;
 }
 
 public class StaffConfig
@@ -64,6 +65,7 @@ public class StaffConfig
     public string Name { get; set; } = string.Empty;
     public string Email { get; set; } = string.Empty;
     public string AcademicRank { get; set; } = "Professor";
+    public bool IsHead { get; set; } = false;
 }
 
 public class StudentConfig

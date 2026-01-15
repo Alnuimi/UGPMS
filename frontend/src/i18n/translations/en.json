@@ -121,7 +121,10 @@
     "optional": "Optional",
     "processing": "Processing...",
     "characters": "characters",
-    "seats": "seats"
+    "seats": "seats",
+    "all": "All",
+    "clearFilters": "Clear Filters",
+    "back": "Back"
   },
   "api": {
     "errors": {
@@ -331,7 +334,8 @@
     },
     "security": {
       "title": "Security Alerts",
-      "noAlerts": "No security alerts detected"
+      "noAlerts": "No security alerts detected",
+      "searchPlaceholder": "Search alerts..."
     },
     "activities": {
       "title": "Sensitive Activities",
@@ -339,7 +343,9 @@
       "action": "Action",
       "target": "Target",
       "time": "Time",
-      "status": "Status"
+      "status": "Status",
+      "searchPlaceholder": "Search activities...",
+      "noResults": "No activities found"
     },
     "users": {
       "title": "Users Overview",
@@ -1632,7 +1638,54 @@
           "reasonRequired": "Please enter a reason for the request",
           "reasonTooLong": "Reason must not exceed 500 characters"
         }
-      }
+      },
+      "joinRequest": {
+        "title": "Join Team",
+        "success": "Join request sent successfully",
+        "error": "Error occurred while sending join request",
+        "teamFull": "Team is full and cannot be joined",
+        "teamFullTitle": "Team Full",
+        "teamFullDescription": "Team has reached maximum capacity ({{maxMembers}} members)",
+        "alreadyMember": "You are already a member of this team",
+        "alreadyMemberMessage": "You are a member of this team",
+        "alreadyMemberDescription": "You can view team details and start working",
+        "viewTeamDetails": "View Team Details",
+        "pendingRequestExists": "You already have a pending join request",
+        "pendingRequestTitle": "Join Request Pending",
+        "pendingRequestDescription": "Your join request has been sent. Waiting for leader approval.",
+        "rejectedRequestWarning": "Warning: Your previous join request was rejected. You can send a new request.",
+        "note": "Note: A join request will be sent to the team. The team leader must approve your request before you become a member.",
+        "sendRequest": "Send Join Request",
+        "resendRequest": "Resend Join Request",
+        "invalidLink": "The link you used is incorrect or has expired"
+      },
+      "inviteMember": {
+        "title": "Invite New Member",
+        "success": "Invitation sent successfully",
+        "error": "Error occurred while sending invitation",
+        "methodLabel": "Invitation Method",
+        "studentNumber": "Student Number",
+        "email": "Email",
+        "phone": "Phone",
+        "studentNumberRequired": "Please enter student number",
+        "emailRequired": "Please enter email address",
+        "phoneNumberRequired": "Please enter phone number",
+        "studentNumberPlaceholder": "Enter student number",
+        "emailPlaceholder": "example@university.edu",
+        "phonePlaceholder": "05xxxxxxxx",
+        "info": "An invitation will be sent to the student to join the team. They can accept or reject the invitation from the notifications page.",
+        "sendInvitation": "Send Invitation"
+      },
+      "assignLeader": {
+        "title": "Assign Team Leader",
+        "noAvailableMembers": "No available members to assign as leader",
+        "addMembersFirst": "You must add members to the team first",
+        "selectMember": "Select member to assign as leader",
+        "transferNote": "Note: Leadership will be transferred from the current leader ({{leaderName}}) to the selected member.",
+        "leaderPermissions": "The leader has team management permissions: invite members, accept/reject join requests, remove members."
+      },
+      "lockSuccess": "Team completed successfully",
+      "cannotLockLeave": "Cannot complete team if leader wants to leave. Transfer leadership first"
     }
   },
   "admin": {
@@ -1641,7 +1694,8 @@
     "tabs": {
       "roles": "Roles",
       "permissions": "Permission Matrix",
-      "users": "Users",
+      "users": "Users Roles",
+      "usersManagement": "Users Management",
       "userPermissions": "User Permissions",
       "audit": "Audit Log",
       "importExport": "Import/Export"
@@ -1695,6 +1749,42 @@
       "assignError": "Error assigning role",
       "removeSuccess": "Role removed successfully",
       "removeError": "Error removing role"
+    },
+    "usersManagement": {
+      "title": "Users Management",
+      "description": "Complete user management: create, update, lock and unlock accounts",
+      "createUser": "Create New User",
+      "editUser": "Edit User",
+      "searchPlaceholder": "Search users...",
+      "username": "Username",
+      "name": "Name",
+      "email": "Email",
+      "phoneNumber": "Phone Number",
+      "department": "Department",
+      "userType": "User Type",
+      "userTypeAdmin": "Admin",
+      "status": "Status",
+      "statusActive": "Active",
+      "statusInactive": "Inactive",
+      "statusLocked": "Locked",
+      "active": "Active",
+      "inactive": "Inactive",
+      "locked": "Locked",
+      "lastLogin": "Last Login",
+      "actions": "Actions",
+      "edit": "Edit",
+      "lock": "Lock",
+      "unlock": "Unlock",
+      "noUsers": "No users found",
+      "roles": "roles",
+      "createSuccess": "User created successfully",
+      "createError": "Error creating user",
+      "updateSuccess": "User updated successfully",
+      "updateError": "Error updating user",
+      "lockSuccess": "User locked successfully",
+      "lockError": "Error locking user",
+      "unlockSuccess": "User unlocked successfully",
+      "unlockError": "Error unlocking user"
     },
     "userPermissions": {
       "title": "Direct User Permissions",
@@ -1798,7 +1888,39 @@
         "title": "Archived Projects",
         "subtitle": "View all archived projects",
         "noProjects": "No archived projects",
-        "noProjectsDescription": "There are no archived projects in this department currently."
+        "noProjectsDescription": "There are no archived projects in this department currently.",
+        "viewFiles": "View Files",
+        "files": {
+          "title": "Archived Projects Files",
+          "subtitle": "Browse and manage files of archived projects",
+          "searchProjects": "Search projects...",
+          "noProjects": "No projects found",
+          "selectProject": "Select Project",
+          "selectProjectMessage": "Select a project from the sidebar to view its files",
+          "filesCount": "files",
+          "noDeliverables": "No files uploaded for this project",
+          "loadError": "Error loading projects",
+          "loadDeliverablesError": "Error loading files",
+          "gridView": "Grid View",
+          "listView": "List View"
+        },
+        "deliverables": {
+          "title": "Project Files",
+          "showFiles": "Show Files",
+          "hideFiles": "Hide Files",
+          "noDeliverables": "No files uploaded for this project",
+          "loadError": "Error loading files",
+          "submittedDate": "Submitted Date",
+          "evaluationDate": "Evaluation Date",
+          "evaluatedBy": "Evaluated By",
+          "score": "Score",
+          "comments": "Comments",
+          "download": "Download",
+          "statusPending": "Pending",
+          "statusApproved": "Approved",
+          "statusRejected": "Rejected",
+          "statusRevision": "Revision Requested"
+        }
       },
       "tabs": {
         "active": "Active Projects",
@@ -2090,6 +2212,51 @@
       "validation": {
         "minMembers": "Minimum members must be at least 1"
       }
+    }
+  },
+  "projects": {
+    "archived": {
+      "title": "Archived Projects",
+      "subtitle": "View all archived projects",
+      "noProjects": "No archived projects",
+      "noProjectsDescription": "There are no archived projects in this department currently.",
+      "viewFiles": "View Files",
+      "selectDepartment": "Please select a department to view archived projects",
+      "noAccess": "You cannot access this page",
+      "deliverables": {
+        "title": "Project Files",
+        "showFiles": "Show Files",
+        "hideFiles": "Hide Files",
+        "noDeliverables": "No files uploaded for this project",
+        "loadError": "Error loading files",
+        "submittedDate": "Submitted Date",
+        "evaluationDate": "Evaluation Date",
+        "evaluatedBy": "Evaluated By",
+        "score": "Score",
+        "comments": "Comments",
+        "download": "Download",
+        "statusPending": "Pending",
+        "statusApproved": "Approved",
+        "statusRejected": "Rejected",
+        "statusRevision": "Revision Requested",
+        "view": "View",
+        "videoNotSupported": "Your browser does not support video playback"
+      },
+      "files": {
+        "title": "Archived Projects Files",
+        "subtitle": "Browse and manage files of archived projects",
+        "searchProjects": "Search projects...",
+        "noProjects": "No projects found",
+        "selectProject": "Select Project",
+        "selectProjectMessage": "Select a project from the sidebar to view its files",
+        "filesCount": "files",
+        "noDeliverables": "No files uploaded for this project",
+        "loadError": "Error loading projects",
+        "loadDeliverablesError": "Error loading files",
+        "gridView": "Grid View",
+        "listView": "List View"
+      },
+      "viewFiles": "View Files"
     }
   }
 }

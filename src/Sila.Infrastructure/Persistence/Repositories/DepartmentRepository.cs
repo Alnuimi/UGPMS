@@ -65,6 +65,10 @@ internal sealed class DepartmentRepository : IDepartmentRepository
         return await _context.Departments.AnyAsync(d => d.Id == id, cancellationToken);
     }
 
+    public async Task<bool> HaveHeadAsync(Guid id, CancellationToken cancellationToken = default)
+    {
+        return await _context.Departments.AnyAsync(d => d.Id == id && d.HeadId != null, cancellationToken);
+    }
     public async Task<bool> CodeExistsAsync(string code, CancellationToken cancellationToken = default)
     {
         return await _context.Departments.AnyAsync(d => d.Code == code, cancellationToken);

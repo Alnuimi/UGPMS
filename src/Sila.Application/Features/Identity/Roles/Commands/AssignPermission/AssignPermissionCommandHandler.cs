@@ -59,9 +59,11 @@ internal sealed class AssignPermissionCommandHandler : IRequestHandler<AssignPer
         }
 
         var rolePermission = RolePermission.Create(role.Id, permission.Id);
-        role.AddPermission(rolePermission);
-
-        // _roleRepository.Update(role);
+        
+        // Add RolePermission directly to DbContext instead of through Role.AddPermission()
+        // This prevents EF Core from trying to update the Role entity unnecessarily
+        _unitOfWork.AddChildEntity(rolePermission);
+        
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         // Log audit entry

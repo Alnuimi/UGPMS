@@ -196,9 +196,9 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
             </div>
 
             {/* Title */}
-            <h1 className="text-lg sm:text-xl font-bold truncate" style={{ color: 'var(--color-text)' }}>
+            {/* <h1 className="text-lg sm:text-xl font-bold truncate" style={{ color: 'var(--color-text)' }}>
               {pageTitle}
-            </h1>
+            </h1> */}
           </div>
 
           {/* Right side - Search + Icons */}

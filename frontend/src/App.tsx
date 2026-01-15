@@ -18,6 +18,7 @@ import StudentsPage from './pages/Students/StudentsPage'
 import UniversityStaffPage from './pages/UniversityStaff/UniversityStaffPage'
 import ProjectsPage from './pages/Projects/ProjectsPage'
 import ArchivedProjectsPage from './pages/Projects/ArchivedProjectsPage'
+import ArchivedProjectsFilesPage from './pages/Projects/ArchivedProjectsFilesPage'
 import TeamsPage from './pages/Teams/TeamsPage'
 import TeamDetailsPage from './pages/Teams/TeamDetailsPage'
 import JoinTeamPage from './pages/Teams/JoinTeamPage'
@@ -137,6 +138,16 @@ function App() {
                   <ProtectedRoute requiredPermission="Projects.Read">
                     <Layout>
                       <ArchivedProjectsPage />
+                    </Layout>
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/projects/archived/files"
+                element={
+                  <ProtectedRoute requiredPermission="Projects.Read">
+                    <Layout>
+                      <ArchivedProjectsFilesPage />
                     </Layout>
                   </ProtectedRoute>
                 }

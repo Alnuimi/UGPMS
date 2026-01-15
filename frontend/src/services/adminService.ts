@@ -1,5 +1,5 @@
 import api from './api'
-import { Role, RoleDetail, Permission, AuditLogEntry, UserWithRoles, UserDetail } from '../types/admin'
+import { Role, RoleDetail, Permission, AuditLogEntry, UserWithRoles, UserDetail, CreateUserData, UpdateUserData } from '../types/admin'
 
 export const adminService = {
   // ========== Roles ==========
@@ -40,7 +40,19 @@ export const adminService = {
   // ========== Users with Roles ==========
   getAllUsers: async (): Promise<UserWithRoles[]> => {
     const response = await api.get('/Users')
-    return response.data
+    const users = response.data
+    
+    // Log first user to check structure
+    if (users && users.length > 0) {
+      console.log('Sample user from API:', {
+        user: users[0],
+        hasId: !!users[0].id,
+        idValue: users[0].id,
+        allKeys: Object.keys(users[0])
+      })
+    }
+    
+    return users
   },
 
   getUserById: async (id: string): Promise<UserWithRoles> => {
@@ -68,6 +80,64 @@ export const adminService = {
 
   removePermissionFromUser: async (userId: string, permissionId: string): Promise<void> => {
     await api.delete(`/Users/${userId}/permissions/${permissionId}`)
+  },
+
+  // ========== User Management ==========
+  createUser: async (data: CreateUserData): Promise<string> => {
+    const response = await api.post('/Users', data)
+    return response.data
+  },
+
+  updateUser: async (id: string, data: UpdateUserData): Promise<void> => {
+    console.log('updateUser called with:', { id, idType: typeof id, data })
+    
+    // Check if id is null, undefined, or empty
+    if (id === null || id === undefined) {
+      console.error('User ID is null or undefined:', id)
+      throw new Error('User ID is required')
+    }
+    
+    // Convert to string
+    const idString = String(id)
+    
+    // Trim and validate
+    const userId = idString.trim()
+    if (!userId || userId === 'undefined' || userId === 'null' || userId === '') {
+      console.error('Invalid user ID after processing:', {
+        originalId: id,
+        idType: typeof id,
+        idString,
+        userId,
+        userIdLength: userId.length
+      })
+      throw new Error('User ID is required')
+    }
+    
+    console.log('Calling updateUser API:', { userId, data })
+    
+    try {
+      await api.put(`/Users/${userId}`, data, {
+        headers: {
+          'Content-Type': 'application/json'
+        }
+      })
+    } catch (error: any) {
+      console.error('API call failed:', {
+        error,
+        userId,
+        url: `/Users/${userId}`,
+        data
+      })
+      throw error
+    }
+  },
+
+  lockUser: async (id: string): Promise<void> => {
+    await api.post(`/Users/${id}/lock`)
+  },
+
+  unlockUser: async (id: string): Promise<void> => {
+    await api.post(`/Users/${id}/unlock`)
   },
 
   // ========== Audit Log ==========

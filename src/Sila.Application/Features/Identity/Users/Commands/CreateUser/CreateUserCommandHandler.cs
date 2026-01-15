@@ -2,6 +2,7 @@ using MediatR;
 using Microsoft.Extensions.Logging;
 using Sila.Application.Common.Interfaces;
 using Sila.Application.Features.Notifications.Dtos;
+using Sila.Domain.Academic.Repositories;
 using Sila.Domain.Common;
 using Sila.Domain.Common.Repositories;
 using Sila.Domain.Common.ValueObjects;
@@ -15,6 +16,9 @@ namespace Sila.Application.Features.Identity.Users.Commands.CreateUser;
 internal sealed class CreateUserCommandHandler : IRequestHandler<CreateUserCommand, Result<Guid>>
 {
     private readonly IUserRepository _userRepository;
+    private readonly IStudentRepository _studentRepository;
+    private readonly IUniversityStaffRepository _staffRepository;
+    private readonly IDepartmentRepository _departmentRepository;
     private readonly IRoleRepository _roleRepository;
     private readonly IPasswordHasher _passwordHasher;
     private readonly IVerificationService _verificationService;
@@ -25,6 +29,9 @@ internal sealed class CreateUserCommandHandler : IRequestHandler<CreateUserComma
 
     public CreateUserCommandHandler(
         IUserRepository userRepository,
+        IStudentRepository studentRepository,
+        IUniversityStaffRepository staffRepository,
+        IDepartmentRepository departmentRepository,
         IRoleRepository roleRepository,
         IPasswordHasher passwordHasher,
         IVerificationService verificationService,
@@ -34,6 +41,9 @@ internal sealed class CreateUserCommandHandler : IRequestHandler<CreateUserComma
         IUnitOfWork unitOfWork)
     {
         _userRepository = userRepository;
+        _studentRepository = studentRepository;
+        _staffRepository = staffRepository;
+        _departmentRepository = departmentRepository;
         _roleRepository = roleRepository;
         _passwordHasher = passwordHasher;
         _verificationService = verificationService;
@@ -68,37 +78,69 @@ internal sealed class CreateUserCommandHandler : IRequestHandler<CreateUserComma
         // Parse user type (already validated by FluentValidation)
         var userType = UserType.FromString(request.UserType);
         
-        // Normalize IDs - if empty string was sent, convert to null
-        if (request.StudentId == Guid.Empty)
-            request.StudentId = null;
-        if (request.StaffId == Guid.Empty)
-            request.StaffId = null;
+        Guid? studentId = null;
+        Guid? staffId = null;
 
-        // Business Logic Validation: Check if student/staff already has a user account
-        if (userType == UserType.Student && request.StudentId.HasValue)
+        // Find student by student number (same logic as RegisterCommandHandler)
+        if (userType == UserType.Student && !string.IsNullOrWhiteSpace(request.StudentNumber))
         {
-            var existingUser = await _userRepository.GetByStudentIdAsync(request.StudentId.Value, cancellationToken);
+            var student = await _studentRepository.GetByStudentNumberAsync(request.StudentNumber, cancellationToken);
+            if (student == null)
+            {
+                _logger.LogWarning("Student not found: {StudentNumber}", request.StudentNumber);
+                
+                return Result.Failure<Guid>(Error.NotFound(
+                    "Student.NotFound",
+                    $"Student with number '{request.StudentNumber}' not found.",
+                    "Please verify the student number. If you believe this is an error, please contact the administration."
+                ));
+            }
+
+            // Check if student already has a user account
+            var existingUser = await _userRepository.GetByStudentIdAsync(student.Id, cancellationToken);
             if (existingUser != null)
             {
+                _logger.LogWarning("Student already has a user account: {StudentNumber}", request.StudentNumber);
+                
                 return Result.Failure<Guid>(Error.Conflict(
                     "Users.Create.StudentHasAccount",
                     "This student already has a user account",
-                    $"The student with ID {request.StudentId.Value} already has a registered user account."
+                    $"The student with number '{request.StudentNumber}' already has a registered user account."
                 ));
             }
+
+            studentId = student.Id;
         }
 
-        if (userType == UserType.Staff && request.StaffId.HasValue)
+        // Find staff by staff number (same logic as RegisterCommandHandler)
+        if (userType == UserType.Staff && !string.IsNullOrWhiteSpace(request.StaffNumber))
         {
-            var existingUser = await _userRepository.GetByStaffIdAsync(request.StaffId.Value, cancellationToken);
+            var staff = await _staffRepository.GetByStaffNumberAsync(request.StaffNumber, cancellationToken);
+            if (staff == null)
+            {
+                _logger.LogWarning("Staff not found: {StaffNumber}", request.StaffNumber);
+                
+                return Result.Failure<Guid>(Error.NotFound(
+                    "UniversityStaff.NotFound",
+                    $"Staff member with number '{request.StaffNumber}' not found.",
+                    "Please verify the staff number. If you believe this is an error, please contact the administration."
+                ));
+            }
+
+            // Check if staff already has a user account
+            var existingUser = await _userRepository.GetByStaffIdAsync(staff.Id, cancellationToken);
             if (existingUser != null)
             {
+                _logger.LogWarning("Staff already has a user account: {StaffNumber}", request.StaffNumber);
+                
                 return Result.Failure<Guid>(Error.Conflict(
                     "Users.Create.StaffHasAccount",
                     "This staff member already has a user account",
-                    $"The staff member with ID {request.StaffId.Value} already has a registered user account."
+                    $"The staff member with number '{request.StaffNumber}' already has a registered user account."
                 ));
             }
+
+            staffId = staff.Id;
         }
 
         // Hash password
@@ -114,8 +156,8 @@ internal sealed class CreateUserCommandHandler : IRequestHandler<CreateUserComma
             passwordHash,
             userType,
             verificationMethod,
-            request.StudentId,
-            request.StaffId,
+            studentId,
+            staffId,
             request.PhoneNumber
         );
 
@@ -130,25 +172,58 @@ internal sealed class CreateUserCommandHandler : IRequestHandler<CreateUserComma
             }
         }
 
-        // تعيين الأدوار تلقائياً حسب نوع المستخدم (بالإضافة إلى الأدوار المحددة)
+        // تعيين الأدوار تلقائياً حسب نوع المستخدم (نفس منطق RegisterCommandHandler)
         if (userType == UserType.Student)
         {
-            // إعطاء دور Student تلقائياً للطالب (إذا لم يكن موجوداً في RoleIds)
+            // إعطاء دور Student تلقائياً للطالب
             var studentRole = await _roleRepository.GetByNameAsync("Student", cancellationToken);
-            if (studentRole != null && !request.RoleIds.Contains(studentRole.Id))
+            if (studentRole != null)
             {
-                var studentUserRole = UserRole.Create(user.Id, studentRole.Id);
-                user.AddRole(studentUserRole);
+                var userRole = UserRole.Create(user.Id, studentRole.Id);
+                user.AddRole(userRole);
             }
         }
-        else if (userType == UserType.Staff)
+        else if (userType == UserType.Staff && staffId.HasValue)
         {
-            // إعطاء دور Staff تلقائياً لجميع أعضاء هيئة التدريس (إذا لم يكن موجوداً في RoleIds)
+            // إعطاء دور Staff لجميع أعضاء هيئة التدريس
             var staffRole = await _roleRepository.GetByNameAsync("Staff", cancellationToken);
-            if (staffRole != null && !request.RoleIds.Contains(staffRole.Id))
+            if (staffRole != null)
             {
                 var staffUserRole = UserRole.Create(user.Id, staffRole.Id);
                 user.AddRole(staffUserRole);
+            }
+
+            // التحقق إذا كان Staff هو رئيس قسم
+            var staff = await _staffRepository.GetByIdAsync(staffId.Value, cancellationToken);
+            if (staff != null)
+            {
+                var department = await _departmentRepository.GetByIdAsync(staff.DepartmentId, cancellationToken);
+                if (department != null && department.HeadId == staff.Id)
+                {
+                    // إعطاء دور DepartmentHead تلقائياً لرئيس القسم (بالإضافة إلى دور Staff)
+                    var deptHeadRole = await _roleRepository.GetByNameAsync("DepartmentHead", cancellationToken);
+                    if (deptHeadRole != null)
+                    {
+                        var deptHeadUserRole = UserRole.Create(user.Id, deptHeadRole.Id);
+                        user.AddRole(deptHeadUserRole);
+                    }
+                }
+            }
+        }
+
+        // Assign roles from request (if any specified by admin)
+        foreach (var roleId in request.RoleIds)
+        {
+            var role = await _roleRepository.GetByIdAsync(roleId, cancellationToken);
+            if (role != null)
+            {
+                // Check if role is not already assigned (to avoid duplicates)
+                var existingRole = user.UserRoles.FirstOrDefault(ur => ur.RoleId == roleId);
+                if (existingRole == null)
+                {
+                    var userRole = UserRole.Create(user.Id, roleId);
+                    user.AddRole(userRole);
+                }
             }
         }
 

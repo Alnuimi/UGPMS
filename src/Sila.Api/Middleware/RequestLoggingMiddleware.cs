@@ -6,6 +6,7 @@ public sealed class RequestLoggingMiddleware
 {
     private readonly RequestDelegate _next;
     private readonly ILogger<RequestLoggingMiddleware> _logger;
+    
     public RequestLoggingMiddleware(RequestDelegate next, ILogger<RequestLoggingMiddleware> logger)
     {
         _next = next;
@@ -14,17 +15,28 @@ public sealed class RequestLoggingMiddleware
 
     public async Task Invoke(HttpContext context, IResponseTimeStore store)
     {
+        // Skip health check endpoint to avoid noise
+        if (context.Request.Path.StartsWithSegments("/api/system/health"))
+        {
+            await _next(context);
+            return;
+        }
+
         var sw = Stopwatch.StartNew();
-        await _next(context);
-        sw.Stop();
-        
-        store.Record(sw.ElapsedMilliseconds);
-        
-        _logger.LogInformation(
-            "HTTP {Method} {Path} responded {StatusCode} in {ElapsedMs}ms",
-            context.Request.Method,
-            context.Request.Path,
-            context.Response.StatusCode,
-            sw.ElapsedMilliseconds);
+        try
+        {
+            await _next(context);
+        }
+        finally
+        {
+            sw.Stop();
+            
+            // Record response time for all requests (API, static files, etc.)
+            // Only record successful or client error responses (not server errors that might be retried)
+            if (context.Response.StatusCode < 500)
+            {
+                store.Record(sw.ElapsedMilliseconds);
+            }
+        }
     }
 }

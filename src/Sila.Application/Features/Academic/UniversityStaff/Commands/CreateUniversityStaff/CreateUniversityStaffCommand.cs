@@ -10,5 +10,6 @@ public class CreateUniversityStaffCommand : IRequest<Result<Guid>>
     public string Email { get; set; } = string.Empty;
     public string AcademicRank { get; set; } = string.Empty;
     public Guid DepartmentId { get; set; }
+    public bool IsHead { get; set; }
 }
 

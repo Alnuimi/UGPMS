@@ -2,6 +2,7 @@ import { useQuery, useMutation, useQueryClient } from 'react-query'
 import { adminService } from '../services/adminService'
 import toast from 'react-hot-toast'
 import { useTranslation } from '../i18n/useTranslation'
+import { CreateUserData, UpdateUserData } from '../types/admin'
 
 export function useUsers() {
   const queryClient = useQueryClient()
@@ -47,6 +48,62 @@ export function useUsers() {
     }
   )
 
+  // Create user
+  const createUserMutation = useMutation(
+    (data: CreateUserData) => adminService.createUser(data),
+    {
+      onSuccess: () => {
+        queryClient.invalidateQueries('users')
+        toast.success(t('admin.usersManagement.createSuccess'))
+      },
+      onError: (error: any) => {
+        toast.error(error?.response?.data?.error?.message || t('admin.usersManagement.createError'))
+      }
+    }
+  )
+
+  // Update user
+  const updateUserMutation = useMutation(
+    ({ id, data }: { id: string; data: UpdateUserData }) => adminService.updateUser(id, data),
+    {
+      onSuccess: () => {
+        queryClient.invalidateQueries('users')
+        toast.success(t('admin.usersManagement.updateSuccess'))
+      },
+      onError: (error: any) => {
+        toast.error(error?.response?.data?.error?.message || t('admin.usersManagement.updateError'))
+      }
+    }
+  )
+
+  // Lock user
+  const lockUserMutation = useMutation(
+    (id: string) => adminService.lockUser(id),
+    {
+      onSuccess: () => {
+        queryClient.invalidateQueries('users')
+        toast.success(t('admin.usersManagement.lockSuccess'))
+      },
+      onError: (error: any) => {
+        toast.error(error?.response?.data?.error?.message || t('admin.usersManagement.lockError'))
+      }
+    }
+  )
+
+  // Unlock user
+  const unlockUserMutation = useMutation(
+    (id: string) => adminService.unlockUser(id),
+    {
+      onSuccess: () => {
+        queryClient.invalidateQueries('users')
+        toast.success(t('admin.usersManagement.unlockSuccess'))
+      },
+      onError: (error: any) => {
+        toast.error(error?.response?.data?.error?.message || t('admin.usersManagement.unlockError'))
+      }
+    }
+  )
+
   return {
     users: usersQuery.data || [],
     isLoading: usersQuery.isLoading,
@@ -55,7 +112,15 @@ export function useUsers() {
     assignRole: assignRoleMutation.mutateAsync,
     removeRole: removeRoleMutation.mutateAsync,
     isAssigning: assignRoleMutation.isLoading,
-    isRemoving: removeRoleMutation.isLoading
+    isRemoving: removeRoleMutation.isLoading,
+    createUser: createUserMutation.mutateAsync,
+    updateUser: updateUserMutation.mutateAsync,
+    lockUser: lockUserMutation.mutateAsync,
+    unlockUser: unlockUserMutation.mutateAsync,
+    isCreating: createUserMutation.isLoading,
+    isUpdating: updateUserMutation.isLoading,
+    isLocking: lockUserMutation.isLoading,
+    isUnlocking: unlockUserMutation.isLoading
   }
 }
 

@@ -4,5 +4,5 @@ public interface IResponseTimeStore
 {
     void Record(long ms);
     int GetAverage();
-  
+    void Clear();
 }

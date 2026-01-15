@@ -21,7 +21,7 @@ internal sealed class SystemHealthCollectorJobSetup :  IConfigureOptions<QuartzO
                 t.ForJob(jobName)
                     .StartNow()
                     .WithSimpleSchedule(s =>
-                        s.WithIntervalInMinutes(1)
+                        s.WithIntervalInMinutes(_options.CheckIntervalMinutes)
                             .RepeatForever()));
     }
 }

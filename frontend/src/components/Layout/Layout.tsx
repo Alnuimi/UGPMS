@@ -48,7 +48,7 @@ export default function Layout({ children }: LayoutProps) {
         <Navbar onMenuClick={() => setSidebarOpen(!sidebarOpen)} />
         
         {/* Main Content */}
-        <main className="flex-1 min-w-0 overflow-auto">
+        <main className="flex-11 min-h-100 min-w-0 overflow-auto" style={{height:'90vh',maxHeight:'90vh'}}>
           <div className="p-3 sm:p-4 lg:p-6 xl:p-8">
             {children}
           </div>

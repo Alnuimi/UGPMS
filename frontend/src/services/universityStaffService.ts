@@ -23,7 +23,7 @@ export const universityStaffService = {
     return response.data
   },
 
-  create: async (data: { staffNumber: string; name: string; email: string; academicRank: string; departmentId: string }): Promise<string> => {
+  create: async (data: { staffNumber: string; name: string; email: string; academicRank: string; departmentId: string,isHead:boolean }): Promise<string> => {
     const response = await api.post<string>('/UniversityStaff', data)
     return response.data
   },

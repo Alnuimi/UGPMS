@@ -206,7 +206,8 @@ public static class DbSeeder
                             deptConfig.DepartmentHead.Name,
                             deptConfig.DepartmentHead.Email,
                             academicRank,
-                            department.Id
+                            department.Id,
+                            deptConfig.DepartmentHead.IsHead
                         );
                         await context.UniversityStaff.AddAsync(deptHead);
                         await context.SaveChangesAsync();
@@ -237,7 +238,8 @@ public static class DbSeeder
                                 staffConfig.Name,
                                 staffConfig.Email,
                                 academicRank,
-                                department.Id
+                                department.Id,
+                                staffConfig.IsHead
                             );
                             await context.UniversityStaff.AddAsync(staff);
                             await context.SaveChangesAsync();

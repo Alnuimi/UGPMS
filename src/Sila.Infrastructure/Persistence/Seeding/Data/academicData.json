@@ -12,7 +12,8 @@
               "StaffNumber": "STAFF001",
               "Name": "د. رئيس القسم التجريبي",
               "Email": "depthead@university.edu",
-              "AcademicRank": "Professor"
+              "AcademicRank": "Professor",
+              "IsHead": true
             },
             
             "Staff": [
@@ -20,61 +21,71 @@
                 "StaffNumber": "STAFF002",
                 "Name": "د. مشرف تجريبي",
                 "Email": "supervisor@university.edu",
-                "AcademicRank": "Professor"
+                "AcademicRank": "Professor",
+                "IsHead": false
               },
               {
                 "StaffNumber": "STAFF003",
                 "Name": "د. مشرف تجريبي 2",
                 "Email": "supervisor2@university.edu",
-                "AcademicRank": "Professor"
+                "AcademicRank": "Professor",
+                "IsHead": false
               },
               {
                 "StaffNumber": "STAFF004",
                 "Name": "د. مشرف تجريبي 3",
                 "Email": "supervisor3@university.edu",
-                "AcademicRank": "Professor"
+                "AcademicRank": "Professor",
+                "IsHead": false
               },
               {
                 "StaffNumber": "STAFF005",
                 "Name": "د. مشرف تجريبي 4",
                 "Email": "supervisor4@university.edu",
-                "AcademicRank": "Professor"
+                "AcademicRank": "Professor",
+                "IsHead": false
               },
               {
                 "StaffNumber": "STAFF006",
                 "Name": "د. مشرف تجريبي 5",
                 "Email": "supervisor5@university.edu",
-                "AcademicRank": "Professor"
+                "AcademicRank": "Professor",
+                "IsHead": false
               },
               {
                 "StaffNumber": "STAFF007",
                 "Name": "د. مشرف تجريبي 6",
                 "Email": "supervisor6@university.edu",
-                "AcademicRank": "Professor"
+                "AcademicRank": "Professor",
+                "IsHead": false
               },
               {
                 "StaffNumber": "STAFF008",
                 "Name": "د. مشرف تجريبي 7",
                 "Email": "supervisor7@university.edu",
-                "AcademicRank": "Professor"
+                "AcademicRank": "Professor",
+                "IsHead": false
               },
               {
                 "StaffNumber": "STAFF009",
                 "Name": "د. مشرف تجريبي 8",
                 "Email": "supervisor8@university.edu",
-                "AcademicRank": "Professor"
+                "AcademicRank": "Professor",
+                "IsHead": false
               },
               {
                 "StaffNumber": "STAFF010",
                 "Name": "د. مشرف تجريبي 9",
                 "Email": "supervisor9@university.edu",
-                "AcademicRank": "Professor"
+                "AcademicRank": "Professor",
+                "IsHead": false
               },
               {
                 "StaffNumber": "STAFF011",
                 "Name": "د. مشرف تجريبي 10",
                 "Email": "supervisor10@university.edu",
-                "AcademicRank": "Professor"
+                "AcademicRank": "Professor",
+                "IsHead": false
               }
             ],
             "Students": [
@@ -137,7 +148,8 @@
               "StaffNumber": "STAFF003",
               "Name": "د. رئيس قسم هندسة البرمجيات",
               "Email": "depthead2@university.edu",
-              "AcademicRank": "Professor"
+              "AcademicRank": "Professor",
+              "IsHead": true
             },
             "Staff": [],
             "Students": []

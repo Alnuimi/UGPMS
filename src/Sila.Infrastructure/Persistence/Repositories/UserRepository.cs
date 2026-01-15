@@ -226,7 +226,14 @@ internal sealed class UserRepository : IUserRepository
         return await _context.UserPermissions
             .AnyAsync(up => up.UserId == userId && up.PermissionId == permissionId, cancellationToken);
     }
-
+    
+    public async Task<bool> HasDirectRoleAsync(Guid id, Guid roleId, CancellationToken cancellationToken = default)
+    {
+        return await _context.Users
+            // .Include(u => u.UserRoles)
+            .AnyAsync(u => u.Id == id && u.UserRoles.Any(ur => ur.RoleId == roleId), cancellationToken);
+    }
+    
     public async Task AddUserPermissionAsync(UserPermission userPermission, CancellationToken cancellationToken = default)
     {
         await _context.UserPermissions.AddAsync(userPermission, cancellationToken);

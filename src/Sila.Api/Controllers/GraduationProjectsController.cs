@@ -309,10 +309,18 @@ public class GraduationProjectsController : ControllerBase
         [FromQuery] int pageSize = 10,
         [FromQuery] string? searchTerm = null)
     {
-        var staffIdClaim = User.FindFirst("StaffId")?.Value;
-        if (string.IsNullOrWhiteSpace(staffIdClaim) || !Guid.TryParse(staffIdClaim, out var staffId))
+        // Check if user is Admin - Admins can view archived projects without StaffId
+        var userTypeClaim = User.FindFirst("UserType")?.Value;
+        var isAdmin = userTypeClaim == "Admin";
+
+        // If not admin, require StaffId
+        if (!isAdmin)
         {
-            return Unauthorized(new { message = "Staff ID not found in token. Only staff can view archived projects." });
+            var staffIdClaim = User.FindFirst("StaffId")?.Value;
+            if (string.IsNullOrWhiteSpace(staffIdClaim) || !Guid.TryParse(staffIdClaim, out var staffId))
+            {
+                return Unauthorized(new { message = "Staff ID not found in token. Only staff or admin can view archived projects." });
+            }
         }
 
         var result = await _mediator.Send(new GetArchivedProjectsByDepartmentQuery

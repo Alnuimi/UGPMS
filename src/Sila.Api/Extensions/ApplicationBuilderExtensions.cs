@@ -76,4 +76,11 @@ internal static class ApplicationBuilderExtensions
 
         return app;
     }
+
+    public static IApplicationBuilder UseRequestLoggingMiddleware(this IApplicationBuilder app)
+    {
+        app.UseMiddleware<RequestLoggingMiddleware>();
+
+        return app;
+    }
 }

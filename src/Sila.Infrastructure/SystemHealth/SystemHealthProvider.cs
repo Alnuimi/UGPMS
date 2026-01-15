@@ -1,20 +1,23 @@
 ﻿using Sila.Application.Features.SystemHealth.Abstractions;
+using Sila.Domain.Identity.Repositories;
 
 namespace Sila.Infrastructure.SystemHealth;
 
 internal sealed class SystemHealthProvider : ISystemHealthProvider
 {
     private readonly IResponseTimeStore _responseTimeStore;
-    private readonly IActiveUsersStore _activeUserStore;
+    private readonly IRefreshTokenRepository _refreshTokenRepository;
 
-    public SystemHealthProvider(IResponseTimeStore responseTimeStore, IActiveUsersStore activeUserStore)
+    public SystemHealthProvider(
+        IResponseTimeStore responseTimeStore, 
+        IRefreshTokenRepository refreshTokenRepository)
     {
         _responseTimeStore = responseTimeStore;
-        _activeUserStore = activeUserStore;
+        _refreshTokenRepository = refreshTokenRepository;
     }
+
     public Task<int> GetActiveUsersAsync()
-        => Task.FromResult(_activeUserStore.Count());
-      
+        => _refreshTokenRepository.GetActiveUsersCountAsync();
 
     public Task<int> GetDailyOperationsAsync()
         => Task.FromResult(0);

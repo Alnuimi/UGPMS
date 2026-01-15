@@ -25,4 +25,25 @@ public class SystemController: ControllerBase
         var result = await _mediator.Send(new GetSystemHealthQuery());
         return result.ToActionResult();
     }
+
+    [HttpGet("users-overview")]
+    public async Task<ActionResult<UsersOverviewDto>> GetUsersOverview()
+    {
+        var result = await _mediator.Send(new GetUsersOverviewQuery());
+        return result.ToActionResult();
+    }
+
+    [HttpGet("sensitive-activities")]
+    public async Task<ActionResult<List<SensitiveActivityDto>>> GetSensitiveActivities()
+    {
+        var result = await _mediator.Send(new GetSensitiveActivitiesQuery());
+        return result.ToActionResult();
+    }
+
+    [HttpGet("security-alerts")]
+    public async Task<ActionResult<List<SecurityAlertDto>>> GetSecurityAlerts()
+    {
+        var result = await _mediator.Send(new GetSecurityAlertsQuery());
+        return result.ToActionResult();
+    }
 }

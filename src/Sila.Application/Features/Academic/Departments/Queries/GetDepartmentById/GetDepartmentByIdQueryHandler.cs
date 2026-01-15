@@ -9,13 +9,16 @@ internal sealed class GetDepartmentByIdQueryHandler : IRequestHandler<GetDepartm
 {
     private readonly IDepartmentRepository _departmentRepository;
     private readonly ICollegeRepository _collegeRepository;
+    private readonly IUniversityStaffRepository _universityStaffRepository;
 
     public GetDepartmentByIdQueryHandler(
         IDepartmentRepository departmentRepository,
-        ICollegeRepository collegeRepository)
+        ICollegeRepository collegeRepository,
+        IUniversityStaffRepository universityStaffRepository)
     {
         _departmentRepository = departmentRepository;
         _collegeRepository = collegeRepository;
+        _universityStaffRepository = universityStaffRepository;
     }
 
     public async Task<Result<DepartmentDto>> Handle(GetDepartmentByIdQuery request, CancellationToken cancellationToken)
@@ -34,7 +37,15 @@ internal sealed class GetDepartmentByIdQueryHandler : IRequestHandler<GetDepartm
         // Get college name in a single query
         var collegeNames = await _collegeRepository.GetCollegeNamesByIdsAsync(new[] { department.CollegeId }, cancellationToken);
         var collegeName = collegeNames.TryGetValue(department.CollegeId, out var name) ? name : null;
-
+        string headName = "";
+        if (department.HeadId != null && department.HeadId != Guid.Empty)
+        {
+            var staff = await _universityStaffRepository.GetByIdAsync(department.HeadId.Value, cancellationToken);
+            if (staff != null)
+            {
+                headName = staff.Name;
+            }
+        }
         var dto = new DepartmentDto
         {
             Id = department.Id,
@@ -43,7 +54,7 @@ internal sealed class GetDepartmentByIdQueryHandler : IRequestHandler<GetDepartm
             CollegeId = department.CollegeId,
             CollegeName = collegeName,
             HeadId = department.HeadId,
-            HeadName = null, // TODO: Get from UniversityStaff repository if needed
+            HeadName = headName, // TODO: Get from UniversityStaff repository if needed
             CreatedAt = department.CreatedAt,
             UpdatedAt = department.UpdatedAt,
             StudentCount = department.Students?.Count ?? 0

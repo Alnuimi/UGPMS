@@ -37,20 +37,51 @@ export interface UserWithRoles {
   id: string
   username: string
   email: string
+  phoneNumber?: string
   userType: string
   isActive: boolean
+  isLocked: boolean
+  lockedUntil?: string
+  lastLoginDate?: string
+  isEmailVerified: boolean
+  isWhatsAppVerified: boolean
   roles: string[]
   permissions?: string[]
+  studentName?: string
+  staffName?: string
+  departmentName?: string
 }
 
 export interface UserDetail {
   id: string
   username: string
   email: string
+  phoneNumber?: string
   userType: string
   isActive: boolean
+  isLocked: boolean
+  lockedUntil?: string
+  lastLoginDate?: string
+  isEmailVerified: boolean
+  isWhatsAppVerified: boolean
   roles: string[]
   permissions: string[]
+}
+
+export interface CreateUserData {
+  username: string
+  email: string
+  phoneNumber?: string
+  password: string
+  userType: string
+  verificationMethod: string
+  studentNumber?: string
+  staffNumber?: string
+}
+
+export interface UpdateUserData {
+  email: string
+  phoneNumber?: string
 }
 
 export interface UserPermissionUpdate {

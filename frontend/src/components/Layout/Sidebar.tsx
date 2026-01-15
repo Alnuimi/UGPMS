@@ -474,9 +474,9 @@ export default function Sidebar({ onClose, isCollapsed = false, onMenuClick }: S
         className={`flex-shrink-0 border-b ${isCollapsed ? 'p-3' : 'p-4'}`}
         style={{ borderBottomColor: 'var(--color-border)' }}
       >
-        <div className={`flex items-center ${isCollapsed ? 'justify-center' : 'gap-3'}`}>
+        <div className={`flex items-center justify-between ${isCollapsed ? 'justify-centerr' : 'gap-3'}`}>
           {/* Mobile menu button */}
-          {onMenuClick && !isCollapsed && (
+          {/* {onMenuClick && !isCollapsed && (
             <button
               onClick={onMenuClick}
               className="lg:hidden p-2 rounded-lg transition-colors"
@@ -487,7 +487,7 @@ export default function Sidebar({ onClose, isCollapsed = false, onMenuClick }: S
             >
               <Menu className="w-5 h-5" />
             </button>
-          )}
+          )} */}
 
           {/* Official Logo & Brand */}
           <Logo

@@ -4,7 +4,8 @@ import toast from 'react-hot-toast'
 import { studentsService } from '../../services/studentsService'
 import { departmentsService } from '../../services/departmentsService'
 import { StudentDto } from '../../types/student'
-import { X } from 'lucide-react'
+import { X,UserCheck } from 'lucide-react'
+import { useTranslation } from '../../i18n/useTranslation'
 
 interface StudentModalProps {
   student: StudentDto | null
@@ -12,6 +13,7 @@ interface StudentModalProps {
 }
 
 export default function StudentModal({ student, onClose }: StudentModalProps) {
+    const { t } = useTranslation()
   const [studentNumber, setStudentNumber] = useState('')
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
@@ -79,29 +81,39 @@ export default function StudentModal({ student, onClose }: StudentModalProps) {
   }
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div className="card rounded-2xl shadow-2xl w-full max-w-md transform transition-all border" style={{ borderColor: 'var(--color-border)' }}>
-        <div className="px-6 py-4 rounded-t-2xl relative overflow-hidden" style={{ backgroundColor: 'var(--color-primary)' }}>
-          <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent"></div>
-          <div className="flex justify-between items-center relative z-10">
-            <h3 className="text-xl font-bold text-white drop-shadow-lg">
+     <div className="fixed  inset-0 bg-slate-900/10 backdrop-blur-sm flex items-center justify-center z-50 p-4 animate-in fade-in duration-300">
+      <div className="card rounded-xl sm:rounded-2xl shadow-2xl max-w-4xl transform transition-all border my-4 sm:my-8 max-h-[95vh] flex flex-col" style={{ borderColor: 'var(--color-border)' }}>
+        <div className="px-4 sm:px-6 py-3 sm:py-4 rounded-t-xl sm:rounded-t-2xl relative overflow-hidden flex-shrink-0"  style={{ backgroundColor: 'var(--color-surface-2)'}}>
+        <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent" style={{ backgroundColor: 'var(--color-surface-2)' }}></div>
+          <div className="flex justify-between items-center relative z-10"  style={{ flexWrap: 'wrap'}}>
+            <h3  className="text-xl font-bold"
+            style={{color: 'var(--color-text)'}}>
               {student ? 'تعديل الطالب' : 'إضافة طالب جديد'}
             </h3>
-            <button 
-              onClick={onClose} 
-              className="text-white hover:bg-white/20 rounded-xl p-2 transition-all duration-200 hover:scale-110 backdrop-blur-sm border border-white/30"
-            >
-              <X className="w-5 h-5" />
-            </button>
+           <button 
+                         onClick={onClose} 
+                         className="text-white hover:bg-white/20 rounded-xl p-2 transition-all duration-200 hover:scale-110 backdrop-blur-sm border border-white/30"
+                         style={{backgroundColor: 'var(--color-warning)'}}
+                       >
+                         <X className="w-5 h-5" />
+                       </button>
           </div>
         </div>
 
         <form onSubmit={handleSubmit} className="p-6 space-y-6">
           {!student && (
             <div>
-              <label className="block text-sm font-semibold mb-2" style={{ color: 'var(--color-text)' }}>
+              {/* <label className="block text-sm font-semibold mb-2" style={{ color: 'var(--color-text)' }}>
                 رقم الطالب
-              </label>
+              </label> */}
+              <label
+                                className="block text-xs sm:text-sm font-semibold mb-1.5 sm:mb-2"
+                                style={{ color: 'var(--color-text)', backgroundColor: 'var(--color-primary-soft)' }}
+                            >
+                                <UserCheck className="w-3 h-3 sm:w-4 sm:h-4 inline ml-1" />
+                                  {/* {t('staffs.nameAcc')} */}
+                                   رقم الطالب
+                            </label>
               <input
                 type="text"
                 value={studentNumber}
@@ -116,9 +128,17 @@ export default function StudentModal({ student, onClose }: StudentModalProps) {
           )}
 
           <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-2">
+            {/* <label className="block text-sm font-semibold text-gray-700 mb-2">
               اسم الطالب
-            </label>
+            </label> */}
+            <label
+                                className="block text-xs sm:text-sm font-semibold mb-1.5 sm:mb-2"
+                                style={{ color: 'var(--color-text)', backgroundColor: 'var(--color-primary-soft)' }}
+                            >
+                                <UserCheck className="w-3 h-3 sm:w-4 sm:h-4 inline ml-1" />
+                                  {/* {t('staffs.nameAcc')} */}
+                                 اسم الطالب
+                            </label>
             <input
               type="text"
               value={name}
@@ -133,6 +153,14 @@ export default function StudentModal({ student, onClose }: StudentModalProps) {
             <label className="block text-sm font-semibold text-gray-700 mb-2">
               البريد الإلكتروني
             </label>
+            <label
+                                className="block text-xs sm:text-sm font-semibold mb-1.5 sm:mb-2"
+                                style={{ color: 'var(--color-text)', backgroundColor: 'var(--color-primary-soft)' }}
+                            >
+                                <UserCheck className="w-3 h-3 sm:w-4 sm:h-4 inline ml-1" />
+                                  {/* {t('staffs.nameAcc')} */}
+                                 البريد الإلكتروني
+                            </label>
             <input
               type="email"
               value={email}
@@ -144,9 +172,17 @@ export default function StudentModal({ student, onClose }: StudentModalProps) {
           </div>
 
           <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-2">
+            {/* <label className="block text-sm font-semibold text-gray-700 mb-2">
               القسم
-            </label>
+            </label> */}
+            <label
+                                className="block text-xs sm:text-sm font-semibold mb-1.5 sm:mb-2"
+                                style={{ color: 'var(--color-text)', backgroundColor: 'var(--color-primary-soft)' }}
+                            >
+                                <UserCheck className="w-3 h-3 sm:w-4 sm:h-4 inline ml-1" />
+                                  {/* {t('staffs.nameAcc')} */}
+                               القسم
+                            </label>
             <select
               value={departmentId}
               onChange={(e) => setDepartmentId(e.target.value)}
@@ -166,9 +202,11 @@ export default function StudentModal({ student, onClose }: StudentModalProps) {
             <button 
               type="button" 
               onClick={onClose} 
-              className="btn-secondary px-6"
+              className="btn-secondary px-6 opacity-100 hover:opacity-100"
+              style={{backgroundColor: 'var(--color-warning)', color:'white',borderColor:'var(--color-border)'}}
             >
-              إلغاء
+              الغاء
+              {/* {t('common.cancel')} */}
             </button>
             <button
               type="submit"

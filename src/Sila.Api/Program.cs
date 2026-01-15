@@ -174,12 +174,15 @@ app.UseRequestContextLogging();
 
 app.UseSerilogRequestLogging();
 
-app.UseActiveUserMiddleware();
+app.UseRequestLoggingMiddleware();
 
 app.UseCustomExceptionHandler();
 // Add Authentication & Authorization
 app.UseAuthentication();
 app.UseAuthorization();
+
+// ActiveUserMiddleware removed - Active users are now calculated from RefreshTokens
+// app.UseActiveUserMiddleware();
 
 // Add JWT Authentication Middleware (for backward compatibility with existing code)
 app.UseMiddleware<JwtAuthenticationMiddleware>();
@@ -190,7 +193,6 @@ app.UseMiddleware<JwtAuthenticationMiddleware>();
 // // Add Exception Handling Middleware after CORS
 // app.UseMiddleware<ExceptionHandlingMiddleware>();
 // app.UseMiddleware<CorrelationIdMiddleware>();
-// app.UseMiddleware<RequestLoggingMiddleware>();
 app.UseDefaultFiles();   // ⭐ مهم
 app.UseStaticFiles();    // ⭐ مهم
 app.MapControllers();

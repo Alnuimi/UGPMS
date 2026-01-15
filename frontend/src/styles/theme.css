@@ -1,4 +1,14 @@
 /* Design Tokens - Academic Project Management Theme */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+/* @layer base {
+  body {
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    font-family: 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  }
+} */
 
 /* Academic Professional Theme - Default */
 :root {
@@ -223,6 +233,7 @@ html[data-theme="dark"] {
   --glass-bg: rgba(30, 41, 59, 0.88);
   --glass-border: rgba(71, 85, 105, 0.4);
 }
+
 
 /* Professional Academic Button Styles */
 .btn-primary {

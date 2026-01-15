@@ -38,16 +38,7 @@ export const systemHealthService = {
     },
 
     getUsersOverview: async (): Promise<UsersOverview> => {
-        // Simulate API call
-        return new Promise((resolve) => {
-            setTimeout(() => {
-                resolve({
-                    totalUsers: 1250,
-                    suspendedUsers: 5,
-                    inactiveUsers: 42,
-                    activeAdmins: 3
-                })
-            }, 5)
-        })
+        const response = await api.get<UsersOverview>('/System/users-overview')
+        return response.data
     }
 }

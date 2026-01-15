@@ -182,10 +182,10 @@ useEffect(() => {
   return (
     // <div id="print-area">
     <div className="space-y-6">
-      <div className="flex justify-between items-center">
+      <div className="flex justify-between items-center"  style={{ flexWrap: 'wrap'}}>
         <div>
           <h2 className="text-3xl font-bold mb-2" style={{ color: 'var(--color-text)' }}>{t('students.title')}</h2>
-          <p style={{ color: 'var(--color-muted)' }}>{t('students.description')}</p>
+          <p className='mb-2' style={{ color: 'var(--color-muted)' }}>{t('students.description')}</p>
         </div>
         <div className="flex items-center space-x-3 space-x-reverse">
           <button

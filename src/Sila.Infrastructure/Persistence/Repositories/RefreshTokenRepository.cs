@@ -70,5 +70,14 @@ internal sealed class RefreshTokenRepository : IRefreshTokenRepository
 
         _context.RefreshTokens.RemoveRange(expiredTokens);
     }
+
+    public async Task<int> GetActiveUsersCountAsync(CancellationToken cancellationToken = default)
+    {
+        return await _context.RefreshTokens
+            .Where(rt => !rt.IsRevoked && rt.ExpiryDate > DateTime.UtcNow)
+            .Select(rt => rt.UserId)
+            .Distinct()
+            .CountAsync(cancellationToken);
+    }
 }
 

@@ -12,6 +12,7 @@ public interface IRoleRepository
     Task<Role?> GetByNameAsync(string name, CancellationToken cancellationToken = default);
     Task<IEnumerable<Role>> GetAllAsync(CancellationToken cancellationToken = default);
     Task<bool> ExistsAsync(Guid id, CancellationToken cancellationToken = default);
+    
     Task<bool> NameExistsAsync(string name, CancellationToken cancellationToken = default);
     Task AddAsync(Role role, CancellationToken cancellationToken = default);
     void Update(Role role);

@@ -119,7 +119,11 @@
     "notSpecified": "غير محدد",
     "deliverables": "المسلمات",
     "characters": "حرف",
-    "processing": "جاري المعالجة..."
+    "processing": "جاري المعالجة...",
+    "optional": "اختياري",
+    "all": "الكل",
+    "clearFilters": "مسح الفلاتر",
+    "back": "رجوع"
   },
   "api": {
     "errors": {
@@ -330,7 +334,8 @@
     },
     "security": {
       "title": "تنبيهات أمنية",
-      "noAlerts": "لا توجد تنبيهات أمنية"
+      "noAlerts": "لا توجد تنبيهات أمنية",
+      "searchPlaceholder": "بحث في التنبيهات..."
     },
     "activities": {
       "title": "نشاطات حساسة",
@@ -338,7 +343,9 @@
       "action": "الإجراء",
       "target": "الهدف",
       "time": "الوقت",
-      "status": "الحالة"
+      "status": "الحالة",
+      "searchPlaceholder": "بحث في النشاطات...",
+      "noResults": "لا توجد نتائج"
     },
     "users": {
       "title": "نظرة عامة على المستخدمين",
@@ -1316,21 +1323,28 @@
     "title": "إدارة هيئة التدريس",
     "description": "إدارة وتنظيم أعضاء هيئة التدريس في الأقسام",
     "create": "انشاء موطف",
-    "edit": "تعديل القسم",
-    "update": "تحديث القسم",
-    "delete": "حذف القسم",
+    "edit": "تعديل الموظف",
+    "update": "تحديث الموظف",
+    "delete": "حذف الموظف",
     "number": "الرقم الاكاديمي",
     "name": "الاسم",
+    "nameAcc": "اسم الموظف",
     "email": "البريد الإلكتروني",
     "rank": "الرتبة الأكاديمية",
+    "selectRank": "اختر الرتبة الأكاديمية",
     "dept": "القسم",
+    "selectDept": "أختر القسم",
+    "deptHead": "رئيس القسم",
+    "current": "الحالي",
+    "setHeadDept": "تعيين كرئيس قسم",
+    "notFoundeDeptHead": "لايوجد رئيس قسم لهذا القسم",
     "countStudents": "عدد الطلاب",
     "selectCollege": "أختر القسم",
     "namePlaceholder": "أدخل اسم الموظف",
-    "codePlaceholder": "مثال: CS, IT, etc.",
-    "codeRequired": "يجب أن يكون اسم الموظف مطلوب",
+    "codePlaceholder": "مثال: STF001, STF002, etc.",
+    "codeRequired": "اسم الموظف مطلوب",
     "nameRequired": "يجب أن يكون اسم القسم مطلوب",
-    "codeUnique": "يجب أن يكون كود القسم فريداً",
+    "codeUnique": "يجب أن يكون الرقم فريداً",
     "nameUnique": "يجب أن يكون اسم القسم فريداً",
     "codeMinLength": "يجب أن يكون كود القسم لا يقل عن 3 أحرف",
     "nameMinLength": "يجب أن يكون اسم القسم لا يقل عن 3 أحرف",
@@ -1342,32 +1356,35 @@
     "deleteConfirm": "تأكيد الحذف",
     "deleteConfirmMessage": "هل أنت متأكد من حذف هذا القسم؟",
     "student": "طلاب",
-    "searchPlaceholder": "البحث بالكود او اسم القسم او اسم الكلية...",
+    "searchPlaceholder": "البحث برقم العضو او اسمه او القسم...",
     "reportTitle": "تقرير أعضاء هيئة التدريس ",
     "printDate": "تاريخ الطباعة",
     "departmentLabel": "الكلية",
     "departments": "الاقسام",
+    
     "messages": {
-      "mustChooseCollege": "يرجى اختيار الكلية",
+      "mustChooseCollege": "يرجى اختيار القسم",
+      "mustEnterEmpNum": "يرجى إدخال رقم الموظف",
+      "mustSelectRank": "يرجى اختيار الرتبة الأكاديمية",
       "error": "حدث خطأ اثناء جلب البيانات",
       "notAuthorized": "ليس لديك صلاحية",
       "create": {
-        "success": "تم إنشاء القسم بنجاح",
-        "notAuthorized": "ليس لديك صلاحية لإنشاء قسم",
-        "noPermission": "ليس لديك صلاحية لإنشاء قسم",
-        "error": "حدث خطأ أثناء إنشاء القسم"
+        "success": "تم إنشاء عضو هيئة التدريس بنجاح",
+        "notAuthorized": "ليس لديك صلاحية لإنشاء عضو هيئة التدريس",
+        "noPermission": "ليس لديك صلاحية لإنشاء عضو هيئة التدريس",
+        "error": "حدث خطأ أثناء إنشاء عضو هيئة التدريس"
       },
       "edit": {
-        "success": "تم تحديث القسم بنجاح",
-        "notAuthorized": "ليس لديك صلاحية لتحديث الاقسام",
-        "noPermission": "ليس لديك صلاحية لتحديث الاقسام",
-        "error": "حدث خطأ أثناء تحديث القسم"
+        "success": "تم تحديث عضو هيئة التدريس بنجاح",
+        "notAuthorized": "ليس لديك صلاحية لتحديث عضو هيئة التدريس",
+        "noPermission": "ليس لديك صلاحية لتحديث عضو هيئة التدريس",
+        "error": "حدث خطأ أثناء تحديث عضو هيئة التدريس"
       },
       "delete": {
-        "success": "تم حذف الكلية القسم",
-        "notAuthorized": "ليس لديك صلاحية لحذف الاقسام",
-        "noPermission": "ليس لديك صلاحية لحذف الاقسام",
-        "error": "حدث خطأ أثناء حذف القسم"
+        "success": "تم حذف الكلية عضو هيئة التدريس",
+        "notAuthorized": "ليس لديك صلاحية لحذف عضو هيئة التدريس",
+        "noPermission": "ليس لديك صلاحية لحذف عضو هيئة التدريس",
+        "error": "حدث خطأ أثناء حذف عضو هيئة التدريس"
       }
     }
   },
@@ -1638,7 +1655,54 @@
           "reasonRequired": "يرجى إدخال سبب الطلب",
           "reasonTooLong": "يجب ألا يتجاوز السبب 500 حرف"
         }
-      }
+      },
+      "joinRequest": {
+        "title": "الانضمام للفريق",
+        "success": "تم إرسال طلب الانضمام بنجاح",
+        "error": "حدث خطأ أثناء إرسال طلب الانضمام",
+        "teamFull": "الفريق مكتمل ولا يمكن الانضمام إليه",
+        "teamFullTitle": "الفريق مكتمل",
+        "teamFullDescription": "الفريق وصل إلى الحد الأقصى من الأعضاء ({{maxMembers}} عضو)",
+        "alreadyMember": "أنت عضو في هذا الفريق بالفعل",
+        "alreadyMemberMessage": "أنت عضو في هذا الفريق",
+        "alreadyMemberDescription": "يمكنك عرض تفاصيل الفريق والبدء في العمل",
+        "viewTeamDetails": "عرض تفاصيل الفريق",
+        "pendingRequestExists": "لديك طلب انضمام قيد الانتظار بالفعل",
+        "pendingRequestTitle": "طلب الانضمام قيد الانتظار",
+        "pendingRequestDescription": "تم إرسال طلب انضمامك للفريق. في انتظار موافقة القائد",
+        "rejectedRequestWarning": "تنبيه: تم رفض طلب انضمامك السابق. يمكنك إرسال طلب جديد.",
+        "note": "ملاحظة: سيتم إرسال طلب انضمام للفريق. يجب أن يوافق قائد الفريق على طلبك قبل أن تصبح عضواً.",
+        "sendRequest": "إرسال طلب الانضمام",
+        "resendRequest": "إعادة إرسال طلب الانضمام",
+        "invalidLink": "الرابط الذي استخدمته غير صحيح أو انتهت صلاحيته"
+      },
+      "inviteMember": {
+        "title": "دعوة عضو جديد",
+        "success": "تم إرسال الدعوة بنجاح",
+        "error": "حدث خطأ أثناء إرسال الدعوة",
+        "methodLabel": "طريقة الدعوة",
+        "studentNumber": "الرقم الجامعي",
+        "email": "البريد",
+        "phone": "الهاتف",
+        "studentNumberRequired": "يرجى إدخال الرقم الجامعي",
+        "emailRequired": "يرجى إدخال البريد الإلكتروني",
+        "phoneNumberRequired": "يرجى إدخال رقم الهاتف",
+        "studentNumberPlaceholder": "أدخل الرقم الجامعي",
+        "emailPlaceholder": "example@university.edu",
+        "phonePlaceholder": "05xxxxxxxx",
+        "info": "سيتم إرسال دعوة للطالب للانضمام إلى الفريق. يمكنه قبول أو رفض الدعوة من صفحة الإشعارات.",
+        "sendInvitation": "إرسال الدعوة"
+      },
+      "assignLeader": {
+        "title": "تعيين قائد الفريق",
+        "noAvailableMembers": "لا يوجد أعضاء متاحين لتعيينهم كقائد",
+        "addMembersFirst": "يجب إضافة أعضاء للفريق أولاً",
+        "selectMember": "اختر العضو لتعيينه كقائد",
+        "transferNote": "ملاحظة: سيتم نقل القيادة من القائد الحالي ({{leaderName}}) إلى العضو المحدد.",
+        "leaderPermissions": "القائد لديه صلاحيات إدارة الفريق: دعوة أعضاء، قبول/رفض طلبات الانضمام، إزالة أعضاء."
+      },
+      "lockSuccess": "تم اكتمال الفريق بنجاح",
+      "cannotLockLeave": "لا يمكن اكتمال الفريق إذا كان القائد يريد المغادرة. يجب نقل القيادة أولاً"
     }
   },
   "admin": {
@@ -1647,7 +1711,8 @@
     "tabs": {
       "roles": "الأدوار",
       "permissions": "مصفوفة الصلاحيات",
-      "users": "المستخدمين",
+      "users": "ادوار المستخدمين",
+      "usersManagement": "إدارة المستخدمين",
       "userPermissions": "صلاحيات المستخدمين",
       "audit": "سجل التغييرات",
       "importExport": "استيراد/تصدير"
@@ -1701,6 +1766,42 @@
       "assignError": "حدث خطأ أثناء تعيين الدور",
       "removeSuccess": "تم إزالة الدور بنجاح",
       "removeError": "حدث خطأ أثناء إزالة الدور"
+    },
+    "usersManagement": {
+      "title": "إدارة المستخدمين",
+      "description": "إدارة كاملة للمستخدمين: إنشاء، تعديل، قفل وفتح الحسابات",
+      "createUser": "إنشاء مستخدم جديد",
+      "editUser": "تعديل مستخدم",
+      "searchPlaceholder": "بحث في المستخدمين...",
+      "username": "اسم المستخدم",
+      "name": "الاسم",
+      "email": "البريد الإلكتروني",
+      "phoneNumber": "رقم الهاتف",
+      "department": "القسم",
+      "userType": "نوع المستخدم",
+      "userTypeAdmin": "مدير",
+      "status": "الحالة",
+      "statusActive": "نشط",
+      "statusInactive": "غير نشط",
+      "statusLocked": "مقفل",
+      "active": "نشط",
+      "inactive": "غير نشط",
+      "locked": "مقفل",
+      "lastLogin": "آخر تسجيل دخول",
+      "actions": "الإجراءات",
+      "edit": "تعديل",
+      "lock": "قفل",
+      "unlock": "فتح",
+      "noUsers": "لا يوجد مستخدمين",
+      "roles": "أدوار",
+      "createSuccess": "تم إنشاء المستخدم بنجاح",
+      "createError": "حدث خطأ أثناء إنشاء المستخدم",
+      "updateSuccess": "تم تحديث المستخدم بنجاح",
+      "updateError": "حدث خطأ أثناء تحديث المستخدم",
+      "lockSuccess": "تم قفل المستخدم بنجاح",
+      "lockError": "حدث خطأ أثناء قفل المستخدم",
+      "unlockSuccess": "تم فتح قفل المستخدم بنجاح",
+      "unlockError": "حدث خطأ أثناء فتح قفل المستخدم"
     },
     "userPermissions": {
       "title": "صلاحيات المستخدمين المباشرة",
@@ -1804,7 +1905,39 @@
         "title": "المشاريع المؤرشفة",
         "subtitle": "عرض جميع المشاريع المؤرشفة",
         "noProjects": "لا توجد مشاريع مؤرشفة",
-        "noProjectsDescription": "لا توجد مشاريع مؤرشفة في هذا القسم حالياً."
+        "noProjectsDescription": "لا توجد مشاريع مؤرشفة في هذا القسم حالياً.",
+        "viewFiles": "عرض الملفات",
+        "files": {
+          "title": "ملفات المشاريع المؤرشفة",
+          "subtitle": "استعراض وإدارة ملفات المشاريع المؤرشفة",
+          "searchProjects": "بحث في المشاريع...",
+          "noProjects": "لا توجد مشاريع",
+          "selectProject": "اختر مشروع",
+          "selectProjectMessage": "اختر مشروع من القائمة الجانبية لعرض ملفاته",
+          "filesCount": "ملف",
+          "noDeliverables": "لا توجد ملفات مرفوعة لهذا المشروع",
+          "loadError": "حدث خطأ أثناء تحميل المشاريع",
+          "loadDeliverablesError": "حدث خطأ أثناء تحميل الملفات",
+          "gridView": "عرض شبكي",
+          "listView": "عرض قائمة"
+        },
+        "deliverables": {
+          "title": "ملفات المشروع",
+          "showFiles": "عرض الملفات",
+          "hideFiles": "إخفاء الملفات",
+          "noDeliverables": "لا توجد ملفات مرفوعة لهذا المشروع",
+          "loadError": "حدث خطأ أثناء تحميل الملفات",
+          "submittedDate": "تاريخ الرفع",
+          "evaluationDate": "تاريخ التقييم",
+          "evaluatedBy": "مقيّم بواسطة",
+          "score": "النتيجة",
+          "comments": "ملاحظات",
+          "download": "تحميل",
+          "statusPending": "قيد الانتظار",
+          "statusApproved": "مقبول",
+          "statusRejected": "مرفوض",
+          "statusRevision": "يحتاج مراجعة"
+        }
       },
       "tabs": {
         "active": "المشاريع النشطة",
@@ -2199,6 +2332,51 @@
       "validation": {
         "minMembers": "يجب أن يكون الحد الأدنى للأعضاء 1 على الأقل"
       }
+    }
+  },
+  "projects": {
+    "archived": {
+      "title": "المشاريع المؤرشفة",
+      "subtitle": "عرض جميع المشاريع المؤرشفة",
+      "noProjects": "لا توجد مشاريع مؤرشفة",
+      "noProjectsDescription": "لا توجد مشاريع مؤرشفة في هذا القسم حالياً.",
+      "viewFiles": "عرض الملفات",
+      "selectDepartment": "يرجى اختيار قسم لعرض المشاريع المؤرشفة",
+      "noAccess": "لا يمكن الوصول إلى هذه الصفحة",
+      "deliverables": {
+        "title": "ملفات المشروع",
+        "showFiles": "عرض الملفات",
+        "hideFiles": "إخفاء الملفات",
+        "noDeliverables": "لا توجد ملفات مرفوعة لهذا المشروع",
+        "loadError": "حدث خطأ أثناء تحميل الملفات",
+        "submittedDate": "تاريخ الرفع",
+        "evaluationDate": "تاريخ التقييم",
+        "evaluatedBy": "مقيّم بواسطة",
+        "score": "النتيجة",
+        "comments": "ملاحظات",
+        "download": "تحميل",
+        "statusPending": "قيد الانتظار",
+        "statusApproved": "مقبول",
+        "statusRejected": "مرفوض",
+        "statusRevision": "يحتاج مراجعة",
+        "view": "عرض",
+        "videoNotSupported": "متصفحك لا يدعم عرض الفيديو"
+      },
+      "files": {
+        "title": "ملفات المشاريع المؤرشفة",
+        "subtitle": "استعراض وإدارة ملفات المشاريع المؤرشفة",
+        "searchProjects": "بحث في المشاريع...",
+        "noProjects": "لا توجد مشاريع",
+        "selectProject": "اختر مشروع",
+        "selectProjectMessage": "اختر مشروع من القائمة الجانبية لعرض ملفاته",
+        "filesCount": "ملف",
+        "noDeliverables": "لا توجد ملفات مرفوعة لهذا المشروع",
+        "loadError": "حدث خطأ أثناء تحميل المشاريع",
+        "loadDeliverablesError": "حدث خطأ أثناء تحميل الملفات",
+        "gridView": "عرض شبكي",
+        "listView": "عرض قائمة"
+      },
+      "viewFiles": "عرض الملفات"
     }
   }
 }

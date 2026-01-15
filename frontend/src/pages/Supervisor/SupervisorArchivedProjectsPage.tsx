@@ -1,17 +1,23 @@
+import { useMemo } from 'react'
 import { useQuery } from 'react-query'
+import { useNavigate } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import { graduationProjectsService } from '../../services/graduationProjectsService'
 import { GraduationProjectDto, PROJECT_STATUSES } from '../../types/graduationProject'
-import { GraduationCap, Archive } from 'lucide-react'
-import { useMemo } from 'react'
+import { GraduationCap, Archive, FolderOpen } from 'lucide-react'
 import { getStaffIdFromToken } from '../../utils/jwtUtils'
 import { useTranslation } from '../../i18n/useTranslation'
 
 export default function SupervisorArchivedProjectsPage() {
   const { t } = useTranslation()
+  const navigate = useNavigate()
   
   // Get supervisor staff ID from JWT token
   const supervisorStaffId = useMemo(() => getStaffIdFromToken(), [])
+
+  const handleViewFiles = (projectId: string) => {
+    navigate(`/projects/archived/files?projectId=${projectId}`)
+  }
 
   // Fetch archived projects
   const { data: archivedProjects, isLoading } = useQuery(
@@ -127,13 +133,30 @@ export default function SupervisorArchivedProjectsPage() {
                 </div>
 
                 <div className="pt-4 border-t" style={{ borderColor: 'var(--color-border)' }}>
-                  <div className="flex items-center justify-center">
+                  <div className="flex items-center justify-between gap-2">
                     <span 
                       className="px-3 py-1 rounded-full text-xs font-semibold"
                       style={{ backgroundColor: '#6B7280', color: 'white' }}
                     >
                       {t('projects.badges.archived') || 'مؤرشف'}
                     </span>
+                    <button
+                      onClick={() => handleViewFiles(project.id)}
+                      className="flex items-center gap-2 px-3 py-1.5 rounded-lg transition-colors text-sm flex-1 justify-center"
+                      style={{ 
+                        backgroundColor: 'var(--color-primary)',
+                        color: 'white'
+                      }}
+                      onMouseEnter={(e) => {
+                        e.currentTarget.style.opacity = '0.9'
+                      }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.style.opacity = '1'
+                      }}
+                    >
+                      <FolderOpen className="w-4 h-4" />
+                      <span>{t('projects.archived.viewFiles')}</span>
+                    </button>
                   </div>
                 </div>
               </div>

@@ -57,13 +57,31 @@ internal sealed class CreateUniversityStaffCommandHandler : IRequestHandler<Crea
             ));
         }
 
+        
         // Use factory method instead of constructor
         var staff = UniversityStaffEntity.Create(
             request.StaffNumber,
             request.Name,
             request.Email,
             academicRank,
-            request.DepartmentId);
+            request.DepartmentId,
+            request.IsHead);
+        if (request.IsHead)
+        {
+            var department = await _departmentRepository.GetByIdAsync(request.DepartmentId, cancellationToken);
+            if (department?.HeadId != null && department?.HeadId != Guid.Empty)
+            {
+                return Result.Failure<Guid>(Error.NotFound(
+                    "UniversityStaff.Department.HaveHead",
+                    $"Department it's have head.",
+                    $"The specified department it's have Head."
+                ));
+            }
+            else
+            {
+                department?.AssignHead(staff.Id);
+            }
+        }
 
         await _staffRepository.AddAsync(staff, cancellationToken);
         

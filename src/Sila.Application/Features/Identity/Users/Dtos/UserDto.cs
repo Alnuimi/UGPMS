@@ -14,6 +14,9 @@ public class UserDto
     public DateTimeOffset? LockedUntil { get; set; }
     public DateTimeOffset? LastLoginDate { get; set; }
     public List<string> Roles { get; set; } = new();
+    public string? StudentName { get; set; }
+    public string? StaffName { get; set; }
+    public string? DepartmentName { get; set; }
 }
 
 public class UserDetailDto

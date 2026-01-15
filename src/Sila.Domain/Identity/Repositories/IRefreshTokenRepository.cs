@@ -16,5 +16,6 @@ public interface IRefreshTokenRepository
     void Update(RefreshToken refreshToken);
     void Delete(RefreshToken refreshToken);
     Task DeleteExpiredTokensAsync(CancellationToken cancellationToken = default);
+    Task<int> GetActiveUsersCountAsync(CancellationToken cancellationToken = default);
 }
 
