@@ -446,6 +446,17 @@
         "startCreating": "ابدأ بإنشاء مقترح مشروع جديد",
         "createFirstProposal": "ابدأ بإنشاء اقتراحك الأول للمشروع.",
         "searchPlaceholder": "بحث في المقترحات...",
+        "currentProposal": "المقترح الحالي",
+        "relatedProject": "المشروع المرتبط",
+        "stepsSummary": "ملخص حالة المراحل",
+        "switchProposal": "التبديل إلى مقترح آخر",
+        "status": "الحالة",
+        "descriptionLabel": "الوصف",
+        "filterByStatus": "فلتر حسب الحالة",
+        "allStatuses": "كل الحالات",
+        "showMore": "عرض المزيد",
+        "showLess": "عرض أقل",
+        "mustSelectProposal": "يجب اختيار مقترح أولاً",
         "messages": {
           "createProposalSuccess": "تم إنشاء الاقتراح العام بنجاح",
           "createProposalError": "حدث خطأ أثناء إنشاء الاقتراح",
@@ -458,9 +469,14 @@
         "description": "إنشاء أو الانضمام لفريق",
         "projectInfo": "إعداد الفريق",
         "members": "أعضاء",
+        "unnamedTeam": "فريق بدون اسم",
+        "noTeamMessage": "لا يوجد فريق حالياً...",
         "messages": {
           "errorNotFinshedPart1": "يجب إكمال الفريق أولاً. الفريق يحتاج ",
           "errorNotFinshedPart2": "عضو/أعضاء إضافيين",
+          "noTeam": "لا يوجد فريق",
+          "noLeader": "يجب تعيين قائد للفريق أولاً",
+          "incomplete": "غير مكتمل",
           "enterTeamCode": "يرجى إدخال كود الفريق للانضمام",
           "findingTeamSuccess": "تم العثور على الفريق بنجاح",
           "linkinvitatIsRong": "رابط الدعوة غير صالح",
@@ -492,6 +508,8 @@
         "choose": "تأكيد",
         "typeGeneral": "عام",
         "typeTeamSpecific": "خاص بالفريق",
+        "mustConfirm": "يجب تأكيد اختيار المقترح أولاً",
+        "projectNotCreated": "لم يتم إنشاء المشروع بعد",
         "messages": {
           "chooseProposalSuccess": "تم تـاكيد الاقتراح وإنشاء المشروع بنجاح",
           "chooseProposalError": "حدث خطأ أثناء تأكيد الاقتراح"
@@ -502,6 +520,7 @@
         "shortTitle": "المشرف",
         "description": "اقتراح مشرف للفريق",
         "searchPlaceholder": "ابحث عن المشرف (الاسم، القسم، الرتبة، الرقم)...",
+        "mustProposeOrSkip": "يجب اختيار مشرف أو تخطي هذه الخطوة",
         "messages": {
           "proposeSupervisorSuccess": "تم اقتراح المشرف بنجاح",
           "proposeSupervisorError": "حدث خطأ أثناء اقتراح المشرف",
@@ -531,6 +550,16 @@
         "shortTitle": "التقديم",
         "description": "تقديم المقترح للمراجعة من قبل رئيس القسم",
         "mustSelectedPoposal": "يرجى اختيار اقتراح أولاً",
+        "mustSubmit": "يجب تقديم المقترح لرئيس القسم أولاً",
+        "resubmit": "إعادة التقديم",
+        "switchProposal": "التبديل إلى مقترح آخر",
+        "deleteProposal": "حذف المقترح والمشروع",
+        "deleteConfirmTitle": "تأكيد الحذف",
+        "deleteConfirmMessage": "هل أنت متأكد من حذف هذا المقترح والمشروع المرتبط به؟ لا يمكن التراجع عن هذا الإجراء.",
+        "deleteConfirm": "حذف",
+        "deleteNotAvailable": "ميزة الحذف غير متاحة حالياً",
+        "rejectedMessage": "تم رفض المقترح من قبل رئيس القسم. يمكنك إعادة التقديم أو التبديل إلى مقترح آخر أو حذف المقترح.",
+        "cannotResubmit": "تم قبول المقترح من قبل رئيس القسم. لا يمكن إعادة التقديم.",
         "messages": {
           "submitProposalSuccess": "تم تقديم الفكرة لرئيس القسم بنجاح",
           "submitProposalError": "حدث خطأ أثناء تقديم الفكرة"
@@ -543,11 +572,12 @@
         "title": "المرحلة 6: مراجعة وموافقة/رفض رئيس القسم",
         "shortTitle": "القسم ",
         "description": "مراجعة وموافقة/رفض المقترح من قبل رئيس القسم",
+        "mustApprove": "يجب موافقة رئيس القسم أولاً",
         "status": {
           "approved": "تمت الموافقة على المقترح",
           "pendingApproval": "في انتظار موافقة رئيس القسم",
           "approvedDescription": " تمت موافقة رئيس القسم على الاقتراح",
-          "rejected": "تم رفض المقترح",
+          "rejected": "تم رفض المقترح من قبل رئيس القسم",
           "review": "قيد المراجعة",
           "reviewDescription": "الاقتراح قيد مراجعة رئيس القسم"
         },
@@ -557,6 +587,7 @@
         "title": "المرحلة 7: مراجعة وموافقة/رفض الإشراف",
         "shortTitle": "الموافقة",
         "description": "مراجعة وموافقة/رفض الإشراف من قبل المشرف المقترح",
+        "mustApprove": "يجب موافقة المشرف أولاً",
         "status": {
           "pendingApproval": " بانتظار موافقة المشرف",
           "okStart": "المشروع جاهز للبدء",
@@ -572,6 +603,7 @@
         "shortTitle": "البدء",
         "description": "بدء العمل على المشروع بعد الموافقة النهائية",
         "notFoundProject": "لم يتم إنشاء مشروع بعد",
+        "mustStart": "يجب بدء المشروع أولاً",
         "team": "الفريق:",
         "statusDesc": "الحالة: ",
         "status": {

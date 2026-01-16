@@ -27,6 +27,15 @@ import { useAuth } from '../../auth/useAuth'
 type TabType = 'review' | 'all' | 'team' | 'project' | 'reject' | 'requestChanges'
 
 export default function SupervisorProjectDetailsPage() {
+    const messagesSystem = {
+    command: {
+      changeProjectStatus: 'messagesSystem.projects.graduationProjects.command.ChangeProjectStatus.'
+    },
+    query: {
+      changeProjectStatus: 'messagesSystem.projects.graduationProjects.query.ChangeProjectStatus'
+    }
+  }
+
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
   const { t, dir } = useTranslation()
@@ -177,7 +186,15 @@ export default function SupervisorProjectDetailsPage() {
         queryClient.invalidateQueries(['supervisedProjects', staffId])
       },
       onError: (error: any) => {
-        toast.error(error?.response?.data?.message || t('discussions.approved.defendedError') || 'حدث خطأ أثناء تأكيد إتمام المناقشة')
+        const errSystem = `${messagesSystem.command.changeProjectStatus}${error?.response?.data?.error?.code}`
+                const translated = t(errSystem)
+                const errorMessage =
+                translated !== errSystem
+                ? translated
+                : error?.response?.data?.error?.message ||
+                    error?.response?.data?.message || 
+                    t('discussions.approved.defendedError') || 'حدث خطأ أثناء تأكيد إتمام المناقشة'
+        toast.error(errorMessage)
       }
     }
   )

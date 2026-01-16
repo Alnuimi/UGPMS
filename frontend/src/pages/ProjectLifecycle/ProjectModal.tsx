@@ -6,6 +6,7 @@ import { projectProposalsService } from '../../services/projectProposalsService'
 import { ProjectProposalDto } from '../../types/projectProposal'
 import { TeamDto } from '../../types/team'
 import { X } from 'lucide-react'
+import { useTranslation } from '../../i18n/useTranslation'
 
 interface ProjectModalProps {
   proposal: ProjectProposalDto | null
@@ -14,6 +15,16 @@ interface ProjectModalProps {
 }
 
 export default function ProjectModal({ proposal, team, onClose }: ProjectModalProps) {
+    const messagesSystem = {
+    command: {
+      createGraduationProject: 'messagesSystem.projects.graduationProjects.command.CreateGraduationProject.'
+    },
+    query: {
+      createGraduationProject: 'messagesSystem.projects.graduationProjects.query.CreateGraduationProject'
+    }
+  }
+
+  const { t } = useTranslation()
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
   const [teamId, setTeamId] = useState('')
@@ -49,7 +60,15 @@ export default function ProjectModal({ proposal, team, onClose }: ProjectModalPr
       onClose()
     },
     onError: (error: any) => {
-      const errorMessage = error?.response?.data?.message || error?.response?.data?.title || 'حدث خطأ أثناء إنشاء المشروع'
+      const errSystem = `${messagesSystem.command.createGraduationProject}${error?.response?.data?.error?.code}`
+                const translated = t(errSystem)
+                const errorMessage =
+                translated !== errSystem
+                ? translated
+                : error?.response?.data?.error?.message ||
+                    error?.response?.data?.message || 
+                    'حدث خطأ أثناء إنشاء المشروع'
+      // const errorMessage = error?.response?.data?.message || error?.response?.data?.title || 'حدث خطأ أثناء إنشاء المشروع'
       toast.error(errorMessage)
     },
   })

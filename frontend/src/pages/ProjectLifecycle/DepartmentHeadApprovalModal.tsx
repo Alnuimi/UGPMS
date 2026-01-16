@@ -140,7 +140,7 @@ export default function DepartmentHeadApprovalModal({ proposal, onClose }: Depar
           <div className="rounded-lg p-4 border" style={{ backgroundColor: 'rgba(167, 139, 250, 0.1)', borderColor: 'var(--color-accent)' }}>
             <p className="text-sm font-semibold mb-2" style={{ color: 'var(--color-accent)' }}>الاقتراح:</p>
             <p className="font-medium" style={{ color: 'var(--color-text)' }}>{proposal.title}</p>
-            <p className="text-sm mt-2" style={{ color: 'var(--color-muted)' }}>{proposal.description}</p>
+            <p className="text-sm mt-2 line-clamp-3" style={{ color: 'var(--color-muted)' }}>{proposal.description}</p>
           </div>
 
           {/* Team Information */}

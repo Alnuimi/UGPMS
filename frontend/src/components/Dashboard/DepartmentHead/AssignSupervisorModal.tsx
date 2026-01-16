@@ -4,7 +4,8 @@ import { GraduationProjectDto } from '../../../types/graduationProject'
 import { UniversityStaffDto } from '../../../types/universityStaff'
 import { graduationProjectsService } from '../../../services/graduationProjectsService'
 import { X, UserPlus, Search, AlertCircle } from 'lucide-react'
-
+import toast from 'react-hot-toast'
+import {useMutation} from 'react-query'
 interface AssignSupervisorModalProps {
     isOpen: boolean
     onClose: () => void
@@ -20,6 +21,15 @@ export const AssignSupervisorModal: React.FC<AssignSupervisorModalProps> = ({
     staff,
     onSuccess
 }) => {
+
+    const messagesSystem = {
+        command: {
+            proposeSupervisor: 'messagesSystem.projects.graduationProjects.command.ProposeSupervisor.'
+        },
+        query: {
+            proposeSupervisor: 'messagesSystem.projects.graduationProjects.query.ProposeSupervisor'
+        }
+    }
     const { t } = useTranslation()
     const [selectedStaffIds, setSelectedStaffIds] = useState<Record<string, string>>({})
     const [loading, setLoading] = useState<string | null>(null)
@@ -36,23 +46,71 @@ export const AssignSupervisorModal: React.FC<AssignSupervisorModalProps> = ({
         p.studentName?.toLowerCase().includes(searchTerm.toLowerCase())
     )
 
-    const handleAssign = async (projectId: string) => {
-        const staffId = selectedStaffIds[projectId]
-        if (!staffId) return
-
-        setLoading(projectId)
-        try {
-            await graduationProjectsService.proposeSupervisor(projectId, {
+    const assignMutation = useMutation(
+       ({projectId, staffId}: {projectId: string,staffId: string }) =>  graduationProjectsService.proposeSupervisor(projectId, {
                 projectId,
                 supervisorStaffId: staffId
-            })
-            // Remove the project from the list locally or refresh
-            onSuccess()
+            }),
+            {
+                onSuccess: ()=>{ 
+                    
+                    onSuccess()
+                    toast.success(t('projectLifecycle.step.proposeSupervisor.messages.proposeSupervisorSuccess'))
+                },
+                onError: (error: any) => {
+                    const errSystem = `${messagesSystem.command.proposeSupervisor}${error?.response?.data?.error?.code}`
+                    const translated = t(errSystem)
+                    const errorMessage =
+                    translated !== errSystem
+                    ? translated
+                    : error?.response?.data?.error?.message ||
+                        error?.response?.data?.message || 
+                       t('projectLifecycle.step.proposeSupervisor.messages.proposeSupervisorError')|| 'حدث خطأ اثناء اقتراح هذا المشرف'
+                    toast.error(errorMessage)
+                 },
+            }
+
+
+
+    )
+    // const handleAssign = async (projectId: string) => {
+    //     const staffId = selectedStaffIds[projectId]
+    //     if (!staffId) return
+
+    //     setLoading(projectId)
+    //     try {
+    //         await graduationProjectsService.proposeSupervisor(projectId, {
+    //             projectId,
+    //             supervisorStaffId: staffId
+    //         })
+    //         // Remove the project from the list locally or refresh
+    //         onSuccess()
+    //         // Clear selection
+    //         const newSelected = { ...selectedStaffIds }
+    //         delete newSelected[projectId]
+    //         setSelectedStaffIds(newSelected)
+    //     } catch (error) {
+            
+    //         console.error('Failed to assign supervisor', error)
+    //     } finally {
+    //         setLoading(null)
+    //     }
+    // }
+    
+    const handleAssign = async (projectId: string) => {
+         const staffId = selectedStaffIds[projectId]
+         if (!staffId) return
+        setLoading(projectId)
+               try {
+                await assignMutation.mutateAsync({projectId, staffId});
+          
+           
             // Clear selection
             const newSelected = { ...selectedStaffIds }
             delete newSelected[projectId]
             setSelectedStaffIds(newSelected)
         } catch (error) {
+            
             console.error('Failed to assign supervisor', error)
         } finally {
             setLoading(null)

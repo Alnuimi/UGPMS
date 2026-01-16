@@ -13,6 +13,14 @@ interface ProjectModalProps {
 }
 
 export default function ProjectModal({ project, onClose }: ProjectModalProps) {
+    const messagesSystem = {
+    command: {
+      createGraduationProject: 'messagesSystem.projects.graduationProjects.command.CreateGraduationProject.'
+    },
+    query: {
+      createGraduationProject: 'messagesSystem.projects.graduationProjects.query.CreateGraduationProject'
+    }
+  }
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
   const [studentId, setStudentId] = useState('')
@@ -40,7 +48,15 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
       onClose()
     },
     onError: (error: any) => {
-      toast.error(error?.response?.data?.message || t('admin.projectsPage.modal.createError'))
+      const errSystem = `${messagesSystem.command.createGraduationProject}${error?.response?.data?.error?.code}`
+                const translated = t(errSystem)
+                const errorMessage =
+                translated !== errSystem
+                ? translated
+                : error?.response?.data?.error?.message ||
+                    error?.response?.data?.message || 
+                    t('admin.projectsPage.modal.createError')
+      toast.error(errorMessage)
     },
   })
 

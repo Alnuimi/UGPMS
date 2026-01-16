@@ -6,6 +6,7 @@ import { universityStaffService } from '../../services/universityStaffService'
 import { GraduationProjectDto } from '../../types/graduationProject'
 import { UniversityStaffDto, ACADEMIC_RANKS } from '../../types/universityStaff'
 import { X, Search, UserCheck, Loader2 } from 'lucide-react'
+import { useTranslation } from '../../i18n/useTranslation'
 
 interface DepartmentHeadProposeSupervisorModalProps {
   project: GraduationProjectDto
@@ -18,6 +19,16 @@ export default function DepartmentHeadProposeSupervisorModal({
   teamDepartmentId,
   onClose 
 }: DepartmentHeadProposeSupervisorModalProps) {
+
+    const messagesSystem = {
+        command: {
+            proposeSupervisor: 'messagesSystem.projects.graduationProjects.command.ProposeSupervisor.'
+        },
+        query: {
+            proposeSupervisor: 'messagesSystem.projects.graduationProjects.query.ProposeSupervisor'
+        }
+    }
+  const { t } = useTranslation()
   const [searchTerm, setSearchTerm] = useState('')
   const [proposingStaffId, setProposingStaffId] = useState<string | null>(null)
   const queryClient = useQueryClient()
@@ -64,7 +75,15 @@ export default function DepartmentHeadProposeSupervisorModal({
         onClose()
       },
       onError: (error: any) => {
-        const errorMessage = error?.response?.data?.message || error?.response?.data?.title || 'حدث خطأ أثناء اقتراح المشرف'
+        const errSystem = `${messagesSystem.command.proposeSupervisor}${error?.response?.data?.error?.code}`
+                    const translated = t(errSystem)
+                    const errorMessage =
+                    translated !== errSystem
+                    ? translated
+                    : error?.response?.data?.error?.message ||
+                        error?.response?.data?.message || 
+                       t('projectLifecycle.step.proposeSupervisor.messages.proposeSupervisorError')|| 'حدث خطأ اثناء اقتراح هذا المشرف'
+        // const errorMessage = error?.response?.data?.message || error?.response?.data?.title || 'حدث خطأ أثناء اقتراح المشرف'
         toast.error(errorMessage)
         setProposingStaffId(null)
       },

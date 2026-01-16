@@ -445,6 +445,17 @@
         "startCreating": "Start by creating a new project proposal",
         "createFirstProposal": "Start by creating your first project proposal.",
         "searchPlaceholder": "Search proposals...",
+        "currentProposal": "Current Proposal",
+        "relatedProject": "Related Project",
+        "stepsSummary": "Steps Summary",
+        "switchProposal": "Switch to Another Proposal",
+        "status": "Status",
+        "descriptionLabel": "Description",
+        "filterByStatus": "Filter by Status",
+        "allStatuses": "All Statuses",
+        "showMore": "Show More",
+        "showLess": "Show Less",
+        "mustSelectProposal": "You must select a proposal first",
         "messages": {
           "createProposalSuccess": "General proposal created successfully",
           "createProposalError": "Error occurred while creating proposal",
@@ -457,9 +468,14 @@
         "description": "Create a team for the project",
         "projectInfo": "Team Setup",
         "members": "Members",
+        "unnamedTeam": "Unnamed Team",
+        "noTeamMessage": "No team currently...",
         "messages": {
           "errorNotFinshedPart1": "You must complete the team first. The team needs ",
           "errorNotFinshedPart2": " more member(s)",
+          "noTeam": "No team",
+          "noLeader": "A team leader must be assigned first",
+          "incomplete": "Incomplete",
           "enterTeamCode": "Please enter team code to join",
           "findingTeamSuccess": "Team found successfully",
           "linkinvitatIsRong": "Invitation link is invalid",
@@ -491,6 +507,8 @@
           "choose": "Confirm",
         "typeGeneral": "General",
         "typeTeamSpecific": "Team Specific",
+        "mustConfirm": "You must confirm the proposal selection first",
+        "projectNotCreated": "Project has not been created yet",
         "messages": {
           "chooseProposalSuccess": "Proposal confirmed and project created successfully",
           "chooseProposalError": "Error occurred while confirming proposal"
@@ -501,6 +519,7 @@
         "shortTitle": "Propose Supervisor",
         "description": "Propose a supervisor for the project",
         "searchPlaceholder": "Search for a staff member (name, department, rank, number)...",
+        "mustProposeOrSkip": "You must choose a supervisor or skip this step",
         "messages": {
           "proposeSupervisorSuccess": "Supervisor proposed successfully",
           "proposeSupervisorError": "Error occurred while proposing supervisor",
@@ -531,6 +550,16 @@
         "shortTitle": "Submit Proposal",
         "description": "Submit the proposal for department head approval",
         "mustSelectedPoposal": "Please select a proposal first",
+        "mustSubmit": "You must submit the proposal to the department head first",
+        "resubmit": "Resubmit",
+        "switchProposal": "Switch to Another Proposal",
+        "deleteProposal": "Delete Proposal and Project",
+        "deleteConfirmTitle": "Confirm Deletion",
+        "deleteConfirmMessage": "Are you sure you want to delete this proposal and its associated project? This action cannot be undone.",
+        "deleteConfirm": "Delete",
+        "deleteNotAvailable": "Delete feature is not currently available",
+        "rejectedMessage": "The proposal has been rejected by the department head. You can resubmit, switch to another proposal, or delete the proposal.",
+        "cannotResubmit": "The proposal has been approved by the department head. Resubmission is not allowed.",
         "messages": {
           "submitProposalSuccess": "Proposal submitted to department head successfully",
           "submitProposalError": "Error occurred while submitting proposal"
@@ -543,6 +572,7 @@
         "title": "Stage 6: Department Head Approval",
         "shortTitle": "Dept. Head Approval",
         "description": "Department head reviews and approves/rejects the proposal",
+        "mustApprove": "Department head approval must be obtained first",
         "status": {
           "approved": "Proposal Approved",
           "pendingApproval": "Pending Approval",
@@ -557,6 +587,7 @@
         "title": "Stage 7: Supervisor Approval",
         "shortTitle": "Supervisor Approval",
         "description": "Supervisor reviews and approves/rejects the supervision",
+        "mustApprove": "Supervisor approval must be obtained first",
         "status": {
           "pendingApproval": "Pending Approval",
           "approved": "Supervisor Approved",
@@ -572,6 +603,7 @@
         "shortTitle": "Start",
         "description": "Start working on the project after final approval",
         "notFoundProject": "No project created yet. Please complete previous steps first.",
+        "mustStart": "You must start the project first",
         "team": "The Team:",
         "statusDesc": "The Satatus: ",
         "status": {

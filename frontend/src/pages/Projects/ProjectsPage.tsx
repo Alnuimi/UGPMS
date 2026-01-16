@@ -18,6 +18,16 @@ import PrintLayout from '../../components/PrintLayout'
 type ProjectTab = 'active' | 'archived'
 
 export default function ProjectsPage() {
+  const messagesSystem = {
+    command: {
+      changeProjectStatus: 'messagesSystem.projects.graduationProjects.command.ChangeProjectStatus.',
+      deleteGraduationProject: 'messagesSystem.projects.graduationProjects.command.DeleteGraduationProject.'
+
+    },
+    query: {
+      changeProjectStatus: 'messagesSystem.projects.graduationProjects.query.ChangeProjectStatus'
+    }
+  }
   const { t } = useTranslation()
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [selectedProject, setSelectedProject] = useState<GraduationProjectDto | null>(null)
@@ -137,7 +147,15 @@ useEffect(() => {
         queryClient.invalidateQueries(['myProjects', user?.userType, staffDept?.departmentId, pageNumber, pageSize, debouncedSearch, selectedDepartmentId])
       },
       onError: (error: any) => {
-        toast.error(error?.response?.data?.message || t('discussions.approved.defendedError') || 'حدث خطأ أثناء تأكيد إتمام المناقشة')
+        const errSystem = `${messagesSystem.command.changeProjectStatus}${error?.response?.data?.error?.code}`
+                const translated = t(errSystem)
+                const errorMessage =
+                translated !== errSystem
+                ? translated
+                : error?.response?.data?.error?.message ||
+                    error?.response?.data?.message || 
+                    t('discussions.approved.defendedError') || 'حدث خطأ أثناء تأكيد إتمام المناقشة'
+        toast.error(errorMessage)
       }
     }
   )
@@ -148,7 +166,15 @@ useEffect(() => {
       toast.success('تم حذف المشروع بنجاح')
     },
     onError: (error: any) => {
-      toast.error(error?.response?.data?.message || 'حدث خطأ أثناء حذف المشروع')
+      const errSystem = `${messagesSystem.command.deleteGraduationProject}${error?.response?.data?.error?.code}`
+                const translated = t(errSystem)
+                const errorMessage =
+                translated !== errSystem
+                ? translated
+                : error?.response?.data?.error?.message ||
+                    error?.response?.data?.message || 
+                    'حدث خطأ أثناء حذف المشروع'
+      toast.error(errSystem)
     },
   })
 
@@ -162,7 +188,15 @@ useEffect(() => {
         setNewStatus('')
       },
       onError: (error: any) => {
-        toast.error(error?.response?.data?.message || 'حدث خطأ أثناء تحديث حالة المشروع')
+        const errSystem = `${messagesSystem.command.changeProjectStatus}${error?.response?.data?.error?.code}`
+                const translated = t(errSystem)
+                const errorMessage =
+                translated !== errSystem
+                ? translated
+                : error?.response?.data?.error?.message ||
+                    error?.response?.data?.message || 
+                    'لم يتم تحديث حالة المشروع'
+        toast.error(errorMessage)
       },
     }
   )

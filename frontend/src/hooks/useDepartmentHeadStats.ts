@@ -149,6 +149,6 @@ export const useDepartmentHeadStats = () => {
         staff,
         students,
         isLoading,
-        refetchProjects: () => queryClient.invalidateQueries('allProjects')
+        refetchProjects: () => queryClient.invalidateQueries('myProjects')
     }
 }

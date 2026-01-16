@@ -13,6 +13,9 @@ import toast from 'react-hot-toast'
 type DiscussionTab = 'pending' | 'scheduled'
 
 export default function PendingDiscussionsPage() {
+  const messagesSystemCommand = 'messagesSystem.projects.graduationProjects.command.ChangeProjectStatus.'
+  const messagesSystemQuery = 'messagesSystem.projects.graduationProjects.query.ChangeProjectStatus'
+
   const { t, dir } = useTranslation()
   const isRTL = dir === 'rtl'
   const staffId = getStaffIdFromToken()
@@ -68,7 +71,16 @@ export default function PendingDiscussionsPage() {
         queryClient.invalidateQueries(['scheduledProjects', staffDept?.departmentId])
       },
       onError: (error: any) => {
-        toast.error(error?.response?.data?.message || t('discussions.approved.defendedError') || 'حدث خطأ أثناء تأكيد إتمام المناقشة')
+        const errSystem = `${messagesSystemCommand}${error?.response?.data?.error?.code}`
+                const translated = t(errSystem)
+                const errorMessage =
+                translated !== errSystem
+                ? translated
+                : error?.response?.data?.error?.message ||
+                    error?.response?.data?.message || 
+                    t('discussions.approved.defendedError') || 'حدث خطأ أثناء تأكيد إتمام المناقشة'
+
+        toast.error(errorMessage)
       }
     }
   )

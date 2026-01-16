@@ -1,4 +1,5 @@
 ﻿using MediatR;
+using Microsoft.Extensions.Logging;
 using Sila.Domain.Common;
 using Sila.Domain.Projects.Repositories;
 using Sila.Domain.SharedKernel;
@@ -9,17 +10,20 @@ internal sealed class LockTeamCommandHandler : IRequestHandler<LockTeamCommand, 
 {
     private readonly ITeamRepository _teamRepository;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly ILogger<LockTeamCommandHandler> _logger;
 
     public LockTeamCommandHandler(
         ITeamRepository teamRepository,
-        IUnitOfWork unitOfWork)
+        IUnitOfWork unitOfWork,
+        ILogger<LockTeamCommandHandler> logger)
     {
         _teamRepository = teamRepository;
         _unitOfWork = unitOfWork;
+        _logger = logger;
     }
     public async Task<Result<Unit>> Handle(LockTeamCommand request, CancellationToken cancellationToken)
     {
-        var team = await _teamRepository.GetByIdAsync(request.TeamId, cancellationToken);
+        var team = await _teamRepository.GetByIdWithDetailsAsync(request.TeamId, cancellationToken);
         if (team == null)
         {
             return Result.Failure<Unit>(Error.NotFound(
@@ -47,8 +51,22 @@ internal sealed class LockTeamCommandHandler : IRequestHandler<LockTeamCommand, 
                 "Team members it's not less then maxMember."
             ));
         }
-        
+
+       
         team.LockTeam(request.MaxMember);
+        if (request.MaxMember == 1)
+        {
+            var previousLeaderId = team.LeaderId;
+            var newLeaderId = team.CreatorId;
+            _logger.LogWarning($"Team {newLeaderId} has no leader assigned to it.");
+            team.AssignLeader(newLeaderId.Value);
+            foreach (var member in team.Members.Where(m => 
+                         (previousLeaderId.HasValue && m.StudentId == previousLeaderId.Value) || 
+                         m.StudentId == newLeaderId.Value))
+            {
+                _teamRepository.UpdateMember(member);
+            }
+        }
         await _unitOfWork.SaveChangesAsync(cancellationToken);
         
         return Result.Success(Unit.Value);

@@ -22,6 +22,8 @@ export default function ChangeDiscussionModal({
     onClose,
     onSuccess
 }: ChangeDiscussionModalProps) {
+    const messagesSystemCommand = 'messagesSystem.projects.graduationProjects.command.ChangeDiscussion.'
+    const messagesSystemQuery = 'messagesSystem.projects.graduationProjects.query.ChangeDiscussion'
     const { t } = useTranslation()
     const queryClient = useQueryClient()
 
@@ -108,10 +110,18 @@ export default function ChangeDiscussionModal({
                 onClose()
             },
             onError: (error: any) => {
-                const errorMessage = error?.response?.data?.error?.message ||
-                    error?.response?.data?.message ||
-                    t('discussions.change.error') ||
+                const errSystem = `${messagesSystemCommand}${error?.response?.data?.error?.code}`
+                const translated = t(errSystem)
+                const errorMessage =
+                translated !== errSystem
+                ? translated
+                : error?.response?.data?.error?.message ||
+                    error?.response?.data?.message ||  t('discussions.change.error') ||
                     'حدث خطأ أثناء تغيير موعد المناقشة'
+                // const errorMessage = error?.response?.data?.error?.message ||
+                //     error?.response?.data?.message ||
+                //     t('discussions.change.error') ||
+                //     'حدث خطأ أثناء تغيير موعد المناقشة'
                 toast.error(errorMessage)
             }
         }

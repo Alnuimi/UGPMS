@@ -16,6 +16,9 @@ interface SupervisorApprovalModalProps {
 }
 
 export default function SupervisorApprovalModal({ project, onClose }: SupervisorApprovalModalProps) {
+  const messagesSystemCommand = 'messagesSystem.projects.graduationProjects.command.ApproveSupervision.'
+  const messagesSystemQuery = 'messagesSystem.projects.graduationProjects.query.ApproveSupervision'
+
   const [action, setAction] = useState<'approve' | 'reject' | null>(null)
   const [reason, setReason] = useState('')
   const queryClient = useQueryClient()
@@ -74,7 +77,14 @@ export default function SupervisorApprovalModal({ project, onClose }: Supervisor
         onClose()
       },
       onError: (error: any) => {
-        const errorMessage = error?.response?.data?.message || error?.response?.data?.title || t('supervisorApproval.approveError')
+        const errSystem = `${messagesSystemCommand}${error?.response?.data?.error?.code}`
+        const translated = t(errSystem)
+        const errorMessage =
+        translated !== errSystem
+          ? translated
+          : error?.response?.data?.error?.message ||
+            error?.response?.data?.message || t('supervisorApproval.approveError')
+        // const errorMessage = error?.response?.data?.message || error?.response?.data?.title || t('supervisorApproval.approveError')
         toast.error(errorMessage)
       },
     }

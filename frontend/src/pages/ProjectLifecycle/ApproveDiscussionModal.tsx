@@ -14,6 +14,10 @@ interface ApproveDiscussionModalProps {
 }
 
 export default function ApproveDiscussionModal({ discussion, onClose, onSuccess }: ApproveDiscussionModalProps) {
+
+  const messagesSystemCommand = 'messagesSystem.projects.graduationProjects.command.ApproveDiscussion.'
+  const messagesSystemQuery = 'messagesSystem.projects.graduationProjects.query.ApproveDiscussion'
+
   const queryClient = useQueryClient()
   const { t } = useTranslation()
   const staffId = getStaffIdFromToken()
@@ -61,10 +65,19 @@ export default function ApproveDiscussionModal({ discussion, onClose, onSuccess 
         onClose()
       },
       onError: (error: any) => {
-        const errorMessage = error?.response?.data?.error?.message || 
-                           error?.response?.data?.message || 
-                           t('discussions.approve.error') || 
+        const errSystem = `${messagesSystemCommand}${error?.response?.data?.error?.code}`
+        const translated = t(errSystem)
+        const errorMessage =
+        translated !== errSystem
+          ? translated
+          : error?.response?.data?.error?.message ||
+            error?.response?.data?.message ||
+             t('discussions.approve.error') || 
                            'حدث خطأ أثناء اعتماد موعد المناقشة'
+        // const errorMessage = error?.response?.data?.error?.message || 
+        //                    error?.response?.data?.message || 
+        //                    t('discussions.approve.error') || 
+        //                    'حدث خطأ أثناء اعتماد موعد المناقشة'
         toast.error(errorMessage)
       },
     }
