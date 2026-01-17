@@ -44,7 +44,7 @@ export default function DepartmentModal({ department, onClose }: DepartmentModal
         toast.error(t('departments.messages.create.notAuthorized'))
         return
       }
-      toast.error(error?.response?.data?.message || t('departments.messages.create.success'))
+      toast.error(error?.response?.data?.error?.message || error?.response?.data?.message || t('departments.messages.create.success'))
     },
   })
 
@@ -62,7 +62,7 @@ export default function DepartmentModal({ department, onClose }: DepartmentModal
           toast.error(t('departments.messages.edit.notAuthorized'))
           return
         }
-        toast.error(error?.response?.data?.message ||  t('departments.messages.edit.error'))
+        toast.error(error?.response?.data?.error?.message || error?.response?.data?.message ||  t('departments.messages.edit.error'))
       },
     }
   )

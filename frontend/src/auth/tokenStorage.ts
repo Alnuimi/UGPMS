@@ -1,3 +1,5 @@
+import { isJWTExpired } from '../utils/jwtUtils'
+
 const ACCESS_TOKEN_KEY = 'sila_access_token'
 const REFRESH_TOKEN_KEY = 'sila_refresh_token'
 const TOKEN_EXPIRY_KEY = 'sila_token_expiry'
@@ -28,14 +30,23 @@ export const tokenStorage = {
   },
 
   isTokenExpired: (): boolean => {
+    const token = tokenStorage.getAccessToken()
+    if (!token) return true
+    
+    // First check JWT exp claim (source of truth)
+    if (isJWTExpired(token)) {
+      return true
+    }
+    
+    // Also check stored expiry as fallback
     const expiry = localStorage.getItem(TOKEN_EXPIRY_KEY)
-    if (!expiry) return true
+    if (!expiry) return false // If JWT is valid but no stored expiry, trust JWT
     
     try {
       const expiryDate = new Date(expiry)
       return expiryDate < new Date()
     } catch {
-      return true
+      return false // If stored expiry is invalid but JWT is valid, trust JWT
     }
   },
 

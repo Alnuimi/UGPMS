@@ -1,5 +1,6 @@
 ﻿using MediatR;
 using Microsoft.Extensions.Logging;
+using Sila.Application.Common.Clock;
 using Sila.Application.Common.Interfaces;
 using Sila.Application.Features.Identity.Auth.ApplicationEvents;
 using Sila.Domain.Common;
@@ -13,17 +14,20 @@ internal sealed class VerificationCodeRequestCommandHandler : IRequestHandler<Ve
     private readonly IApplicationEventService _eventService;
     private readonly IUserRepository _userRepository;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly IDateTimeProvider _dateTimeProvider;
     private readonly ILogger<VerificationCodeRequestCommandHandler> _logger;
 
     public VerificationCodeRequestCommandHandler(
         IApplicationEventService eventService,
         IUserRepository userRepository,
         IUnitOfWork unitOfWork,
+        IDateTimeProvider dateTimeProvider,
         ILogger<VerificationCodeRequestCommandHandler> logger)
     {
         _eventService = eventService;
         _userRepository = userRepository;
         _unitOfWork = unitOfWork;
+        _dateTimeProvider = dateTimeProvider;
         _logger = logger;
     }
     public async Task<Result> Handle(VerificationCodeRequestCommand request, CancellationToken cancellationToken)
@@ -47,7 +51,7 @@ internal sealed class VerificationCodeRequestCommandHandler : IRequestHandler<Ve
                 "The provided code/email  is incorrect."
             ));
         }
-        _eventService.Publish(new VerificationCodeRequestedEvent(user.Id, request.Email));
+        _eventService.Publish(new VerificationCodeRequestedEvent(user.Id, request.Email, _dateTimeProvider.UtcNowOffSet));
         await _unitOfWork.SaveChangesAsync(cancellationToken);
         return Result.Success();
     }

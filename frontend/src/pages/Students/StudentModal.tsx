@@ -43,7 +43,7 @@ export default function StudentModal({ student, onClose }: StudentModalProps) {
       onClose()
     },
     onError: (error: any) => {
-      toast.error(error?.response?.data?.message || 'حدث خطأ أثناء إنشاء الطالب')
+      toast.error(error?.response?.data?.error?.message || error?.response?.data?.message || 'حدث خطأ أثناء إنشاء الطالب')
     },
   })
 
@@ -57,7 +57,7 @@ export default function StudentModal({ student, onClose }: StudentModalProps) {
         onClose()
       },
       onError: (error: any) => {
-        toast.error(error?.response?.data?.message || 'حدث خطأ أثناء تحديث الطالب')
+        toast.error(error?.response?.data?.error?.message ||  error?.response?.data?.message || 'حدث خطأ أثناء تحديث الطالب')
       },
     }
   )

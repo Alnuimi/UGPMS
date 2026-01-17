@@ -67,7 +67,9 @@ internal sealed class GetPagedUniversityStaffsQueryHandler
             DepartmentId = s.DepartmentId,
             DepartmentName = departmentNames.TryGetValue(s.DepartmentId, out var departmentName) ? departmentName : null,
             CreatedAt = s.CreatedAt,
-            UpdatedAt = s.UpdatedAt
+            UpdatedAt = s.UpdatedAt,
+            IsHead = s.IsHead
+            
         };
         }).ToList();
 

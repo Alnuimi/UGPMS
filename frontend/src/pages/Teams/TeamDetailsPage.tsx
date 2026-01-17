@@ -19,6 +19,15 @@ import ConfirmModal from '../../components/ConfirmModal'
 import { useTranslation } from '../../i18n/useTranslation'
 
 export default function TeamDetailsPage() {
+    const messagesSystem = {
+    command: {
+      acceptInvitation: 'messagesSystem.projects.Teams.command.AcceptInvitation.',
+      approveJoinRequest: 'messagesSystem.projects.Teams.command.ApproveJoinRequest.'
+    },
+    query: {
+      acceptInvitation: 'messagesSystem.projects.Teams.query.AcceptInvitation'
+    }
+  }
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
   const { user, isAuthenticated } = useAuth()
@@ -168,7 +177,14 @@ export default function TeamDetailsPage() {
         queryClient.invalidateQueries('myTeams')
       },
       onError: (error: any) => {
-        toast.error(error?.response?.data?.message || t('teamsPage.requestApproveError'))
+         const errSystem = `${messagesSystem.command.approveJoinRequest}${error?.response?.data?.error?.code}`
+                const translated = t(errSystem)
+                const errorMessage =
+                translated !== errSystem
+                ? translated
+                : error?.response?.data?.error?.message ||
+                    error?.response?.data?.message ||  t('teamsPage.requestApproveError')
+        toast.error(errorMessage)
       }
     }
   )
@@ -187,7 +203,7 @@ export default function TeamDetailsPage() {
         queryClient.invalidateQueries(['team', id])
       },
       onError: (error: any) => {
-        toast.error(error?.response?.data?.message || t('teamsPage.requestRejectError'))
+        toast.error(error?.response?.data?.error?.message || error?.response?.data?.message || t('teamsPage.requestRejectError'))
       }
     }
   )
@@ -204,7 +220,7 @@ export default function TeamDetailsPage() {
         navigate('/teams')
       },
       onError: (error: any) => {
-        toast.error(error?.response?.data?.message || t('teamsPage.leaveError'))
+        toast.error(error?.response?.data?.error?.message ||  error?.response?.data?.message || t('teamsPage.leaveError'))
       }
     }
   )
@@ -221,7 +237,7 @@ export default function TeamDetailsPage() {
         navigate('/teams')
       },
       onError: (error: any) => {
-        toast.error(error?.response?.data?.message || t('teamsPage.lockError'))
+        toast.error(error?.response?.data?.error?.message ||  error?.response?.data?.message || t('teamsPage.lockError'))
       }
     }
   )
@@ -239,7 +255,7 @@ export default function TeamDetailsPage() {
         queryClient.invalidateQueries('myTeams')
       },
       onError: (error: any) => {
-        toast.error(error?.response?.data?.message || t('teamsPage.removeMemberError'))
+        toast.error(error?.response?.data?.error?.message || error?.response?.data?.message || t('teamsPage.removeMemberError'))
       }
     }
   )
@@ -258,7 +274,7 @@ export default function TeamDetailsPage() {
         setShowAssignLeaderModal(false)
       },
       onError: (error: any) => {
-        toast.error(error?.response?.data?.message || t('teamsPage.assignLeaderError'))
+        toast.error(error?.response?.data?.error?.message || error?.response?.data?.message || t('teamsPage.assignLeaderError'))
       }
     }
   )
@@ -325,7 +341,14 @@ export default function TeamDetailsPage() {
         // سيتم إعادة توجيه تلقائياً لأن hasPendingInvitation سيصبح false
       },
       onError: (error: any) => {
-        toast.error(error?.response?.data?.message || t('teamsPage.acceptError'))
+        const errSystem = `${messagesSystem.command.acceptInvitation}${error?.response?.data?.error?.code}`
+                const translated = t(errSystem)
+                const errorMessage =
+                translated !== errSystem
+                ? translated
+                : error?.response?.data?.error?.message ||
+                    error?.response?.data?.message || t('teamsPage.acceptError')
+        toast.error(errorMessage)
       }
     }
   )
@@ -340,7 +363,7 @@ export default function TeamDetailsPage() {
         navigate('/teams')
       },
       onError: (error: any) => {
-        toast.error(error?.response?.data?.message || t('teamsPage.rejectError'))
+        toast.error(error?.response?.data?.error?.message || error?.response?.data?.message || t('teamsPage.rejectError'))
       }
     }
   )

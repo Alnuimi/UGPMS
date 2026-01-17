@@ -38,7 +38,7 @@ export default function CollegeModal({ college, onClose }: CollegeModalProps) {
         toast.error(t('colleges.messages.create.notAuthorized'))
         return
       }
-      toast.error(error?.response?.data?.message || t('colleges.messages.create.error'))
+      toast.error(error?.response?.data?.error?.message || error?.response?.data?.message || t('colleges.messages.create.error'))
     },
   })
 
@@ -56,7 +56,7 @@ export default function CollegeModal({ college, onClose }: CollegeModalProps) {
           toast.error(t('colleges.messages.edit.notAuthorized'))
           return
         }
-        toast.error(error?.response?.data?.message || t('colleges.messages.edit.error'))
+        toast.error(error?.response?.data?.error?.message || error?.response?.data?.message || t('colleges.messages.edit.error'))
       },
     }
   )

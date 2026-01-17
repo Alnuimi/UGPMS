@@ -70,7 +70,7 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
         onClose()
       },
       onError: (error: any) => {
-        toast.error(error?.response?.data?.message || t('admin.projectsPage.modal.updateError'))
+        toast.error(error?.response?.data?.error?.message || error?.response?.data?.message || t('admin.projectsPage.modal.updateError'))
       },
     }
   )

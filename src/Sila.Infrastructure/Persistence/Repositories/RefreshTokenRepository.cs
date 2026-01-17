@@ -37,7 +37,7 @@ internal sealed class RefreshTokenRepository : IRefreshTokenRepository
     public async Task<IEnumerable<RefreshToken>> GetActiveByUserIdAsync(Guid userId, CancellationToken cancellationToken = default)
     {
         return await _context.RefreshTokens
-            .Where(rt => rt.UserId == userId && !rt.IsRevoked && rt.ExpiryDate > DateTime.UtcNow)
+            .Where(rt => rt.UserId == userId && !rt.IsRevoked && rt.ExpiryDate > DateTimeOffset.UtcNow)
             .OrderByDescending(rt => rt.CreatedAt)
             .ToListAsync(cancellationToken);
     }
@@ -65,7 +65,7 @@ internal sealed class RefreshTokenRepository : IRefreshTokenRepository
     public async Task DeleteExpiredTokensAsync(CancellationToken cancellationToken = default)
     {
         var expiredTokens = await _context.RefreshTokens
-            .Where(rt => rt.ExpiryDate < DateTime.UtcNow)
+            .Where(rt => rt.ExpiryDate < DateTimeOffset.UtcNow)
             .ToListAsync(cancellationToken);
 
         _context.RefreshTokens.RemoveRange(expiredTokens);
@@ -74,7 +74,7 @@ internal sealed class RefreshTokenRepository : IRefreshTokenRepository
     public async Task<int> GetActiveUsersCountAsync(CancellationToken cancellationToken = default)
     {
         return await _context.RefreshTokens
-            .Where(rt => !rt.IsRevoked && rt.ExpiryDate > DateTime.UtcNow)
+            .Where(rt => !rt.IsRevoked && rt.ExpiryDate > DateTimeOffset.UtcNow)
             .Select(rt => rt.UserId)
             .Distinct()
             .CountAsync(cancellationToken);

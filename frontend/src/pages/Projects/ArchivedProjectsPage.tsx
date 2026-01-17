@@ -94,7 +94,7 @@ export default function ArchivedProjectsPage() {
       enabled: !!departmentIdForQuery,
       onError: (error: any) => {
         toast.error(
-          error?.response?.data?.message ||
+          error?.response?.data?.error?.message || error?.response?.data?.message ||
           'حدث خطأ أثناء تحميل المشاريع المؤرشفة'
         )
       },

@@ -21,6 +21,14 @@ export default function ApproveIncreaseRequestModal({
   onClose,
   onSuccess
 }: ApproveIncreaseRequestModalProps) {
+       const messagesSystem = {
+    command: {
+      ApproveTeamIncreaseRequest: 'messagesSystem.projects.Teams.command.ApproveTeamIncreaseRequest.'
+    },
+    query: {
+      ApproveTeamIncreaseRequest: 'messagesSystem.projects.Teams.query.ApproveTeamIncreaseRequest.'
+    }
+  }
   const { t } = useTranslation()
   const [finalCapacity, setFinalCapacity] = useState(request.requestedCapacity)
   const queryClient = useQueryClient()
@@ -38,7 +46,15 @@ export default function ApproveIncreaseRequestModal({
         onClose()
       },
       onError: (error: any) => {
-        toast.error(error?.response?.data?.error?.message || error?.response?.data?.message || t('teamSettingsPage.requests.messages.approveError') || 'حدث خطأ أثناء الموافقة على الطلب')
+        const errSystem = `${messagesSystem.command.ApproveTeamIncreaseRequest}${error?.response?.data?.error?.code}`
+                const translated = t(errSystem)
+                const errorMessage =
+                translated !== errSystem
+                ? translated
+                : error?.response?.data?.error?.message ||
+                    error?.response?.data?.message ||
+                     t('teamSettingsPage.requests.messages.approveError') || 'حدث خطأ أثناء الموافقة على الطلب'
+        toast.error(errorMessage)
       },
     }
   )

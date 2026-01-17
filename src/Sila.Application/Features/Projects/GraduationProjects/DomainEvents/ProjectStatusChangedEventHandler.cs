@@ -108,6 +108,7 @@ internal sealed class ProjectStatusChangedEventHandler
 
             // Create notification
             var notificationEntity = Notification.Create(
+                
                 studentUser.Id,
                 UserType.Student,
                 title,

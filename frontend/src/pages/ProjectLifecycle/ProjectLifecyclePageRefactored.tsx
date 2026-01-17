@@ -295,7 +295,15 @@ export default function ProjectLifecyclePage() {
 
     // المرحلة الثالثة (selectProposal) - يجب تأكيد المقترح (تحويله لمشروع)
     if (step === 'proposeSupervisor') {
-      if (!selectedProposal || selectedProposal.status !== 'Selected') {
+      if (!selectedProposal || selectedProposal?.status !== 'Selected' && selectedProposal?.status !== 'Approved'
+        && selectedProposal?.status !== 'DepartmentHeadApproved'
+        && selectedProposal?.status !== 'Rejected'
+        && selectedProposal?.status !== 'Archived'
+        && selectedProposal?.status !== 'Active'
+        && selectedProposal?.status !== 'Selected'
+        && selectedProposal?.status !== 'UnderReview'
+        && selectedProposal?.status !== 'Submitted'
+      ) {
         return { canProceed: false, reason: t('projectLifecycle.step.selectProposal.mustConfirm') }
       }
       if (!selectedProject) {
@@ -307,7 +315,13 @@ export default function ProjectLifecyclePage() {
     // المرحلة الرابعة (proposeSupervisor) - يجب اختيار مشرف أو تخطي
     if (step === 'submitProposal') {
       const hasSupervisor = selectedProject?.supervisors && selectedProject.supervisors.length > 0
-      if (!hasSupervisor && !supervisorProposalSkipped) {
+      if (!hasSupervisor && !supervisorProposalSkipped && selectedProposal?.status !== 'Approved'
+        && selectedProposal?.status !== 'DepartmentHeadApproved'
+        && selectedProposal?.status !== 'Rejected'
+        && selectedProposal?.status !== 'Archived'
+        && selectedProposal?.status !== 'Active'
+        && selectedProposal?.status !== 'Selected'
+      ) {
         return { canProceed: false, reason: t('projectLifecycle.step.proposeSupervisor.mustProposeOrSkip') }
       }
       return { canProceed: true }
@@ -315,7 +329,15 @@ export default function ProjectLifecyclePage() {
 
     // المرحلة الخامسة (submitProposal) - يجب تقديم المقترح
     if (step === 'departmentHeadApproval') {
-      if (!selectedProposal || (selectedProposal.status !== 'Submitted' && selectedProposal.status !== 'UnderReview')) {
+      console.log(selectedProposal?.status)
+      console.log(selectedProposal)
+      if (!selectedProposal || (selectedProposal.status !== 'Submitted' && selectedProposal.status !== 'UnderReview'
+         && selectedProposal.status !== 'DepartmentHeadApproved' && selectedProposal.status !== 'Approved' 
+         && selectedProposal.status !== 'Rejected'
+         && selectedProposal.status !== 'Archived'
+         && selectedProposal.status !== 'Active'
+         && selectedProposal.status !== 'Selected'
+        )) {
         return { canProceed: false, reason: t('projectLifecycle.step.submitProposal.mustSubmit') }
       }
       return { canProceed: true }
@@ -331,7 +353,17 @@ export default function ProjectLifecyclePage() {
 
     // المرحلة السابعة (supervisorApproval) - يجب موافقة المشرف
     if (step === 'startProject') {
-      if (!selectedProposal || selectedProposal.status !== 'Approved') {
+      console.log(selectedProposal?.status)
+      console.log(selectedProposal)
+      if (!selectedProposal || selectedProposal.status !== 'Approved' && selectedProposal.status !== 'DepartmentHeadApproved'
+        && selectedProposal.status !== 'Rejected'
+        && selectedProposal.status !== 'Archived'
+        && selectedProposal.status !== 'Active'
+        && selectedProposal.status !== 'Selected'
+        && selectedProposal.status !== 'UnderReview'
+        && selectedProposal.status !== 'Submitted'
+        && selectedProposal.status !== 'Assigned'
+      ) {
         return { canProceed: false, reason: t('projectLifecycle.step.supervisorApproval.mustApprove') }
       }
       return { canProceed: true }
@@ -339,7 +371,13 @@ export default function ProjectLifecyclePage() {
 
     // المرحلة الثامنة (startProject) - يجب بدء المشروع
     if (step === 'deliverables') {
-      if (!selectedProject || selectedProject.status !== 'InProgress') {
+      if (!selectedProject || selectedProject.status !== 'InProgress' && selectedProject.status !== 'Defended'
+        && selectedProject.status !== 'ScheduledForDiscussion'
+        && selectedProject.status !== 'Completed'
+        && selectedProject.status !== 'Archived'
+        && selectedProject.status !== 'Active'
+        && selectedProject.status !== 'Assigned'
+      ) {
         return { canProceed: false, reason: t('projectLifecycle.step.startProject.mustStart') }
       }
       return { canProceed: true }
@@ -355,7 +393,7 @@ export default function ProjectLifecyclePage() {
   const needsProposals = activeStep === 'proposal' || activeStep === 'selectProposal' || !!selectedTeam || !!activeProposalId
   const { data: proposals } = useQuery('proposals', projectProposalsService.getAll, {
     enabled: needsProposals,
-    refetchInterval: 30000, // ✅ تحديث كل 30 ثانية
+    // refetchInterval: 30000, // ✅ تحديث كل 30 ثانية
     onError: (error: any) => {
       console.error('Error fetching proposals:', error)
     }
@@ -445,6 +483,23 @@ console.log(projects)
       setSelectedTeam(myTeams[0])
     }
   }, [myTeams, selectedTeam, availableProjects])
+
+  // ✅ تحديث selectedTeam من myTeams عند تغيير بيانات الفريق (مثل تعيين القائد)
+  React.useEffect(() => {
+    if (myTeams && selectedTeam) {
+      const updatedTeam = myTeams.find(t => t.id === selectedTeam.id)
+      if (updatedTeam) {
+        // تحديث فقط إذا تغيرت البيانات الفعلية (مثل leaderId أو currentMemberCount)
+        const leaderChanged = updatedTeam.leaderId !== selectedTeam.leaderId
+        const memberCountChanged = updatedTeam.currentMemberCount !== selectedTeam.currentMemberCount
+        const teamChanged = JSON.stringify(updatedTeam) !== JSON.stringify(selectedTeam)
+        
+        if (leaderChanged || memberCountChanged || teamChanged) {
+          setSelectedTeam(updatedTeam)
+        }
+      }
+    }
+  }, [myTeams, selectedTeam])
 
   // Get deliverables for selected project
   const { data: deliverables } = useQuery(
@@ -617,6 +672,11 @@ console.log(projects)
 
   // Update selectedProject when projects are updated (e.g., after discussion approval)
   React.useEffect(() => {
+    // ✅ تجنب التحديث المتكرر عند بدء المشروع أو بعد موافقة المشرف
+    if (isStartingProjectRef.current || isSupervisorApprovalRef.current) {
+      return
+    }
+    
     if (projects && selectedProject) {
       const updatedProject = projects.find(p => p.id === selectedProject.id)
       if (updatedProject) {
@@ -781,6 +841,8 @@ console.log(projects)
   // هذا يسمح بإعادة تعيين المرحلة تلقائياً عند التقدم الفعلي (مثل Approved)
   const prevProjectStatus = React.useRef(selectedProject?.status)
   const prevProposalStatus = React.useRef(selectedProposal?.status)
+  const isStartingProjectRef = React.useRef(false) // ✅ لتتبع حالة بدء المشروع
+  const isSupervisorApprovalRef = React.useRef(false) // ✅ لتتبع موافقة المشرف وتجنب التكرار
 
   React.useEffect(() => {
     // ✅ إعادة تعيين isManualStepChange فقط عند تغيير status فعلي
@@ -788,7 +850,20 @@ console.log(projects)
       const projectStatusChanged = prevProjectStatus.current !== selectedProject?.status
       const proposalStatusChanged = prevProposalStatus.current !== selectedProposal?.status
 
-      if (projectStatusChanged || proposalStatusChanged) {
+      // ✅ إعادة تعيين isManualStepChange عند تغيير status
+      // خاصة عند موافقة المشرف (Approved) أو بدء المشروع (InProgress)
+      if (proposalStatusChanged && selectedProposal?.status === 'Approved') {
+        // موافقة المشرف - إعادة تعيين للسماح بالانتقال التلقائي للمرحلة الثامنة
+        setIsManualStepChange(false)
+      } else if (projectStatusChanged && selectedProject?.status === 'InProgress' && isStartingProjectRef.current) {
+        // بدء المشروع - إعادة تعيين للسماح بالانتقال التلقائي للمرحلة التاسعة
+        setIsManualStepChange(false)
+        // ✅ إعادة تعيين المرجع بعد تأخير قصير لتجنب التكرار
+        setTimeout(() => {
+          isStartingProjectRef.current = false
+        }, 500)
+      } else if (projectStatusChanged || proposalStatusChanged) {
+        // أي تغيير آخر في status
         setIsManualStepChange(false)
       }
     }
@@ -817,8 +892,23 @@ console.log(projects)
         // ✅ تعيين activeProposalId عند اختيار المقترح
         setActiveProposalId(variables.proposalId)
         
-        queryClient.invalidateQueries('proposals')
+        // ✅ تحديث المقترحات أولاً
+        await queryClient.invalidateQueries('proposals')
         queryClient.invalidateQueries(['graduationProjects', variables.teamId])
+        
+        // ✅ إعادة جلب المقترحات وتحديث selectedProposal
+        try {
+          const updatedProposals = await queryClient.fetchQuery('proposals', projectProposalsService.getAll)
+          if (updatedProposals) {
+            const updatedProposal = updatedProposals.find(p => p.id === variables.proposalId)
+            if (updatedProposal) {
+              setSelectedProposal(updatedProposal)
+            }
+          }
+        } catch (error) {
+          console.error('Error fetching updated proposals:', error)
+        }
+        
         toast.success(t('projectLifecycle.step.selectProposal.messages.chooseProposalSuccess'))
 
         try {
@@ -1583,7 +1673,38 @@ console.log(projects)
       {isSupervisorApprovalModalOpen && selectedProject && (
         <SupervisorApprovalModal
           project={selectedProject}
-          onClose={() => setIsSupervisorApprovalModalOpen(false)}
+          onClose={async () => {
+            setIsSupervisorApprovalModalOpen(false)
+            // ✅ إعادة جلب البيانات بعد موافقة/رفض المشرف
+            if (selectedProject?.teamId) {
+              await queryClient.invalidateQueries(['graduationProjects', selectedProject.teamId])
+              await queryClient.invalidateQueries('proposals')
+              // ✅ إعادة جلب المقترحات والمشاريع
+              const updatedProjects = await queryClient.fetchQuery(
+                ['graduationProjects', selectedProject.teamId],
+                () => graduationProjectsService.getProjectsByTeam(selectedProject.teamId!)
+              )
+              const updatedProposals = await queryClient.fetchQuery('proposals', projectProposalsService.getAll)
+              
+              if (updatedProjects && selectedProject) {
+                const updatedProject = updatedProjects.find(p => p.id === selectedProject.id)
+                if (updatedProject) {
+                  setSelectedProject(updatedProject)
+                }
+              }
+              
+              if (updatedProposals && selectedProposal) {
+                const updatedProposal = updatedProposals.find(p => p.id === selectedProposal.id)
+                if (updatedProposal) {
+                  setSelectedProposal(updatedProposal)
+                  // ✅ إعادة تعيين isManualStepChange للسماح بالانتقال التلقائي عند موافقة المشرف
+                  if (updatedProposal.status === 'Approved') {
+                    setIsManualStepChange(false)
+                  }
+                }
+              }
+            }
+          }}
         />
       )}
 
@@ -1633,22 +1754,45 @@ console.log(projects)
           onConfirm={async () => {
             if (!selectedProject) return
             setIsStartingProject(true)
+            isStartingProjectRef.current = true // ✅ تعيين المرجع لتتبع بدء المشروع
             try {
               await graduationProjectsService.start(selectedProject.id, { projectId: selectedProject.id })
               if (selectedProject.teamId) {
-                queryClient.invalidateQueries(['graduationProjects', selectedProject.teamId])
+                // ✅ إعادة جلب المشاريع وتحديث selectedProject
+                await queryClient.invalidateQueries(['graduationProjects', selectedProject.teamId])
+                const updatedProjects = await queryClient.fetchQuery(
+                  ['graduationProjects', selectedProject.teamId],
+                  () => graduationProjectsService.getProjectsByTeam(selectedProject.teamId!)
+                )
+                if (updatedProjects) {
+                  const updatedProject = updatedProjects.find(p => p.id === selectedProject.id)
+                  if (updatedProject) {
+                    setSelectedProject(updatedProject)
+                    // ✅ إعادة تعيين isManualStepChange للسماح بالانتقال التلقائي
+                    setIsManualStepChange(false)
+                  }
+                }
               }
               queryClient.invalidateQueries('proposals')
               setIsStartProjectConfirmationModalOpen(false)
               toast.success(t('startProject.successMessage'))
-              setActiveStep('deliverables')
+              // ✅ إزالة setActiveStep - الاعتماد على determineCurrentStep
+              // ✅ إعادة تعيين isStartingProjectRef بعد تأخير كافٍ لتجنب التكرار
+              // التأخير يضمن أن useEffect لن يقوم بتحديث selectedProject مرة أخرى
+              setTimeout(() => {
+                isStartingProjectRef.current = false
+              }, 1000)
             } catch (error: any) {
               toast.error(error?.response?.data?.message || t('startProject.errorMessage'))
+              isStartingProjectRef.current = false // إعادة تعيين المرجع في حالة الخطأ
             } finally {
               setIsStartingProject(false)
             }
           }}
-          onCancel={() => setIsStartProjectConfirmationModalOpen(false)}
+          onCancel={() => {
+            setIsStartProjectConfirmationModalOpen(false)
+            isStartingProjectRef.current = false // إعادة تعيين المرجع عند الإلغاء
+          }}
           isLoading={isStartingProject}
         />
       )}
@@ -1715,10 +1859,10 @@ const ProposalSection = React.memo(function ProposalSection({
       {/* ✅ عرض المقترح الحالي المختار */}
       {selectedProposal && activeProposalId && (
         <div
-          className="p-6 rounded-xl border-2"
+          className="p-6 card-academic card-academic-body rounded-xl border-2"
           style={{ 
             backgroundColor: 'var(--color-primary-soft)', 
-            borderColor: 'var(--color-primary-dark)' 
+            borderColor: 'var(--color-border)' 
           }}
         >
           <div className="flex items-start justify-between mb-4">
@@ -1848,13 +1992,13 @@ const ProposalSection = React.memo(function ProposalSection({
                              status === 'active' ? 'var(--color-primary)' : 
                              'var(--color-muted)'
                     }}>
-                      <Icon className="w-4 h-4 mx-auto mb-1" />
+                      <Icon className="w-5 h-5 mx-auto mb-1" />
                     </div>
-                    <p className="text-xs" style={{ color: 'var(--color-muted)' }}>
+                    <p className="text-xs badge-draft" style={{ color: 'black' }}>
                       {step.shortTitle}
                     </p>
                     {status === 'completed' && (
-                      <CheckCircle className="w-3 h-3 mx-auto mt-1" style={{ color: 'var(--color-success)' }} />
+                      <CheckCircle className="w-4 h-4 mx-auto mt-1 font-bold" style={{ color: 'var(--color-success)' }} />
                     )}
                   </div>
                 )
@@ -1965,7 +2109,9 @@ const ProposalSection = React.memo(function ProposalSection({
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid rounded-xl  grid-cols-1 md:grid-cols-2 lg:grid-cols-3"
+         style={{backgroundColor: 'var(--color-surface-2)', borderColor:'--var(--color-border)'}}
+        >
           {(showAll ? otherProposals : otherProposals.slice(0, 6)).map((proposal) => {
             const statusInfo = PROPOSAL_STATUSES.find(s => s.value === proposal.status)
             return (
@@ -1986,41 +2132,50 @@ const ProposalSection = React.memo(function ProposalSection({
                   }
                 }}
                 aria-pressed={localSelectedId === proposal.id}
-                className={`p-4 rounded-xl cursor-pointer transition-all border-1 focus:outline-none ${localSelectedId === proposal.id ? 'ring-2 ring-offset-2' : 'hover:shadow-lg'
+                className={`p-4 gap-2 card-academic2 card-academic-body rounded-lg cursor-pointer transition-all border-1 focus:outline-none ${localSelectedId === proposal.id ? 'ring-2 ring-offset-2' : 'hover:shadow-lg'
                   }`}
                 style={{
-                  backgroundColor: 'var(--color-surface-2)',
+                  backgroundColor: localSelectedId === proposal.id ? 'rgba(16, 185, 129, 0.1)': 'var(--color-surface)',
+                  margin: '20px 10px 20px 10px',
+                  // borderRadius:'20px',
+                  // background-color: rgba(16, 185, 129, 0.1);
+                  // backgroundColor: 'var(--color-surface-2)',
                   borderColor: localSelectedId === proposal.id ? 'var(--color-primary-dark)' : 'var(--color-border)'
+
                 }}
               >
                 <div className="flex justify-between items-start mb-2">
-                  <h4 className="font-semibold line-clamp-1" style={{ color: 'var(--color-text)' }}>
+                  <h4 className="text-sm font-small line-clamp-1 badge-under-review  " style={{color: 'var(--color-primary-dark)'}}>
                     {proposal.title}
                   </h4>
                   <span
-                    className="px-2 py-0.5 rounded-full text-xs font-medium flex-shrink-0 mr-2"
+                    className="px-2 py-0.5 badge-under-review rounded-full text-xs font-medium flex-shrink-0 mr-2"
                     style={{
-                      backgroundColor: proposal.proposalType === 'General' ? 'var(--color-accent)' : 'var(--color-primary)',
-                      color: 'white'
+                     
+                      // backgroundColor: proposal.proposalType === 'General' ? 'var(--color-accent)' : 'var(--color-primary)',
+                      // color: 'black'
                     }}
                   >
                     {proposal.proposalType === 'General' ? t('projectLifecycle.step.selectProposal.typeGeneral') : t('projectLifecycle.step.selectProposal.typeTeamSpecific')}
                   </span>
                 </div>
-                <p className="text-sm mb-3 line-clamp-2" style={{ color: 'var(--color-muted)' }}>
+                <p className="text-sm mb-3 line-clamp-2" style={{ color: 'var(--color-text)' }}>
                   {proposal.description}
                 </p>
-                <div className="flex items-center justify-between">
+                <div className="items-center "
+                style={{textAlign:'end'}}
+                >
                   <span
-                    className="px-2 py-0.5 rounded-full text-xs font-medium"
+                    className="px-2 py-0.5 badge-draft rounded-full text-xs font-medium"
                     style={
-                      statusInfo?.color === 'green'
-                        ? { backgroundColor: 'rgba(16, 185, 129, 0.15)', color: 'var(--color-success)' }
-                        : statusInfo?.color === 'blue'
-                          ? { backgroundColor: 'rgba(59, 130, 246, 0.15)', color: 'var(--color-primary)' }
-                          : statusInfo?.color === 'yellow'
-                            ? { backgroundColor: 'rgba(249, 115, 22, 0.15)', color: 'var(--color-warning)' }
-                            : { backgroundColor: 'var(--color-surface-2)', color: 'var(--color-muted)' }
+                      {color:'black'}
+                      // statusInfo?.color === 'green'
+                      //   ? { backgroundColor: 'rgba(16, 185, 129, 0.15)', color: 'var(--color-success)' }
+                      //   : statusInfo?.color === 'blue'
+                      //     ? { backgroundColor: 'rgba(59, 130, 246, 0.15)', color: 'var(--color-primary)' }
+                      //     : statusInfo?.color === 'yellow'
+                      //       ? { backgroundColor: 'rgba(249, 115, 22, 0.15)', color: 'var(--color-warning)' }
+                      //       : { backgroundColor: 'var(--color-surface-2)', color: 'var(--color-muted)' }
                     }
                   >
                     {statusInfo?.label || proposal.status}
@@ -2037,10 +2192,10 @@ const ProposalSection = React.memo(function ProposalSection({
         <div className="text-center">
           <button
             onClick={() => setShowAll(s => !s)}
-            className="text-sm text-primary underline"
-            style={{ color: 'var(--color-muted)' }}
+            className="text-sm badge-published text-primary underline"
+            style={{ color: 'black' }}
           >
-            {showAll ? 'عرض أقل' : `عرض المزيد (${otherProposals.length - 6})`}
+            {showAll ? t('projectLifecycle.step.selectProposal.showLess') : `${t('projectLifecycle.step.selectProposal.showMore')}(${otherProposals.length - 6})`}
           </button>
         </div>
       )}

@@ -16,6 +16,14 @@ import ConfirmModal from '../../components/ConfirmModal'
 import { useTranslation } from '../../i18n/useTranslation'
 
 export default function TeamsPage() {
+      const messagesSystem = {
+    command: {
+      ccceptInvitation: 'messagesSystem.projects.Teams.command.AcceptInvitation.'
+    },
+    query: {
+      acceptInvitation: 'messagesSystem.projects.Teams.query.AcceptInvitation'
+    }
+  }
   const navigate = useNavigate()
   const { user, isLoading: userLoading } = useAuth()
   const { t } = useTranslation()
@@ -63,7 +71,7 @@ export default function TeamsPage() {
       navigate(`/teams/${teamId}`)
     },
     onError: (error: any) => {
-      toast.error(error?.response?.data?.message || t('teamsPage.createError'))
+      toast.error(error?.response?.data?.error?.message || error?.response?.data?.message || t('teamsPage.createError'))
     },
   })
 
@@ -77,7 +85,14 @@ export default function TeamsPage() {
         refetchInvitations()
       },
       onError: (error: any) => {
-        toast.error(error?.response?.data?.message || t('teamsPage.acceptError'))
+        const errSystem = `${messagesSystem.command.ccceptInvitation}${error?.response?.data?.error?.code}`
+                const translated = t(errSystem)
+                const errorMessage =
+                translated !== errSystem
+                ? translated
+                : error?.response?.data?.error?.message ||
+                    error?.response?.data?.message ||  t('teamsPage.acceptError')
+        toast.error(errorMessage)
       }
     }
   )
@@ -91,7 +106,8 @@ export default function TeamsPage() {
         refetchInvitations()
       },
       onError: (error: any) => {
-        toast.error(error?.response?.data?.message || t('teamsPage.rejectError'))
+        
+        toast.error(error?.response?.data?.error?.message || error?.response?.data?.message || t('teamsPage.rejectError'))
       }
     }
   )

@@ -222,7 +222,7 @@ export default function DeliverablesPage({ projectId: propProjectId, projectName
         closeEvaluationModal()
       },
       onError: (error: any) => {
-        toast.error(error?.response?.data?.error?.message || t('deliverables.toast.approveError'))
+        toast.error(error?.response?.data?.error?.message || error?.response?.data?.error?.message || t('deliverables.toast.approveError'))
       }
     }
   )
@@ -241,7 +241,7 @@ export default function DeliverablesPage({ projectId: propProjectId, projectName
         closeEvaluationModal()
       },
       onError: (error: any) => {
-        toast.error(error?.response?.data?.error?.message || t('deliverables.toast.rejectError'))
+        toast.error(error?.response?.data?.error?.message || error?.response?.data?.error?.message || t('deliverables.toast.rejectError'))
       }
     }
   )
@@ -260,7 +260,7 @@ export default function DeliverablesPage({ projectId: propProjectId, projectName
         closeEvaluationModal()
       },
       onError: (error: any) => {
-        toast.error(error?.response?.data?.error?.message || t('deliverables.toast.revisionError'))
+        toast.error(error?.response?.data?.error?.message || error?.response?.data?.error?.message || t('deliverables.toast.revisionError'))
       }
     }
   )

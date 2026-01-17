@@ -113,7 +113,7 @@ export default function ArchivedProjectsFilesPage() {
     {
       enabled: (userRole === 'supervisor' && !!staffId) || (!!departmentIdForQuery && (userRole === 'departmentHead' || userRole === 'admin')),
       onError: (error: any) => {
-        toast.error(error?.response?.data?.message || t('projects.archived.files.loadError'))
+        toast.error(error?.response?.data?.error?.message || error?.response?.data?.message || t('projects.archived.files.loadError'))
       }
     }
   )
@@ -125,7 +125,7 @@ export default function ArchivedProjectsFilesPage() {
     {
       enabled: !!selectedProjectId,
       onError: (error: any) => {
-        toast.error(error?.response?.data?.message || t('projects.archived.files.loadDeliverablesError'))
+        toast.error(error?.response?.data?.error?.message ||  error?.response?.data?.message || t('projects.archived.files.loadDeliverablesError'))
       }
     }
   )

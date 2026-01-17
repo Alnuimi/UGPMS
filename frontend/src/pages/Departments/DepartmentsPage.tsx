@@ -46,7 +46,7 @@ export default function DepartmentsPage() {
         toast.error(t('departments.messages.notAuthorized'))
         return
       }
-      toast.error(error?.response?.data?.message || t('departments.messages.error'))
+      toast.error(error?.response?.data?.error?.message || error?.response?.data?.message || t('departments.messages.error'))
     },
     keepPreviousData: true
   })
@@ -67,7 +67,7 @@ export default function DepartmentsPage() {
         toast.error(t('departments.messages.delete.notAuthorized'))
         return
       }
-      toast.error(error?.response?.data?.message ||t('departments.messages.delete.error'))
+      toast.error(error?.response?.data?.error?.message || error?.response?.data?.message ||t('departments.messages.delete.error'))
     },
   })
 

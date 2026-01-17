@@ -223,6 +223,7 @@ export default function UsersManagement() {
   }
 
   const formatDate = (dateString?: string) => {
+    // console.log(dateString)
     if (!dateString) return '-'
     return new Date(dateString).toLocaleDateString('ar-SA', {
       year: 'numeric',
@@ -340,6 +341,9 @@ export default function UsersManagement() {
                   {t('admin.usersManagement.name')}
                 </th>
                 <th className="px-4 py-3 text-right text-sm font-semibold border-b" style={{ color: 'var(--color-text)' }}>
+                  {t('admin.usersManagement.number')}
+                </th>
+                <th className="px-4 py-3 text-right text-sm font-semibold border-b" style={{ color: 'var(--color-text)' }}>
                   {t('admin.usersManagement.email')}
                 </th>
                 <th className="px-4 py-3 text-right text-sm font-semibold border-b" style={{ color: 'var(--color-text)' }}>
@@ -356,6 +360,9 @@ export default function UsersManagement() {
                 </th>
                 <th className="px-4 py-3 text-right text-sm font-semibold border-b" style={{ color: 'var(--color-text)' }}>
                   {t('admin.usersManagement.lastLogin')}
+                </th>
+                <th className="px-4 py-3 text-right text-sm font-semibold border-b" style={{ color: 'var(--color-text)' }}>
+                  {t('admin.usersManagement.createAt')}
                 </th>
                 <th className="px-4 py-3 text-right text-sm font-semibold border-b" style={{ color: 'var(--color-text)' }}>
                   {t('admin.usersManagement.actions')}
@@ -394,6 +401,11 @@ export default function UsersManagement() {
                     <td className="px-4 py-3">
                       <span style={{ color: 'var(--color-text)' }}>
                         {user.studentName || user.staffName || '-'}
+                      </span>
+                    </td>
+                     <td className="px-4 py-3">
+                      <span style={{ color: 'var(--color-text)' }}>
+                        {user.studentNumber || user.staffName || '-'}
                       </span>
                     </td>
                     <td className="px-4 py-3">
@@ -465,6 +477,15 @@ export default function UsersManagement() {
                         <Calendar className="w-4 h-4" style={{ color: 'var(--color-muted)' }} />
                         <span className="text-sm" style={{ color: 'var(--color-text)' }}>
                           {formatDate(user.lastLoginDate)}
+                        </span>
+                      </div>
+                    </td>
+                     <td className="px-4 py-3">
+                      <div className="flex items-center gap-2">
+                        <Calendar className="w-4 h-4" style={{ color: 'var(--color-muted)' }} />
+                        <span className="text-sm" style={{ color: 'var(--color-text)' }}>
+                       
+                          {formatDate(user.createAt)}
                         </span>
                       </div>
                     </td>

@@ -44,14 +44,14 @@ export default function JoinTeamPage() {
         queryClient.invalidateQueries('myTeams')
       },
       onError: (error: any) => {
-        toast.error(error?.response?.data?.message || 'حدث خطأ أثناء إرسال طلب الانضمام')
+        toast.error(error?.response?.data?.error?.message ||  error?.response?.data?.message || 'حدث خطأ أثناء إرسال طلب الانضمام')
       }
     }
   )
 
   const copyJoinLink = () => {
     if (team?.joinLink) {
-      const fullLink = `${window.location.origin}/teams/join/${team.joinLink}`
+      const fullLink = `${team.joinLink}`
       navigator.clipboard.writeText(fullLink)
       setCopied(true)
       toast.success('تم نسخ رابط الانضمام')

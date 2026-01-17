@@ -51,7 +51,7 @@ export default function CollegesPage() {
         toast.error(t('colleges.messages.notAuthorized'))
         return
       }
-      toast.error(error?.response?.data?.message || t('colleges.messages.error'))
+      toast.error(error?.response?.data?.error?.message || error?.response?.data?.message || t('colleges.messages.error'))
     },
     keepPreviousData: true
   })
@@ -65,7 +65,7 @@ export default function CollegesPage() {
         toast.error(t('colleges.messages.delete.notAuthorized'))
         return
       }
-      toast.error(error?.response?.data?.message || t('colleges.messages.delete.error'))
+      toast.error(error?.response?.data?.error?.message || error?.response?.data?.message || t('colleges.messages.delete.error'))
     },
   })
   const colleges = data?.items || []

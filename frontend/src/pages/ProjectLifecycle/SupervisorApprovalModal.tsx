@@ -101,7 +101,7 @@ export default function SupervisorApprovalModal({ project, onClose }: Supervisor
         onClose()
       },
       onError: (error: any) => {
-        const errorMessage = error?.response?.data?.message || error?.response?.data?.title || t('supervisorApproval.rejectError')
+        const errorMessage = error?.response?.data?.error?.message || error?.response?.data?.message || error?.response?.data?.title || t('supervisorApproval.rejectError')
         toast.error(errorMessage)
       },
     }

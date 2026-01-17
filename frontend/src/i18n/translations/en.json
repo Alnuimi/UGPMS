@@ -126,6 +126,19 @@
     "clearFilters": "Clear Filters",
     "back": "Back"
   },
+  "deleteConfirmModal": {
+    "willDelete": "Will delete:",
+    "warning": "Warning:",
+    "irreversibleAction": "This action cannot be undone. All associated data will be permanently deleted.",
+    "deleting": "Deleting..."
+  },
+  "updateConfirmModal": {
+    "willUpdate": "Will {{type}}:",
+    "update": "update",
+    "warning": "Warning:",
+    "irreversibleAction": "This action cannot be undone. {{headerMessage}}",
+    "updating": "Updating..."
+  },
   "api": {
     "errors": {
       "401": "Unauthorized",
@@ -161,7 +174,8 @@
         "InProgress": "InProgress🚀",
         "ScheduledForDiscussion": "Discussion📅",
         "Defended": "Defended🎓",
-        "Completed": "Completed🏆"
+        "Completed": "Completed🏆",
+        "Archived": "Archived📤"
       },
       "statusWithPutIcon": {
         "Draft": "Not submitted",
@@ -172,7 +186,8 @@
         "InProgress": "In progress",
         "ScheduledForDiscussion": "Discussion scheduled",
         "Defended": "Discussed",
-        "Completed": "Completed"
+        "Completed": "Completed",
+        "Archived": "The project has been completed and archived."
       }
     },
     "recentProjects": "Recent Projects",
@@ -291,7 +306,8 @@
       "implementation": "Implementation",
       "discussion": "Discussion",
       "execution": "Execution Phase",
-      "end": "Final"
+      "end": "Final",
+      "archive": "Archiving"
     },
     "viewProject": "View Project Details",
     "submitDeliverable": "Submit New Task",
@@ -509,6 +525,8 @@
         "typeTeamSpecific": "Team Specific",
         "mustConfirm": "You must confirm the proposal selection first",
         "projectNotCreated": "Project has not been created yet",
+        "showMore":"Show More",
+        "showLess":"Show Less",
         "messages": {
           "chooseProposalSuccess": "Proposal confirmed and project created successfully",
           "chooseProposalError": "Error occurred while confirming proposal"
@@ -581,7 +599,29 @@
           "review": "In Review",
           "reviewDescription": "Proposal is under review by department head"
         },
-        "mustSubmitForApproval": " Please submit the proposal to the department head first"
+        "mustSubmitForApproval": " Please submit the proposal to the department head first",
+        "modalTitle": "Review and Approve/Reject Proposal",
+        "proposal": "Proposal:",
+        "loadingTeam": "Loading team information...",
+        "teamInfo": "Team Information:",
+        "leader": "Leader",
+        "members": "Members ({{count}})",
+        "proposedSupervisor": "Proposed Supervisor:",
+        "proposedOn": "Proposed on",
+        "noSupervisor": "No supervisor proposed currently",
+        "proposeSupervisor": "Propose Supervisor",
+        "action": "Action",
+        "approve": "Approve",
+        "reject": "Reject",
+        "rejectionReason": "Rejection Reason (Optional)",
+        "rejectionReasonPlaceholder": "Enter rejection reason...",
+        "processing": "Processing...",
+        "chooseAction": "Choose Action",
+        "approvalSuccess": "Proposal approved. Waiting for supervisor approval",
+        "approvalError": "An error occurred while approving",
+        "rejectionSuccess": "Proposal rejected",
+        "rejectionError": "An error occurred while rejecting",
+        "departmentHeadIdNotFound": "Department head ID not found. Please login again"
       },
       "supervisorApproval": {
         "title": "Stage 7: Supervisor Approval",
@@ -1359,6 +1399,7 @@
     "update": "Update Employee",
     "delete": "Delete Employee",
     "name": "Name",
+    "isHead": "Is Head",
     "number": "The Number",
     "email": "Email",
     "dept": "Department",
@@ -1789,7 +1830,9 @@
       "editUser": "Edit User",
       "searchPlaceholder": "Search users...",
       "username": "Username",
-      "name": "Name",
+      "name": "Academic Name",
+      "number": "Academic Number",
+      "createAt": "CreatedAt",
       "email": "Email",
       "phoneNumber": "Phone Number",
       "department": "Department",
@@ -2111,7 +2154,8 @@
     "notRead": "Unread notification",
     "notFoundNotRead": "No unread notifications",
     "setAsRead": "Mark as read",
-    "notFound": "No notifications"
+    "notFound": "No notifications",
+    "viewDetails": "View Details"
   },
   "messagesSystem": {
     "projects": {
@@ -2135,6 +2179,108 @@
               "InvalidStatus": "A discussion cannot be proposed for a project with a specific status.",
               "AlreadyExists": "There is already a proposal for discussion regarding this project."
             }
+          },
+          "ApproveDiscussion": {
+            "GraduationProject": {
+              "NotFound": "The specified graduation project does not exist in the system."
+            },
+            "DiscussionCommittee": {
+              "NotFound": "There is no discussion committee specified for this project."
+            },
+            "ApproveDiscussion": {
+              "InvalidStatus": "The discussion cannot be modified in its current status."
+            }
+          },
+          "ApproveSupervision": {
+            "GraduationProject": {
+              "NotFound": "The specified graduation project does not exist in the system."
+            },
+            "Supervisor": {
+              "NotProposed": "The supervisor must be proposed first before approval; this supervisor has not been proposed."
+            }
+          },
+          "CancelDiscussion": {
+            "GraduationProject": {
+              "NotFound": "The specified graduation project does not exist in the system."
+            },
+            "DiscussionCommittee": {
+              "NotFound": "There is no discussion committee specified for this project."
+            },
+            "CancelDiscussion": {
+              "RequiresApproval": "Canceling the discussion less than 14 days before the scheduled date requires the approval of the department head and a valid reason.",
+              "InvalidStatus": "The discussion cannot be modified in its current status."
+            }
+          },
+          "ChangeDiscussion": {
+            "GraduationProject": {
+              "NotFound": "The specified graduation project does not exist in the system."
+            },
+            "DiscussionCommittee": {
+              "NotFound": "There is no discussion committee specified for this project."
+            },
+            "ChangeDiscussion": {
+              "RequiresApproval": "Modifying the discussion less than 7 days before the scheduled date requires the approval of the department head and a valid reason."
+            },
+            "Room": {
+              "NotFound": "The specified room does not exist in the system.",
+              "NotAvailable": "The selected room is not available at the specified date and time."
+            },
+            "UniversityStaff": {
+              "NotFound": "The specified committee chair does not exist in the system.",
+              "NotFoundMember": "One of the discussion committee members does not exist in the system."
+            }
+          },
+          "ChangeProjectStatus": {
+            "GraduationProject": {
+              "NotFound": "The specified graduation project does not exist in the system.",
+              "Status": {
+                "Invalid": "The project status is invalid.",
+                "Transition": {
+                  "Invalid": "The requested status change is not allowed based on the current project status."
+                }
+              },
+              "ChangeDiscussion": {
+                "InvalidInput": "Please provide valid details for the discussion changes.",
+                "InvalidStatus": "The discussion cannot be modified in its current status."
+              }
+            }
+          },
+          "CreateGraduationProject": {
+            "GraduationProject": {
+              "TeamOrStudent": {
+                "Required": "The graduation project must be assigned either to a team or to a student."
+              },
+              "Team": {
+                "NotFound": "The specified team does not exist in the system.",
+                "AlreadyHasProject": "The team has already been assigned another graduation project."
+              },
+              "Student": {
+                "NotFound": "The specified student does not exist in the system."
+              }
+            }
+          },
+          "DeleteGraduationProject": {
+            "GraduationProject": {
+              "NotFound": "The specified graduation project does not exist in the system."
+            }
+          },
+          "ProposeSupervisor": {
+            "GraduationProject": {
+              "NotFound": "The specified graduation project does not exist in the system.",
+              "InvalidStatus": "A supervisor can only be proposed for projects that are still in draft status, submission status, or already supervised by a previous supervisor."
+            },
+            "ProposeSupervisor": {
+              "InvalidInput": "Please provide valid supervisor information.",
+              "AlreadyExists": "A supervisor already exists for this project."
+            }
+          },
+          "RejectSupervision": {
+            "GraduationProject": {
+              "NotFound": "The specified graduation project does not exist in the system."
+            },
+            "Supervisor": {
+              "NotProposed": "The supervisor must be proposed first before being rejected."
+            }
           }
         }
       },
@@ -2145,6 +2291,50 @@
               "Student": {
                 "AlreadyHasTeam": "Each student can only join one team. Leave your current team before creating a new one."
               }
+            }
+          },
+          "AcceptInvitation":{
+            "TeamInvitation":{
+              "NotFound":"The specified invitation does not exist in the system.",
+              "NotOwned":"You can only accept invitations that were sent to you.",
+              "NotPending":"Only pending invitations can be accepted."
+            },
+            "Team":{
+              "NotFound": "The specified team does not exist in the system."
+            },
+             "TeamJoinRequest":{
+              "NotFound": "The specified join request does not exist in the team."
+            }
+          },
+          "ApproveJoinRequest":{
+            "Team":{
+              "NotFound": "The specified team does not exist in the system."
+            },
+            "TeamJoinRequest":{
+              "NotFound": "The specified join request does not exist in the team."
+            }
+          },
+          "ApproveTeamIncreaseRequest":{
+            "TeamIncreaseRequest":{
+              "NotFound":"The specified request does not exist in the system.",
+              "NotPending":"Only pending requests can be approved.",
+              "TeamHasNoMembers":"Cannot approve request for a team with no members.",
+              "Approve":{
+                "NotAuthorized":"You must be the department head to approve this request."
+              },
+              "FinalCapacity":{
+                "Invalid":"The final capacity must be at least equal to the current number of team members.",
+                "Invalid2":"The final capacity must be at least equal to the requested capacity."
+              }
+            },
+             "Team":{
+              "NotFound": "The specified team does not exist in the system."
+            },
+            "Student":{
+              "NotFound":"The student associated with this team does not exist."
+            },
+            "Department":{
+              "NotFound":"The department associated with this team does not exist."
             }
           }
         }
@@ -2290,5 +2480,30 @@
       },
       "viewFiles": "View Files"
     }
+  },
+  "projectProposals": {
+    "createGeneralProposal": "Create General Proposal",
+    "createGeneralProposalTitle": "Create New General Proposal",
+    "createGeneralProposalDescription": "Create a general proposal available for all teams",
+    "titleLabel": "Proposal Title",
+    "titlePlaceholder": "Enter proposal title",
+    "descriptionLabel": "Proposal Description",
+    "descriptionPlaceholder": "Enter detailed proposal description...",
+    "createButton": "Create Proposal",
+    "creating": "Creating...",
+    "createSuccess": "General proposal created successfully",
+    "createError": "An error occurred while creating the proposal",
+    "titleMinLength": "Title must be at least 5 characters",
+    "titleRequired": "Please enter proposal title",
+    "descriptionRequired": "Please enter proposal description"
+  },
+  "submittedProposals": {
+    "title": "Submitted Proposals for Review",
+    "description": "Review and approve/reject proposals submitted by students",
+    "noProposals": "No submitted proposals",
+    "noProposalsDescription": "There are no proposals awaiting review at the moment",
+    "typeGeneral": "General",
+    "typeTeamSpecific": "Team Specific",
+    "review": "Review"
   }
 }

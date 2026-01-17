@@ -30,7 +30,7 @@ export default function ScheduleDiscussionModal({ project, staff, onClose }: Sch
         onClose()
       },
       onError: (error: any) => {
-        const errorMessage = error?.response?.data?.message || error?.response?.data?.title || t('projectLifecycle.step.scheduleDiscussion.errorDefault')
+        const errorMessage = error?.response?.data?.error?.message ||  error?.response?.data?.message || error?.response?.data?.title || t('projectLifecycle.step.scheduleDiscussion.errorDefault')
         toast.error(errorMessage)
       },
     }

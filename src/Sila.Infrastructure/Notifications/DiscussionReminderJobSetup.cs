@@ -26,7 +26,7 @@ internal sealed class DiscussionReminderJobSetup : IConfigureOptions<QuartzOptio
                     .ForJob(jobName)
                     .WithSimpleSchedule(schedule =>
                         schedule
-                            .WithIntervalInHours(_options.CheckIntervalHours)
+                            .WithIntervalInMinutes(_options.CheckIntervalHours)
                             .RepeatForever())
                     .StartNow());
     }

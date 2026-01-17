@@ -8,10 +8,11 @@ public class VerificationCodeRequestedEvent : IDomainEvent
     public  string Email { get; }
     public DateTimeOffset OccurredOn { get; }
 
-    public VerificationCodeRequestedEvent(Guid userId, string email)
+    public VerificationCodeRequestedEvent(Guid userId, string email, DateTimeOffset occurredOn)
     {
         UserId = userId;
         Email = email;
+        OccurredOn = occurredOn;
     }
 }
 //Sila.Application.Features.Identity.Auth.ApplicationEvents.VerificationCodeRequestedEvent

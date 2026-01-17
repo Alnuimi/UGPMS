@@ -11,5 +11,6 @@ public class UniversityStaffDto
     public string? DepartmentName { get; set; }
     public DateTimeOffset CreatedAt { get; set; }
     public DateTimeOffset? UpdatedAt { get; set; }
+    public bool IsHead { get; set; }
 }
 

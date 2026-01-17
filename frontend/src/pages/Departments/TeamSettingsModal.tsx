@@ -44,7 +44,7 @@ export default function TeamSettingsModal({ departmentId, onClose, onSuccess }: 
           toast.error(t('departments.teamSettings.messages.update.notAuthorized') || 'غير مصرح لك بتحديث إعدادات الفرق')
           return
         }
-        toast.error(error?.response?.data?.error?.message || t('departments.teamSettings.messages.update.error') || 'حدث خطأ أثناء تحديث الإعدادات')
+        toast.error(error?.response?.data?.error?.message || error?.response?.data?.error?.message || t('departments.teamSettings.messages.update.error') || 'حدث خطأ أثناء تحديث الإعدادات')
       },
     }
   )

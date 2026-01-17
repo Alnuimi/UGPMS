@@ -141,6 +141,9 @@ const staffId = user?.userType === 'Staff' ? getStaffIdFromToken() : null;
               <span className="inline-block mt-2 px-3 py-1 rounded-full text-sm font-semibold" style={{ backgroundColor: 'var(--color-primary-soft)', color: 'var(--color-primary-dark)' }}>
                 {user.userType === 'Student' ? 'طالب' : user.userType === 'Staff' ? 'موظف' : 'مدير'}
               </span>
+              <span className="inline-block mt-2 px-3 py-1 rounded-full text-sm font-semibold" style={{ backgroundColor: 'var(--color-primary-soft)', color: 'var(--color-primary-dark)' }}>
+                {user.userType === 'Student' ? 'طالب' : user.userType === 'Staff' ? 'موظف' : 'مدير'}
+              </span>
             </div>
           </div>
         </div>

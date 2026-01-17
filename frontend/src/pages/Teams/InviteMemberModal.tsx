@@ -28,7 +28,7 @@ export default function InviteMemberModal({ team, onClose }: InviteMemberModalPr
         onClose()
       },
       onError: (error: any) => {
-        toast.error(error?.response?.data?.message || 'حدث خطأ أثناء إرسال الدعوة')
+        toast.error(error?.response?.data?.error?.message ||  error?.response?.data?.message || 'حدث خطأ أثناء إرسال الدعوة')
       }
     }
   )

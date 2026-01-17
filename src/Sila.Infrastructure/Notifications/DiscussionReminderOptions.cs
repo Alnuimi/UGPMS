@@ -20,6 +20,6 @@ public class DiscussionReminderOptions
     /// <summary>
     /// Interval in hours to run the reminder check (default: 24 hours)
     /// </summary>
-    public int CheckIntervalHours { get; set; } = 24;
+    public int CheckIntervalHours { get; set; } = 5;
 }
 

@@ -75,7 +75,7 @@ export default function RoomModal({ room, onClose }: RoomModalProps) {
           toast.error(t('rooms.messages.update.notAuthorized') || 'غير مصرح لك بتحديث القاعة')
           return
         }
-        toast.error(error?.response?.data?.message || t('rooms.messages.update.error') || 'حدث خطأ أثناء تحديث القاعة')
+        toast.error(error?.response?.data?.error?.message || error?.response?.data?.message || t('rooms.messages.update.error') || 'حدث خطأ أثناء تحديث القاعة')
       },
     }
   )

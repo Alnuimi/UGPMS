@@ -64,7 +64,7 @@ export default function Dashboard() {
   const userRole = useMemo(() => {
     if (!user) return null
     if (user.userType === 'Admin') return 'admin'
-    if (user.userType === 'Staff' && hasRole('Supervisor')) return 'supervisor'
+    if (user.userType === 'Staff' && hasRole('Supervisor') && !hasRole('DepartmentHead')) return 'supervisor'
     if (user.userType === 'Staff' && hasRole('DepartmentHead')) return 'departmentHead'
     if (user.userType === 'Student') return 'student'
     if (user.userType === 'Staff') return 'staff' // Staff but not supervisor
@@ -338,8 +338,9 @@ export default function Dashboard() {
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-10">
 
           {/* Left: Project & Timeline */}
-          <section className="lg:col-span-2 space-y-8">
-            <div className="card rounded-[2.5rem] p-8 bg-white border border-slate-100 shadow-sm relative overflow-hidden">
+          <section className="lg:col-span-2 space-y-8" >
+            <div className="card rounded-[2.5rem] p-8 bg-white border border-slate-100 shadow-sm relative overflow-hidden"
+             style={{ backgroundColor: 'var(--color-surface)',borderColor: 'var(--color-border)'}}>
               <div className="flex items-center justify-between mb-8">
                 <h2 className="text-xl font-black flex items-center gap-3 text-slate-800" style={{ color: 'var(--color-text)' }}>
                   <div className="p-2.5 rounded-2xl bg-primary/5 text-primary shadow-inner" style={{ backgroundColor: 'var(--color-surface)' }}>

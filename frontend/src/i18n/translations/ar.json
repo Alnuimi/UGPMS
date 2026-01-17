@@ -125,6 +125,19 @@
     "clearFilters": "مسح الفلاتر",
     "back": "رجوع"
   },
+  "deleteConfirmModal": {
+    "willDelete": "سيتم حذف:",
+    "warning": "تحذير:",
+    "irreversibleAction": "هذا الإجراء لا يمكن التراجع عنه. سيتم حذف جميع البيانات المرتبطة بشكل دائم.",
+    "deleting": "جاري الحذف..."
+  },
+  "updateConfirmModal": {
+    "willUpdate": "سيتم {{type}}:",
+    "update": "تعديل",
+    "warning": "تحذير:",
+    "irreversibleAction": "هذا الإجراء لا يمكن التراجع عنه. {{headerMessage}}",
+    "updating": "جاري التعديل..."
+  },
   "api": {
     "errors": {
       "401": "غير مصرح لك بالوصول",
@@ -160,7 +173,8 @@
         "InProgress": "🚀 جارٍ العمل عليه",
         "ScheduledForDiscussion": "مُقرر للمناقشة📅",
         "Defended": "تمت المناقشة🎓",
-        "Completed": "مكتمل🏆"
+        "Completed": "مكتمل🏆",
+        "Archived": "مؤرشف 📤"
       },
       "statusWithPutIcon": {
         "Draft": "المشروع ما زال مسودة ولم يتم تقديمه بعد",
@@ -171,7 +185,8 @@
         "InProgress": "يتم العمل على المشروع حاليًا",
         "ScheduledForDiscussion": "تم تحديد موعد لمناقشة المشروع",
         "Defended": "تمت مناقشة المشروع",
-        "Completed": "تم إنجاز المشروع بالكامل"
+        "Completed": "تم إنجاز المشروع بالكامل",
+        "Archived": "تم الانتهاء من المشروع وارشفتة"
       }
     },
     "recentProjects": "آخر المشاريع",
@@ -291,7 +306,8 @@
       "implementation": "التنفيذ",
       "discussion": "المناقشة",
       "end": "الإنهاء",
-      "defense": "المناقشة النهائية"
+      "defense": "المناقشة النهائية",
+      "archive": "الأرشفة"
     },
     "viewProject": "عرض تفاصيل المشروع",
     "submitDeliverable": "تسليم مهمة جديدة",
@@ -510,6 +526,8 @@
         "typeTeamSpecific": "خاص بالفريق",
         "mustConfirm": "يجب تأكيد اختيار المقترح أولاً",
         "projectNotCreated": "لم يتم إنشاء المشروع بعد",
+        "showMore":"عرض المزيد ",
+        "showLess":"عرض أقل",
         "messages": {
           "chooseProposalSuccess": "تم تـاكيد الاقتراح وإنشاء المشروع بنجاح",
           "chooseProposalError": "حدث خطأ أثناء تأكيد الاقتراح"
@@ -581,7 +599,29 @@
           "review": "قيد المراجعة",
           "reviewDescription": "الاقتراح قيد مراجعة رئيس القسم"
         },
-        "mustSubmitForApproval": " يرجى تقديم الاقتراح لرئيس القسم أولاً"
+        "mustSubmitForApproval": " يرجى تقديم الاقتراح لرئيس القسم أولاً",
+        "modalTitle": "مراجعة وموافقة/رفض الفكرة",
+        "proposal": "الاقتراح:",
+        "loadingTeam": "جاري تحميل معلومات الفريق...",
+        "teamInfo": "معلومات الفريق:",
+        "leader": "القائد",
+        "members": "الأعضاء ({{count}})",
+        "proposedSupervisor": "المشرف المقترح:",
+        "proposedOn": "تم الاقتراح في",
+        "noSupervisor": "لا يوجد مشرف مقترح حالياً",
+        "proposeSupervisor": "اقتراح مشرف",
+        "action": "الإجراء",
+        "approve": "موافقة",
+        "reject": "رفض",
+        "rejectionReason": "سبب الرفض (اختياري)",
+        "rejectionReasonPlaceholder": "أدخل سبب الرفض...",
+        "processing": "جاري المعالجة...",
+        "chooseAction": "اختر إجراء",
+        "approvalSuccess": "تمت الموافقة المبدئية على الفكرة. في انتظار موافقة المشرف",
+        "approvalError": "حدث خطأ أثناء الموافقة",
+        "rejectionSuccess": "تم رفض الفكرة",
+        "rejectionError": "حدث خطأ أثناء الرفض",
+        "departmentHeadIdNotFound": "لم يتم العثور على معرف رئيس القسم. يرجى تسجيل الدخول مرة أخرى"
       },
       "supervisorApproval": {
         "title": "المرحلة 7: مراجعة وموافقة/رفض الإشراف",
@@ -1360,6 +1400,7 @@
     "delete": "حذف الموظف",
     "number": "الرقم الاكاديمي",
     "name": "الاسم",
+    "isHead":"رئيس القسم",
     "nameAcc": "اسم الموظف",
     "email": "البريد الإلكتروني",
     "rank": "الرتبة الأكاديمية",
@@ -1806,7 +1847,9 @@
       "editUser": "تعديل مستخدم",
       "searchPlaceholder": "بحث في المستخدمين...",
       "username": "اسم المستخدم",
-      "name": "الاسم",
+      "name": "الاسم الاكاديمي",
+      "number": "الرقم الاكاديمي",
+      "createAt": "تاريخ الانشاء",
       "email": "البريد الإلكتروني",
       "phoneNumber": "رقم الهاتف",
       "department": "القسم",
@@ -2128,7 +2171,8 @@
     "notRead": "إشعار غير مقروء",
     "notFoundNotRead": "لا توجد إشعارات غير مقروءة",
     "setAsRead": "تحديد كمقروء",
-    "notFound": "لا توجد إشعارات"
+    "notFound": "لا توجد إشعارات",
+    "viewDetails":"عرض التفاصيل"
   },
   "messagesSystem": {
     "projects": {
@@ -2164,7 +2208,7 @@
             "ApproveDiscussion": {
               "InvalidStatus": "لا يمكن تغيير المناقشة في وضعها الحالي."
             }
-          },
+          }, 
           "ApproveSupervision": {
             "GraduationProject": {
               "NotFound": "مشروع التخرج المحدد غير موجود في النظام."
@@ -2265,6 +2309,52 @@
               "Student": {
                 "AlreadyHasTeam": "لا يمكن لكل طالب الانضمام إلا إلى فريق واحد. غادر فريقك الحالي قبل إنشاء فريق جديد."
               }
+            }
+          },
+          "AcceptInvitation":{
+            "TeamInvitation":{
+              "NotFound": "الدعوة المحددة غير موجودة في النظام.",
+              "NotOwned":"يمكنك قبول الدعوات التي وُجّهت إليك فقط.",
+              "NotPending":"يمكن قبول الدعوات المعلقة فقط."
+
+            },
+            "Team":{
+              "NotFound": "الفريق المحدد غير موجود في النظام."
+            },
+            "TeamJoinRequest":{
+              "NotFound": "طلب الانضمام المحدد غير موجود في الفريق."
+            }
+            
+          },
+          "ApproveJoinRequest":{
+             "Team":{
+              "NotFound": "الفريق المحدد غير موجود في النظام."
+            },
+             "TeamJoinRequest":{
+              "NotFound": "طلب الانضمام المحدد غير موجود في الفريق."
+            }
+          },
+          "ApproveTeamIncreaseRequest":{
+            "TeamIncreaseRequest":{
+              "NotFound":"الطلب المحدد غير موجود في النظام.",
+              "NotPending": "يمكن الموافقة فقط على الطلبات المعلقة.",
+              "TeamHasNoMembers":"لا يمكن الموافقة على الطلب لفريق بدون أعضاء.",
+              "Approve":{
+                "NotAuthorized":"يجب أن تكون رئيس القسم للموافقة على هذا الطلب."
+              },
+              "FinalCapacity":{
+                "Invalid":"يجب أن تكون السعة النهائية على الأقل مساوية للعدد الحالي لأعضاء الفريق.",
+                "Invalid2":"يجب أن تكون السعة النهائية على الأقل مساوية للسعة المطلوبة."
+              }
+            },
+             "Team":{
+              "NotFound": "الفريق المحدد غير موجود في النظام."
+            },
+            "Student":{
+              "NotFound":"الطالب المرتبط بهذا الفريق غير موجود."
+            },
+            "Department":{
+              "NotFound":"القسم المرتبط بهذا الفريق غير موجود."
             }
           }
         }
@@ -2410,5 +2500,30 @@
       },
       "viewFiles": "عرض الملفات"
     }
+  },
+  "projectProposals": {
+    "createGeneralProposal": "إنشاء مقترح عام",
+    "createGeneralProposalTitle": "إنشاء مقترح عام جديد",
+    "createGeneralProposalDescription": "قم بإنشاء مقترح عام متاح لجميع الفرق",
+    "titleLabel": "عنوان المقترح",
+    "titlePlaceholder": "أدخل عنوان المقترح",
+    "descriptionLabel": "وصف المقترح",
+    "descriptionPlaceholder": "أدخل وصفاً مفصلاً للمقترح...",
+    "createButton": "إنشاء المقترح",
+    "creating": "جاري الإنشاء...",
+    "createSuccess": "تم إنشاء المقترح العام بنجاح",
+    "createError": "حدث خطأ أثناء إنشاء المقترح",
+    "titleMinLength": "يجب أن يكون العنوان 5 أحرف على الأقل",
+    "titleRequired": "يرجى إدخال عنوان المقترح",
+    "descriptionRequired": "يرجى إدخال وصف المقترح"
+  },
+  "submittedProposals": {
+    "title": "المشاريع المقدمة للمراجعة",
+    "description": "مراجعة وموافقة/رفض المشاريع المقدمة من قبل الطلاب",
+    "noProposals": "لا توجد مشاريع مقدمة",
+    "noProposalsDescription": "لا توجد مشاريع في انتظار المراجعة حالياً",
+    "typeGeneral": "عام",
+    "typeTeamSpecific": "خاص بالفريق",
+    "review": "مراجعة"
   }
 }

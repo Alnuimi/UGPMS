@@ -104,7 +104,7 @@ useEffect(() => {
         toast.error(t('students.messages.notAuthorized'))
         return
       }
-      toast.error(error?.response?.data?.message || t('students.messages.error'))
+      toast.error(error?.response?.data?.error?.message ||  error?.response?.data?.message || t('students.messages.error'))
       },
       keepPreviousData: true
     }
@@ -136,7 +136,7 @@ useEffect(() => {
       toast.success('تم حذف الطالب بنجاح')
     },
     onError: (error: any) => {
-      toast.error(error?.response?.data?.message || 'حدث خطأ أثناء حذف الطالب')
+      toast.error(error?.response?.data?.error?.message ||  error?.response?.data?.message || 'حدث خطأ أثناء حذف الطالب')
     },
   })
 

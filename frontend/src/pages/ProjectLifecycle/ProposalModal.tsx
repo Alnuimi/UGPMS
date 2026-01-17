@@ -39,7 +39,7 @@ export default function ProposalModal({ onClose }: ProposalModalProps) {
       onClose()
     },
     onError: (error: any) => {
-      const errorMessage = error?.response?.data?.message || error?.response?.data?.title || t('proposalStep.error') || t('projectLifecycle.step.proposal.messages.createProposalError')
+      const errorMessage = error?.response?.data?.error?.message ||  error?.response?.data?.message || error?.response?.data?.title || t('proposalStep.error') || t('projectLifecycle.step.proposal.messages.createProposalError')
       toast.error(errorMessage)
     },
   })
@@ -53,7 +53,7 @@ export default function ProposalModal({ onClose }: ProposalModalProps) {
       onClose()
     },
     onError: (error: any) => {
-      const errorMessage = error?.response?.data?.message || error?.response?.data?.title || t('proposalStep.error') || t('projectLifecycle.step.proposal.messages.createProposalError')
+      const errorMessage = error?.response?.data?.error?.message ||  error?.response?.data?.message || error?.response?.data?.title || t('proposalStep.error') || t('projectLifecycle.step.proposal.messages.createProposalError')
       toast.error(errorMessage)
     },
   })

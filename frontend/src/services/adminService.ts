@@ -41,6 +41,7 @@ export const adminService = {
   getAllUsers: async (): Promise<UserWithRoles[]> => {
     const response = await api.get('/Users')
     const users = response.data
+    console.log(users[0])
     
     // Log first user to check structure
     if (users && users.length > 0) {

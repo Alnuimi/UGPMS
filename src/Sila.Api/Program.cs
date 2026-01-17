@@ -75,6 +75,7 @@ builder.Services.AddAuthentication(options =>
         ValidAudience = builder.Configuration["Jwt:Audience"] ?? "Sila",
         ValidateLifetime = true,
         ClockSkew = TimeSpan.Zero
+        
     };
 
     // Configure JWT for SignalR

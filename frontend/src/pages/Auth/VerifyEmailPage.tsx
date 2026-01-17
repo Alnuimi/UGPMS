@@ -90,7 +90,7 @@ export default function VerifyEmailPage() {
       },
       onError: (error: any) => {
        
-        toast.error(error?.response?.data?.message || t('auth.verify.invalidCode'))
+        toast.error(error?.response?.data?.error?.message || error?.response?.data?.message || t('auth.verify.invalidCode'))
           setIsLoading(false);
         return
       },
@@ -118,7 +118,7 @@ const handleResend = async () => {
       },
       onError: (error: any) => {
        
-        toast.error(error?.response?.data?.message || t('auth.verify.resendError'))
+        toast.error(error?.response?.data?.error?.message || error?.response?.data?.message || t('auth.verify.resendError'))
       },
     }
   )

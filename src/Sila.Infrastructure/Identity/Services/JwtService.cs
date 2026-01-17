@@ -106,7 +106,7 @@ internal sealed class JwtService : Application.Common.Interfaces.IJwtService
                 ValidIssuer = _issuer,
                 ValidateAudience = true,
                 ValidAudience = _audience,
-                ValidateLifetime = false, // We'll check expiry manually
+                ValidateLifetime = true, // We'll check expiry manually
                 ClockSkew = TimeSpan.Zero
             };
 

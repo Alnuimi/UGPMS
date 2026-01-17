@@ -1,5 +1,6 @@
 ﻿using Microsoft.Extensions.Caching.Memory;
 using System.Collections.Concurrent;
+using Sila.Application.Common.Caching;
 using Sila.Application.Features.SystemHealth.Abstractions;
 
 namespace Sila.Infrastructure.SystemHealth;
@@ -8,10 +9,10 @@ internal sealed class ResponseTimeStore : IResponseTimeStore
 {
     private const string SamplesKey = "SystemHealth:ResponseTime:Samples";
     private const int MaxSamples = 1000; // Increased from 100 to keep more history
-    private readonly IMemoryCache _cache;
+    private readonly ICacheService _cache;
     private readonly object _lock = new();
     
-    public ResponseTimeStore(IMemoryCache cache)
+    public ResponseTimeStore(ICacheService cache)
     {
         _cache = cache;
     }
@@ -64,11 +65,12 @@ internal sealed class ResponseTimeStore : IResponseTimeStore
 
     private ConcurrentQueue<long> GetSamples()
     {
-        if (!_cache.TryGetValue(SamplesKey, out ConcurrentQueue<long>? samples) || samples == null)
-        {
-            samples = new ConcurrentQueue<long>();
-            _cache.Set(SamplesKey, samples);
-        }
-        return samples;
+        ConcurrentQueue<long>? samples = _cache.Get<ConcurrentQueue<long>>(SamplesKey);
+        // if (!_cache.TryGetValue(SamplesKey, out ConcurrentQueue<long>? samples) || samples == null)
+        // {
+        //     samples = new ConcurrentQueue<long>();
+        //     _cache.Set(SamplesKey, samples);
+        // }
+        return samples ??  new ConcurrentQueue<long>();;
     }
 }

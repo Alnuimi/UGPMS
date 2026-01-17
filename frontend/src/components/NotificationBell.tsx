@@ -117,6 +117,16 @@ function getNotificationIcon(notification: NotificationDto): { icon: React.React
 }
 
 export default function NotificationBell({ variant = 'navbar' }: NotificationBellProps) {
+  
+  const messagesSystem = {
+    command: {
+      ccceptInvitation: 'messagesSystem.projects.Teams.command.AcceptInvitation.'
+    },
+    query: {
+      acceptInvitation: 'messagesSystem.projects.Teams.query.AcceptInvitation'
+    }
+  }
+
   const { user } = useAuth()
   const { notifications, unreadCount } = useNotifications()
   const { t, dir } = useTranslation()
@@ -170,7 +180,14 @@ export default function NotificationBell({ variant = 'navbar' }: NotificationBel
         setIsOpen(false)
       },
       onError: (error: any) => {
-        toast.error(error?.response?.data?.message || 'حدث خطأ أثناء قبول الدعوة')
+        const errSystem = `${messagesSystem.command.ccceptInvitation}${error?.response?.data?.error?.code}`
+                const translated = t(errSystem)
+                const errorMessage =
+                translated !== errSystem
+                ? translated
+                : error?.response?.data?.error?.message ||
+                    error?.response?.data?.message ||  'حدث خطأ أثناء قبول الدعوة'
+        toast.error(errorMessage)
       }
     }
   )

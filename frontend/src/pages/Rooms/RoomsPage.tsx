@@ -39,7 +39,7 @@ export default function RoomsPage() {
           toast.error(t('rooms.messages.notAuthorized') || 'غير مصرح لك بالوصول')
           return
         }
-        toast.error(error?.response?.data?.message || t('rooms.messages.error') || 'حدث خطأ أثناء تحميل القاعات')
+        toast.error(error?.response?.data?.error?.message || error?.response?.data?.message || t('rooms.messages.error') || 'حدث خطأ أثناء تحميل القاعات')
       },
     }
   )
@@ -63,7 +63,7 @@ export default function RoomsPage() {
         toast.error(t('rooms.messages.delete.notAuthorized') || 'غير مصرح لك بحذف القاعة')
         return
       }
-      toast.error(error?.response?.data?.message || t('rooms.messages.delete.error') || 'حدث خطأ أثناء حذف القاعة')
+      toast.error(error?.response?.data?.error?.message ||  error?.response?.data?.message || t('rooms.messages.delete.error') || 'حدث خطأ أثناء حذف القاعة')
     },
   })
 

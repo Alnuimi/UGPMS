@@ -377,6 +377,17 @@ html[data-theme="dark"] {
   overflow: hidden;
 }
 
+.card-academic2 {
+ background: var(--glass-bg);
+  backdrop-filter: var(--backdrop-blur);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-xl);
+  padding: 0;
+  box-shadow: var(--glass-shadow);
+  transition: all var(--transition-base);
+  overflow: hidden;
+}
+
 .card-academic:hover {
   transform: translateY(-3px);
   box-shadow: var(--shadow-xl);

@@ -31,7 +31,7 @@ export default function SupervisorArchivedProjectsPage() {
     {
       enabled: !!supervisorStaffId,
       onError: (error: any) => {
-        const errorMessage = error?.response?.data?.message || error?.response?.data?.title || 'حدث خطأ أثناء جلب المشاريع المؤرشفة'
+        const errorMessage = error?.response?.data?.error?.message ||  error?.response?.data?.message || error?.response?.data?.title || 'حدث خطأ أثناء جلب المشاريع المؤرشفة'
         toast.error(errorMessage)
       },
     }
@@ -138,7 +138,7 @@ export default function SupervisorArchivedProjectsPage() {
                       className="px-3 py-1 rounded-full text-xs font-semibold"
                       style={{ backgroundColor: '#6B7280', color: 'white' }}
                     >
-                      {t('projects.badges.archived') || 'مؤرشف'}
+                      {t('admin.projectsPage.badges.archived') || 'مؤرشف'}
                     </span>
                     <button
                       onClick={() => handleViewFiles(project.id)}

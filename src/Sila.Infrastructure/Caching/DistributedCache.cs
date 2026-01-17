@@ -30,7 +30,21 @@ internal sealed class DistributedCache : ICacheService
     public Task RemoveAsync(string key, CancellationToken cancellationToken = default) =>
         _cache.RemoveAsync(key, cancellationToken);
 
-    
+    public T? Get<T>(string key)
+    {
+        throw new NotImplementedException();
+    }
+
+    public void Set<T>(string key, T value, TimeSpan? expiration = null)
+    {
+        throw new NotImplementedException();
+    }
+
+    public void Remove(string key)
+    {
+        throw new NotImplementedException();
+    }
+
 
     private static T Deserialize<T>(byte[] bytes)
     {

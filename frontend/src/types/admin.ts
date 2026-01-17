@@ -49,7 +49,10 @@ export interface UserWithRoles {
   permissions?: string[]
   studentName?: string
   staffName?: string
-  departmentName?: string
+  departmentName?: string,
+  studentNumber?: string,
+  staffNumber?: string,
+  createAt?: string
 }
 
 export interface UserDetail {

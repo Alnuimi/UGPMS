@@ -12,6 +12,10 @@ public interface ICacheService
     
 
     Task RemoveAsync(string key, CancellationToken cancellationToken = default);
-    
-    
+
+    T? Get<T>(string key);
+    void Set<T>(string key, T value, TimeSpan? expiration = null);
+    void Remove(string key);
+
+
 }

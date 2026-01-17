@@ -34,7 +34,7 @@ export default function SupervisorProjectsPage() {
     {
       enabled: !!supervisorStaffId,
       onError: (error: any) => {
-        const errorMessage = error?.response?.data?.message || error?.response?.data?.title || 'حدث خطأ أثناء جلب المشاريع'
+        const errorMessage = error?.response?.data?.error?.message ||  error?.response?.data?.message || error?.response?.data?.title || 'حدث خطأ أثناء جلب المشاريع'
         toast.error(errorMessage)
       },
     }

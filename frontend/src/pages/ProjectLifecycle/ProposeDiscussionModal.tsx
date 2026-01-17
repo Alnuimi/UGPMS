@@ -208,14 +208,14 @@ const errorMessage =
           <div className="flex justify-between items-center relative z-10"
             
           >
-            <h3 className="text-lg sm:text-xl font-bold text-white drop-shadow-lg"
-              style={{color: 'var(--color-muted)'}}
+            <h3 className="text-xl font-bold text-white drop-shadow-lg"
+             
             >
               {t('projectLifecycle.step.proposeDiscussion.title') || 'اقتراح موعد المناقشة'}
             </h3>
             <button 
               onClick={onClose} 
-              className="text-white rounded-lg sm:rounded-xl p-1.5 sm:p-2 transition-all duration-200 hover:scale-110 backdrop-blur-sm border"
+              className="text-white hover:bg-white/20 rounded-xl p-2 transition-all duration-200 hover:scale-110 backdrop-blur-sm border border-white/30"
               style={{
                 backgroundColor: 'var(--color-warning)',
                 borderColor: 'rgba(255, 255, 255, 0.3)'

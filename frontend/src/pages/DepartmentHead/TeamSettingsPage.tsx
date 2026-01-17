@@ -30,7 +30,7 @@ export default function TeamSettingsPage() {
     {
       enabled: !!staffId,
       onError: (error: any) => {
-        toast.error(error?.response?.data?.message || t('teamSettingsPage.messages.fetchStaffError') || 'حدث خطأ أثناء جلب معلومات الموظف')
+        toast.error(error?.response?.data?.error?.message || error?.response?.data?.message || t('teamSettingsPage.messages.fetchStaffError') || 'حدث خطأ أثناء جلب معلومات الموظف')
       }
     }
   )
@@ -47,7 +47,7 @@ export default function TeamSettingsPage() {
         setDefaultMaxMembers(data.defaultMaxMembers)
       },
       onError: (error: any) => {
-        toast.error(error?.response?.data?.message || t('teamSettingsPage.messages.fetchError') || 'حدث خطأ أثناء جلب إعدادات الفرق')
+        toast.error(error?.response?.data?.error?.message || error?.response?.data?.message || t('teamSettingsPage.messages.fetchError') || 'حدث خطأ أثناء جلب إعدادات الفرق')
       }
     }
   )
@@ -130,7 +130,7 @@ export default function TeamSettingsPage() {
           toast.error(t('teamSettingsPage.messages.notAuthorized') || 'غير مصرح لك بتحديث إعدادات الفرق')
           return
         }
-        toast.error(error?.response?.data?.error?.message || error?.response?.data?.message || t('teamSettingsPage.messages.updateError') || 'حدث خطأ أثناء تحديث الإعدادات')
+        toast.error(error?.response?.data?.error?.message || error?.response?.data?.error?.message || error?.response?.data?.message || t('teamSettingsPage.messages.updateError') || 'حدث خطأ أثناء تحديث الإعدادات')
       },
     }
   )

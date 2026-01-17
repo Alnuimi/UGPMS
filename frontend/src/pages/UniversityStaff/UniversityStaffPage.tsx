@@ -186,6 +186,7 @@ export default function UniversityStaffPage() {
                   <th className="table-header-cell">{t('staffs.email')}</th>
                   <th className="table-header-cell">{t('staffs.rank')}</th>
                   <th className="table-header-cell">{t('staffs.dept')}</th>
+                  <th className="table-header-cell">{t('staffs.isHead')}</th>
                   <th className="table-header-cell">{t('staffs.createdAt')}</th>
                   
                   <th className="table-header-cell text-center no-print">{t('staffs.actions')}</th>
@@ -247,7 +248,9 @@ export default function UniversityStaffPage() {
                        <td className="table-cell">
                       <span style={{ color: 'var(--color-text)' }}>{staff.departmentName}</span>
                     </td>
-                      
+                      <td className="table-cell" style={{ color: 'var(--color-muted)' }}>
+                        {staff.isHead ? 'نعم' : 'لا'}
+                      </td>
                       <td className="table-cell" style={{ color: 'var(--color-muted)' }}>
                         {new Date(staff.createdAt).toLocaleDateString('ar-SA', {
                           year: 'numeric',

@@ -57,7 +57,7 @@ export default function ProposeSupervisorModal({ project, staff, onClose }: Prop
         onClose()
       },
       onError: (error: any) => {
-        const errorMessage = error?.response?.data?.message || error?.response?.data?.title || t('projectLifecycle.step.proposeSupervisor.messages.proposeSupervisorError')
+        const errorMessage = error?.response?.data?.error?.message ||  error?.response?.data?.message || error?.response?.data?.title || t('projectLifecycle.step.proposeSupervisor.messages.proposeSupervisorError')
         toast.error(errorMessage)
       },
     }

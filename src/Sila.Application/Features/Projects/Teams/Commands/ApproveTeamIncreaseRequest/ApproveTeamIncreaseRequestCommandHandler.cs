@@ -118,7 +118,7 @@ internal sealed class ApproveTeamIncreaseRequestCommandHandler : IRequestHandler
         if (request.FinalCapacity < increaseRequest.RequestedCapacity)
         {
             return Result.Failure(Error.Validation(
-                "TeamIncreaseRequest.FinalCapacity.Invalid",
+                "TeamIncreaseRequest.FinalCapacity.Invalid2",
                 $"Final capacity ({request.FinalCapacity}) cannot be less than requested capacity ({increaseRequest.RequestedCapacity}).",
                 "The final capacity must be at least equal to the requested capacity."
             ));

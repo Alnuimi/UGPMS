@@ -218,13 +218,16 @@ internal sealed class DiscussionReminderJob : IJob
         DateTimeOffset scheduledDate,
         int daysUntil)
     {
-        var dateStr = scheduledDate.ToString("yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.GetCultureInfo("ar-SA"));
+        // Use ISO 8601 format (O) so Frontend can convert to user's local timezone
+        // Format: "2024-01-15T14:30:00+03:00"
+        var dateStr = scheduledDate.ToString("O");
         
         var title = daysUntil switch
         {
             7 => "⏰ تذكير: مناقشة بعد 7 أيام",
             3 => "⏰ تذكير: مناقشة بعد 3 أيام",
             1 => "⏰ تذكير: مناقشة غداً",
+            0 => "⏰ تذكير: مناقشة اليوم",
             _ => $"⏰ تذكير: مناقشة بعد {daysUntil} أيام"
         };
 
@@ -233,6 +236,7 @@ internal sealed class DiscussionReminderJob : IJob
             7 => $"تذكير: موعد مناقشة مشروع '{projectTitle}' بعد 7 أيام في {dateStr}. يرجى التحضير.",
             3 => $"تذكير: موعد مناقشة مشروع '{projectTitle}' بعد 3 أيام في {dateStr}. يرجى التحضير.",
             1 => $"تذكير: موعد مناقشة مشروع '{projectTitle}' غداً في {dateStr}. يرجى التحضير.",
+            0 => $"تذكير: موعد مناقشة مشروع '{projectTitle}' اليوم في {dateStr}. يرجى التحضير.",
             _ => $"تذكير: موعد مناقشة مشروع '{projectTitle}' بعد {daysUntil} أيام في {dateStr}. يرجى التحضير."
         };
 

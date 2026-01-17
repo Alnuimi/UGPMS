@@ -29,5 +29,19 @@ internal sealed class MemoryCacheService : ICacheService
         return Task.CompletedTask;
     }
 
-  
+    public T? Get<T>(string key)
+    {
+        _cache.TryGetValue(key, out T? value);
+        return value;
+    }
+
+    public void Set<T>(string key, T value, TimeSpan? expiration = null)
+    {
+        _cache.Set(key, value, CacheOptions.CreateMemoryOption(expiration));
+    }
+
+    public void Remove(string key)
+    {
+        _cache.Remove(key);
+    }
 }

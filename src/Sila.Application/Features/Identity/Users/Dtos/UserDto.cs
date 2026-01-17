@@ -17,6 +17,9 @@ public class UserDto
     public string? StudentName { get; set; }
     public string? StaffName { get; set; }
     public string? DepartmentName { get; set; }
+    public string? StaffNumber { get; set; }
+    public string? StudentNumber { get; set; }
+    public DateTimeOffset CreateAt { get; set; }
 }
 
 public class UserDetailDto

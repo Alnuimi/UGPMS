@@ -7,7 +7,8 @@ export interface UniversityStaffDto {
   departmentId: string
   departmentName?: string
   createdAt: string
-  updatedAt?: string
+  updatedAt?: string,
+  isHead: boolean
 }
 
 export interface PagedUniversityStaffsResponse{

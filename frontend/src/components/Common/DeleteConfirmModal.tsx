@@ -1,4 +1,5 @@
 import { AlertTriangle, X, Trash2 } from 'lucide-react'
+import { useTranslation } from '../../i18n/useTranslation'
 
 interface DeleteConfirmModalProps {
   isOpen: boolean
@@ -19,6 +20,8 @@ export default function DeleteConfirmModal({
   onCancel,
   isLoading = false,
 }: DeleteConfirmModalProps) {
+  const { t } = useTranslation()
+  
   if (!isOpen) return null
 
   return (
@@ -51,7 +54,7 @@ export default function DeleteConfirmModal({
         <div className="px-6 py-6">
           {itemName && (
             <div className="rounded-xl p-4 mb-4 border" style={{ backgroundColor: 'var(--color-surface-2)', borderColor: 'var(--color-border)' }}>
-              <p className="text-sm mb-1" style={{ color: 'var(--color-muted)' }}>سيتم حذف:</p>
+              <p className="text-sm mb-1" style={{ color: 'var(--color-muted)' }}>{t('deleteConfirmModal.willDelete')}</p>
               <p className="text-base font-semibold" style={{ color: 'var(--color-text)' }}>{itemName}</p>
             </div>
           )}
@@ -60,7 +63,7 @@ export default function DeleteConfirmModal({
             <div className="flex items-start space-x-2 space-x-reverse">
               <AlertTriangle className="w-5 h-5 mt-0.5 flex-shrink-0" style={{ color: 'var(--color-danger)' }} />
               <p className="text-sm leading-relaxed" style={{ color: 'var(--color-primary-soft)' }}>
-                <strong className="font-bold">تحذير:</strong> هذا الإجراء لا يمكن التراجع عنه. سيتم حذف جميع البيانات المرتبطة بشكل دائم.
+                <strong className="font-bold">{t('deleteConfirmModal.warning')}</strong> {t('deleteConfirmModal.irreversibleAction')}
               </p>
             </div>
           </div>
@@ -74,7 +77,7 @@ export default function DeleteConfirmModal({
               disabled={isLoading}
               className="btn-secondary px-6 py-2.5 rounded-xl transition-all duration-200 font-medium shadow-sm hover:shadow-md disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              إلغاء
+              {t('common.cancel')}
             </button>
             <button
               onClick={onConfirm}
@@ -102,12 +105,12 @@ export default function DeleteConfirmModal({
                     <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                     <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                   </svg>
-                  <span>جاري الحذف...</span>
+                  <span>{t('deleteConfirmModal.deleting')}</span>
                 </>
               ) : (
                 <>
                   <Trash2 className="w-4 h-4" />
-                  <span>حذف</span>
+                  <span>{t('common.delete')}</span>
                 </>
               )}
             </button>

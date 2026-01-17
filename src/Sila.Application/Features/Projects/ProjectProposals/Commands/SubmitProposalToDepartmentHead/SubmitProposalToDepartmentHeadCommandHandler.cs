@@ -162,27 +162,27 @@ internal sealed class SubmitProposalToDepartmentHeadCommandHandler : IRequestHan
         }
 
         // Get department head User.Id from StaffId
-        var departmentHeadUser = await _userRepository.GetByStaffIdAsync(department.HeadId.Value, cancellationToken);
-        if (departmentHeadUser == null)
-        {
-            return Result.Failure<Unit>(Error.NotFound(
-                "User.NotFound",
-                $"User for department head with StaffId {department.HeadId.Value} not found.",
-                "The department head user account does not exist."
-            ));
-        }
-
-        // Create notification for department head
-        var notification = Domain.Common.Entities.Notification.Create(
-            departmentHeadUser.Id, // Use User.Id, not StaffId
-            Domain.Common.ValueObjects.UserType.Staff,
-            "طلب مراجعة فكرة مشروع",
-            $"تم تقديم فكرة مشروع '{proposal.Title}' من قبل فريق للمراجعة.",
-            Domain.Common.ValueObjects.NotificationType.ProposalSubmitted,
-            proposal.Id,
-            "ProjectProposal"
-        );
-        await _notificationRepository.AddAsync(notification, cancellationToken);
+        // var departmentHeadUser = await _userRepository.GetByStaffIdAsync(department.HeadId.Value, cancellationToken);
+        // if (departmentHeadUser == null)
+        // {
+        //     return Result.Failure<Unit>(Error.NotFound(
+        //         "User.NotFound",
+        //         $"User for department head with StaffId {department.HeadId.Value} not found.",
+        //         "The department head user account does not exist."
+        //     ));
+        // }
+        //
+        // // Create notification for department head
+        // var notification = Domain.Common.Entities.Notification.Create(
+        //     departmentHeadUser.Id, // Use User.Id, not StaffId
+        //     Domain.Common.ValueObjects.UserType.Staff,
+        //     "طلب مراجعة فكرة مشروع",
+        //     $"تم تقديم فكرة مشروع '{proposal.Title}' من قبل فريق للمراجعة.",
+        //     Domain.Common.ValueObjects.NotificationType.ProposalSubmitted,
+        //     proposal.Id,
+        //     "ProjectProposal"
+        // );
+        // await _notificationRepository.AddAsync(notification, cancellationToken);
 
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 

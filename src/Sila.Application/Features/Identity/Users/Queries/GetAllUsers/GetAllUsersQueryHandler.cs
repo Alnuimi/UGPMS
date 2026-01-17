@@ -38,6 +38,9 @@ internal sealed class GetAllUsersQueryHandler : IRequestHandler<GetAllUsersQuery
         var studentNames = studentIds.Any()
             ? await _studentRepository.GetStudentNamesByIdsAsync(studentIds, cancellationToken)
             : new Dictionary<Guid, string>();
+        var studentNumbers =  studentIds.Any()
+            ? await _studentRepository.GetStudentNumbersByIdsAsync(studentIds, cancellationToken)
+            : new Dictionary<Guid, string>();
         
         var studentDepartmentIds = studentIds.Any()
             ? await _studentRepository.GetStudentDepartmentIdsByIdsAsync(studentIds, cancellationToken)
@@ -47,6 +50,9 @@ internal sealed class GetAllUsersQueryHandler : IRequestHandler<GetAllUsersQuery
         var staffNames = staffIds.Any()
             ? await _staffRepository.GetStaffNamesByIdsAsync(staffIds, cancellationToken)
             : new Dictionary<Guid, string>();
+        var staffNumbers = staffIds.Any()
+            ? await _staffRepository.GetStaffNamesByIdsAsync(staffIds, cancellationToken)
+            : new  Dictionary<Guid, string>();
         
         // Get all department IDs (from both students and staff)
         var allDepartmentIds = new List<Guid>();
@@ -85,9 +91,12 @@ internal sealed class GetAllUsersQueryHandler : IRequestHandler<GetAllUsersQuery
             string? studentName = null;
             string? staffName = null;
             string? departmentName = null;
+            string? studentNumber = null;
+            string? staffNumber = null;
             
             if (user.StudentId.HasValue)
             {
+                studentNumbers.TryGetValue(user.StudentId.Value, out studentNumber);
                 studentNames.TryGetValue(user.StudentId.Value, out studentName);
                 if (studentDepartmentIds.TryGetValue(user.StudentId.Value, out var deptId))
                 {
@@ -96,6 +105,7 @@ internal sealed class GetAllUsersQueryHandler : IRequestHandler<GetAllUsersQuery
             }
             else if (user.StaffId.HasValue)
             {
+                staffNumbers.TryGetValue(user.StaffId.Value, out staffNumber);
                 staffNames.TryGetValue(user.StaffId.Value, out staffName);
                 if (staffDepartmentMap.TryGetValue(user.StaffId.Value, out var deptId))
                 {
@@ -119,7 +129,11 @@ internal sealed class GetAllUsersQueryHandler : IRequestHandler<GetAllUsersQuery
                 Roles = roles,
                 StudentName = studentName,
                 StaffName = staffName,
-                DepartmentName = departmentName
+                DepartmentName = departmentName,
+                CreateAt = user.CreatedAt,
+                StudentNumber = studentNumber,
+                StaffNumber = staffNumber
+                
             });
         }
 

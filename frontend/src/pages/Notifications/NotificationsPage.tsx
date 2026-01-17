@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from 'react-query'
 import toast from 'react-hot-toast'
 import { useNotifications } from '../../hooks/useNotifications'
 import { notificationsService } from '../../services/notificationsService'
-import { NOTIFICATION_TYPES, NotificationDto } from '../../types/notification'
+import { NOTIFICATION_TYPES, NOTIFICATION_TYPES_en, NotificationDto } from '../../types/notification'
 import { Bell, Check } from 'lucide-react'
 import { useAuth } from '../../auth/useAuth'
 import { useTranslation } from '../../i18n/useTranslation'
@@ -13,6 +13,7 @@ export default function NotificationsPage() {
   const { notifications, isLoading, unreadCount } = useNotifications()
   const queryClient = useQueryClient()
   const { t, dir } = useTranslation()
+const isRTL = dir === 'rtl'
   const markAsReadMutation = useMutation(notificationsService.markAsRead, {
     onSuccess: () => {
       queryClient.invalidateQueries(['notifications', user?.id])
@@ -88,7 +89,8 @@ export default function NotificationsPage() {
       ) : (
         <div className="grid gap-4 max-w-4xl mx-auto">
           {notifications?.map((notification) => {
-            const typeLabel = NOTIFICATION_TYPES[notification.type as keyof typeof NOTIFICATION_TYPES] || notification.type
+            const typeLabel = isRTL ? NOTIFICATION_TYPES[notification.type as keyof typeof NOTIFICATION_TYPES] || notification.type : 
+            NOTIFICATION_TYPES_en[notification.type as keyof typeof NOTIFICATION_TYPES_en]|| notification.type
             return (
               <div
                 key={notification.id}
@@ -111,14 +113,14 @@ export default function NotificationsPage() {
                   <div className="flex justify-between items-start gap-4">
                     <div className="space-y-1 flex-1">
                       <div className="flex flex-wrap items-center gap-2 mb-1">
-                        <span className={`px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest`}
+                        <span className={`px-3 py-1 rounded-full text-[10px] font-black  tracking-widest`}
                           style={{
                             backgroundColor: 'var(--color-primary-soft)',
                             color: 'var(--color-primary-dark)'
                           }}>
                           {typeLabel}
                         </span>
-                        <span className="text-[10px] font-bold uppercase tracking-widest opacity-40">
+                        <span className="text-[10px] font-bold  tracking-widest opacity-40">
                           {new Date(notification.createdDate).toLocaleDateString('ar-SA', {
                             weekday: 'long',
                             year: 'numeric',
@@ -154,7 +156,7 @@ export default function NotificationsPage() {
                   </div>
 
                   <div className="pt-4 mt-2 border-t flex justify-end" style={{ borderColor: 'var(--color-border)' }}>
-                    <div className="flex items-center gap-1 text-xs font-black uppercase tracking-widest text-[var(--color-primary)] opacity-80 group-hover:opacity-100 transition-opacity">
+                    <div className="flex items-center gap-1 text-xs font-black  tracking-widest text-[var(--color-primary)] opacity-80 group-hover:opacity-100 transition-opacity">
                       <span>{t('notifications.viewDetails') || 'عرض التفاصيل'}</span>
                       <Bell className="w-3 h-3" />
                     </div>
